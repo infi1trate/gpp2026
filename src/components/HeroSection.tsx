@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import heroImage from "@/assets/hero-illustration.png";
+import earthImage from "@/assets/earth.png";
 
 const HeroSection = () => {
   return (
@@ -10,12 +10,18 @@ const HeroSection = () => {
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8 }}
-          className="max-w-4xl">
+          className="max-w-4xl relative">
           
+          {/* Earth globe behind the food truck */}
           <motion.img
+            src={earthImage}
+            alt="Earth globe"
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[40%] w-[70%] max-w-lg -z-10 animate-spin-slow opacity-90"
+          />
 
+          <motion.img
             alt="2026 Global Pizza Party - Pizza characters riding a truck on a globe with a hot air balloon"
-            className="w-full max-w-2xl mx-auto animate-float"
+            className="w-full max-w-2xl mx-auto animate-float relative z-10"
             initial={{ scale: 0.9, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 1, delay: 0.2 }} src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png" />
