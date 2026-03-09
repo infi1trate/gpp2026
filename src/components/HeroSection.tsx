@@ -32,22 +32,36 @@ const HeroSection = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.8 }}
-          className="mt-8 space-y-4">
+          className="mt-8 space-y-2 text-left max-w-3xl mx-auto">
           
-          <p className="font-body text-lg md:text-xl text-foreground/80 max-w-xl mx-auto">
-            The world's largest decentralized pizza party. Free pizza, global community, one epic day.
+          <p className="font-hub-display text-6xl md:text-8xl lg:text-9xl text-primary leading-[0.9] tracking-tight">
+            2026
           </p>
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mt-6">
+          <p className="font-hub-display text-6xl md:text-8xl lg:text-9xl text-primary-foreground leading-[0.9] tracking-tight">
+            GLOBAL
+          </p>
+          <p className="font-hub-display text-6xl md:text-8xl lg:text-9xl text-primary-foreground leading-[0.9] tracking-tight">
+            PIZZA
+          </p>
+          <p className="font-hub-display text-6xl md:text-8xl lg:text-9xl text-primary-foreground leading-[0.9] tracking-tight">
+            PARTY
+          </p>
+          <p className="font-hub-display text-6xl md:text-8xl lg:text-9xl text-primary leading-[0.9] tracking-tight">
+            MAY
+          </p>
+          <p className="font-hub-display text-6xl md:text-8xl lg:text-9xl text-primary leading-[0.9] tracking-tight">
+            22
+          </p>
+
+          <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8 text-center">
             <a
               href="#cities"
               className="inline-flex items-center justify-center rounded-full bg-primary px-8 py-3 font-display font-bold text-primary-foreground text-lg hover:opacity-90 transition-opacity">
-              
               Find Your Party 🍕
             </a>
             <a
               href="#about"
               className="inline-flex items-center justify-center rounded-full bg-secondary px-8 py-3 font-display font-bold text-secondary-foreground text-lg border-2 border-foreground/10 hover:bg-secondary/80 transition-colors">
-              
               Learn More
             </a>
           </div>
