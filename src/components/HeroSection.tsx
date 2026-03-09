@@ -12,11 +12,11 @@ const HeroSection = () => {
           transition={{ duration: 0.8 }}
           className="max-w-4xl relative">
           
-          {/* Earth globe behind the food truck */}
+          {/* Earth globe below and behind the food truck */}
           <motion.img
             src={earthImage}
             alt="Earth globe"
-            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-[40%] w-[70%] max-w-lg -z-10 animate-spin-slow opacity-90"
+            className="absolute left-[45%] bottom-[-35%] -translate-x-1/2 w-[75%] max-w-lg -z-10 animate-spin-slow opacity-90"
           />
 
           <motion.img
