@@ -4,10 +4,6 @@ import heroImage from "@/assets/hero-illustration.png";
 const HeroSection = () => {
   return (
     <section className="relative min-h-screen flex flex-col items-center justify-center pt-16 overflow-hidden">
-      {/* Decorative clouds */}
-      <div className="absolute top-24 left-10 w-20 h-10 bg-cloud rounded-full opacity-60 animate-cloud" />
-      <div className="absolute top-40 right-20 w-32 h-14 bg-cloud rounded-full opacity-40 animate-cloud" style={{ animationDelay: "2s" }} />
-      <div className="absolute top-60 left-1/4 w-16 h-8 bg-cloud rounded-full opacity-50 animate-cloud" style={{ animationDelay: "4s" }} />
 
       <div className="container mx-auto px-6 flex flex-col items-center text-center relative z-10">
         <motion.div
