@@ -190,7 +190,11 @@
 }
 
 .animate-pizzabox-fall {
-  animation: pizzabox-fall 20s linear infinite, pizzabox-sway 3s ease-in-out infinite;
+  animation: pizzabox-fall 20s linear infinite;
+}
+
+.animate-pizzabox-sway {
+  animation: pizzabox-sway 3s ease-in-out infinite;
 }
 
 /* Cloud drift across screen */

@@ -25,19 +25,24 @@ const FallingPizzaBoxes = () => {
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-[1]" aria-hidden="true">
       {boxes.map((box, i) => (
-        <img
+        <div
           key={i}
-          src={pizzabox}
-          alt=""
           className="absolute animate-pizzabox-fall"
           style={{
             left: box.left,
-            width: box.size,
-            opacity: box.opacity,
             animationDelay: box.delay,
             animationDuration: box.duration,
           }}
-        />
+        >
+          <img
+            src={pizzabox}
+            alt=""
+            className="animate-pizzabox-sway"
+            style={{
+              width: box.size,
+            }}
+          />
+        </div>
       ))}
     </div>
   );
