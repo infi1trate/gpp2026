@@ -16,7 +16,7 @@ const HeroSection = () => {
           <motion.img
             src={earthImage}
             alt="Earth globe"
-            className="absolute right-[-15%] bottom-[-30%] w-[65%] max-w-md -z-10 animate-spin-slow opacity-90"
+            className="absolute left-[-15%] bottom-[-30%] w-[65%] max-w-md -z-10 animate-spin-slow opacity-90"
           />
 
           <motion.img
