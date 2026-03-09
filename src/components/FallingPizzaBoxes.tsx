@@ -3,22 +3,22 @@ import pizzabox from "@/assets/pizzabox.png";
 interface FallingBox {
   left: string;
   size: string;
-  opacity: number;
   delay: string;
   duration: string;
+  mirrored: boolean;
 }
 
 const boxes: FallingBox[] = [
-  { left: "5%", size: "50px", opacity: 1, delay: "0s", duration: "18s" },
-  { left: "15%", size: "35px", opacity: 1, delay: "-4s", duration: "22s" },
-  { left: "28%", size: "45px", opacity: 1, delay: "-10s", duration: "20s" },
-  { left: "42%", size: "30px", opacity: 1, delay: "-6s", duration: "25s" },
-  { left: "55%", size: "40px", opacity: 1, delay: "-14s", duration: "19s" },
-  { left: "68%", size: "50px", opacity: 1, delay: "-2s", duration: "23s" },
-  { left: "78%", size: "35px", opacity: 1, delay: "-8s", duration: "21s" },
-  { left: "88%", size: "42px", opacity: 1, delay: "-12s", duration: "24s" },
-  { left: "95%", size: "30px", opacity: 1, delay: "-16s", duration: "20s" },
-  { left: "35%", size: "28px", opacity: 1, delay: "-19s", duration: "26s" },
+  { left: "5%", size: "65px", delay: "0s", duration: "18s", mirrored: true },
+  { left: "15%", size: "35px", delay: "-4s", duration: "22s", mirrored: false },
+  { left: "28%", size: "45px", delay: "-10s", duration: "20s", mirrored: true },
+  { left: "42%", size: "30px", delay: "-6s", duration: "25s", mirrored: false },
+  { left: "55%", size: "40px", delay: "-14s", duration: "19s", mirrored: true },
+  { left: "68%", size: "50px", delay: "-2s", duration: "23s", mirrored: false },
+  { left: "78%", size: "35px", delay: "-8s", duration: "21s", mirrored: true },
+  { left: "88%", size: "42px", delay: "-12s", duration: "24s", mirrored: false },
+  { left: "95%", size: "30px", delay: "-16s", duration: "20s", mirrored: true },
+  { left: "35%", size: "28px", delay: "-19s", duration: "26s", mirrored: false },
 ];
 
 const FallingPizzaBoxes = () => {
@@ -40,6 +40,7 @@ const FallingPizzaBoxes = () => {
             className="animate-pizzabox-sway"
             style={{
               width: box.size,
+              transform: box.mirrored ? "scaleX(-1)" : "none",
             }}
           />
         </div>
