@@ -128,12 +128,16 @@
   animation: float 4s ease-in-out infinite;
 }
 
-/* Cloud drift */
-@keyframes cloud-drift {
-  0% { transform: translateX(-10px); }
-  100% { transform: translateX(10px); }
+/* Cloud drift across screen */
+@keyframes cloud-drift-left {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-120vw); }
+}
+
+.animate-cloud-drift {
+  animation: cloud-drift-left 60s linear infinite;
 }
 
 .animate-cloud {
-  animation: cloud-drift 6s ease-in-out infinite alternate;
+  animation: cloud-drift-left 60s linear infinite;
 }

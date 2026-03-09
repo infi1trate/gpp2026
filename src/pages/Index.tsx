@@ -1,5 +1,6 @@
 import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
+import FloatingClouds from "@/components/FloatingClouds";
 import CityMarquee from "@/components/CityMarquee";
 import AboutSection from "@/components/AboutSection";
 import CityFinder from "@/components/CityFinder";
@@ -9,7 +10,8 @@ import Footer from "@/components/Footer";
 
 const Index = () => {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative">
+      <FloatingClouds />
       <Header />
       <HeroSection />
       <CityMarquee />
