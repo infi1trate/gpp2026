@@ -16,6 +16,10 @@ export default {
       fontFamily: {
         display: ["Fredoka", "sans-serif"],
         body: ["Inter", "sans-serif"],
+        "hub-display": ["'Hub 191 Display'", "sans-serif"],
+        "hub": ["'Hub 191'", "sans-serif"],
+        "hub-rounded": ["'Hub 191 Rounded'", "sans-serif"],
+        "hub-script": ["'Hub 191 Script'", "cursive"],
       },
       colors: {
         border: "hsl(var(--border))",
