@@ -40,6 +40,7 @@ const FallingPizzaBoxes = () => {
             className="animate-pizzabox-sway"
             style={{
               width: box.size,
+              transform: box.mirrored ? "scaleX(-1)" : "none",
             }}
           />
         </div>
