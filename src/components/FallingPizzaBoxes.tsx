@@ -42,7 +42,8 @@ const FallingPizzaBoxes = () => {
             className="animate-pizzabox-sway"
             style={{
               width: box.size,
-              transform: box.mirrored ? "scaleX(-1)" : "none",
+              transform: `${box.mirrored ? "scaleX(-1)" : ""} rotate(${box.startAngle}deg)`,
+              animationDuration: box.swayDuration,
             }}
           />
         </div>
