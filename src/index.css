@@ -170,6 +170,29 @@
   animation: spin-slow-ccw 120s linear infinite;
 }
 
+/* Falling pizzabox parachute */
+@keyframes pizzabox-fall {
+  0% {
+    transform: translateY(-10vh) rotate(-5deg);
+  }
+  25% {
+    transform: translateY(25vh) rotate(3deg) translateX(15px);
+  }
+  50% {
+    transform: translateY(50vh) rotate(-3deg) translateX(-10px);
+  }
+  75% {
+    transform: translateY(75vh) rotate(2deg) translateX(12px);
+  }
+  100% {
+    transform: translateY(110vh) rotate(-4deg) translateX(-8px);
+  }
+}
+
+.animate-pizzabox-fall {
+  animation: pizzabox-fall 20s ease-in-out infinite;
+}
+
 /* Cloud drift across screen */
 @keyframes cloud-drift-left {
   0% { transform: translateX(0); }
