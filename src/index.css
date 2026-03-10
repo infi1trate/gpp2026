@@ -167,7 +167,19 @@
 }
 
 .animate-spin-slow {
-  animation: spin-slow-ccw 120s linear infinite;
+  animation: spin-slow-ccw 180s linear infinite;
+}
+
+/* Truck gentle horizontal drift */
+@keyframes truck-drift {
+  0%, 100% { transform: translateX(0) translateY(0); }
+  25% { transform: translateX(12px) translateY(-4px); }
+  50% { transform: translateX(-8px) translateY(-8px); }
+  75% { transform: translateX(6px) translateY(-3px); }
+}
+
+.animate-truck-drift {
+  animation: truck-drift 8s ease-in-out infinite;
 }
 
 /* Falling pizzabox parachute */
