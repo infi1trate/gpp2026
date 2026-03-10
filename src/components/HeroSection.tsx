@@ -95,10 +95,13 @@ const HeroSection = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.6 }}
         >
-          <h1 className="font-hub-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-primary-foreground leading-[0.82] tracking-tight max-w-[10ch] mx-auto">
-            GLOBAL
-            <br />
-            PIZZA PARTY
+          <h1 className="font-hub-display text-primary-foreground leading-[0.72] mx-auto">
+            <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-7xl tracking-[0.12em]">
+              GLOBAL
+            </span>
+            <span className="block text-5xl sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-[6.5rem] tracking-tight">
+              PIZZA PARTY
+            </span>
           </h1>
         </motion.div>
 
