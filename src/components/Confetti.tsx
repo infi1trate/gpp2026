@@ -19,17 +19,21 @@ const colors = [
 ];
 
 const Confetti = () => {
-  const [pieces] = useState<ConfettiPiece[]>(() =>
-    Array.from({ length: 20 }, (_, i) => ({
+  const [pieces] = useState<ConfettiPiece[]>(() => {
+    const edgePositions = Array.from({ length: 20 }, () => {
+      const r = Math.random();
+      return r < 0.5 ? `${Math.random() * 25}%` : `${75 + Math.random() * 25}%`;
+    });
+    return edgePositions.map((left, i) => ({
       id: i,
-      left: `${Math.random() * 100}%`,
+      left,
       delay: `${-Math.random() * 15}s`,
       duration: `${6 + Math.random() * 8}s`,
       color: colors[Math.floor(Math.random() * colors.length)],
       size: 6 + Math.random() * 8,
       rotation: Math.random() * 360,
-    }))
-  );
+    }));
+  });
 
   return (
     <div className="absolute inset-0 pointer-events-none overflow-hidden z-[2]" aria-hidden="true">
