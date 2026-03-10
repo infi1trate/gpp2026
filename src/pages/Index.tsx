@@ -5,6 +5,7 @@ import FallingPizzaBoxes from "@/components/FallingPizzaBoxes";
 import CityMarquee from "@/components/CityMarquee";
 import StatsSection from "@/components/StatsSection";
 import StorySection from "@/components/StorySection";
+import SectionDivider from "@/components/SectionDivider";
 import CityFinder from "@/components/CityFinder";
 import MerchSection from "@/components/MerchSection";
 import PartnersSection from "@/components/PartnersSection";
@@ -19,7 +20,9 @@ const Index = () => {
       <HeroSection />
       <CityMarquee />
       <StatsSection />
+      <SectionDivider />
       <StorySection />
+      <SectionDivider flip />
       <CityFinder />
       <MerchSection />
       <PartnersSection />

@@ -1,3 +1,5 @@
+import { Pizza } from "lucide-react";
+
 const cities = [
   "Addis Ababa", "Amsterdam", "Athens", "Atlanta", "Austin", "Bangalore", "Berlin",
   "Bogota", "Boston", "Buenos Aires", "Cairo", "Cape Town", "Chicago", "Dallas",
@@ -10,19 +12,26 @@ const cities = [
   "Vienna", "Warsaw", "Zurich"
 ];
 
-const CityMarquee = () => {
-  const marqueeContent = cities.map((city) => `🍕 ${city}`).join("   ");
+const CityList = () => (
+  <span className="flex items-center gap-0 shrink-0">
+    {cities.map((city) => (
+      <span key={city} className="flex items-center gap-0 shrink-0">
+        <span className="font-hub text-sm text-accent-foreground/80 tracking-wide whitespace-nowrap px-3">
+          {city}
+        </span>
+        <Pizza className="w-3 h-3 text-accent-foreground/40 shrink-0" />
+      </span>
+    ))}
+  </span>
+);
 
+const CityMarquee = () => {
   return (
-    <section className="py-5 overflow-hidden bg-accent">
+    <section className="py-2.5 overflow-hidden bg-accent/70 backdrop-blur-sm border-y border-accent-foreground/10">
       <div className="flex whitespace-nowrap">
-        <div className="animate-marquee flex gap-0">
-          <span className="font-hub-display text-xl text-accent-foreground tracking-wider px-4">
-            {marqueeContent}
-          </span>
-          <span className="font-hub-display text-xl text-accent-foreground tracking-wider px-4">
-            {marqueeContent}
-          </span>
+        <div className="animate-marquee flex">
+          <CityList />
+          <CityList />
         </div>
       </div>
     </section>
