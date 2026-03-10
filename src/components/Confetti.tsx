@@ -20,7 +20,7 @@ const colors = [
 
 const Confetti = () => {
   const [pieces] = useState<ConfettiPiece[]>(() =>
-    Array.from({ length: 30 }, (_, i) => ({
+    Array.from({ length: 20 }, (_, i) => ({
       id: i,
       left: `${Math.random() * 100}%`,
       delay: `${-Math.random() * 15}s`,
