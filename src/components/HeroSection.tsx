@@ -8,20 +8,29 @@ const HeroSection = () => {
     <section className="relative h-screen flex flex-col items-center justify-center overflow-hidden">
       <Confetti />
 
-      {/* Earth — subtle background, lower-right, cropped */}
+      {/* Radial spotlight behind title */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            "radial-gradient(ellipse 50% 40% at 50% 55%, hsla(199,78%,92%,0.45) 0%, transparent 100%)",
+        }}
+      />
+
+      {/* Earth — visual base, centered beneath content */}
       <img
         src={earthImage}
         alt=""
         aria-hidden="true"
-        className="absolute -bottom-[20%] -right-[15%] w-[50vw] max-w-md opacity-[0.08] animate-spin-slow pointer-events-none select-none"
+        className="absolute bottom-[-12%] left-1/2 -translate-x-1/2 w-[65vw] max-w-lg opacity-[0.18] animate-spin-slow pointer-events-none select-none"
       />
 
-      <div className="container mx-auto px-6 flex flex-col items-center text-center relative z-10 -mt-4">
-        {/* Balloon — overlaps into headline */}
+      <div className="container mx-auto px-6 flex flex-col items-center text-center relative z-10 -mt-2">
+        {/* Balloon — tight overlap into lockup */}
         <motion.img
           alt="2026 Global Pizza Party"
           src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-          className="w-full max-w-xs md:max-w-sm mx-auto animate-float relative z-10 drop-shadow-2xl -mb-4"
+          className="w-full max-w-xs md:max-w-sm mx-auto animate-float relative z-10 drop-shadow-2xl -mb-6"
           initial={{ scale: 0.85, opacity: 0, y: 30 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           transition={{ duration: 1.2, ease: "easeOut" }}
@@ -32,7 +41,7 @@ const HeroSection = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, delay: 0.4 }}
-          className="flex items-center gap-2 mb-2"
+          className="flex items-center gap-2 mb-1"
         >
           <img
             src={pizzadaoLogo}
@@ -44,7 +53,7 @@ const HeroSection = () => {
           </span>
         </motion.div>
 
-        {/* Headline — GLOBAL / PIZZA PARTY */}
+        {/* Headline */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
@@ -63,7 +72,7 @@ const HeroSection = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1 }}
-          className="font-hub-display text-3xl sm:text-4xl md:text-5xl text-primary mt-1 tracking-tight"
+          className="font-hub-display text-3xl sm:text-4xl md:text-5xl text-primary mt-0.5 tracking-tight"
         >
           MAY 22 · 2026
         </motion.p>
@@ -73,7 +82,7 @@ const HeroSection = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.2 }}
-          className="flex flex-col sm:flex-row gap-4 mt-4"
+          className="flex flex-col sm:flex-row gap-4 mt-3"
         >
           <a
             href="#cities"
