@@ -39,7 +39,7 @@ const HeroSection = () => {
             alt="PizzaDAO"
             className="h-6 md:h-8 w-auto"
           />
-          <span className="font-hub-regular text-sm md:text-base text-primary-foreground/70 tracking-wider uppercase">
+          <span className="font-hub text-sm md:text-base text-primary-foreground/70 tracking-wider uppercase">
             presents
           </span>
         </motion.div>
