@@ -83,7 +83,7 @@ const HeroSection = () => {
         <motion.img
           alt="2026 Global Pizza Party"
           src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-          className="w-full max-w-[400px] md:max-w-[520px] lg:max-w-[560px] relative z-10 drop-shadow-2xl mb-[-24px] animate-truck-drift translate-x-[4%]"
+          className="w-full max-w-[400px] md:max-w-[520px] lg:max-w-[560px] relative z-10 drop-shadow-2xl mb-2 animate-truck-drift translate-x-[4%]"
           initial={{ scale: 0.85, opacity: 0, y: 30 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           transition={{ duration: 1.2, ease: "easeOut" }}
