@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import earthImage e from "@/assets/earth.png";
+import earthImage from "@/assets/earth.png";
 import Confetti from "./Confetti";
 
 const HeroSection = () => {
