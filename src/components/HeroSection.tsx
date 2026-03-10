@@ -4,60 +4,59 @@ import Confetti from "./Confetti";
 
 const HeroSection = () => {
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-center pt-20 pb-32 overflow-hidden">
+    <section className="relative h-screen flex flex-col items-center justify-center overflow-hidden">
       <Confetti />
 
-      <div className="container mx-auto px-6 flex flex-col items-center text-center relative z-10">
-        {/* Earth globe — large, centered behind balloon */}
-        <motion.img
-          src={earthImage}
-          alt="Earth globe"
-          className="absolute top-[55%] left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] max-w-lg opacity-20 -z-10 animate-spin-slow"
-        />
+      {/* Earth — subtle background, lower-right, cropped */}
+      <img
+        src={earthImage}
+        alt=""
+        aria-hidden="true"
+        className="absolute -bottom-[20%] -right-[15%] w-[50vw] max-w-md opacity-[0.08] animate-spin-slow pointer-events-none select-none"
+      />
 
-        {/* Balloon artwork — hero centerpiece */}
+      <div className="container mx-auto px-6 flex flex-col items-center text-center relative z-10">
+        {/* Balloon — tighter to headline */}
         <motion.img
           alt="2026 Global Pizza Party"
           src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-          className="w-full max-w-xl mx-auto animate-float relative z-10 drop-shadow-2xl"
+          className="w-full max-w-sm md:max-w-md mx-auto animate-float relative z-10 drop-shadow-2xl mb-2"
           initial={{ scale: 0.85, opacity: 0, y: 30 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           transition={{ duration: 1.2, ease: "easeOut" }}
         />
 
-        {/* Typography block */}
+        {/* Headline — 2-line composition */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.6 }}
-          className="mt-6 space-y-0"
+          className="space-y-0"
         >
-          <h1 className="font-hub-display text-6xl sm:text-7xl md:text-8xl lg:text-9xl text-primary-foreground leading-[0.95] tracking-tight">
-            GLOBAL
+          <h1 className="font-hub-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-primary-foreground leading-[0.95] tracking-tight">
+            GLOBAL PIZZA
           </h1>
-          <p className="font-hub-display text-6xl sm:text-7xl md:text-8xl lg:text-9xl text-primary-foreground leading-[0.95] tracking-tight">
-            PIZZA
-          </p>
-          <p className="font-hub-display text-6xl sm:text-7xl md:text-8xl lg:text-9xl text-primary-foreground leading-[0.95] tracking-tight">
+          <p className="font-hub-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl text-primary-foreground leading-[0.95] tracking-tight">
             PARTY
           </p>
         </motion.div>
 
+        {/* Date */}
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1 }}
-          className="font-hub-display text-4xl sm:text-5xl md:text-6xl text-primary mt-4 tracking-tight"
+          className="font-hub-display text-3xl sm:text-4xl md:text-5xl text-primary mt-2 tracking-tight"
         >
           MAY 22 · 2026
         </motion.p>
 
-        {/* CTAs */}
+        {/* CTAs — tight to date */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.2 }}
-          className="flex flex-col sm:flex-row gap-4 mt-10"
+          className="flex flex-col sm:flex-row gap-4 mt-5"
         >
           <a
             href="#cities"
