@@ -11,7 +11,7 @@ const partners = [
 
 const PartnersSection = () => {
   return (
-    <section id="partners" className="py-24 bg-secondary">
+    <section id="partners" className="py-28 bg-secondary">
       <div className="container mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -19,18 +19,22 @@ const PartnersSection = () => {
           viewport={{ once: true }}
           className="text-center"
         >
-          <h2 className="font-display text-3xl md:text-4xl font-bold text-secondary-foreground mb-12">
+          <h2 className="font-hub-display text-4xl md:text-5xl text-secondary-foreground mb-14">
             Our Partners
           </h2>
-          <div className="flex flex-wrap justify-center items-center gap-10 max-w-3xl mx-auto">
-            {partners.map((partner) => (
+          <div className="flex flex-wrap justify-center items-center gap-5 max-w-4xl mx-auto">
+            {partners.map((partner, i) => (
               <motion.a
                 key={partner.name}
                 href={partner.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                whileHover={{ scale: 1.08 }}
-                className="bg-background rounded-2xl px-8 py-5 font-display font-bold text-lg text-foreground/60 hover:text-foreground transition-colors shadow-sm"
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.08 }}
+                whileHover={{ scale: 1.06, y: -2 }}
+                className="bg-background rounded-full px-8 py-4 font-display font-bold text-lg text-foreground/60 hover:text-foreground transition-colors shadow-sm border border-border/30"
               >
                 {partner.name}
               </motion.a>

@@ -54,46 +54,47 @@ const CityFinder = () => {
   }, [search]);
 
   return (
-    <section id="cities" className="py-24">
+    <section id="cities" className="py-28">
       <div className="container mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-12"
+          className="text-center mb-14"
         >
-          <h2 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-4">
+          <h2 className="font-hub-display text-4xl md:text-5xl text-foreground mb-4">
             Find Your Pizza Party 🎉
           </h2>
-          <p className="font-body text-lg text-foreground/70">
+          <p className="font-body text-lg text-foreground/60">
             Coming May 22, 2026 to a city near you
           </p>
         </motion.div>
 
-        <div className="max-w-md mx-auto mb-10 relative">
+        <div className="max-w-md mx-auto mb-12 relative">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <input
             type="text"
             placeholder="Search your city..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-12 pr-4 py-4 rounded-full bg-secondary border-2 border-border font-body text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+            className="w-full pl-12 pr-4 py-4 rounded-full bg-secondary border-2 border-border font-body text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all shadow-sm"
           />
         </div>
 
-        <div className="max-w-4xl mx-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-[500px] overflow-y-auto pr-2">
-          {filtered.map((city) => (
+        <div className="max-w-5xl mx-auto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 max-h-[560px] overflow-y-auto pr-2">
+          {filtered.map((city, i) => (
             <motion.a
               key={city.name}
               href="#"
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              whileHover={{ scale: 1.03 }}
-              className="flex flex-col items-center bg-secondary rounded-xl p-4 hover:bg-accent/20 transition-colors group cursor-pointer"
+              transition={{ delay: (i % 10) * 0.03 }}
+              whileHover={{ y: -6, scale: 1.02 }}
+              className="flex flex-col items-center bg-secondary rounded-2xl p-5 shadow-sm hover:shadow-lg transition-all cursor-pointer border border-border/50"
             >
-              <span className="text-2xl mb-1">🍕</span>
-              <span className="font-display font-bold text-sm text-foreground group-hover:text-primary transition-colors">
+              <span className="text-2xl mb-2">🍕</span>
+              <span className="font-display font-bold text-sm text-foreground">
                 {city.name}
               </span>
               <span className="font-body text-xs text-muted-foreground">{city.country}</span>

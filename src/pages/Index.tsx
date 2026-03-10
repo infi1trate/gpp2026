@@ -3,7 +3,8 @@ import HeroSection from "@/components/HeroSection";
 import FloatingClouds from "@/components/FloatingClouds";
 import FallingPizzaBoxes from "@/components/FallingPizzaBoxes";
 import CityMarquee from "@/components/CityMarquee";
-import AboutSection from "@/components/AboutSection";
+import StatsSection from "@/components/StatsSection";
+import StorySection from "@/components/StorySection";
 import CityFinder from "@/components/CityFinder";
 import MerchSection from "@/components/MerchSection";
 import PartnersSection from "@/components/PartnersSection";
@@ -17,7 +18,8 @@ const Index = () => {
       <Header />
       <HeroSection />
       <CityMarquee />
-      <AboutSection />
+      <StatsSection />
+      <StorySection />
       <CityFinder />
       <MerchSection />
       <PartnersSection />
