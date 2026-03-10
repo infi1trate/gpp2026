@@ -20,9 +20,9 @@ const colors = [
 
 const Confetti = () => {
   const [pieces] = useState<ConfettiPiece[]>(() => {
-    const edgePositions = Array.from({ length: 20 }, () => {
+    const edgePositions = Array.from({ length: 14 }, () => {
       const r = Math.random();
-      return r < 0.5 ? `${Math.random() * 25}%` : `${75 + Math.random() * 25}%`;
+      return r < 0.5 ? `${Math.random() * 18}%` : `${82 + Math.random() * 18}%`;
     });
     return edgePositions.map((left, i) => ({
       id: i,
