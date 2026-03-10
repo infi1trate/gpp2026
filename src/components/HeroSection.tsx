@@ -34,7 +34,7 @@ const HeroSection = () => {
         src={earthImage}
         alt=""
         aria-hidden="true"
-        className="absolute bottom-[-38%] left-1/2 -translate-x-[55%] w-[130vw] max-w-[1400px] opacity-[0.22] animate-spin-slow pointer-events-none select-none z-[3]"
+        className="absolute bottom-[-38%] left-1/2 -translate-x-[55%] w-[100vw] max-w-[1100px] opacity-[0.15] animate-spin-slow pointer-events-none select-none z-[3]"
       />
 
       {/* ── Midground layer (z-[4]): drifting pizza slices */}
