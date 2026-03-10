@@ -82,10 +82,12 @@ const HeroSection = () => {
             Find Your Party 🍕
           </a>
           <a
-            href="#about"
+            href="https://www.rsv.pizza/gpp"
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center justify-center rounded-full bg-secondary px-10 py-4 font-display font-bold text-secondary-foreground text-lg border-2 border-border hover:scale-105 transition-transform"
           >
-            Learn More
+            Host a Party 🎉
           </a>
         </motion.div>
       </div>
