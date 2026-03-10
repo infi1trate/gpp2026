@@ -11,16 +11,16 @@ const cities = [
 ];
 
 const CityMarquee = () => {
-  const marqueeContent = cities.map((city) => `🍕 ${city}`).join("  ");
+  const marqueeContent = cities.map((city) => `🍕 ${city}`).join("   ");
 
   return (
-    <section className="py-6 overflow-hidden bg-primary">
+    <section className="py-5 overflow-hidden bg-accent">
       <div className="flex whitespace-nowrap">
         <div className="animate-marquee flex gap-0">
-          <span className="font-display text-lg font-bold text-primary-foreground tracking-wide px-2">
+          <span className="font-hub-display text-xl text-accent-foreground tracking-wider px-4">
             {marqueeContent}
           </span>
-          <span className="font-display text-lg font-bold text-primary-foreground tracking-wide px-2">
+          <span className="font-hub-display text-xl text-accent-foreground tracking-wider px-4">
             {marqueeContent}
           </span>
         </div>
