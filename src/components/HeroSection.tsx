@@ -34,7 +34,7 @@ const HeroSection = () => {
         src={earthImage}
         alt=""
         aria-hidden="true"
-        className="absolute bottom-[-38%] left-1/2 -translate-x-[55%] w-[130vw] max-w-[1400px] opacity-[0.22] animate-spin-slow pointer-events-none select-none z-[3]"
+        className="absolute bottom-[-38%] left-1/2 -translate-x-[55%] w-[100vw] max-w-[1100px] opacity-[0.15] animate-spin-slow pointer-events-none select-none z-[3]"
       />
 
       {/* ── Midground layer (z-[4]): drifting pizza slices */}
@@ -83,7 +83,7 @@ const HeroSection = () => {
         <motion.img
           alt="2026 Global Pizza Party"
           src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-          className="w-full max-w-[400px] md:max-w-[520px] lg:max-w-[560px] relative z-10 drop-shadow-2xl mb-[-24px] animate-truck-drift translate-x-[4%]"
+          className="w-full max-w-[400px] md:max-w-[520px] lg:max-w-[560px] relative z-10 drop-shadow-2xl mb-2 animate-truck-drift translate-x-[4%]"
           initial={{ scale: 0.85, opacity: 0, y: 30 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           transition={{ duration: 1.2, ease: "easeOut" }}
@@ -95,11 +95,11 @@ const HeroSection = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.6 }}
         >
-          <h1 className="font-hub-display text-primary-foreground leading-[0.72] mx-auto">
-            <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-7xl tracking-[0.12em]">
+          <h1 className="font-hub-display text-primary-foreground leading-[0.78] mx-auto tracking-tight">
+            <span className="block text-5xl sm:text-6xl md:text-7xl lg:text-8xl">
               GLOBAL
             </span>
-            <span className="block text-5xl sm:text-6xl md:text-7xl lg:text-[5.5rem] xl:text-[6.5rem] tracking-tight">
+            <span className="block text-6xl sm:text-7xl md:text-8xl lg:text-9xl">
               PIZZA PARTY
             </span>
           </h1>
