@@ -22,9 +22,11 @@ const Index = () => {
       <StatsSection />
       <SectionDivider />
       <StorySection />
-      <SectionDivider flip />
+      <SectionDivider variant="cloud" />
       <CityFinder />
+      <SectionDivider flip />
       <MerchSection />
+      <SectionDivider variant="cloud" flip />
       <PartnersSection />
       <Footer />
     </div>

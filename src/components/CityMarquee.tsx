@@ -16,10 +16,10 @@ const CityList = () => (
   <span className="flex items-center gap-0 shrink-0">
     {cities.map((city) => (
       <span key={city} className="flex items-center gap-0 shrink-0">
-        <span className="font-hub text-sm text-accent-foreground/80 tracking-wide whitespace-nowrap px-3">
+        <span className="font-hub text-xs text-foreground/50 tracking-wider uppercase whitespace-nowrap px-3">
           {city}
         </span>
-        <Pizza className="w-3 h-3 text-accent-foreground/40 shrink-0" />
+        <Pizza className="w-2.5 h-2.5 text-primary/40 shrink-0" />
       </span>
     ))}
   </span>
@@ -27,9 +27,9 @@ const CityList = () => (
 
 const CityMarquee = () => {
   return (
-    <section className="py-2.5 overflow-hidden bg-accent/70 backdrop-blur-sm border-y border-accent-foreground/10">
+    <section className="py-1.5 overflow-hidden bg-card/40 backdrop-blur-sm border-y border-border/20">
       <div className="flex whitespace-nowrap">
-        <div className="animate-marquee flex">
+        <div className="flex" style={{ animation: "marquee 90s linear infinite" }}>
           <CityList />
           <CityList />
         </div>
