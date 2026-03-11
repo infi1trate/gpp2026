@@ -153,13 +153,15 @@ const CityFinder = () => {
             <div className="aspect-[16/9] md:aspect-[2.2/1] overflow-hidden relative">
               <iframe
                 src={mapSrc}
-                className="w-full absolute inset-0"
-                style={{ border: 0, top: "-56px", height: "calc(100% + 56px)" }}
+                className="w-full absolute left-0 right-0"
+                style={{ border: 0, top: "-30px", height: "calc(100% + 30px)" }}
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
                 title="Global Pizza Party Map"
               />
+              {/* Cover the Google My Maps banner */}
+              <div className="absolute top-0 left-0 right-0 h-[34px] z-10 rounded-t-3xl" style={{ background: "#aad3df" }} />
             </div>
 
             <div className="absolute inset-0 pointer-events-none rounded-3xl ring-1 ring-inset ring-foreground/5" />
