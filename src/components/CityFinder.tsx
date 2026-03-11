@@ -150,11 +150,11 @@ const CityFinder = () => {
             <div className="absolute inset-0 rounded-3xl border-4 border-accent/40 z-10 pointer-events-none" />
             <div className="absolute -top-2 -left-2 -right-2 -bottom-2 rounded-[28px] bg-accent/10 -z-10" />
 
-            <div className="aspect-[16/9] md:aspect-[2.2/1] overflow-hidden">
+            <div className="aspect-[16/9] md:aspect-[2.2/1] overflow-hidden relative">
               <iframe
                 src={mapSrc}
-                className="w-full"
-                style={{ border: 0, marginTop: "-28px", height: "calc(100% + 28px)" }}
+                className="w-full absolute inset-0"
+                style={{ border: 0, top: "-56px", height: "calc(100% + 56px)" }}
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
