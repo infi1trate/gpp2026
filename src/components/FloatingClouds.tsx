@@ -12,16 +12,16 @@ interface Cloud {
 }
 
 const clouds: Cloud[] = [
-  { src: cloud1, top: "5%", left: "90%", width: "180px", opacity: 0.18, delay: "0s", duration: "60s" },
-  { src: cloud2, top: "12%", left: "70%", width: "120px", opacity: 0.22, delay: "-15s", duration: "50s" },
-  { src: cloud1, top: "25%", left: "110%", width: "200px", opacity: 0.12, delay: "-5s", duration: "70s" },
-  { src: cloud2, top: "35%", left: "80%", width: "100px", opacity: 0.2, delay: "-25s", duration: "55s" },
-  { src: cloud1, top: "45%", left: "95%", width: "160px", opacity: 0.15, delay: "-35s", duration: "65s" },
-  { src: cloud2, top: "55%", left: "105%", width: "130px", opacity: 0.18, delay: "-10s", duration: "58s" },
-  { src: cloud1, top: "65%", left: "85%", width: "140px", opacity: 0.1, delay: "-40s", duration: "72s" },
-  { src: cloud2, top: "75%", left: "100%", width: "110px", opacity: 0.16, delay: "-20s", duration: "62s" },
-  { src: cloud1, top: "85%", left: "75%", width: "170px", opacity: 0.12, delay: "-30s", duration: "68s" },
-  { src: cloud2, top: "92%", left: "115%", width: "90px", opacity: 0.2, delay: "-8s", duration: "52s" },
+  { src: cloud1, top: "5%", left: "90%", width: "180px", opacity: 1, delay: "0s", duration: "60s" },
+  { src: cloud2, top: "12%", left: "70%", width: "120px", opacity: 0.5, delay: "-15s", duration: "50s" },
+  { src: cloud1, top: "25%", left: "110%", width: "200px", opacity: 1, delay: "-5s", duration: "70s" },
+  { src: cloud2, top: "35%", left: "80%", width: "100px", opacity: 0.5, delay: "-25s", duration: "55s" },
+  { src: cloud1, top: "45%", left: "95%", width: "160px", opacity: 1, delay: "-35s", duration: "65s" },
+  { src: cloud2, top: "55%", left: "105%", width: "130px", opacity: 0.5, delay: "-10s", duration: "58s" },
+  { src: cloud1, top: "65%", left: "85%", width: "140px", opacity: 1, delay: "-40s", duration: "72s" },
+  { src: cloud2, top: "75%", left: "100%", width: "110px", opacity: 0.5, delay: "-20s", duration: "62s" },
+  { src: cloud1, top: "85%", left: "75%", width: "170px", opacity: 1, delay: "-30s", duration: "68s" },
+  { src: cloud2, top: "92%", left: "115%", width: "90px", opacity: 0.5, delay: "-8s", duration: "52s" },
 ];
 
 const FloatingClouds = () => {
