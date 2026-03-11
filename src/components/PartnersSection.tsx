@@ -18,36 +18,37 @@ const PartnersSection = () => {
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-12"
+          className="text-center mb-14"
         >
-          <div className="flex items-center gap-2 justify-center mb-4">
+          <div className="flex items-center gap-2 justify-center mb-3">
             <Handshake className="w-5 h-5 text-primary" />
-            <span className="font-hub text-xs uppercase tracking-widest text-primary font-medium">Partners</span>
+            <span className="font-hub text-xs uppercase tracking-[0.2em] text-primary font-medium">Partners</span>
           </div>
           <h2 className="font-hub-display text-4xl md:text-5xl text-foreground">
             Our Partners
           </h2>
         </motion.div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 max-w-3xl mx-auto">
-          {partners.map((partner, i) => (
-            <motion.a
-              key={partner.name}
-              href={partner.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.08 }}
-              whileHover={{ y: -6, scale: 1.03 }}
-              className="flex items-center justify-center bg-card/60 backdrop-blur-sm rounded-2xl p-6 md:p-8 border border-border/30 hover:border-primary/30 hover:shadow-lg transition-all"
-            >
-              <span className="font-hub-display text-lg md:text-xl text-foreground/70 hover:text-foreground transition-colors text-center">
-                {partner.name}
-              </span>
-            </motion.a>
-          ))}
+        <div className="max-w-4xl mx-auto">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-px bg-border/30 rounded-2xl overflow-hidden border border-border/30">
+            {partners.map((partner, i) => (
+              <motion.a
+                key={partner.name}
+                href={partner.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.06 }}
+                className="flex items-center justify-center bg-card/70 backdrop-blur-sm p-8 md:p-10 hover:bg-card transition-colors group"
+              >
+                <span className="font-hub-display text-lg md:text-xl text-foreground/50 group-hover:text-foreground transition-colors text-center">
+                  {partner.name}
+                </span>
+              </motion.a>
+            ))}
+          </div>
         </div>
       </div>
     </section>
