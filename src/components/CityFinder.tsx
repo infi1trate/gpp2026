@@ -161,7 +161,7 @@ const CityFinder = () => {
                 title="Global Pizza Party Map"
               />
               {/* Cover the Google My Maps banner */}
-              <div className="absolute top-0 left-0 right-0 h-[30px] z-10" style={{ background: "linear-gradient(to bottom, #d4e8d0 0%, #d4e8d0 60%, transparent 100%)" }} />
+              <div className="absolute top-0 left-0 right-0 h-[34px] z-10 rounded-t-3xl" style={{ background: "#aad3df" }} />
             </div>
 
             <div className="absolute inset-0 pointer-events-none rounded-3xl ring-1 ring-inset ring-foreground/5" />
