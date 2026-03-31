@@ -204,12 +204,12 @@ const HeroSection = () => {
           className="relative flex-1 min-h-0 w-full lg:w-auto px-4 pb-8 lg:px-8 lg:py-8 flex items-center justify-center overflow-visible"
         >
           <div className="relative w-full max-w-[38rem] lg:max-w-[40rem] aspect-square overflow-visible">
-            {/* Subtle spotlight behind globe */}
+            {/* Radial glow behind globe */}
             <div
-              className="absolute inset-0 pointer-events-none"
+              className="absolute inset-[-15%] pointer-events-none"
               style={{
                 background:
-                  "radial-gradient(circle at 50% 50%, hsla(199,78%,94%,0.4) 0%, transparent 65%)",
+                  "radial-gradient(circle at 50% 50%, hsla(199,78%,92%,0.5) 0%, hsla(199,78%,88%,0.15) 40%, transparent 70%)",
               }}
             />
             <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={selectedCity?.slug ?? null} />

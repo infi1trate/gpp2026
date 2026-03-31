@@ -13,8 +13,8 @@ interface CityMarkerProps {
 }
 
 /* ── Dot sizes in CSS px ── */
-const DOT_SIZE = 8;
-const DOT_SIZE_PHOTO = 11;
+const DOT_SIZE = 7;
+const DOT_SIZE_PHOTO = 10;
 const HIT_SIZE = 28;
 
 const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMarkerProps) => {
@@ -28,7 +28,7 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
   const _camPos = useMemo(() => new THREE.Vector3(), []);
   const anchorRef = useRef<THREE.Group>(null);
 
-  useFrame(({ camera }) => {
+  useFrame(({ camera, clock }) => {
     if (!anchorRef.current) return;
     anchorRef.current.getWorldPosition(_worldPos);
     camera.getWorldPosition(_camPos);
@@ -47,7 +47,7 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
     : hovered
       ? "hsl(20, 85%, 52%)"
       : hasPhotos
-        ? "hsl(var(--primary))"
+        ? "hsl(5, 85%, 50%)"
         : "hsl(30, 45%, 55%)";
 
   const stroke = isSelected
@@ -58,6 +58,11 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
         ? "hsl(5, 70%, 38%)"
         : "hsl(30, 30%, 40%)";
 
+  /* Subtle idle pulse via CSS animation */
+  const pulseStyle = (!hovered && !isSelected)
+    ? "marker-pulse"
+    : "";
+
   return (
     <group position={pos}>
       <group ref={anchorRef} />
@@ -66,7 +71,7 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
         style={{
           pointerEvents: visible ? "auto" : "none",
           opacity: visible ? 1 : 0,
-          transition: "opacity 0.15s ease-out",
+          transition: "opacity 0.2s ease-out",
         }}
         zIndexRange={[20, 10]}
       >
@@ -78,6 +83,7 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
         >
           {/* The dot */}
           <div
+            className={pulseStyle}
             style={{
               width: size,
               height: size,
@@ -86,8 +92,8 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
               border: `1.5px solid ${stroke}`,
               boxShadow: (hovered || isSelected)
                 ? `0 0 0 3px ${isSelected ? "hsla(45,90%,55%,0.35)" : "hsla(20,85%,52%,0.3)"}`
-                : "0 1px 3px hsla(220,30%,15%,0.18)",
-              transition: "all 0.12s ease-out",
+                : "0 1px 2px hsla(220,30%,15%,0.15)",
+              transition: "all 0.15s ease-out",
               cursor: "pointer",
             }}
           />
@@ -119,7 +125,7 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
                 fontWeight: isSelected ? 700 : 600,
                 letterSpacing: "0.01em",
                 borderRadius: "9999px",
-                background: isSelected ? "hsl(var(--primary))" : "hsla(0,0%,100%,0.97)",
+                background: isSelected ? "hsl(5, 85%, 50%)" : "hsla(0,0%,100%,0.97)",
                 color: isSelected ? "white" : "hsl(220,25%,25%)",
                 border: `1.5px solid ${isSelected ? "hsl(5,85%,42%)" : "hsla(220,20%,70%,0.6)"}`,
                 boxShadow: isSelected
