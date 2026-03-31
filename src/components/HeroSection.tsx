@@ -28,18 +28,18 @@ const HeroSection = () => {
         }}
       />
 
-      {/* ── Bus — large ambient character in upper hero ── */}
+      {/* ── Bus — large signature element cruising across upper hero ── */}
       <motion.div
         className="absolute top-0 left-0 w-full pointer-events-none z-[3]"
-        style={{ height: "35%" }}
+        style={{ height: "45%" }}
         initial={{ opacity: 0 }}
-        animate={{ opacity: 0.9 }}
+        animate={{ opacity: 0.92 }}
         transition={{ duration: 2, delay: 1.5 }}
       >
         <img
           alt="Pizza balloon bus"
           src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-          className="absolute top-6 sm:top-8 w-[7rem] sm:w-[9rem] md:w-[12rem] lg:w-[15rem] drop-shadow-lg animate-bus-cruise"
+          className="absolute top-8 sm:top-12 md:top-14 w-[14rem] sm:w-[20rem] md:w-[28rem] lg:w-[36rem] drop-shadow-xl animate-bus-cruise"
         />
       </motion.div>
 
