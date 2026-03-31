@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
-import { useState } from "react";
-import earthImage from "@/assets/earth.png";
+import Globe from "./Globe/Globe";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
 import Confetti from "./Confetti";
 
@@ -29,13 +28,10 @@ const HeroSection = () => {
         }}
       />
 
-      {/* ── Midground layer (z-[3]): Earth planet horizon */}
-      <img
-        src={earthImage}
-        alt=""
-        aria-hidden="true"
-        className="absolute bottom-[-38%] left-1/2 -translate-x-[55%] w-[100vw] max-w-[1100px] opacity-[0.15] animate-spin-slow pointer-events-none select-none z-[3]"
-      />
+      {/* ── Midground layer (z-[3]): Interactive 3D Globe */}
+      <div className="absolute bottom-[-8%] left-1/2 -translate-x-1/2 w-[90vw] max-w-[550px] z-[3] opacity-90">
+        <Globe />
+      </div>
 
       {/* ── Midground layer (z-[4]): drifting pizza slices */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-[4]" aria-hidden="true">
