@@ -1,73 +1,42 @@
-import { motion } from "framer-motion";
 import { useState } from "react";
-import earthImage from "@/assets/earth.png";
+import { motion } from "framer-motion";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
 import Confetti from "./Confetti";
-
-/* Small pizza slices drifting from the balloon toward Earth */
-const PIZZA_SLICES = Array.from({ length: 6 }, (_, i) => ({
-  id: i,
-  left: `${42 + Math.random() * 16}%`,
-  delay: `${i * 1.8 + Math.random() * 2}s`,
-  duration: `${7 + Math.random() * 5}s`,
-  size: 14 + Math.random() * 10,
-  swayDur: `${2.5 + Math.random() * 2}s`,
-}));
+import GlobeCanvas from "./globe/GlobeCanvas";
+import CityModal from "./globe/CityModal";
+import { GlobeCity } from "./globe/globeData";
 
 const HeroSection = () => {
+  const [selectedCity, setSelectedCity] = useState<GlobeCity | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  const handleSelectCity = (city: GlobeCity) => {
+    setSelectedCity(city);
+    setModalOpen(true);
+  };
+
   return (
-    <section className="relative h-screen flex flex-col items-center justify-center overflow-hidden">
-      {/* ── Background layer (z-0): clouds handled by FloatingClouds, confetti */}
+    <section className="relative min-h-screen flex flex-col items-center justify-start overflow-hidden pt-20 pb-8 md:pt-24">
+      {/* Background confetti */}
       <Confetti />
 
-      {/* Radial spotlight behind title */}
+      {/* Radial spotlight behind content */}
       <div
         className="absolute inset-0 pointer-events-none z-[1]"
         style={{
           background:
-            "radial-gradient(ellipse 50% 40% at 52% 48%, hsla(199,78%,92%,0.55) 0%, transparent 100%)",
+            "radial-gradient(ellipse 60% 50% at 50% 45%, hsla(199,78%,92%,0.6) 0%, transparent 100%)",
         }}
       />
 
-      {/* ── Midground layer (z-[3]): Earth planet horizon */}
-      <img
-        src={earthImage}
-        alt=""
-        aria-hidden="true"
-        className="absolute bottom-[-38%] left-1/2 -translate-x-[55%] w-[100vw] max-w-[1100px] opacity-[0.15] animate-spin-slow pointer-events-none select-none z-[3]"
-      />
-
-      {/* ── Midground layer (z-[4]): drifting pizza slices */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden z-[4]" aria-hidden="true">
-        {PIZZA_SLICES.map((s) => (
-          <div
-            key={s.id}
-            className="absolute animate-pizzabox-fall"
-            style={{
-              left: s.left,
-              animationDelay: s.delay,
-              animationDuration: s.duration,
-              top: "30%",
-            }}
-          >
-            <div
-              className="animate-pizzabox-sway"
-              style={{ animationDuration: s.swayDur, fontSize: s.size }}
-            >
-              🍕
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* ── Foreground layer (z-[10]): truck, title, CTA */}
-      <div className="flex flex-col items-center text-center relative z-[10] translate-x-[3%]">
+      {/* ── Content layer ── */}
+      <div className="relative z-[10] flex flex-col items-center text-center w-full max-w-5xl mx-auto px-4">
         {/* PizzaDAO presents eyebrow */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="flex items-center gap-2 mb-2"
+          className="flex items-center gap-2 mb-3"
         >
           <img
             src={pizzadaoLogo}
@@ -79,27 +48,17 @@ const HeroSection = () => {
           </span>
         </motion.div>
 
-        {/* Balloon truck — shifted right, larger, closer to title */}
-        <motion.img
-          alt="2026 Global Pizza Party"
-          src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-          className="w-full max-w-[400px] md:max-w-[520px] lg:max-w-[560px] relative z-10 drop-shadow-2xl mb-2 animate-truck-drift translate-x-[4%]"
-          initial={{ scale: 0.85, opacity: 0, y: 30 }}
-          animate={{ scale: 1, opacity: 1, y: 0 }}
-          transition={{ duration: 1.2, ease: "easeOut" }}
-        />
-
-        {/* Headline — tighter lockup */}
+        {/* Headline lockup */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.6 }}
+          transition={{ duration: 0.7, delay: 0.4 }}
         >
-          <h1 className="font-hub-display text-primary-foreground leading-[0.78] mx-auto tracking-tight">
-            <span className="block text-5xl sm:text-6xl md:text-7xl lg:text-8xl">
+          <h1 className="font-hub-display text-primary-foreground leading-[0.82]">
+            <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-7xl tracking-tight">
               GLOBAL
             </span>
-            <span className="block text-6xl sm:text-7xl md:text-8xl lg:text-9xl">
+            <span className="block text-5xl sm:text-6xl md:text-7xl lg:text-8xl">
               PIZZA PARTY
             </span>
           </h1>
@@ -109,18 +68,50 @@ const HeroSection = () => {
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1 }}
-          className="font-hub-display text-2xl sm:text-3xl md:text-4xl text-primary mt-1 tracking-tight"
+          transition={{ delay: 0.8 }}
+          className="font-hub-display text-xl sm:text-2xl md:text-3xl text-primary mt-2 tracking-tight"
         >
           MAY 22 · 2026
         </motion.p>
+
+        {/* Globe container */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.2, delay: 0.6, ease: "easeOut" }}
+          className="relative w-full mt-4"
+          style={{ height: "min(55vh, 520px)" }}
+        >
+          {/* Pizza bus – small supporting element */}
+          <motion.img
+            alt="Pizza balloon bus"
+            src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
+            className="absolute -top-4 -right-2 md:right-8 lg:right-16 w-24 sm:w-28 md:w-36 z-20 drop-shadow-xl animate-truck-drift"
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 1, delay: 1.2 }}
+          />
+
+          {/* Helper text */}
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 2 }}
+            className="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs text-muted-foreground/70 font-body z-20"
+          >
+            Drag to spin · Click a city to explore
+          </motion.p>
+
+          {/* 3D Globe */}
+          <GlobeCanvas onSelectCity={handleSelectCity} />
+        </motion.div>
 
         {/* CTAs */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.2 }}
-          className="flex flex-col sm:flex-row gap-3 mt-3"
+          transition={{ delay: 1.4 }}
+          className="flex flex-col sm:flex-row gap-3 mt-4"
         >
           <a
             href="#cities"
@@ -138,6 +129,13 @@ const HeroSection = () => {
           </a>
         </motion.div>
       </div>
+
+      {/* City detail modal */}
+      <CityModal
+        city={selectedCity}
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+      />
     </section>
   );
 };
