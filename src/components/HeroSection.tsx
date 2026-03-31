@@ -211,8 +211,8 @@ const HeroSection = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 2.2 }}
-              className="absolute -bottom-3 left-0 right-0 text-center text-[11px] font-display tracking-[0.2em] uppercase pointer-events-none"
-              style={{ color: "hsl(var(--muted-foreground))" }}
+              className="absolute -bottom-1 left-0 right-0 text-center text-[11.5px] font-display tracking-[0.18em] uppercase pointer-events-none"
+              style={{ color: "hsl(var(--foreground) / 0.38)" }}
             >
               Drag to explore · Click a city
             </motion.p>
