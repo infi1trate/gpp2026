@@ -36,11 +36,16 @@ function drawPoly(
 ) {
   if (coords.length < 3) return;
   ctx.beginPath();
-  const [sx, sy] = ll(coords[0][0], coords[0][1]);
+  const pts = coords.map((c) => ll(c[0], c[1]));
+  // Use quadratic curves through midpoints for smooth coastlines
+  const [sx, sy] = pts[0];
   ctx.moveTo(sx, sy);
-  for (let i = 1; i < coords.length; i++) {
-    const [x, y] = ll(coords[i][0], coords[i][1]);
-    ctx.lineTo(x, y);
+  for (let i = 0; i < pts.length; i++) {
+    const cur = pts[i];
+    const next = pts[(i + 1) % pts.length];
+    const mx = (cur[0] + next[0]) / 2;
+    const my = (cur[1] + next[1]) / 2;
+    ctx.quadraticCurveTo(cur[0], cur[1], mx, my);
   }
   ctx.closePath();
   ctx.fillStyle = fill;
