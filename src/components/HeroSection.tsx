@@ -34,12 +34,20 @@ const HeroSection = () => {
       className="relative w-full"
       style={{ height: "100dvh", overflow: "visible" }}
     >
-      {/* Soft vignette */}
+      {/* Soft vignette + depth layer */}
       <div
         className="absolute inset-0 pointer-events-none z-[1]"
         style={{
           background:
-            "radial-gradient(ellipse 70% 60% at 65% 50%, hsla(199,78%,96%,0.45) 0%, transparent 100%)",
+            "radial-gradient(ellipse 60% 55% at 62% 48%, hsla(199,78%,96%,0.3) 0%, transparent 100%)",
+        }}
+      />
+      {/* Subtle edge vignette for depth */}
+      <div
+        className="absolute inset-0 pointer-events-none z-[1]"
+        style={{
+          background:
+            "radial-gradient(ellipse 100% 100% at 50% 50%, transparent 55%, hsla(199,60%,70%,0.12) 100%)",
         }}
       />
 
