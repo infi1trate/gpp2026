@@ -69,6 +69,21 @@ const HeroSection = () => {
           </motion.p>
         </motion.div>
 
+        {/* ── Bus — large ambient looping character ── */}
+        <motion.div
+          className="absolute top-0 left-0 w-full pointer-events-none z-[5]"
+          style={{ height: "min(62vh, 580px)" }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.5, delay: 1.1 }}
+        >
+          <img
+            alt="Pizza balloon bus"
+            src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
+            className="absolute top-2 sm:top-4 w-24 sm:w-32 md:w-40 lg:w-48 drop-shadow-lg animate-bus-cruise"
+          />
+        </motion.div>
+
         {/* ── Globe — the main centerpiece ── */}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
@@ -77,20 +92,6 @@ const HeroSection = () => {
           className="relative w-full mt-2"
           style={{ height: "min(62vh, 580px)" }}
         >
-          {/* Bus — ambient looping element */}
-          <motion.div
-            className="absolute -top-6 left-0 w-full h-10 z-[5] pointer-events-none"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 1.5, delay: 1.1 }}
-          >
-            <img
-              alt="Pizza balloon bus"
-              src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-              className="absolute w-10 sm:w-12 md:w-14 drop-shadow-md animate-bus-cruise opacity-75"
-            />
-          </motion.div>
-
           {/* Globe */}
           <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={selectedCity?.slug ?? null} />
 
