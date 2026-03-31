@@ -15,7 +15,7 @@ const HeroSection = () => {
   };
 
   return (
-    <section className="relative flex flex-col items-center overflow-x-clip">
+    <section className="relative flex flex-col items-center" style={{ overflowX: "clip", overflowY: "visible" }}>
 
       {/* Soft vignette behind globe */}
       <div
