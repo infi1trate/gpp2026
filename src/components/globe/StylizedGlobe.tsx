@@ -13,9 +13,6 @@ interface StylizedGlobeProps {
 
 const GLOBE_RADIUS = 1.98;
 
-// ── Flat-illustrated globe shader with texture ──
-// Uses a canvas-generated Earth texture for recognizable continents
-// while keeping cel-shaded lighting for the flat poster feel.
 const globeVertexShader = `
   varying vec3 vNormal;
   varying vec2 vUv;
@@ -34,39 +31,37 @@ const globeFragmentShader = `
   void main() {
     vec3 color = texture2D(earthMap, vUv).rgb;
 
-    // ── Cel-shaded lighting ──
+    // Cel-shaded lighting — 3 steps for flat poster feel
     float rawLight = dot(vNormal, normalize(vec3(0.4, 0.9, 0.8)));
     float light;
-    if (rawLight > 0.3) {
+    if (rawLight > 0.25) {
       light = 1.0;
-    } else if (rawLight > -0.1) {
-      light = 0.90;
+    } else if (rawLight > -0.05) {
+      light = 0.91;
     } else {
-      light = 0.78;
+      light = 0.80;
     }
     color *= light;
 
-    // Soft rim glow
-    float fresnel = pow(1.0 - max(dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), 3.0);
-    color = mix(color, vec3(0.78, 0.90, 0.96), fresnel * 0.35);
+    // Rim glow — sky-tone edge
+    float fresnel = pow(1.0 - max(dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), 2.8);
+    color = mix(color, vec3(0.80, 0.92, 0.98), fresnel * 0.30);
 
-    // Subtle edge darkening for illustrated outline feel
-    float edge = 1.0 - pow(1.0 - max(dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), 6.0);
-    color *= 0.93 + edge * 0.07;
+    // Edge darkening for illustrated contour
+    float edge = 1.0 - pow(1.0 - max(dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), 5.0);
+    color *= 0.94 + edge * 0.06;
 
     gl_FragColor = vec4(color, 1.0);
   }
 `;
 
-const OUTLINE_SCALE = 1.025;
+const OUTLINE_SCALE = 1.02;
 
 const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging }: StylizedGlobeProps) => {
   const groupRef = useRef<THREE.Group>(null!);
-  const rotationSpeed = useRef(0.06);
+  const rotationSpeed = useRef(0.05);
 
-  // Use a sphere with UVs instead of icosahedron for proper texture mapping
   const globeGeo = useMemo(() => new THREE.SphereGeometry(GLOBE_RADIUS, 64, 48), []);
-
   const earthTexture = useMemo(() => createEarthTexture(), []);
 
   const shaderMaterial = useMemo(
@@ -74,51 +69,45 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging }: StylizedGlobe
       new THREE.ShaderMaterial({
         vertexShader: globeVertexShader,
         fragmentShader: globeFragmentShader,
-        uniforms: {
-          earthMap: { value: earthTexture },
-        },
+        uniforms: { earthMap: { value: earthTexture } },
       }),
     [earthTexture]
   );
 
   useFrame((_, delta) => {
     if (!groupRef.current) return;
-    const targetSpeed = isDragging ? 0 : 0.06;
-    rotationSpeed.current += (targetSpeed - rotationSpeed.current) * 0.04;
+    // Smoother easing — slower interpolation for premium feel
+    const targetSpeed = isDragging ? 0 : 0.05;
+    rotationSpeed.current += (targetSpeed - rotationSpeed.current) * 0.025;
     groupRef.current.rotation.y += delta * rotationSpeed.current;
   });
 
   return (
     <group ref={groupRef}>
-      {/* Outline shell — illustrated contour edge */}
+      {/* Outline shell */}
       <mesh scale={[OUTLINE_SCALE, OUTLINE_SCALE, OUTLINE_SCALE]}>
         <sphereGeometry args={[GLOBE_RADIUS, 64, 48]} />
-        <meshBasicMaterial color="#7eb3c8" side={THREE.BackSide} />
+        <meshBasicMaterial color="#85b8ce" side={THREE.BackSide} />
       </mesh>
 
       {/* Globe surface */}
       <mesh geometry={globeGeo} material={shaderMaterial} />
 
-      {/* Latitude lines — subtle graphic detail */}
-      {[-0.6, -0.3, 0, 0.3, 0.6].map((yOffset) => {
+      {/* Latitude lines */}
+      {[-0.55, -0.27, 0, 0.27, 0.55].map((yOffset) => {
         const r = Math.sqrt(1 - yOffset * yOffset) * GLOBE_RADIUS;
         return (
           <mesh key={yOffset} position={[0, yOffset * GLOBE_RADIUS, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[r, 0.002, 4, 48]} />
-            <meshBasicMaterial color="#a8cdd9" transparent opacity={0.12} />
+            <torusGeometry args={[r, 0.0015, 4, 64]} />
+            <meshBasicMaterial color="#a0c8d8" transparent opacity={0.10} />
           </mesh>
         );
       })}
 
       {/* Atmosphere halo */}
       <mesh>
-        <sphereGeometry args={[GLOBE_RADIUS + 0.15, 32, 32]} />
-        <meshBasicMaterial
-          color="#c0ddef"
-          transparent
-          opacity={0.1}
-          side={THREE.BackSide}
-        />
+        <sphereGeometry args={[GLOBE_RADIUS + 0.18, 48, 48]} />
+        <meshBasicMaterial color="#c4dfef" transparent opacity={0.08} side={THREE.BackSide} />
       </mesh>
 
       {/* City markers */}
