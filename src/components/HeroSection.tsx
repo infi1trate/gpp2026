@@ -121,7 +121,7 @@ const HeroSection = () => {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6 }}
               className="font-hub-display text-xl sm:text-2xl md:text-3xl tracking-[0.12em] mt-4 font-bold uppercase"
-              style={{ color: "hsl(var(--accent))" }}
+              style={{ color: "hsl(var(--primary))" }}
             >
               MAY 22 · 2026
             </motion.p>
