@@ -64,13 +64,13 @@ const HeroSection = () => {
       {/* ── Two-column layout ── */}
       <div className="relative z-[10] h-full flex flex-col lg:flex-row items-center">
         {/* ── Left column: narrative ── */}
-        <div className="flex flex-col justify-center items-center lg:items-start lg:w-[45%] xl:w-[42%] px-8 sm:px-12 lg:px-16 xl:px-20 pt-28 lg:pt-0 shrink-0">
+        <div className="flex flex-col justify-center items-start lg:w-[45%] xl:w-[42%] px-8 sm:px-12 lg:px-16 xl:px-20 pt-28 lg:pt-0 shrink-0">
           {/* Eyebrow */}
           <motion.div
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.15 }}
-            className="flex items-center gap-2.5 mb-5"
+            className="flex items-center gap-2.5 mb-3"
           >
             <img src={pizzadaoLogo} alt="PizzaDAO" className="h-5 md:h-6 w-auto" />
             <span className="font-hub text-[11px] md:text-xs text-foreground/50 tracking-[0.4em] uppercase">
@@ -83,35 +83,31 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.25 }}
-            className="text-center lg:text-left"
           >
-            <h1 className="font-hub-display leading-[0.82] tracking-tight">
+            <h1 className="font-hub-display leading-[0.78] tracking-tight">
               <span
-                className="block text-[2.6rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4rem] xl:text-[4.6rem]"
+                className="block text-[2.6rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5rem]"
                 style={{
                   color: "hsl(var(--foreground))",
-                  textShadow:
-                    "0 1px 0 hsla(0,0%,100%,0.5), 0 4px 20px hsla(199, 78%, 92%, 0.7)",
+                  textShadow: "0 2px 0 hsla(0,0%,100%,0.6), 0 4px 24px hsla(199, 78%, 88%, 0.8)",
                 }}
               >
                 GLOBAL
               </span>
               <span
-                className="block text-[3.2rem] sm:text-[4rem] md:text-[4.8rem] lg:text-[5rem] xl:text-[5.8rem]"
+                className="block text-[3.2rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.2rem]"
                 style={{
                   color: "hsl(var(--foreground))",
-                  textShadow:
-                    "0 1px 0 hsla(0,0%,100%,0.5), 0 4px 20px hsla(199, 78%, 92%, 0.7)",
+                  textShadow: "0 2px 0 hsla(0,0%,100%,0.6), 0 4px 24px hsla(199, 78%, 88%, 0.8)",
                 }}
               >
                 PIZZA
               </span>
               <span
-                className="block text-[3.2rem] sm:text-[4rem] md:text-[4.8rem] lg:text-[5rem] xl:text-[5.8rem]"
+                className="block text-[3.2rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.2rem]"
                 style={{
                   color: "hsl(var(--foreground))",
-                  textShadow:
-                    "0 1px 0 hsla(0,0%,100%,0.5), 0 4px 20px hsla(199, 78%, 92%, 0.7)",
+                  textShadow: "0 2px 0 hsla(0,0%,100%,0.6), 0 4px 24px hsla(199, 78%, 88%, 0.8)",
                 }}
               >
                 PARTY
@@ -121,28 +117,28 @@ const HeroSection = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6 }}
-              className="font-hub-display text-lg sm:text-xl md:text-2xl tracking-wide mt-4 font-bold"
+              className="font-hub-display text-lg sm:text-xl md:text-2xl tracking-wide mt-2 font-bold"
               style={{ color: "hsl(var(--primary))" }}
             >
               MAY 22 · 2026
             </motion.p>
           </motion.div>
 
-          {/* CTAs */}
+          {/* CTAs — tight under text */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.9, duration: 0.6 }}
-            className="flex flex-col sm:flex-row items-center lg:items-start gap-3.5 mt-8"
+            className="flex flex-col sm:flex-row items-start gap-3 mt-6"
           >
             <a
               href="#cities"
-              className="inline-flex items-center justify-center gap-2 rounded-full px-10 py-3.5 font-display font-bold text-[15px] transition-all duration-200 hover:scale-[1.04] active:scale-[0.97]"
+              className="inline-flex items-center justify-center gap-2 rounded-full px-12 py-4 font-display font-bold text-base transition-all duration-200 hover:scale-[1.04] active:scale-[0.97]"
               style={{
                 background: "hsl(var(--primary))",
                 color: "hsl(var(--primary-foreground))",
                 boxShadow:
-                  "0 8px 28px hsla(5, 85%, 50%, 0.35), 0 2px 6px hsla(5, 85%, 50%, 0.15)",
+                  "0 8px 32px hsla(5, 85%, 50%, 0.4), 0 2px 8px hsla(5, 85%, 50%, 0.2)",
               }}
             >
               Find Your Party
@@ -152,12 +148,12 @@ const HeroSection = () => {
               href="https://www.rsv.pizza/gpp"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full px-10 py-3.5 font-display font-bold text-[15px] border-2 transition-all duration-200 hover:scale-[1.04] active:scale-[0.97]"
+              className="inline-flex items-center justify-center gap-2 rounded-full px-12 py-4 font-display font-bold text-base border-2 transition-all duration-200 hover:scale-[1.04] active:scale-[0.97]"
               style={{
                 borderColor: "hsl(var(--border))",
-                background: "hsla(0, 0%, 100%, 0.7)",
+                background: "hsla(0, 0%, 100%, 0.75)",
                 color: "hsl(var(--foreground))",
-                boxShadow: "0 4px 16px hsla(220, 30%, 15%, 0.08)",
+                boxShadow: "0 4px 16px hsla(220, 30%, 15%, 0.1)",
               }}
             >
               Host a Party
