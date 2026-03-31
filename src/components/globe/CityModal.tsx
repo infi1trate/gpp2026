@@ -86,7 +86,7 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
             onClick={onClose}
             style={{
               background: "hsla(199, 78%, 82%, 0.65)",
@@ -104,10 +104,10 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
           >
             <motion.div
               className="relative w-full max-w-lg pointer-events-auto rounded-3xl overflow-hidden"
-              initial={{ scale: 0.92, y: 30, opacity: 0 }}
+              initial={{ scale: 0.94, y: 24, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
-              exit={{ scale: 0.92, y: 30, opacity: 0 }}
-              transition={{ type: "spring", damping: 28, stiffness: 340 }}
+              exit={{ scale: 0.96, y: 20, opacity: 0 }}
+              transition={{ type: "spring", damping: 32, stiffness: 380 }}
               style={{
                 background: "hsla(0, 0%, 100%, 0.92)",
                 backdropFilter: "blur(24px)",

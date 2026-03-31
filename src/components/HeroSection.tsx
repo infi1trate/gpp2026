@@ -71,10 +71,10 @@ const HeroSection = () => {
 
         {/* ── Globe — the main centerpiece ── */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.93 }}
+          initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1, delay: 0.5, ease: "easeOut" }}
-          className="relative w-full mt-1"
+          transition={{ duration: 1.2, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="relative w-full mt-2"
           style={{ height: "min(62vh, 580px)" }}
         >
           {/* Bus — ambient looping element */}
