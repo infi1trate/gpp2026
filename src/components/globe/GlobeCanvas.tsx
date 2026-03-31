@@ -17,7 +17,7 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug }: GlobeCanvasProps) => {
 
   return (
     <Canvas
-      camera={{ position: [0, 0, 3.9], fov: 45 }}
+      camera={{ position: [0, 0, 4.6], fov: 45 }}
       style={{ background: "transparent" }}
       gl={{ alpha: true, antialias: true }}
       dpr={[1, 1.5]}
