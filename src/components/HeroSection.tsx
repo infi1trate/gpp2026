@@ -71,8 +71,7 @@ const HeroSection = () => {
 
         {/* ── Bus — large ambient looping character ── */}
         <motion.div
-          className="absolute top-0 left-0 w-full pointer-events-none z-[5]"
-          style={{ height: "min(62vh, 580px)" }}
+          className="absolute top-0 left-0 w-full h-full pointer-events-none z-[5]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1.5, delay: 1.1 }}
