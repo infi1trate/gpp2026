@@ -1,0 +1,81 @@
+import { useState, useRef, useEffect, useCallback } from "react";
+import { motion } from "framer-motion";
+
+/**
+ * Full-viewport bus animation.
+ * - Traverses left → right across entire viewport
+ * - Random vertical start per loop (20%–65%)
+ * - Alternates z-index (front / behind globe) each loop
+ * - Slightly varied speed per loop
+ * - Slight delay between loops
+ */
+const HeroBus = () => {
+  const [inFront, setInFront] = useState(true);
+  const [visible, setVisible] = useState(false);
+  const [topPercent, setTopPercent] = useState(30);
+  const [duration, setDuration] = useState(28);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
+
+  const startLoop = useCallback(() => {
+    setTopPercent(20 + Math.random() * 45);
+    setDuration(24 + Math.random() * 10); // 24–34s
+    setVisible(true);
+  }, []);
+
+  // Initial start with delay
+  useEffect(() => {
+    const t = setTimeout(() => startLoop(), 2500);
+    return () => clearTimeout(t);
+  }, [startLoop]);
+
+  const handleAnimationComplete = useCallback(() => {
+    setVisible(false);
+    setInFront((prev) => !prev);
+    // Delay before next loop: 2–5s
+    timeoutRef.current = setTimeout(() => startLoop(), 2000 + Math.random() * 3000);
+  }, [startLoop]);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  if (!visible) return null;
+
+  return (
+    <motion.div
+      className="fixed pointer-events-none"
+      style={{
+        top: `${topPercent}%`,
+        zIndex: inFront ? 50 : 4,
+        width: "100vw",
+        height: "auto",
+      }}
+      initial={{ x: "-22vw" }}
+      animate={{ x: "105vw" }}
+      transition={{
+        duration,
+        ease: "linear",
+      }}
+      onAnimationComplete={handleAnimationComplete}
+    >
+      <motion.img
+        alt="Pizza balloon bus"
+        src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
+        className="w-[14rem] sm:w-[16rem] md:w-[18rem] lg:w-[20rem] drop-shadow-lg"
+        animate={{
+          y: [0, -14, -6, -18, -4, -12, 0],
+          rotate: [0, 0.4, -0.3, 0.2, -0.4, 0.3, 0],
+        }}
+        transition={{
+          duration: 8,
+          repeat: Infinity,
+          ease: "easeInOut",
+        }}
+      />
+    </motion.div>
+  );
+};
+
+export default HeroBus;
