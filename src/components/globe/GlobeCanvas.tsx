@@ -17,14 +17,13 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug }: GlobeCanvasProps) => {
 
   return (
     <Canvas
-      camera={{ position: [0, 0, 4.2], fov: 45 }}
+      camera={{ position: [0, 0, 3.9], fov: 45 }}
       style={{ background: "transparent" }}
       gl={{ alpha: true, antialias: true }}
       dpr={[1, 1.5]}
     >
-      {/* Flat, even lighting */}
-      <ambientLight intensity={1.05} />
-      <directionalLight position={[3, 5, 4]} intensity={0.12} />
+      <ambientLight intensity={1.1} />
+      <directionalLight position={[3, 5, 4]} intensity={0.15} />
       <Suspense fallback={null}>
         <StylizedGlobe
           onSelectCity={onSelectCity}
@@ -35,13 +34,13 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug }: GlobeCanvasProps) => {
       <OrbitControls
         enableZoom={false}
         enablePan={false}
-        rotateSpeed={0.35}
-        dampingFactor={0.08}
+        rotateSpeed={0.3}
+        dampingFactor={0.06}
         enableDamping
         onStart={handleStart}
         onEnd={handleEnd}
-        minPolarAngle={Math.PI * 0.25}
-        maxPolarAngle={Math.PI * 0.75}
+        minPolarAngle={Math.PI * 0.28}
+        maxPolarAngle={Math.PI * 0.72}
       />
     </Canvas>
   );
