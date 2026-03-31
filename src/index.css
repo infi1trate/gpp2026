@@ -173,56 +173,61 @@
 /* Bus cruise — smooth full-width loop with organic floating bob */
 @keyframes bus-cruise {
   0% {
-    left: -15%;
+    left: -20%;
     transform: translateY(0px) rotate(0deg);
   }
   5% {
-    transform: translateY(-6px) rotate(0.4deg);
+    transform: translateY(-8px) rotate(0.4deg);
   }
   12% {
-    transform: translateY(-12px) rotate(0deg);
+    transform: translateY(-16px) rotate(0deg);
   }
   20% {
-    transform: translateY(-4px) rotate(-0.5deg);
+    transform: translateY(-6px) rotate(-0.5deg);
   }
   28% {
-    transform: translateY(-14px) rotate(0.3deg);
+    transform: translateY(-18px) rotate(0.3deg);
   }
   35% {
-    transform: translateY(-6px) rotate(0deg);
+    transform: translateY(-8px) rotate(0deg);
   }
   42% {
-    transform: translateY(-10px) rotate(-0.4deg);
+    transform: translateY(-14px) rotate(-0.4deg);
   }
   50% {
-    transform: translateY(-2px) rotate(0.2deg);
+    transform: translateY(-4px) rotate(0.2deg);
   }
   58% {
-    transform: translateY(-12px) rotate(0deg);
+    transform: translateY(-16px) rotate(0deg);
   }
   65% {
-    transform: translateY(-5px) rotate(0.5deg);
+    transform: translateY(-7px) rotate(0.5deg);
   }
   72% {
-    transform: translateY(-10px) rotate(-0.3deg);
+    transform: translateY(-12px) rotate(-0.3deg);
   }
   80% {
-    transform: translateY(-3px) rotate(0deg);
+    transform: translateY(-5px) rotate(0deg);
   }
   88% {
-    transform: translateY(-8px) rotate(0.3deg);
+    transform: translateY(-10px) rotate(0.3deg);
   }
   95% {
-    transform: translateY(-4px) rotate(0deg);
+    transform: translateY(-6px) rotate(0deg);
   }
   100% {
-    left: 115%;
+    left: 120%;
     transform: translateY(0px) rotate(0deg);
   }
 }
 
-.animate-bus-cruise {
-  animation: bus-cruise 36s linear infinite;
+.animate-bus-front {
+  animation: bus-cruise 40s linear infinite;
+}
+
+.animate-bus-back {
+  animation: bus-cruise 52s linear infinite;
+  animation-delay: -20s;
 }
 
 /* Falling pizzabox parachute */

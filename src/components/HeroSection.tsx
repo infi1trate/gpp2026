@@ -30,18 +30,34 @@ const HeroSection = () => {
         }}
       />
 
-      {/* ── Bus — cruises across upper hero ── */}
+      {/* ── Bus BEHIND globe (z-[5], below globe z-[10]) ── */}
       <motion.div
-        className="absolute top-0 left-0 w-full pointer-events-none z-[3]"
-        style={{ height: "35%" }}
+        className="absolute top-0 left-0 w-full pointer-events-none z-[5]"
+        style={{ height: "40%" }}
         initial={{ opacity: 0 }}
-        animate={{ opacity: 0.88 }}
+        animate={{ opacity: 0.7 }}
+        transition={{ duration: 2, delay: 2.5 }}
+      >
+        <img
+          alt="Pizza balloon bus (back)"
+          src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
+          className="absolute top-10 sm:top-14 md:top-16 w-[28rem] sm:w-[36rem] md:w-[48rem] lg:w-[56rem] drop-shadow-lg animate-bus-back"
+          style={{ opacity: 0.6 }}
+        />
+      </motion.div>
+
+      {/* ── Bus IN FRONT of globe (z-[15], above globe z-[10]) ── */}
+      <motion.div
+        className="absolute top-0 left-0 w-full pointer-events-none z-[15]"
+        style={{ height: "40%" }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 0.92 }}
         transition={{ duration: 2, delay: 1.5 }}
       >
         <img
-          alt="Pizza balloon bus"
+          alt="Pizza balloon bus (front)"
           src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-          className="absolute top-6 sm:top-10 md:top-12 w-[12rem] sm:w-[16rem] md:w-[22rem] lg:w-[28rem] drop-shadow-xl animate-bus-cruise"
+          className="absolute top-4 sm:top-8 md:top-10 w-[28rem] sm:w-[36rem] md:w-[48rem] lg:w-[56rem] drop-shadow-xl animate-bus-front"
         />
       </motion.div>
 
