@@ -161,21 +161,22 @@ const HeroSection = () => {
             </a>
           </motion.div>
 
-          {/* Mini partners row */}
+          {/* Partner logos — subtle, low-contrast */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.4 }}
-            className="mt-10 flex items-center gap-4 text-center lg:text-left"
+            className="mt-8 flex items-center gap-3"
           >
-            <span className="text-[10px] font-hub tracking-[0.3em] uppercase text-foreground/30">
-              Partners
-            </span>
-            <div className="flex items-center gap-3">
+            <span
+              className="w-8 h-px shrink-0"
+              style={{ background: "hsl(var(--foreground) / 0.15)" }}
+            />
+            <div className="flex items-center gap-4">
               {partners.map((p) => (
                 <span
                   key={p}
-                  className="text-[11px] font-hub font-medium text-foreground/40"
+                  className="text-[10px] font-hub tracking-[0.08em] uppercase text-foreground/25"
                 >
                   {p}
                 </span>
