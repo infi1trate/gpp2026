@@ -62,7 +62,7 @@ const HeroSection = () => {
       </motion.div>
 
       {/* ── Two-column layout ── */}
-      <div className="relative z-[10] h-full flex flex-col lg:flex-row items-center">
+      <div className="relative z-[10] h-full w-full flex flex-col lg:flex-row items-stretch overflow-visible">
         {/* ── Left column: narrative ── */}
         <div className="flex flex-col justify-center items-start lg:w-[45%] xl:w-[42%] px-8 sm:px-12 lg:px-16 xl:px-20 pt-28 lg:pt-0 shrink-0">
           {/* Eyebrow */}
@@ -190,28 +190,30 @@ const HeroSection = () => {
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="relative flex-1 min-h-0 w-full lg:w-auto h-[55vh] lg:h-full p-4 lg:p-8"
+          className="relative flex-1 min-h-0 w-full lg:w-auto px-4 pb-8 lg:px-8 lg:py-8 flex items-center justify-center overflow-visible"
         >
-          {/* Subtle spotlight behind globe */}
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                "radial-gradient(circle at 50% 50%, hsla(199,78%,94%,0.4) 0%, transparent 65%)",
-            }}
-          />
-          <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={selectedCity?.slug ?? null} />
+          <div className="relative w-full max-w-[44rem] aspect-square overflow-visible mx-auto">
+            {/* Subtle spotlight behind globe */}
+            <div
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  "radial-gradient(circle at 50% 50%, hsla(199,78%,94%,0.4) 0%, transparent 65%)",
+              }}
+            />
+            <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={selectedCity?.slug ?? null} />
 
-          {/* Helper text */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 2.2 }}
-            className="absolute bottom-4 left-0 right-0 text-center text-[11px] font-display tracking-[0.2em] uppercase pointer-events-none"
-            style={{ color: "hsl(var(--muted-foreground))" }}
-          >
-            Drag to explore · Click a city
-          </motion.p>
+            {/* Helper text */}
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 2.2 }}
+              className="absolute -bottom-3 left-0 right-0 text-center text-[11px] font-display tracking-[0.2em] uppercase pointer-events-none"
+              style={{ color: "hsl(var(--muted-foreground))" }}
+            >
+              Drag to explore · Click a city
+            </motion.p>
+          </div>
         </motion.div>
       </div>
 
