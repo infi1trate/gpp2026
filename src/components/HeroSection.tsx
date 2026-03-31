@@ -87,12 +87,12 @@ const HeroSection = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.25 }}
           >
-            <h1 className="font-hub-display leading-[0.82] tracking-[-0.02em]">
+            <h1 className="font-hub-display leading-[0.85] tracking-[-0.02em]">
               <span
                 className="block text-[2.6rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5rem]"
                 style={{
                   color: "hsl(var(--foreground))",
-                  textShadow: "0 2px 0 hsla(0,0%,100%,0.7), 0 4px 20px hsla(220,30%,15%,0.15)",
+                  textShadow: "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
                 }}
               >
                 GLOBAL
@@ -101,7 +101,7 @@ const HeroSection = () => {
                 className="block text-[3.2rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.2rem]"
                 style={{
                   color: "hsl(var(--foreground))",
-                  textShadow: "0 2px 0 hsla(0,0%,100%,0.7), 0 4px 20px hsla(220,30%,15%,0.15)",
+                  textShadow: "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
                 }}
               >
                 PIZZA
@@ -110,7 +110,7 @@ const HeroSection = () => {
                 className="block text-[3.2rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.2rem]"
                 style={{
                   color: "hsl(var(--foreground))",
-                  textShadow: "0 2px 0 hsla(0,0%,100%,0.7), 0 4px 20px hsla(220,30%,15%,0.15)",
+                  textShadow: "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
                 }}
               >
                 PARTY
@@ -120,7 +120,7 @@ const HeroSection = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6 }}
-              className="font-hub-display text-lg sm:text-xl md:text-2xl tracking-[0.12em] mt-3 font-bold uppercase"
+              className="font-hub-display text-xl sm:text-2xl md:text-3xl tracking-[0.12em] mt-4 font-bold uppercase"
               style={{ color: "hsl(var(--accent))" }}
             >
               MAY 22 · 2026
@@ -132,11 +132,11 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.9, duration: 0.6 }}
-            className="flex flex-col sm:flex-row items-start gap-4 mt-8"
+            className="flex flex-row items-start gap-4 mt-8"
           >
             <a
               href="#cities"
-              className="inline-flex items-center justify-center gap-2.5 rounded-full px-14 py-[1.1rem] font-display font-bold text-[1.05rem] transition-all duration-200 hover:scale-[1.04] active:scale-[0.97]"
+              className="inline-flex items-center justify-center gap-2.5 rounded-full px-10 sm:px-14 py-[1.1rem] font-display font-bold text-[1.05rem] whitespace-nowrap transition-all duration-200 hover:scale-[1.04] active:scale-[0.97]"
               style={{
                 background: "hsl(var(--primary))",
                 color: "hsl(var(--primary-foreground))",
@@ -151,7 +151,7 @@ const HeroSection = () => {
               href="https://www.rsv.pizza/gpp"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2.5 rounded-full px-14 py-[1.1rem] font-display font-bold text-[1.05rem] border-2 transition-all duration-200 hover:scale-[1.04] active:scale-[0.97]"
+              className="inline-flex items-center justify-center gap-2.5 rounded-full px-10 sm:px-14 py-[1.1rem] font-display font-bold text-[1.05rem] border-2 whitespace-nowrap transition-all duration-200 hover:scale-[1.04] active:scale-[0.97]"
               style={{
                 borderColor: "hsl(var(--border))",
                 background: "hsla(0, 0%, 100%, 0.75)",
