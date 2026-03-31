@@ -88,8 +88,8 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging }: StylizedGlobe
     <group ref={groupRef}>
       {/* Outline shell */}
       <mesh scale={[OUTLINE_SCALE, OUTLINE_SCALE, OUTLINE_SCALE]}>
-        <sphereGeometry args={[GLOBE_RADIUS, 64, 48]} />
-        <meshBasicMaterial color="#85b8ce" side={THREE.BackSide} />
+        <sphereGeometry args={[GLOBE_RADIUS, 96, 64]} />
+        <meshBasicMaterial color="#5a9aaf" side={THREE.BackSide} />
       </mesh>
 
       {/* Globe surface */}
