@@ -16,7 +16,7 @@ const HeroSection = () => {
   };
 
   return (
-    <section className="relative min-h-screen flex flex-col items-center overflow-hidden">
+    <section className="relative min-h-screen flex flex-col items-center overflow-x-clip">
       <Confetti />
 
       {/* Soft radial spotlight */}
