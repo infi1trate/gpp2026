@@ -15,6 +15,7 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
   const touchStart = useRef<number | null>(null);
   const cityHasPhotos = city ? hasPhotos(city) : false;
   const photoCount = city?.photos.length ?? 0;
+  const safeIndex = photoCount > 0 ? Math.min(currentIndex, photoCount - 1) : 0;
 
   // Reset index when city changes
   useEffect(() => {
