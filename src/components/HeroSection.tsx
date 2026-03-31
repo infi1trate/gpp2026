@@ -16,121 +16,128 @@ const HeroSection = () => {
   };
 
   return (
-    <section className="relative min-h-screen flex flex-col items-center justify-start overflow-hidden pt-20 pb-8 md:pt-24">
-      {/* Background confetti */}
+    <section className="relative min-h-screen flex flex-col items-center overflow-hidden">
       <Confetti />
 
-      {/* Radial spotlight behind content */}
+      {/* Soft radial spotlight */}
       <div
         className="absolute inset-0 pointer-events-none z-[1]"
         style={{
           background:
-            "radial-gradient(ellipse 60% 50% at 50% 45%, hsla(199,78%,92%,0.6) 0%, transparent 100%)",
+            "radial-gradient(ellipse 70% 45% at 50% 38%, hsla(199,78%,94%,0.7) 0%, transparent 100%)",
         }}
       />
 
-      {/* ── Content layer ── */}
-      <div className="relative z-[10] flex flex-col items-center text-center w-full max-w-5xl mx-auto px-4">
-        {/* PizzaDAO presents eyebrow */}
+      {/* ── Composed hero layout ── */}
+      <div className="relative z-[10] flex flex-col items-center w-full max-w-6xl mx-auto px-4 pt-20 md:pt-24">
+
+        {/* Eyebrow */}
         <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="flex items-center gap-2 mb-3"
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="flex items-center gap-2.5 mb-4"
         >
-          <img
-            src={pizzadaoLogo}
-            alt="PizzaDAO"
-            className="h-5 md:h-7 w-auto"
-          />
-          <span className="font-hub text-xs md:text-sm text-primary-foreground/70 tracking-[0.35em] uppercase">
+          <img src={pizzadaoLogo} alt="PizzaDAO" className="h-5 md:h-6 w-auto" />
+          <span className="font-hub text-[11px] md:text-xs text-primary-foreground/60 tracking-[0.4em] uppercase">
             presents
           </span>
         </motion.div>
 
-        {/* Headline lockup */}
+        {/* Title lockup — single confident block */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.4 }}
+          transition={{ duration: 0.7, delay: 0.35 }}
+          className="text-center"
         >
-          <h1 className="font-hub-display text-primary-foreground leading-[0.82]">
-            <span className="block text-4xl sm:text-5xl md:text-6xl lg:text-7xl tracking-tight">
+          <h1 className="font-hub-display text-primary-foreground leading-[0.82] tracking-tight">
+            <span className="block text-[2.6rem] sm:text-5xl md:text-6xl lg:text-[4.5rem]">
               GLOBAL
             </span>
-            <span className="block text-5xl sm:text-6xl md:text-7xl lg:text-8xl">
+            <span className="block text-[3.2rem] sm:text-6xl md:text-7xl lg:text-[5.5rem] -mt-1">
               PIZZA PARTY
             </span>
           </h1>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.7 }}
+            className="font-hub-display text-lg sm:text-xl md:text-2xl text-primary mt-2 tracking-tight"
+          >
+            MAY 22 · 2026
+          </motion.p>
         </motion.div>
 
-        {/* Date */}
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.8 }}
-          className="font-hub-display text-xl sm:text-2xl md:text-3xl text-primary mt-2 tracking-tight"
-        >
-          MAY 22 · 2026
-        </motion.p>
-
-        {/* Globe container */}
+        {/* ── Globe + bus composition ── */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
+          initial={{ opacity: 0, scale: 0.93 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.2, delay: 0.6, ease: "easeOut" }}
-          className="relative w-full mt-4"
-          style={{ height: "min(55vh, 520px)" }}
+          transition={{ duration: 1, delay: 0.5, ease: "easeOut" }}
+          className="relative w-full mt-2 flex-1"
+          style={{ height: "min(52vh, 480px)" }}
         >
-          {/* Pizza bus – small supporting element */}
+          {/* Bus — small accent floating top-right */}
           <motion.img
             alt="Pizza balloon bus"
             src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-            className="absolute -top-4 -right-2 md:right-8 lg:right-16 w-24 sm:w-28 md:w-36 z-20 drop-shadow-xl animate-truck-drift"
-            initial={{ opacity: 0, x: 40 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 1, delay: 1.2 }}
+            className="absolute -top-6 right-0 sm:right-4 md:right-12 lg:right-20 w-20 sm:w-24 md:w-28 z-20 drop-shadow-lg animate-truck-drift opacity-90"
+            initial={{ opacity: 0, x: 30, y: -10 }}
+            animate={{ opacity: 0.9, x: 0, y: 0 }}
+            transition={{ duration: 1, delay: 1.1 }}
           />
+
+          {/* Globe */}
+          <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={selectedCity?.slug ?? null} />
 
           {/* Helper text */}
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 2 }}
-            className="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs text-muted-foreground/70 font-body z-20"
+            transition={{ delay: 2.2 }}
+            className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[11px] text-muted-foreground/50 font-body tracking-wide z-20"
           >
-            Drag to spin · Click a city to explore
+            Drag to explore · Click a city
           </motion.p>
-
-          {/* 3D Globe */}
-          <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={selectedCity?.slug ?? null} />
         </motion.div>
 
-        {/* CTAs */}
+        {/* ── CTAs — below globe, centered ── */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.4 }}
-          className="flex flex-col sm:flex-row gap-3 mt-4"
+          transition={{ delay: 1.3 }}
+          className="flex flex-col sm:flex-row items-center gap-3 mt-3 pb-6"
         >
           <a
             href="#cities"
-            className="inline-flex items-center justify-center rounded-full bg-primary px-8 py-3.5 font-display font-bold text-primary-foreground text-base hover:scale-105 transition-transform shadow-lg"
+            className="inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 font-display font-bold text-[15px] transition-all hover:scale-105 active:scale-[0.98]"
+            style={{
+              background: "hsl(var(--primary))",
+              color: "hsl(var(--primary-foreground))",
+              boxShadow: "0 6px 20px -4px hsla(5, 85%, 50%, 0.3)",
+            }}
           >
-            Find Your Party 🍕
+            Explore the Map
+            <span className="text-base">🌍</span>
           </a>
           <a
             href="https://www.rsv.pizza/gpp"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center rounded-full bg-secondary px-8 py-3.5 font-display font-bold text-secondary-foreground text-base border-2 border-border hover:scale-105 transition-transform"
+            className="inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 font-display font-bold text-[15px] border-2 transition-all hover:scale-105 active:scale-[0.98]"
+            style={{
+              background: "hsl(var(--secondary))",
+              color: "hsl(var(--secondary-foreground))",
+              borderColor: "hsl(var(--border))",
+            }}
           >
-            Host a Party 🎉
+            Host a Party
+            <span className="text-base">🍕</span>
           </a>
         </motion.div>
       </div>
 
-      {/* City detail modal */}
+      {/* City modal */}
       <CityModal
         city={selectedCity}
         open={modalOpen}
