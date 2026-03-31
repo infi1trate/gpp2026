@@ -57,7 +57,7 @@ const globeFragmentShader = `
   }
 `;
 
-const OUTLINE_SCALE = 1.02;
+const OUTLINE_SCALE = 1.018;
 
 const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging }: StylizedGlobeProps) => {
   const groupRef = useRef<THREE.Group>(null!);
