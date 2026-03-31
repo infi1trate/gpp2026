@@ -1,8 +1,8 @@
 // ─── City Manifest ───
-// Central data layer powering globe markers, city modals, and photo galleries.
-// Each city has a slug (kebab-case), display info, coordinates, and photo references.
-// Photos follow the pattern: https://raw.githubusercontent.com/PizzaDAO/rsv-pizza/master/frontend/public/photos/{slug}/{filename}
-// If a city has no photos, the UI degrades gracefully to a placeholder.
+// Central data layer powered by PizzaDAO GitHub photo archive.
+// Source of truth: https://github.com/PizzaDAO/dow-pizza-party/tree/main/public/photos
+// Each city maps to a folder slug in the photo archive.
+// Photos are served from GitHub raw content.
 
 export interface CityPhoto {
   src: string;
@@ -19,108 +19,154 @@ export interface CityEntry {
   lat: number;
   lng: number;
   photos: CityPhoto[];
-  year?: number; // first year this city participated
+  year?: number;
   underboss?: string;
 }
 
+// Base URL for photos from PizzaDAO GitHub
+const PHOTO_BASE = "https://raw.githubusercontent.com/PizzaDAO/dow-pizza-party/main/public/photos";
+
 // Helper to build photo URLs from a slug and filenames
-function photos(slug: string, filenames: string[], year?: number): CityPhoto[] {
+function photos(slug: string, filenames: string[], year = 2025): CityPhoto[] {
   return filenames.map((f) => ({
-    src: `/photos/${slug}/${f}`,
-    alt: `Pizza party in ${slug}`,
+    src: `${PHOTO_BASE}/${slug}/2025/${f}`,
+    alt: `Pizza party in ${slug.replace(/-/g, " ")}`,
     year,
   }));
 }
 
 // ─── Full City Manifest ───
-// Comprehensive list covering all known GPP cities.
-// To add a city: append an entry with slug, coordinates, and optional photos.
+// Built from the actual PizzaDAO GitHub photo archive folder structure.
+// Every entry corresponds to a real folder in public/photos/{slug}/2025/
 export const cityManifest: CityEntry[] = [
   // ── Africa ──
-  { slug: "abeokuta", name: "Abeokuta", country: "Nigeria", flag: "🇳🇬", region: "Africa", lat: 7.16, lng: 3.35, photos: photos("abeokuta", []), year: 2024 },
-  { slug: "accra", name: "Accra", country: "Ghana", flag: "🇬🇭", region: "Africa", lat: 5.56, lng: -0.19, photos: photos("accra", []), year: 2023 },
-  { slug: "addis-ababa", name: "Addis Ababa", country: "Ethiopia", flag: "🇪🇹", region: "Africa", lat: 9.02, lng: 38.75, photos: photos("addis-ababa", []), year: 2024 },
-  { slug: "cairo", name: "Cairo", country: "Egypt", flag: "🇪🇬", region: "Africa", lat: 30.04, lng: 31.24, photos: photos("cairo", []), year: 2023 },
-  { slug: "cape-town", name: "Cape Town", country: "South Africa", flag: "🇿🇦", region: "Africa", lat: -33.92, lng: 18.42, photos: photos("cape-town", []), year: 2022 },
-  { slug: "johannesburg", name: "Johannesburg", country: "South Africa", flag: "🇿🇦", region: "Africa", lat: -26.2, lng: 28.05, photos: photos("johannesburg", []), year: 2023 },
-  { slug: "lagos", name: "Lagos", country: "Nigeria", flag: "🇳🇬", region: "Africa", lat: 6.52, lng: 3.38, photos: photos("lagos", []), year: 2022 },
-  { slug: "nairobi", name: "Nairobi", country: "Kenya", flag: "🇰🇪", region: "Africa", lat: -1.29, lng: 36.82, photos: photos("nairobi", []), year: 2022 },
+  { slug: "akure", name: "Akure", country: "Nigeria", flag: "🇳🇬", region: "Africa", lat: 7.25, lng: 5.20, photos: photos("akure", ["01.jpeg"]) },
+  { slug: "arusha", name: "Arusha", country: "Tanzania", flag: "🇹🇿", region: "Africa", lat: -3.37, lng: 36.68, photos: photos("arusha", ["01.jpg"]) },
+  { slug: "benin-city", name: "Benin City", country: "Nigeria", flag: "🇳🇬", region: "Africa", lat: 6.34, lng: 5.63, photos: photos("benin-city", ["01.jpg", "02.jpg"]) },
+  { slug: "benue-state", name: "Benue State", country: "Nigeria", flag: "🇳🇬", region: "Africa", lat: 7.34, lng: 8.77, photos: photos("benue-state", ["01.jpg"]) },
+  { slug: "bulawayo", name: "Bulawayo", country: "Zimbabwe", flag: "🇿🇼", region: "Africa", lat: -20.15, lng: 28.58, photos: photos("bulawayo", ["01.jpg", "02.jpg"]) },
+  { slug: "cairo", name: "Cairo", country: "Egypt", flag: "🇪🇬", region: "Africa", lat: 30.04, lng: 31.24, photos: photos("cairo", ["01.jpg"]) },
+  { slug: "calabar", name: "Calabar", country: "Nigeria", flag: "🇳🇬", region: "Africa", lat: 4.95, lng: 8.32, photos: photos("calabar", ["01.jpg", "02.jpg"]) },
+  { slug: "casablanca", name: "Casablanca", country: "Morocco", flag: "🇲🇦", region: "Africa", lat: 33.57, lng: -7.59, photos: photos("casablanca", ["01.jpg"]) },
+  { slug: "entebbe", name: "Entebbe", country: "Uganda", flag: "🇺🇬", region: "Africa", lat: 0.06, lng: 32.44, photos: photos("entebbe", []) },
+  { slug: "enugu", name: "Enugu", country: "Nigeria", flag: "🇳🇬", region: "Africa", lat: 6.44, lng: 7.50, photos: photos("enugu", []) },
+  { slug: "gaborone", name: "Gaborone", country: "Botswana", flag: "🇧🇼", region: "Africa", lat: -24.65, lng: 25.91, photos: photos("gaborone", []) },
+  { slug: "ijoko", name: "Ijoko", country: "Nigeria", flag: "🇳🇬", region: "Africa", lat: 6.67, lng: 3.24, photos: photos("ijoko", []) },
+  { slug: "tatu-city", name: "Tatu City", country: "Kenya", flag: "🇰🇪", region: "Africa", lat: -1.08, lng: 36.96, photos: photos("tatu-city", []) },
+  { slug: "yenagoa", name: "Yenagoa", country: "Nigeria", flag: "🇳🇬", region: "Africa", lat: 4.92, lng: 6.26, photos: photos("yenagoa", []) },
 
   // ── Americas ──
-  { slug: "atlanta", name: "Atlanta", country: "USA", flag: "🇺🇸", region: "Americas", lat: 33.75, lng: -84.39, photos: photos("atlanta", []), year: 2022 },
-  { slug: "austin", name: "Austin", country: "USA", flag: "🇺🇸", region: "Americas", lat: 30.27, lng: -97.74, photos: photos("austin", []), year: 2022 },
-  { slug: "baltimore", name: "Baltimore", country: "USA", flag: "🇺🇸", region: "Americas", lat: 39.29, lng: -76.61, photos: photos("baltimore", []), year: 2024 },
-  { slug: "bogota", name: "Bogotá", country: "Colombia", flag: "🇨🇴", region: "Americas", lat: 4.71, lng: -74.07, photos: photos("bogota", []), year: 2023 },
-  { slug: "boston", name: "Boston", country: "USA", flag: "🇺🇸", region: "Americas", lat: 42.36, lng: -71.06, photos: photos("boston", []), year: 2022 },
-  { slug: "buenos-aires", name: "Buenos Aires", country: "Argentina", flag: "🇦🇷", region: "Americas", lat: -34.6, lng: -58.38, photos: photos("buenos-aires", []), year: 2022 },
-  { slug: "chicago", name: "Chicago", country: "USA", flag: "🇺🇸", region: "Americas", lat: 41.88, lng: -87.63, photos: photos("chicago", []), year: 2022 },
-  { slug: "dallas", name: "Dallas", country: "USA", flag: "🇺🇸", region: "Americas", lat: 32.78, lng: -96.8, photos: photos("dallas", []), year: 2023 },
-  { slug: "denver", name: "Denver", country: "USA", flag: "🇺🇸", region: "Americas", lat: 39.74, lng: -104.99, photos: photos("denver", []), year: 2022 },
-  { slug: "detroit", name: "Detroit", country: "USA", flag: "🇺🇸", region: "Americas", lat: 42.33, lng: -83.05, photos: photos("detroit", []), year: 2024 },
-  { slug: "houston", name: "Houston", country: "USA", flag: "🇺🇸", region: "Americas", lat: 29.76, lng: -95.37, photos: photos("houston", []), year: 2023 },
-  { slug: "las-vegas", name: "Las Vegas", country: "USA", flag: "🇺🇸", region: "Americas", lat: 36.17, lng: -115.14, photos: photos("las-vegas", []), year: 2023 },
-  { slug: "lima", name: "Lima", country: "Peru", flag: "🇵🇪", region: "Americas", lat: -12.05, lng: -77.04, photos: photos("lima", []), year: 2023 },
-  { slug: "los-angeles", name: "Los Angeles", country: "USA", flag: "🇺🇸", region: "Americas", lat: 34.05, lng: -118.24, photos: photos("los-angeles", []), year: 2022 },
-  { slug: "mexico-city", name: "Mexico City", country: "Mexico", flag: "🇲🇽", region: "Americas", lat: 19.43, lng: -99.13, photos: photos("mexico-city", []), year: 2022 },
-  { slug: "miami", name: "Miami", country: "USA", flag: "🇺🇸", region: "Americas", lat: 25.76, lng: -80.19, photos: photos("miami", []), year: 2022 },
-  { slug: "montreal", name: "Montreal", country: "Canada", flag: "🇨🇦", region: "Americas", lat: 45.5, lng: -73.57, photos: photos("montreal", []), year: 2023 },
-  { slug: "nashville", name: "Nashville", country: "USA", flag: "🇺🇸", region: "Americas", lat: 36.16, lng: -86.78, photos: photos("nashville", []), year: 2024 },
-  { slug: "new-york-city", name: "New York City", country: "USA", flag: "🇺🇸", region: "Americas", lat: 40.71, lng: -74.01, photos: photos("new-york-city", []), year: 2021 },
-  { slug: "philadelphia", name: "Philadelphia", country: "USA", flag: "🇺🇸", region: "Americas", lat: 39.95, lng: -75.17, photos: photos("philadelphia", []), year: 2023 },
-  { slug: "portland", name: "Portland", country: "USA", flag: "🇺🇸", region: "Americas", lat: 45.52, lng: -122.68, photos: photos("portland", []), year: 2023 },
-  { slug: "rio-de-janeiro", name: "Rio de Janeiro", country: "Brazil", flag: "🇧🇷", region: "Americas", lat: -22.91, lng: -43.17, photos: photos("rio-de-janeiro", []), year: 2023 },
-  { slug: "san-francisco", name: "San Francisco", country: "USA", flag: "🇺🇸", region: "Americas", lat: 37.77, lng: -122.42, photos: photos("san-francisco", []), year: 2022 },
-  { slug: "santiago", name: "Santiago", country: "Chile", flag: "🇨🇱", region: "Americas", lat: -33.45, lng: -70.67, photos: photos("santiago", []), year: 2023 },
-  { slug: "sao-paulo", name: "São Paulo", country: "Brazil", flag: "🇧🇷", region: "Americas", lat: -23.55, lng: -46.63, photos: photos("sao-paulo", []), year: 2022 },
-  { slug: "seattle", name: "Seattle", country: "USA", flag: "🇺🇸", region: "Americas", lat: 47.61, lng: -122.33, photos: photos("seattle", []), year: 2023 },
-  { slug: "toronto", name: "Toronto", country: "Canada", flag: "🇨🇦", region: "Americas", lat: 43.65, lng: -79.38, photos: photos("toronto", []), year: 2022 },
-  { slug: "vancouver", name: "Vancouver", country: "Canada", flag: "🇨🇦", region: "Americas", lat: 49.28, lng: -123.12, photos: photos("vancouver", []), year: 2023 },
+  { slug: "atlanta", name: "Atlanta", country: "USA", flag: "🇺🇸", region: "Americas", lat: 33.75, lng: -84.39, photos: photos("atlanta", ["01.jpeg"]) },
+  { slug: "atlantic-city", name: "Atlantic City", country: "USA", flag: "🇺🇸", region: "Americas", lat: 39.36, lng: -74.42, photos: photos("atlantic-city", ["01.jpg", "02.jpg"]) },
+  { slug: "boston", name: "Boston", country: "USA", flag: "🇺🇸", region: "Americas", lat: 42.36, lng: -71.06, photos: photos("boston", ["01.jpeg"]) },
+  { slug: "buenos-aires", name: "Buenos Aires", country: "Argentina", flag: "🇦🇷", region: "Americas", lat: -34.60, lng: -58.38, photos: photos("buenos-aires", ["01.jpeg", "02.jpeg"]) },
+  { slug: "buffalo", name: "Buffalo", country: "USA", flag: "🇺🇸", region: "Americas", lat: 42.89, lng: -78.88, photos: photos("buffalo", ["01.jpg", "02.jpg"]) },
+  { slug: "buzios", name: "Búzios", country: "Brazil", flag: "🇧🇷", region: "Americas", lat: -22.75, lng: -41.88, photos: photos("buzios", ["01.jpeg"]) },
+  { slug: "calgary", name: "Calgary", country: "Canada", flag: "🇨🇦", region: "Americas", lat: 51.05, lng: -114.07, photos: photos("calgary", ["01.jpg"]) },
+  { slug: "cali", name: "Cali", country: "Colombia", flag: "🇨🇴", region: "Americas", lat: 3.45, lng: -76.53, photos: photos("cali", ["01.jpeg", "02.jpeg"]) },
+  { slug: "campinas", name: "Campinas", country: "Brazil", flag: "🇧🇷", region: "Americas", lat: -22.91, lng: -47.06, photos: photos("campinas", ["01.jpg", "02.jpg"]) },
+  { slug: "caracas", name: "Caracas", country: "Venezuela", flag: "🇻🇪", region: "Americas", lat: 10.48, lng: -66.90, photos: photos("caracas", ["01.jpeg", "02.jpeg"]) },
+  { slug: "cayman-islands", name: "Cayman Islands", country: "Cayman Islands", flag: "🇰🇾", region: "Americas", lat: 19.31, lng: -81.25, photos: photos("cayman-islands", ["01.jpg", "02.png"]) },
+  { slug: "cleveland", name: "Cleveland", country: "USA", flag: "🇺🇸", region: "Americas", lat: 41.50, lng: -81.69, photos: photos("cleveland", ["01.jpg", "02.jpg"]) },
+  { slug: "cochabamba", name: "Cochabamba", country: "Bolivia", flag: "🇧🇴", region: "Americas", lat: -17.39, lng: -66.16, photos: photos("cochabamba", ["01.jpeg", "02.jpeg", "03.jpg"]) },
+  { slug: "coyhaique", name: "Coyhaique", country: "Chile", flag: "🇨🇱", region: "Americas", lat: -45.57, lng: -72.07, photos: photos("coyhaique", ["01.jpeg"]) },
+  { slug: "cuenca", name: "Cuenca", country: "Ecuador", flag: "🇪🇨", region: "Americas", lat: -2.90, lng: -79.00, photos: photos("cuenca", ["01.jpeg"]) },
+  { slug: "culiacan", name: "Culiacán", country: "Mexico", flag: "🇲🇽", region: "Americas", lat: 24.80, lng: -107.39, photos: photos("culiacan", ["01.jpg", "02.jpeg"]) },
+  { slug: "curitiba", name: "Curitiba", country: "Brazil", flag: "🇧🇷", region: "Americas", lat: -25.43, lng: -49.27, photos: photos("curitiba", ["01.jpg", "02.jpg"]) },
+  { slug: "dallas", name: "Dallas", country: "USA", flag: "🇺🇸", region: "Americas", lat: 32.78, lng: -96.80, photos: photos("dallas", ["01.jpg"]) },
+  { slug: "denver", name: "Denver", country: "USA", flag: "🇺🇸", region: "Americas", lat: 39.74, lng: -104.99, photos: photos("denver", ["01.jpg"]) },
+  { slug: "durham", name: "Durham", country: "USA", flag: "🇺🇸", region: "Americas", lat: 35.99, lng: -78.90, photos: photos("durham", ["01.jpg"]) },
+  { slug: "edmonton", name: "Edmonton", country: "Canada", flag: "🇨🇦", region: "Americas", lat: 53.55, lng: -113.49, photos: photos("edmonton", ["01.jpeg"]) },
+  { slug: "el-hatillo", name: "El Hatillo", country: "Venezuela", flag: "🇻🇪", region: "Americas", lat: 10.43, lng: -66.83, photos: photos("el-hatillo", []) },
+  { slug: "el-salvador", name: "El Salvador", country: "El Salvador", flag: "🇸🇻", region: "Americas", lat: 13.69, lng: -89.22, photos: photos("el-salvador", []) },
+  { slug: "entre-rios", name: "Entre Ríos", country: "Argentina", flag: "🇦🇷", region: "Americas", lat: -31.73, lng: -60.52, photos: photos("entre-rios", []) },
+  { slug: "florianopolis", name: "Florianópolis", country: "Brazil", flag: "🇧🇷", region: "Americas", lat: -27.60, lng: -48.55, photos: photos("florianopolis", []) },
+  { slug: "fort-lauderdale", name: "Fort Lauderdale", country: "USA", flag: "🇺🇸", region: "Americas", lat: 26.12, lng: -80.14, photos: photos("fort-lauderdale", []) },
+  { slug: "fortaleza", name: "Fortaleza", country: "Brazil", flag: "🇧🇷", region: "Americas", lat: -3.72, lng: -38.53, photos: photos("fortaleza", []) },
+  { slug: "guadalajara", name: "Guadalajara", country: "Mexico", flag: "🇲🇽", region: "Americas", lat: 20.67, lng: -103.35, photos: photos("guadalajara", []) },
+  { slug: "guatemala-city", name: "Guatemala City", country: "Guatemala", flag: "🇬🇹", region: "Americas", lat: 14.63, lng: -90.51, photos: photos("guatemala-city", []) },
+  { slug: "guayaquil", name: "Guayaquil", country: "Ecuador", flag: "🇪🇨", region: "Americas", lat: -2.17, lng: -79.92, photos: photos("guayaquil", []) },
+  { slug: "guaynabo", name: "Guaynabo", country: "Puerto Rico", flag: "🇵🇷", region: "Americas", lat: 18.36, lng: -66.11, photos: photos("guaynabo", []) },
+  { slug: "houston", name: "Houston", country: "USA", flag: "🇺🇸", region: "Americas", lat: 29.76, lng: -95.37, photos: photos("houston", []) },
+  { slug: "indianapolis", name: "Indianapolis", country: "USA", flag: "🇺🇸", region: "Americas", lat: 39.77, lng: -86.16, photos: photos("indianapolis", []) },
+  { slug: "isla-margarita", name: "Isla Margarita", country: "Venezuela", flag: "🇻🇪", region: "Americas", lat: 11.00, lng: -63.86, photos: photos("isla-margarita", []) },
+  { slug: "jacksonville", name: "Jacksonville", country: "USA", flag: "🇺🇸", region: "Americas", lat: 30.33, lng: -81.66, photos: photos("jacksonville", []) },
+  { slug: "lecheria", name: "Lecherías", country: "Venezuela", flag: "🇻🇪", region: "Americas", lat: 10.18, lng: -64.69, photos: photos("lecheria", []) },
+  { slug: "maracaibo", name: "Maracaibo", country: "Venezuela", flag: "🇻🇪", region: "Americas", lat: 10.63, lng: -71.63, photos: photos("maracaibo", []) },
+  { slug: "maturin", name: "Maturín", country: "Venezuela", flag: "🇻🇪", region: "Americas", lat: 9.75, lng: -63.18, photos: photos("maturin", []) },
+  { slug: "medellin", name: "Medellín", country: "Colombia", flag: "🇨🇴", region: "Americas", lat: 6.25, lng: -75.56, photos: photos("medellin", []) },
+  { slug: "mendoza", name: "Mendoza", country: "Argentina", flag: "🇦🇷", region: "Americas", lat: -32.89, lng: -68.85, photos: photos("mendoza", []) },
+  { slug: "merida", name: "Mérida", country: "Mexico", flag: "🇲🇽", region: "Americas", lat: 20.97, lng: -89.59, photos: photos("merida", []) },
+  { slug: "monterrey", name: "Monterrey", country: "Mexico", flag: "🇲🇽", region: "Americas", lat: 25.69, lng: -100.32, photos: photos("monterrey", []) },
+  { slug: "natal", name: "Natal", country: "Brazil", flag: "🇧🇷", region: "Americas", lat: -5.79, lng: -35.21, photos: photos("natal", []) },
+  { slug: "ojeda", name: "Ojeda", country: "Venezuela", flag: "🇻🇪", region: "Americas", lat: 10.20, lng: -71.45, photos: photos("ojeda", []) },
+  { slug: "portoviejo", name: "Portoviejo", country: "Ecuador", flag: "🇪🇨", region: "Americas", lat: -1.05, lng: -80.45, photos: photos("portoviejo", []) },
+  { slug: "puebla", name: "Puebla", country: "Mexico", flag: "🇲🇽", region: "Americas", lat: 19.04, lng: -98.21, photos: photos("puebla", []) },
+  { slug: "quetzaltenango", name: "Quetzaltenango", country: "Guatemala", flag: "🇬🇹", region: "Americas", lat: 14.83, lng: -91.52, photos: photos("quetzaltenango", []) },
+  { slug: "salama", name: "Salamá", country: "Guatemala", flag: "🇬🇹", region: "Americas", lat: 15.10, lng: -90.32, photos: photos("salama", []) },
+  { slug: "salvador-bahia", name: "Salvador", country: "Brazil", flag: "🇧🇷", region: "Americas", lat: -12.97, lng: -38.51, photos: photos("salvador-bahia", []) },
+  { slug: "san-carlo", name: "San Carlo", country: "Venezuela", flag: "🇻🇪", region: "Americas", lat: 9.66, lng: -68.58, photos: photos("san-carlo", []) },
+  { slug: "san-juan", name: "San Juan", country: "Puerto Rico", flag: "🇵🇷", region: "Americas", lat: 18.47, lng: -66.11, photos: photos("san-juan", []) },
+  { slug: "san-pedro-sula", name: "San Pedro Sula", country: "Honduras", flag: "🇭🇳", region: "Americas", lat: 15.50, lng: -88.03, photos: photos("san-pedro-sula", []) },
+  { slug: "santa-cruz", name: "Santa Cruz", country: "Bolivia", flag: "🇧🇴", region: "Americas", lat: -17.78, lng: -63.18, photos: photos("santa-cruz", []) },
+  { slug: "santiago", name: "Santiago", country: "Chile", flag: "🇨🇱", region: "Americas", lat: -33.45, lng: -70.67, photos: photos("santiago", []) },
+  { slug: "trujillo", name: "Trujillo", country: "Venezuela", flag: "🇻🇪", region: "Americas", lat: 9.37, lng: -70.43, photos: photos("trujillo", []) },
+  { slug: "valencia-venezuela", name: "Valencia", country: "Venezuela", flag: "🇻🇪", region: "Americas", lat: 10.18, lng: -68.00, photos: photos("valencia-venezuela", []) },
+  { slug: "veracruz", name: "Veracruz", country: "Mexico", flag: "🇲🇽", region: "Americas", lat: 19.17, lng: -96.13, photos: photos("veracruz", []) },
 
   // ── Asia ──
-  { slug: "ahmedabad", name: "Ahmedabad", country: "India", flag: "🇮🇳", region: "Asia", lat: 23.02, lng: 72.57, photos: photos("ahmedabad", []), year: 2024 },
-  { slug: "bali", name: "Bali", country: "Indonesia", flag: "🇮🇩", region: "Asia", lat: -8.34, lng: 115.09, photos: photos("bali", []), year: 2023 },
-  { slug: "bangalore", name: "Bangalore", country: "India", flag: "🇮🇳", region: "Asia", lat: 12.97, lng: 77.59, photos: photos("bangalore", []), year: 2023 },
-  { slug: "bangkok", name: "Bangkok", country: "Thailand", flag: "🇹🇭", region: "Asia", lat: 13.76, lng: 100.5, photos: photos("bangkok", []), year: 2022 },
-  { slug: "hong-kong", name: "Hong Kong", country: "China", flag: "🇭🇰", region: "Asia", lat: 22.32, lng: 114.17, photos: photos("hong-kong", []), year: 2023 },
-  { slug: "jakarta", name: "Jakarta", country: "Indonesia", flag: "🇮🇩", region: "Asia", lat: -6.21, lng: 106.85, photos: photos("jakarta", []), year: 2024 },
-  { slug: "karachi", name: "Karachi", country: "Pakistan", flag: "🇵🇰", region: "Asia", lat: 24.86, lng: 67.01, photos: photos("karachi", []), year: 2024 },
-  { slug: "manila", name: "Manila", country: "Philippines", flag: "🇵🇭", region: "Asia", lat: 14.6, lng: 120.98, photos: photos("manila", []), year: 2024 },
-  { slug: "mumbai", name: "Mumbai", country: "India", flag: "🇮🇳", region: "Asia", lat: 19.08, lng: 72.88, photos: photos("mumbai", []), year: 2022 },
-  { slug: "seoul", name: "Seoul", country: "South Korea", flag: "🇰🇷", region: "Asia", lat: 37.57, lng: 126.98, photos: photos("seoul", []), year: 2023 },
-  { slug: "singapore", name: "Singapore", country: "Singapore", flag: "🇸🇬", region: "Asia", lat: 1.35, lng: 103.82, photos: photos("singapore", []), year: 2022 },
-  { slug: "taipei", name: "Taipei", country: "Taiwan", flag: "🇹🇼", region: "Asia", lat: 25.03, lng: 121.57, photos: photos("taipei", []), year: 2024 },
-  { slug: "tokyo", name: "Tokyo", country: "Japan", flag: "🇯🇵", region: "Asia", lat: 35.68, lng: 139.69, photos: photos("tokyo", []), year: 2022 },
-
-  // ── Middle East ──
-  { slug: "dubai", name: "Dubai", country: "UAE", flag: "🇦🇪", region: "Middle East", lat: 25.2, lng: 55.27, photos: photos("dubai", []), year: 2023 },
-  { slug: "tel-aviv", name: "Tel Aviv", country: "Israel", flag: "🇮🇱", region: "Middle East", lat: 32.09, lng: 34.78, photos: photos("tel-aviv", []), year: 2023 },
+  { slug: "ahmedabad", name: "Ahmedabad", country: "India", flag: "🇮🇳", region: "Asia", lat: 23.02, lng: 72.57, photos: photos("ahmedabad", ["01.jpg"]) },
+  { slug: "aklan", name: "Aklan", country: "Philippines", flag: "🇵🇭", region: "Asia", lat: 11.82, lng: 122.09, photos: photos("aklan", ["01.jpg"]) },
+  { slug: "astana", name: "Astana", country: "Kazakhstan", flag: "🇰🇿", region: "Asia", lat: 51.17, lng: 71.43, photos: photos("astana", ["01.jpg"]) },
+  { slug: "bangalore", name: "Bangalore", country: "India", flag: "🇮🇳", region: "Asia", lat: 12.97, lng: 77.59, photos: photos("bangalore", ["01.jpg"]) },
+  { slug: "bangkok", name: "Bangkok", country: "Thailand", flag: "🇹🇭", region: "Asia", lat: 13.76, lng: 100.50, photos: photos("bangkok", ["01.jpg", "02.jpg"]) },
+  { slug: "beijing", name: "Beijing", country: "China", flag: "🇨🇳", region: "Asia", lat: 39.90, lng: 116.40, photos: photos("beijing", ["01.jpg", "02.jpg"]) },
+  { slug: "chengdu", name: "Chengdu", country: "China", flag: "🇨🇳", region: "Asia", lat: 30.57, lng: 104.07, photos: photos("chengdu", ["01.jpg"]) },
+  { slug: "chennai", name: "Chennai", country: "India", flag: "🇮🇳", region: "Asia", lat: 13.08, lng: 80.27, photos: photos("chennai", ["01.jpg"]) },
+  { slug: "chiang-mai", name: "Chiang Mai", country: "Thailand", flag: "🇹🇭", region: "Asia", lat: 18.79, lng: 98.98, photos: photos("chiang-mai", ["01.jpg"]) },
+  { slug: "colombo", name: "Colombo", country: "Sri Lanka", flag: "🇱🇰", region: "Asia", lat: 6.93, lng: 79.85, photos: photos("colombo", ["01.jpg", "02.jpg", "03.jpg", "04.jpg", "05.jpg", "06.jpg", "07.jpg"]) },
+  { slug: "da-nang", name: "Da Nang", country: "Vietnam", flag: "🇻🇳", region: "Asia", lat: 16.07, lng: 108.22, photos: photos("da-nang", ["01.jpg"]) },
+  { slug: "galle", name: "Galle", country: "Sri Lanka", flag: "🇱🇰", region: "Asia", lat: 6.03, lng: 80.22, photos: photos("galle", []) },
+  { slug: "guangzhou", name: "Guangzhou", country: "China", flag: "🇨🇳", region: "Asia", lat: 23.13, lng: 113.26, photos: photos("guangzhou", []) },
+  { slug: "hangzhou", name: "Hangzhou", country: "China", flag: "🇨🇳", region: "Asia", lat: 30.27, lng: 120.15, photos: photos("hangzhou", []) },
+  { slug: "hanoi", name: "Hanoi", country: "Vietnam", flag: "🇻🇳", region: "Asia", lat: 21.03, lng: 105.85, photos: photos("hanoi", []) },
+  { slug: "ho-chi-minh-city", name: "Ho Chi Minh City", country: "Vietnam", flag: "🇻🇳", region: "Asia", lat: 10.82, lng: 106.63, photos: photos("ho-chi-minh-city", []) },
+  { slug: "hue", name: "Hue", country: "Vietnam", flag: "🇻🇳", region: "Asia", lat: 16.46, lng: 107.60, photos: photos("hue", []) },
+  { slug: "hyderabad", name: "Hyderabad", country: "India", flag: "🇮🇳", region: "Asia", lat: 17.38, lng: 78.49, photos: photos("hyderabad", []) },
+  { slug: "islamabad", name: "Islamabad", country: "Pakistan", flag: "🇵🇰", region: "Asia", lat: 33.69, lng: 73.04, photos: photos("islamabad", []) },
+  { slug: "jakarta", name: "Jakarta", country: "Indonesia", flag: "🇮🇩", region: "Asia", lat: -6.21, lng: 106.85, photos: photos("jakarta", []) },
+  { slug: "kandy", name: "Kandy", country: "Sri Lanka", flag: "🇱🇰", region: "Asia", lat: 7.29, lng: 80.63, photos: photos("kandy", []) },
+  { slug: "mumbai", name: "Mumbai", country: "India", flag: "🇮🇳", region: "Asia", lat: 19.08, lng: 72.88, photos: photos("mumbai", []) },
+  { slug: "prayagraj", name: "Prayagraj", country: "India", flag: "🇮🇳", region: "Asia", lat: 25.43, lng: 81.85, photos: photos("prayagraj", []) },
+  { slug: "vanadzor", name: "Vanadzor", country: "Armenia", flag: "🇦🇲", region: "Asia", lat: 40.81, lng: 44.49, photos: photos("vanadzor", []) },
 
   // ── Europe ──
-  { slug: "amsterdam", name: "Amsterdam", country: "Netherlands", flag: "🇳🇱", region: "Europe", lat: 52.37, lng: 4.9, photos: photos("amsterdam", []), year: 2022 },
-  { slug: "athens", name: "Athens", country: "Greece", flag: "🇬🇷", region: "Europe", lat: 37.98, lng: 23.73, photos: photos("athens", []), year: 2023 },
-  { slug: "barcelona", name: "Barcelona", country: "Spain", flag: "🇪🇸", region: "Europe", lat: 41.39, lng: 2.17, photos: photos("barcelona", []), year: 2022 },
-  { slug: "berlin", name: "Berlin", country: "Germany", flag: "🇩🇪", region: "Europe", lat: 52.52, lng: 13.41, photos: photos("berlin", []), year: 2022 },
-  { slug: "brussels", name: "Brussels", country: "Belgium", flag: "🇧🇪", region: "Europe", lat: 50.85, lng: 4.35, photos: photos("brussels", []), year: 2023 },
-  { slug: "budapest", name: "Budapest", country: "Hungary", flag: "🇭🇺", region: "Europe", lat: 47.5, lng: 19.04, photos: photos("budapest", []), year: 2023 },
-  { slug: "copenhagen", name: "Copenhagen", country: "Denmark", flag: "🇩🇰", region: "Europe", lat: 55.68, lng: 12.57, photos: photos("copenhagen", []), year: 2024 },
-  { slug: "dublin", name: "Dublin", country: "Ireland", flag: "🇮🇪", region: "Europe", lat: 53.35, lng: -6.26, photos: photos("dublin", []), year: 2023 },
-  { slug: "istanbul", name: "Istanbul", country: "Turkey", flag: "🇹🇷", region: "Europe", lat: 41.01, lng: 28.98, photos: photos("istanbul", []), year: 2023 },
-  { slug: "lisbon", name: "Lisbon", country: "Portugal", flag: "🇵🇹", region: "Europe", lat: 38.72, lng: -9.14, photos: photos("lisbon", []), year: 2023 },
-  { slug: "london", name: "London", country: "UK", flag: "🇬🇧", region: "Europe", lat: 51.51, lng: -0.13, photos: photos("london", []), year: 2022 },
-  { slug: "madrid", name: "Madrid", country: "Spain", flag: "🇪🇸", region: "Europe", lat: 40.42, lng: -3.7, photos: photos("madrid", []), year: 2023 },
-  { slug: "milan", name: "Milan", country: "Italy", flag: "🇮🇹", region: "Europe", lat: 45.46, lng: 9.19, photos: photos("milan", []), year: 2024 },
-  { slug: "munich", name: "Munich", country: "Germany", flag: "🇩🇪", region: "Europe", lat: 48.14, lng: 11.58, photos: photos("munich", []), year: 2024 },
-  { slug: "oslo", name: "Oslo", country: "Norway", flag: "🇳🇴", region: "Europe", lat: 59.91, lng: 10.75, photos: photos("oslo", []), year: 2024 },
-  { slug: "paris", name: "Paris", country: "France", flag: "🇫🇷", region: "Europe", lat: 48.86, lng: 2.35, photos: photos("paris", []), year: 2022 },
-  { slug: "prague", name: "Prague", country: "Czech Republic", flag: "🇨🇿", region: "Europe", lat: 50.08, lng: 14.44, photos: photos("prague", []), year: 2023 },
-  { slug: "stockholm", name: "Stockholm", country: "Sweden", flag: "🇸🇪", region: "Europe", lat: 59.33, lng: 18.07, photos: photos("stockholm", []), year: 2024 },
-  { slug: "vienna", name: "Vienna", country: "Austria", flag: "🇦🇹", region: "Europe", lat: 48.21, lng: 16.37, photos: photos("vienna", []), year: 2023 },
-  { slug: "warsaw", name: "Warsaw", country: "Poland", flag: "🇵🇱", region: "Europe", lat: 52.23, lng: 21.01, photos: photos("warsaw", []), year: 2024 },
-  { slug: "zurich", name: "Zurich", country: "Switzerland", flag: "🇨🇭", region: "Europe", lat: 47.38, lng: 8.54, photos: photos("zurich", []), year: 2024 },
+  { slug: "athens", name: "Athens", country: "Greece", flag: "🇬🇷", region: "Europe", lat: 37.98, lng: 23.73, photos: photos("athens", ["01.png", "02.jpg"]) },
+  { slug: "bordeaux", name: "Bordeaux", country: "France", flag: "🇫🇷", region: "Europe", lat: 44.84, lng: -0.58, photos: photos("bordeaux", ["01.jpg"]) },
+  { slug: "brno", name: "Brno", country: "Czech Republic", flag: "🇨🇿", region: "Europe", lat: 49.20, lng: 16.61, photos: photos("brno", ["01.jpg"]) },
+  { slug: "brussels", name: "Brussels", country: "Belgium", flag: "🇧🇪", region: "Europe", lat: 50.85, lng: 4.35, photos: photos("brussels", ["01.png", "02.png"]) },
+  { slug: "bucharest", name: "Bucharest", country: "Romania", flag: "🇷🇴", region: "Europe", lat: 44.43, lng: 26.10, photos: photos("bucharest", ["01.jpg"]) },
+  { slug: "catania", name: "Catania", country: "Italy", flag: "🇮🇹", region: "Europe", lat: 37.50, lng: 15.09, photos: photos("catania", ["01.png", "02.png"]) },
+  { slug: "copenhagen", name: "Copenhagen", country: "Denmark", flag: "🇩🇰", region: "Europe", lat: 55.68, lng: 12.57, photos: photos("copenhagen", ["01.jpg", "02.jpg"]) },
+  { slug: "dublin", name: "Dublin", country: "Ireland", flag: "🇮🇪", region: "Europe", lat: 53.35, lng: -6.26, photos: photos("dublin", ["01.jpg", "02.jpg", "03.jpg", "04.jpg"]) },
+  { slug: "florence", name: "Florence", country: "Italy", flag: "🇮🇹", region: "Europe", lat: 43.77, lng: 11.25, photos: photos("florence", []) },
+  { slug: "gothenburg", name: "Gothenburg", country: "Sweden", flag: "🇸🇪", region: "Europe", lat: 57.71, lng: 11.97, photos: photos("gothenburg", []) },
+  { slug: "gran-canaria", name: "Gran Canaria", country: "Spain", flag: "🇪🇸", region: "Europe", lat: 27.95, lng: -15.60, photos: photos("gran-canaria", []) },
+  { slug: "kyiv", name: "Kyiv", country: "Ukraine", flag: "🇺🇦", region: "Europe", lat: 50.45, lng: 30.52, photos: photos("kyiv", []) },
+  { slug: "lisbon", name: "Lisbon", country: "Portugal", flag: "🇵🇹", region: "Europe", lat: 38.72, lng: -9.14, photos: photos("lisbon", []) },
+  { slug: "prague", name: "Prague", country: "Czech Republic", flag: "🇨🇿", region: "Europe", lat: 50.08, lng: 14.44, photos: photos("prague", []) },
+  { slug: "vienna", name: "Vienna", country: "Austria", flag: "🇦🇹", region: "Europe", lat: 48.21, lng: 16.37, photos: photos("vienna", []) },
+  { slug: "vinnytsia", name: "Vinnytsia", country: "Ukraine", flag: "🇺🇦", region: "Europe", lat: 49.23, lng: 28.47, photos: photos("vinnytsia", []) },
+
+  // ── Middle East ──
+  { slug: "beirut", name: "Beirut", country: "Lebanon", flag: "🇱🇧", region: "Middle East", lat: 33.89, lng: 35.50, photos: photos("beirut", ["01.jpeg"]) },
+  { slug: "dubai", name: "Dubai", country: "UAE", flag: "🇦🇪", region: "Middle East", lat: 25.20, lng: 55.27, photos: photos("dubai", ["01.jpg"]) },
+  { slug: "haifa", name: "Haifa", country: "Israel", flag: "🇮🇱", region: "Middle East", lat: 32.79, lng: 34.99, photos: photos("haifa", []) },
 
   // ── Oceania ──
-  { slug: "melbourne", name: "Melbourne", country: "Australia", flag: "🇦🇺", region: "Oceania", lat: -37.81, lng: 144.96, photos: photos("melbourne", []), year: 2023 },
-  { slug: "sydney", name: "Sydney", country: "Australia", flag: "🇦🇺", region: "Oceania", lat: -33.87, lng: 151.21, photos: photos("sydney", []), year: 2023 },
+  { slug: "brisbane", name: "Brisbane", country: "Australia", flag: "🇦🇺", region: "Oceania", lat: -27.47, lng: 153.03, photos: photos("brisbane", ["01.jpg"]) },
+  { slug: "melbourne", name: "Melbourne", country: "Australia", flag: "🇦🇺", region: "Oceania", lat: -37.81, lng: 144.96, photos: photos("melbourne", []) },
+  { slug: "tahiti", name: "Tahiti", country: "French Polynesia", flag: "🇵🇫", region: "Oceania", lat: -17.65, lng: -149.45, photos: photos("tahiti", []) },
 ];
 
 // ─── Lookup Helpers ───
