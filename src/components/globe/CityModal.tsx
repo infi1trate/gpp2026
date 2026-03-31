@@ -10,12 +10,12 @@ interface CityModalProps {
 }
 
 const CityModal = ({ city, open, onClose }: CityModalProps) => {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [safeIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const touchStart = useRef<number | null>(null);
   const cityHasPhotos = city ? hasPhotos(city) : false;
   const photoCount = city?.photos.length ?? 0;
-  const safeIndex = photoCount > 0 ? Math.min(currentIndex, photoCount - 1) : 0;
+  const safeIndex = photoCount > 0 ? Math.min(safeIndex, photoCount - 1) : 0;
 
   // Reset index when city changes
   useEffect(() => {
@@ -138,15 +138,15 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
                 {cityHasPhotos ? (
                   <AnimatePresence custom={direction} mode="popLayout">
                     <motion.img
-                      key={`${city.slug}-${currentIndex}`}
+                      key={`${city.slug}-${safeIndex}`}
                       custom={direction}
                       variants={slideVariants}
                       initial="enter"
                       animate="center"
                       exit="exit"
                       transition={{ type: "spring", damping: 30, stiffness: 300 }}
-                      src={city.photos[currentIndex].src}
-                      alt={city.photos[currentIndex].alt || `${city.name} pizza party`}
+                      src={city.photos[safeIndex].src}
+                      alt={city.photos[safeIndex].alt || `${city.name} pizza party`}
                       className="absolute inset-0 w-full h-full object-cover"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = "";
@@ -214,14 +214,14 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
                     {city.photos.map((_, i) => (
                       <button
                         key={i}
-                        onClick={() => { setDirection(i > currentIndex ? 1 : -1); setCurrentIndex(i); }}
+                        onClick={() => { setDirection(i > safeIndex ? 1 : -1); setCurrentIndex(i); }}
                         className="w-2 h-2 rounded-full transition-all duration-300"
                         style={{
-                          background: i === currentIndex
+                          background: i === safeIndex
                             ? "hsl(0, 0%, 100%)"
                             : "hsla(0, 0%, 100%, 0.45)",
-                          transform: i === currentIndex ? "scale(1.3)" : "scale(1)",
-                          boxShadow: i === currentIndex ? "0 1px 4px hsla(0,0%,0%,0.2)" : "none",
+                          transform: i === safeIndex ? "scale(1.3)" : "scale(1)",
+                          boxShadow: i === safeIndex ? "0 1px 4px hsla(0,0%,0%,0.2)" : "none",
                         }}
                         aria-label={`Go to photo ${i + 1}`}
                       />
@@ -235,11 +235,11 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
                       {city.photos.map((photo, i) => (
                         <button
                           key={i}
-                          onClick={() => { setDirection(i > currentIndex ? 1 : -1); setCurrentIndex(i); }}
+                          onClick={() => { setDirection(i > safeIndex ? 1 : -1); setCurrentIndex(i); }}
                           className="flex-shrink-0 w-10 h-10 rounded-lg overflow-hidden border-2 transition-all duration-200"
                           style={{
-                            borderColor: i === currentIndex ? "white" : "transparent",
-                            opacity: i === currentIndex ? 1 : 0.6,
+                            borderColor: i === safeIndex ? "white" : "transparent",
+                            opacity: i === safeIndex ? 1 : 0.6,
                           }}
                         >
                           <img src={photo.src} alt="" className="w-full h-full object-cover" />
@@ -271,7 +271,7 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
                   </div>
                   {cityHasPhotos && photoCount > 1 && (
                     <span className="text-xs font-display text-muted-foreground tabular-nums mt-1">
-                      {currentIndex + 1} / {photoCount}
+                      {safeIndex + 1} / {photoCount}
                     </span>
                   )}
                 </div>
