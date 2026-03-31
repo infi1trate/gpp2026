@@ -7,7 +7,7 @@ import StatsSection from "@/components/StatsSection";
 import StorySection from "@/components/StorySection";
 import SectionDivider from "@/components/SectionDivider";
 import CityFinder from "@/components/CityFinder";
-import MerchSection from "@/components/MerchSection";
+
 import PartnersSection from "@/components/PartnersSection";
 import Footer from "@/components/Footer";
 
