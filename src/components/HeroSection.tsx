@@ -16,23 +16,35 @@ const HeroSection = () => {
 
   return (
     <section
-      className="relative flex flex-col items-center justify-center w-full"
-      style={{
-        minHeight: "100dvh",
-        overflow: "visible",
-      }}
+      className="relative w-full flex flex-col"
+      style={{ height: "100dvh", overflow: "visible" }}
     >
       {/* Soft radial vignette behind globe */}
       <div
         className="absolute inset-0 pointer-events-none z-[1]"
         style={{
           background:
-            "radial-gradient(ellipse 55% 50% at 50% 55%, hsla(199,78%,96%,0.5) 0%, transparent 100%)",
+            "radial-gradient(ellipse 60% 55% at 50% 52%, hsla(199,78%,96%,0.5) 0%, transparent 100%)",
         }}
       />
 
-      {/* ── Hero composition ── */}
-      <div className="relative z-[10] flex flex-col items-center w-full max-w-5xl mx-auto px-4 pt-24 md:pt-28">
+      {/* ── Bus — large ambient character in upper hero ── */}
+      <motion.div
+        className="absolute top-0 left-0 w-full pointer-events-none z-[3]"
+        style={{ height: "35%" }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 0.9 }}
+        transition={{ duration: 2, delay: 1.5 }}
+      >
+        <img
+          alt="Pizza balloon bus"
+          src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
+          className="absolute top-6 sm:top-8 w-[7rem] sm:w-[9rem] md:w-[12rem] lg:w-[15rem] drop-shadow-lg animate-bus-cruise"
+        />
+      </motion.div>
+
+      {/* ── Top: eyebrow + title + date ── */}
+      <div className="relative z-[10] flex flex-col items-center pt-20 md:pt-24 shrink-0">
         {/* Eyebrow */}
         <motion.div
           initial={{ opacity: 0, y: -6 }}
@@ -51,7 +63,7 @@ const HeroSection = () => {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.25 }}
-          className="text-center mb-1"
+          className="text-center"
         >
           <h1 className="font-hub-display leading-[0.85] tracking-tight">
             <span
@@ -83,53 +95,37 @@ const HeroSection = () => {
             MAY 22 · 2026
           </motion.p>
         </motion.div>
+      </div>
 
-        {/* ── Bus — large ambient character in upper hero ── */}
-        <motion.div
-          className="absolute top-0 left-0 w-full pointer-events-none z-[3]"
-          style={{ height: "40%" }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 0.9 }}
-          transition={{ duration: 2, delay: 1.5 }}
-        >
-          <img
-            alt="Pizza balloon bus"
-            src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-            className="absolute top-6 sm:top-8 w-[7rem] sm:w-[9rem] md:w-[12rem] lg:w-[15rem] drop-shadow-lg animate-bus-cruise"
-          />
-        </motion.div>
+      {/* ── Center: Globe — fills all remaining vertical space ── */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.94 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 1.1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-[10] flex-1 min-h-0 w-full"
+      >
+        <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={selectedCity?.slug ?? null} />
+      </motion.div>
 
-        {/* ── Globe — centerpiece ── */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.94 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full mx-auto mt-4"
-          style={{
-            maxWidth: "min(65vh, 540px)",
-            aspectRatio: "1 / 1",
-          }}
-        >
-          <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={selectedCity?.slug ?? null} />
-        </motion.div>
-
+      {/* ── Bottom: helper text + CTAs ── */}
+      <div className="relative z-[10] flex flex-col items-center shrink-0 pb-6">
         {/* Helper text */}
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 2.2 }}
-          className="text-xs font-display tracking-[0.15em] uppercase mt-3 mb-4"
+          className="text-xs font-display tracking-[0.15em] uppercase mb-3"
           style={{ color: "hsl(var(--muted-foreground))" }}
         >
           Drag to explore · Click a city
         </motion.p>
 
-        {/* ── CTAs ── */}
+        {/* CTAs */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.1, duration: 0.6 }}
-          className="flex flex-col sm:flex-row items-center gap-3 pb-8"
+          className="flex flex-col sm:flex-row items-center gap-3"
         >
           <a
             href="#cities"
