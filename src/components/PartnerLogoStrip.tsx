@@ -31,7 +31,7 @@ const PartnerLogoStrip = () => {
       loading="lazy"
       width={512}
       height={512}
-      className="h-6 md:h-7 w-auto object-contain grayscale opacity-40 hover:grayscale-0 hover:opacity-90 transition-all duration-300 shrink-0"
+      className="h-9 md:h-11 w-auto object-contain grayscale opacity-40 hover:grayscale-0 hover:opacity-90 transition-all duration-300 shrink-0"
     />
   ));
 
