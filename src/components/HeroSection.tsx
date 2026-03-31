@@ -77,15 +77,19 @@ const HeroSection = () => {
           className="relative w-full flex-1"
           style={{ height: "min(72vh, 680px)" }}
         >
-          {/* Bus — small floating accent */}
-          <motion.img
-            alt="Pizza balloon bus"
-            src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-            className="absolute -top-4 right-2 sm:right-8 md:right-16 lg:right-24 w-14 sm:w-18 md:w-22 z-20 drop-shadow-lg animate-truck-drift opacity-80"
-            initial={{ opacity: 0, x: 30, y: -10 }}
-            animate={{ opacity: 0.8, x: 0, y: 0 }}
-            transition={{ duration: 1, delay: 1.1 }}
-          />
+          {/* Bus — ambient looping element */}
+          <motion.div
+            className="absolute -top-8 left-0 w-full h-12 z-[5] pointer-events-none"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 1.5, delay: 1.1 }}
+          >
+            <img
+              alt="Pizza balloon bus"
+              src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
+              className="absolute w-12 sm:w-14 md:w-16 drop-shadow-md animate-bus-cruise"
+            />
+          </motion.div>
 
           {/* Globe */}
           <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={selectedCity?.slug ?? null} />
