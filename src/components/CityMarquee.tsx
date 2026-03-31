@@ -27,7 +27,7 @@ const CityList = () => (
 
 const CityMarquee = () => {
   return (
-    <section className="py-3 md:py-4 overflow-hidden bg-card/50 backdrop-blur-sm border-y border-border/30">
+    <section className="py-4 md:py-5 mt-4 overflow-hidden bg-card/50 backdrop-blur-sm border-y border-border/30">
       <div className="flex whitespace-nowrap">
         <div className="flex" style={{ animation: "marquee 120s linear infinite" }}>
           <CityList />
