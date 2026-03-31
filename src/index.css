@@ -170,47 +170,59 @@
   animation: spin-slow-ccw 180s linear infinite;
 }
 
-/* Bus cruise — smooth loop with gentle sine bob */
+/* Bus cruise — smooth full-width loop with organic floating bob */
 @keyframes bus-cruise {
   0% {
-    left: -12%;
+    left: -15%;
     transform: translateY(0px) rotate(0deg);
   }
-  10% {
-    transform: translateY(-3px) rotate(0.5deg);
+  5% {
+    transform: translateY(-6px) rotate(0.4deg);
+  }
+  12% {
+    transform: translateY(-12px) rotate(0deg);
   }
   20% {
-    transform: translateY(-5px) rotate(0deg);
+    transform: translateY(-4px) rotate(-0.5deg);
   }
-  30% {
-    transform: translateY(-2px) rotate(-0.5deg);
+  28% {
+    transform: translateY(-14px) rotate(0.3deg);
   }
-  40% {
-    transform: translateY(-4px) rotate(0deg);
+  35% {
+    transform: translateY(-6px) rotate(0deg);
+  }
+  42% {
+    transform: translateY(-10px) rotate(-0.4deg);
   }
   50% {
-    transform: translateY(0px) rotate(0.3deg);
+    transform: translateY(-2px) rotate(0.2deg);
   }
-  60% {
-    transform: translateY(-5px) rotate(0deg);
+  58% {
+    transform: translateY(-12px) rotate(0deg);
   }
-  70% {
-    transform: translateY(-2px) rotate(-0.3deg);
+  65% {
+    transform: translateY(-5px) rotate(0.5deg);
+  }
+  72% {
+    transform: translateY(-10px) rotate(-0.3deg);
   }
   80% {
+    transform: translateY(-3px) rotate(0deg);
+  }
+  88% {
+    transform: translateY(-8px) rotate(0.3deg);
+  }
+  95% {
     transform: translateY(-4px) rotate(0deg);
   }
-  90% {
-    transform: translateY(-1px) rotate(0.3deg);
-  }
   100% {
-    left: 112%;
+    left: 115%;
     transform: translateY(0px) rotate(0deg);
   }
 }
 
 .animate-bus-cruise {
-  animation: bus-cruise 32s linear infinite;
+  animation: bus-cruise 36s linear infinite;
 }
 
 /* Falling pizzabox parachute */
