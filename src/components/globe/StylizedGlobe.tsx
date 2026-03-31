@@ -63,7 +63,7 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging }: StylizedGlobe
   const groupRef = useRef<THREE.Group>(null!);
   const rotationSpeed = useRef(0.05);
 
-  const globeGeo = useMemo(() => new THREE.SphereGeometry(GLOBE_RADIUS, 64, 48), []);
+  const globeGeo = useMemo(() => new THREE.SphereGeometry(GLOBE_RADIUS, 96, 64), []);
   const earthTexture = useMemo(() => createEarthTexture(), []);
 
   const shaderMaterial = useMemo(
