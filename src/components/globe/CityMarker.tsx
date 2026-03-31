@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo } from "react";
+import { useRef, useState, useMemo, useCallback } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -12,164 +12,131 @@ interface CityMarkerProps {
   globeRef: React.RefObject<THREE.Group>;
 }
 
+/* ── Dot sizes in CSS px ── */
+const DOT_SIZE = 8;
+const DOT_SIZE_PHOTO = 11;
+const HIT_SIZE = 28;
+
 const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMarkerProps) => {
   const [hovered, setHovered] = useState(false);
-  const groupRef = useRef<THREE.Group>(null);
-  const visRef = useRef(0);
+  const [visible, setVisible] = useState(false);
   const pos = useMemo(() => latLngToVector3(city.lat, city.lng, radius + 0.02), [city.lat, city.lng, radius]);
   const isSelected = selectedSlug === city.slug;
   const hasPhotos = city.photos.length > 0;
 
   const _worldPos = useMemo(() => new THREE.Vector3(), []);
   const _camPos = useMemo(() => new THREE.Vector3(), []);
+  const anchorRef = useRef<THREE.Group>(null);
 
-  useFrame((state) => {
-    if (!groupRef.current) return;
-
-    // Visibility check
-    groupRef.current.getWorldPosition(_worldPos);
-    state.camera.getWorldPosition(_camPos);
-    const markerDir = _worldPos.clone().normalize();
-    const camDir = _camPos.clone().normalize();
-    const dot = markerDir.dot(camDir);
-
-    // Binary-ish visibility with small fade zone
-    const targetVis = dot > 0.2 ? 1 : dot > 0.05 ? (dot - 0.05) / 0.15 : 0;
-    visRef.current += (targetVis - visRef.current) * 0.25;
-
-    // Billboard: face the camera
-    groupRef.current.quaternion.copy(state.camera.quaternion);
+  useFrame(({ camera }) => {
+    if (!anchorRef.current) return;
+    anchorRef.current.getWorldPosition(_worldPos);
+    camera.getWorldPosition(_camPos);
+    const dot = _worldPos.clone().normalize().dot(_camPos.clone().normalize());
+    setVisible(dot > 0.15);
   });
 
-  const vis = visRef.current;
-  if (vis < 0.01) return <group position={pos}><group ref={groupRef} /></group>;
-
-  const showLabel = (hovered || isSelected) && vis > 0.4;
-
-  // Sizing: photo cities are larger
-  const dotRadius = hasPhotos ? 0.026 : 0.017;
-  const strokeWidth = hasPhotos ? 0.005 : 0.004;
-
-  // Solid colors — no transparency on the fill
-  const fillColor = isSelected
-    ? "#f6c944"
-    : hovered
-    ? "#e85a20"
-    : hasPhotos
-    ? "#d94f00"
-    : "#b08050";
-
-  const strokeColor = isSelected
-    ? "#c9a020"
-    : hovered
-    ? "#c04010"
-    : hasPhotos
-    ? "#a03800"
-    : "#8a6035";
-
-  const handleClick = (e?: any) => {
-    if (e?.stopPropagation) e.stopPropagation();
+  const handleClick = useCallback(() => {
     onSelect(city);
-  };
+  }, [city, onSelect]);
 
-  const pointerHandlers = {
-    onPointerOver: (e: any) => {
-      e.stopPropagation();
-      setHovered(true);
-      document.body.style.cursor = "pointer";
-    },
-    onPointerOut: () => {
-      setHovered(false);
-      document.body.style.cursor = "auto";
-    },
-    onClick: (e: any) => handleClick(e),
-  };
+  const size = hasPhotos ? DOT_SIZE_PHOTO : DOT_SIZE;
+
+  const fill = isSelected
+    ? "hsl(45, 90%, 55%)"
+    : hovered
+      ? "hsl(20, 85%, 52%)"
+      : hasPhotos
+        ? "hsl(var(--primary))"
+        : "hsl(30, 45%, 55%)";
+
+  const stroke = isSelected
+    ? "hsl(45, 70%, 40%)"
+    : hovered
+      ? "hsl(15, 75%, 38%)"
+      : hasPhotos
+        ? "hsl(5, 70%, 38%)"
+        : "hsl(30, 30%, 40%)";
 
   return (
     <group position={pos}>
-      <group ref={groupRef}>
-        {/* Solid stroke ring */}
-        <mesh renderOrder={1}>
-          <ringGeometry args={[dotRadius, dotRadius + strokeWidth, 48]} />
-          <meshBasicMaterial
-            color={strokeColor}
-            opacity={vis}
-            transparent
-            side={THREE.DoubleSide}
-            depthWrite={false}
-          />
-        </mesh>
-
-        {/* Solid fill circle — 48 segments for perfect roundness */}
-        <mesh renderOrder={2}>
-          <circleGeometry args={[dotRadius, 48]} />
-          <meshBasicMaterial
-            color={fillColor}
-            opacity={vis}
-            transparent
-            side={THREE.DoubleSide}
-            depthWrite={false}
-          />
-        </mesh>
-
-        {/* Hover/selected outer ring */}
-        {(hovered || isSelected) && (
-          <mesh renderOrder={0}>
-            <ringGeometry args={[dotRadius + strokeWidth + 0.004, dotRadius + strokeWidth + 0.012, 48]} />
-            <meshBasicMaterial
-              color={isSelected ? "#f6c944" : "#e85a20"}
-              opacity={vis * 0.5}
-              transparent
-              side={THREE.DoubleSide}
-              depthWrite={false}
-            />
-          </mesh>
-        )}
-      </group>
-
-      {/* Label chip */}
-      {showLabel && (
-        <Html
-          center
-          distanceFactor={4.2}
-          style={{
-            pointerEvents: "auto",
-            transform: "translateY(-22px)",
-            opacity: Math.min(vis, 1),
-            transition: "opacity 0.12s ease-out",
-          }}
+      <group ref={anchorRef} />
+      <Html
+        center
+        style={{
+          pointerEvents: visible ? "auto" : "none",
+          opacity: visible ? 1 : 0,
+          transition: "opacity 0.15s ease-out",
+        }}
+        zIndexRange={[20, 10]}
+      >
+        <div
+          style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center" }}
+          onMouseEnter={() => { setHovered(true); document.body.style.cursor = "pointer"; }}
+          onMouseLeave={() => { setHovered(false); document.body.style.cursor = "auto"; }}
+          onClick={(e) => { e.stopPropagation(); handleClick(); }}
         >
-          <button
-            onClick={(e) => { e.stopPropagation(); handleClick(); }}
-            onMouseEnter={() => { setHovered(true); document.body.style.cursor = "pointer"; }}
-            onMouseLeave={() => { setHovered(false); document.body.style.cursor = "auto"; }}
-            className="flex items-center gap-1 rounded-full whitespace-nowrap select-none outline-none"
+          {/* The dot */}
+          <div
             style={{
-              padding: "3px 10px",
-              fontSize: "10px",
-              fontFamily: "'Fredoka', sans-serif",
-              fontWeight: isSelected ? 700 : 600,
-              letterSpacing: "0.01em",
-              background: isSelected ? "hsl(5, 85%, 50%)" : "hsla(0, 0%, 100%, 0.97)",
-              color: isSelected ? "white" : "hsl(220, 25%, 25%)",
-              border: `1.5px solid ${isSelected ? "hsl(5, 85%, 42%)" : "hsla(220, 20%, 70%, 0.6)"}`,
-              boxShadow: isSelected
-                ? "0 2px 10px hsla(5, 85%, 50%, 0.35)"
-                : "0 2px 8px hsla(220, 30%, 15%, 0.12)",
+              width: size,
+              height: size,
+              borderRadius: "50%",
+              background: fill,
+              border: `1.5px solid ${stroke}`,
+              boxShadow: (hovered || isSelected)
+                ? `0 0 0 3px ${isSelected ? "hsla(45,90%,55%,0.35)" : "hsla(20,85%,52%,0.3)"}`
+                : "0 1px 3px hsla(220,30%,15%,0.18)",
               transition: "all 0.12s ease-out",
+              cursor: "pointer",
             }}
-          >
-            <span style={{ fontSize: "10px", lineHeight: 1 }}>{city.flag}</span>
-            <span>{city.name}</span>
-          </button>
-        </Html>
-      )}
+          />
 
-      {/* Invisible hit area — larger for easy targeting */}
-      <mesh {...pointerHandlers} visible={false}>
-        <sphereGeometry args={[0.06, 12, 12]} />
-        <meshBasicMaterial transparent opacity={0} />
-      </mesh>
+          {/* Invisible hit area */}
+          <div
+            style={{
+              position: "absolute",
+              top: -(HIT_SIZE - size) / 2,
+              left: -(HIT_SIZE - size) / 2,
+              width: HIT_SIZE,
+              height: HIT_SIZE,
+              borderRadius: "50%",
+            }}
+          />
+
+          {/* Label chip — hover / selected only */}
+          {(hovered || isSelected) && (
+            <div
+              style={{
+                position: "absolute",
+                bottom: size + 6,
+                left: "50%",
+                transform: "translateX(-50%)",
+                whiteSpace: "nowrap",
+                padding: "3px 10px",
+                fontSize: "10px",
+                fontFamily: "'Fredoka', sans-serif",
+                fontWeight: isSelected ? 700 : 600,
+                letterSpacing: "0.01em",
+                borderRadius: "9999px",
+                background: isSelected ? "hsl(var(--primary))" : "hsla(0,0%,100%,0.97)",
+                color: isSelected ? "white" : "hsl(220,25%,25%)",
+                border: `1.5px solid ${isSelected ? "hsl(5,85%,42%)" : "hsla(220,20%,70%,0.6)"}`,
+                boxShadow: isSelected
+                  ? "0 2px 10px hsla(5,85%,50%,0.35)"
+                  : "0 2px 8px hsla(220,30%,15%,0.12)",
+                display: "flex",
+                alignItems: "center",
+                gap: "4px",
+                pointerEvents: "auto",
+              }}
+            >
+              <span style={{ fontSize: "10px", lineHeight: 1 }}>{city.flag}</span>
+              <span>{city.name}</span>
+            </div>
+          )}
+        </div>
+      </Html>
     </group>
   );
 };
