@@ -60,7 +60,7 @@ const HeroSection = () => {
           ref={busRef}
           alt="Pizza balloon bus"
           src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-          className="absolute top-4 sm:top-8 md:top-10 w-[28rem] sm:w-[36rem] md:w-[48rem] lg:w-[56rem] drop-shadow-xl animate-bus-front"
+          className="absolute top-4 sm:top-8 md:top-10 w-[20rem] sm:w-[26rem] md:w-[34rem] lg:w-[40rem] drop-shadow-xl animate-bus-front"
         />
       </motion.div>
 
@@ -193,9 +193,9 @@ const HeroSection = () => {
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="relative flex-1 min-h-0 w-full lg:w-auto px-4 pb-8 lg:px-8 lg:py-8 flex items-center lg:justify-end justify-center overflow-visible"
+          className="relative flex-1 min-h-0 w-full lg:w-auto px-4 pb-8 lg:px-8 lg:py-8 flex items-center justify-center overflow-visible"
         >
-          <div className="relative w-full max-w-[34rem] lg:max-w-[36rem] aspect-square overflow-visible lg:mr-4 xl:mr-8">
+          <div className="relative w-full max-w-[38rem] lg:max-w-[40rem] aspect-square overflow-visible">
             {/* Subtle spotlight behind globe */}
             <div
               className="absolute inset-0 pointer-events-none"
