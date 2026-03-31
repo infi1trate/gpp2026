@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
-import Confetti from "./Confetti";
 import GlobeCanvas from "./globe/GlobeCanvas";
 import CityModal from "./globe/CityModal";
 import { GlobeCity } from "./globe/globeData";
@@ -16,108 +15,109 @@ const HeroSection = () => {
   };
 
   return (
-    <section className="relative min-h-screen flex flex-col items-center overflow-x-clip">
-      <Confetti />
+    <section className="relative flex flex-col items-center overflow-x-clip pb-4">
 
-      {/* Soft radial spotlight */}
+      {/* Soft radial spotlight focused on globe area */}
       <div
         className="absolute inset-0 pointer-events-none z-[1]"
         style={{
-          background:
-            "radial-gradient(ellipse 80% 50% at 50% 45%, hsla(199,78%,94%,0.6) 0%, transparent 100%)",
+          background: [
+            "radial-gradient(ellipse 70% 45% at 50% 52%, hsla(199,78%,94%,0.55) 0%, transparent 100%)",
+            "radial-gradient(ellipse 40% 30% at 50% 55%, hsla(199,78%,96%,0.3) 0%, transparent 100%)",
+          ].join(", "),
         }}
       />
 
       {/* ── Composed hero layout ── */}
-      <div className="relative z-[10] flex flex-col items-center w-full max-w-7xl mx-auto px-4 pt-16 md:pt-20">
+      <div className="relative z-[10] flex flex-col items-center w-full max-w-7xl mx-auto px-4 pt-14 md:pt-16">
 
         {/* Eyebrow */}
         <motion.div
-          initial={{ opacity: 0, y: -10 }}
+          initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="flex items-center gap-2.5 mb-2"
+          className="flex items-center gap-2.5 mb-1.5"
         >
           <img src={pizzadaoLogo} alt="PizzaDAO" className="h-5 md:h-6 w-auto" />
-          <span className="font-hub text-[11px] md:text-xs text-primary-foreground/60 tracking-[0.4em] uppercase">
+          <span className="font-hub text-[11px] md:text-xs text-primary-foreground/55 tracking-[0.4em] uppercase">
             presents
           </span>
         </motion.div>
 
-        {/* Title lockup */}
+        {/* Title lockup — tighter spacing */}
         <motion.div
-          initial={{ opacity: 0, y: 24 }}
+          initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.35 }}
-          className="text-center"
+          transition={{ duration: 0.7, delay: 0.3 }}
+          className="text-center mb-0"
         >
           <h1 className="font-hub-display text-primary-foreground leading-[0.82] tracking-tight">
-            <span className="block text-[2.4rem] sm:text-[3rem] md:text-[3.5rem] lg:text-[4rem]">
+            <span className="block text-[2.2rem] sm:text-[2.8rem] md:text-[3.2rem] lg:text-[3.6rem]">
               GLOBAL
             </span>
-            <span className="block text-[3rem] sm:text-[3.8rem] md:text-[4.5rem] lg:text-[5rem] -mt-1">
+            <span className="block text-[2.8rem] sm:text-[3.5rem] md:text-[4.2rem] lg:text-[4.6rem] -mt-0.5">
               PIZZA PARTY
             </span>
           </h1>
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.7 }}
-            className="font-hub-display text-base sm:text-lg md:text-xl text-primary mt-1.5 tracking-tight"
+            transition={{ delay: 0.65 }}
+            className="font-hub-display text-sm sm:text-base md:text-lg text-primary mt-1 tracking-tight"
           >
             MAY 22 · 2026
           </motion.p>
         </motion.div>
 
-        {/* ── Bus — large ambient looping character ── */}
+        {/* ── Bus — ambient looping accent ── */}
         <motion.div
-          className="absolute top-0 left-0 w-full h-full pointer-events-none z-[5]"
+          className="absolute top-0 left-0 w-full h-full pointer-events-none z-[3]"
           initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 1.5, delay: 1.1 }}
+          animate={{ opacity: 0.7 }}
+          transition={{ duration: 2, delay: 1.5 }}
         >
           <img
             alt="Pizza balloon bus"
             src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-            className="absolute top-2 sm:top-4 w-24 sm:w-32 md:w-40 lg:w-48 drop-shadow-lg animate-bus-cruise"
+            className="absolute top-3 sm:top-5 w-20 sm:w-28 md:w-36 lg:w-44 drop-shadow-md animate-bus-cruise"
           />
         </motion.div>
 
-        {/* ── Globe — the main centerpiece ── */}
+        {/* ── Globe stage ── */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
+          initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.2, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full mt-2 -mb-4"
-          style={{ height: "min(66vh, 620px)" }}
+          transition={{ duration: 1, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          className="relative w-full mt-1"
+          style={{ height: "min(64vh, 600px)" }}
         >
           <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={selectedCity?.slug ?? null} />
-
-          {/* Helper text */}
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 2.2 }}
-            className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[10px] text-muted-foreground/40 font-body tracking-wider z-20"
-          >
-            Drag to explore · Click a city
-          </motion.p>
         </motion.div>
 
-        {/* ── CTAs — tight to globe ── */}
+        {/* Helper text — below globe, subtle but readable */}
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 2 }}
+          className="text-[11px] text-muted-foreground/50 font-display tracking-widest uppercase -mt-3 mb-4"
+        >
+          Drag to explore · Click a city
+        </motion.p>
+
+        {/* ── CTAs ── */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.3 }}
-          className="flex flex-col sm:flex-row items-center gap-3 pb-6"
+          transition={{ delay: 1.2, duration: 0.6 }}
+          className="flex flex-col sm:flex-row items-center gap-3 pb-8"
         >
           <a
             href="#cities"
-            className="inline-flex items-center justify-center gap-2 rounded-full px-8 py-3 font-display font-bold text-sm transition-all hover:scale-105 active:scale-[0.98]"
+            className="inline-flex items-center justify-center gap-2 rounded-full px-9 py-3.5 font-display font-bold text-sm transition-all duration-200 hover:scale-[1.04] active:scale-[0.97]"
             style={{
               background: "hsl(var(--primary))",
               color: "hsl(var(--primary-foreground))",
-              boxShadow: "0 6px 20px -4px hsla(5, 85%, 50%, 0.3)",
+              boxShadow: "0 4px 16px -3px hsla(5, 85%, 50%, 0.35)",
             }}
           >
             Find Your Party
@@ -127,10 +127,10 @@ const HeroSection = () => {
             href="https://www.rsv.pizza/gpp"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-full px-8 py-3 font-display font-bold text-sm border-2 transition-all hover:scale-105 active:scale-[0.98]"
+            className="inline-flex items-center justify-center gap-2 rounded-full px-9 py-3.5 font-display font-bold text-sm border-2 transition-all duration-200 hover:scale-[1.04] active:scale-[0.97]"
             style={{
-              background: "hsl(var(--secondary))",
-              color: "hsl(var(--secondary-foreground))",
+              background: "hsla(0, 0%, 100%, 0.6)",
+              color: "hsl(var(--foreground))",
               borderColor: "hsl(var(--border))",
             }}
           >
