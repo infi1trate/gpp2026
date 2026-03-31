@@ -10,7 +10,7 @@ interface CityModalProps {
 }
 
 const CityModal = ({ city, open, onClose }: CityModalProps) => {
-  const [safeIndex, setCurrentIndex] = useState(0);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const touchStart = useRef<number | null>(null);
   const cityHasPhotos = city ? hasPhotos(city) : false;
