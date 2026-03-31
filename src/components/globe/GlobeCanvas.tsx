@@ -6,9 +6,10 @@ import { GlobeCity } from "./globeData";
 
 interface GlobeCanvasProps {
   onSelectCity: (city: GlobeCity) => void;
+  selectedSlug: string | null;
 }
 
-const GlobeCanvas = ({ onSelectCity }: GlobeCanvasProps) => {
+const GlobeCanvas = ({ onSelectCity, selectedSlug }: GlobeCanvasProps) => {
   const [isDragging, setIsDragging] = useState(false);
 
   const handleStart = useCallback(() => setIsDragging(true), []);
@@ -23,7 +24,11 @@ const GlobeCanvas = ({ onSelectCity }: GlobeCanvasProps) => {
       <ambientLight intensity={0.9} />
       <directionalLight position={[5, 5, 5]} intensity={0.3} />
       <Suspense fallback={null}>
-        <StylizedGlobe onSelectCity={onSelectCity} isDragging={isDragging} />
+        <StylizedGlobe
+          onSelectCity={onSelectCity}
+          selectedSlug={selectedSlug}
+          isDragging={isDragging}
+        />
       </Suspense>
       <OrbitControls
         enableZoom={false}
