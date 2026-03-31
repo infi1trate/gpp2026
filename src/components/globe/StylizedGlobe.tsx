@@ -31,25 +31,27 @@ const globeFragmentShader = `
   void main() {
     vec3 color = texture2D(earthMap, vUv).rgb;
 
-    // Cel-shaded lighting — 3 steps for flat poster feel
-    float rawLight = dot(vNormal, normalize(vec3(0.4, 0.9, 0.8)));
+    // 4-step cel-shaded lighting for flat poster feel with more depth
+    float rawLight = dot(vNormal, normalize(vec3(0.35, 0.85, 0.7)));
     float light;
-    if (rawLight > 0.25) {
-      light = 1.0;
-    } else if (rawLight > -0.05) {
-      light = 0.91;
+    if (rawLight > 0.4) {
+      light = 1.05;
+    } else if (rawLight > 0.15) {
+      light = 0.95;
+    } else if (rawLight > -0.1) {
+      light = 0.85;
     } else {
-      light = 0.80;
+      light = 0.72;
     }
     color *= light;
 
-    // Rim glow — sky-tone edge
-    float fresnel = pow(1.0 - max(dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), 2.8);
-    color = mix(color, vec3(0.80, 0.92, 0.98), fresnel * 0.30);
+    // Atmosphere rim glow — warm sky-tone edge
+    float fresnel = pow(1.0 - max(dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), 2.2);
+    color = mix(color, vec3(0.72, 0.88, 0.96), fresnel * 0.45);
 
-    // Edge darkening for illustrated contour
-    float edge = 1.0 - pow(1.0 - max(dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), 5.0);
-    color *= 0.94 + edge * 0.06;
+    // Subtle warm highlight on lit side
+    float sunSide = max(dot(vNormal, normalize(vec3(0.5, 0.3, 0.8))), 0.0);
+    color += vec3(0.04, 0.03, 0.01) * sunSide;
 
     gl_FragColor = vec4(color, 1.0);
   }
