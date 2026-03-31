@@ -12,11 +12,12 @@ const Header = () => {
           <a href="#about" className="font-body text-sm font-medium text-foreground/70 hover:text-foreground transition-colors">About</a>
           <a href="#cities" className="font-body text-sm font-medium text-foreground/70 hover:text-foreground transition-colors">Find a Party</a>
           <a href="#partners" className="font-body text-sm font-medium text-foreground/70 hover:text-foreground transition-colors">Partners</a>
-          <a href="#merch" className="font-body text-sm font-medium text-foreground/70 hover:text-foreground transition-colors">Merch</a>
         </nav>
-        <Button variant="default" size="sm" className="font-display font-bold rounded-full px-6">
-          Get Merch
-        </Button>
+        <a href="https://www.rsv.pizza/gpp" target="_blank" rel="noopener noreferrer">
+          <Button variant="default" size="sm" className="font-display font-bold rounded-full px-6">
+            Host a Party
+          </Button>
+        </a>
       </div>
     </header>
   );

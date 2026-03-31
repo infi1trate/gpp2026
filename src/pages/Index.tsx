@@ -25,7 +25,6 @@ const Index = () => {
       <SectionDivider variant="cloud" />
       <CityFinder />
       <SectionDivider variant="cloud" flip />
-      <MerchSection />
       <SectionDivider variant="cloud" />
       <PartnersSection />
       <Footer />
