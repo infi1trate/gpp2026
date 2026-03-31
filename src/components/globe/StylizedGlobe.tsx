@@ -1,4 +1,4 @@
-import { useRef, useMemo } from "react";
+import { useRef, useMemo, useCallback } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import CityMarker from "./CityMarker";
@@ -87,6 +87,7 @@ const globeFragmentShader = `
 
 const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging }: StylizedGlobeProps) => {
   const groupRef = useRef<THREE.Group>(null!);
+  const rotationSpeed = useRef(0.06);
   const globeGeo = useMemo(createGlobeGeometry, []);
 
   const shaderMaterial = useMemo(
@@ -98,10 +99,13 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging }: StylizedGlobe
     []
   );
 
+  // Smooth idle rotation with ease-in/out when dragging starts/stops
   useFrame((_, delta) => {
-    if (groupRef.current && !isDragging) {
-      groupRef.current.rotation.y += delta * 0.08;
-    }
+    if (!groupRef.current) return;
+    const targetSpeed = isDragging ? 0 : 0.06;
+    // Smooth interpolation for speed transitions
+    rotationSpeed.current += (targetSpeed - rotationSpeed.current) * 0.04;
+    groupRef.current.rotation.y += delta * rotationSpeed.current;
   });
 
   return (
@@ -110,14 +114,14 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging }: StylizedGlobe
 
       {/* Equator ring */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[GLOBE_RADIUS + 0.003, 0.004, 8, 64]} />
-        <meshBasicMaterial color="#b8d4e3" transparent opacity={0.3} />
+        <torusGeometry args={[GLOBE_RADIUS + 0.003, 0.003, 8, 64]} />
+        <meshBasicMaterial color="#b8d4e3" transparent opacity={0.2} />
       </mesh>
 
-      {/* Atmosphere */}
+      {/* Atmosphere glow */}
       <mesh>
-        <sphereGeometry args={[GLOBE_RADIUS + 0.06, 32, 32]} />
-        <meshBasicMaterial color="#c5e4f3" transparent opacity={0.08} side={THREE.BackSide} />
+        <sphereGeometry args={[GLOBE_RADIUS + 0.08, 32, 32]} />
+        <meshBasicMaterial color="#d0e8f5" transparent opacity={0.06} side={THREE.BackSide} />
       </mesh>
 
       {/* City markers */}
