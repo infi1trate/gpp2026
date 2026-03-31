@@ -85,8 +85,8 @@ const HeroSection = () => {
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full max-w-2xl mx-auto"
-          style={{ height: "min(48vh, 420px)", marginTop: "0.5rem" }}
+          className="relative w-full max-w-3xl mx-auto"
+          style={{ aspectRatio: "1 / 1", maxHeight: "min(56vh, 520px)", marginTop: "0.5rem" }}
         >
           <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={selectedCity?.slug ?? null} />
         </motion.div>
