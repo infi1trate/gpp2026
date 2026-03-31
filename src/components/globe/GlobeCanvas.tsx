@@ -1,4 +1,4 @@
-import { Suspense, useState, useCallback, useRef } from "react";
+import { Suspense, useState, useCallback } from "react";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import StylizedGlobe from "./StylizedGlobe";
@@ -20,10 +20,11 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug }: GlobeCanvasProps) => {
       camera={{ position: [0, 0, 5], fov: 45 }}
       style={{ background: "transparent" }}
       gl={{ alpha: true, antialias: true }}
-      dpr={[1, 2]}
+      dpr={[1, 1.5]}
     >
-      <ambientLight intensity={0.85} />
-      <directionalLight position={[4, 6, 5]} intensity={0.35} />
+      {/* Flat, even lighting — no dramatic shadows */}
+      <ambientLight intensity={1.0} />
+      <directionalLight position={[3, 5, 4]} intensity={0.15} />
       <Suspense fallback={null}>
         <StylizedGlobe
           onSelectCity={onSelectCity}
