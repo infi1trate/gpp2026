@@ -36,7 +36,7 @@ const HeroSection = () => {
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="flex items-center gap-2.5 mb-4"
+          className="flex items-center gap-2.5 mb-3"
         >
           <img src={pizzadaoLogo} alt="PizzaDAO" className="h-5 md:h-6 w-auto" />
           <span className="font-hub text-[11px] md:text-xs text-primary-foreground/60 tracking-[0.4em] uppercase">
@@ -44,12 +44,12 @@ const HeroSection = () => {
           </span>
         </motion.div>
 
-        {/* Title lockup — single confident block */}
+        {/* Title lockup — compact */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.35 }}
-          className="text-center"
+          className="text-center mb-0"
         >
           <h1 className="font-hub-display text-primary-foreground leading-[0.82] tracking-tight">
             <span className="block text-[2.6rem] sm:text-5xl md:text-6xl lg:text-[4.5rem]">
@@ -69,21 +69,21 @@ const HeroSection = () => {
           </motion.p>
         </motion.div>
 
-        {/* ── Globe + bus composition ── */}
+        {/* ── Globe — the main centerpiece ── */}
         <motion.div
           initial={{ opacity: 0, scale: 0.93 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1, delay: 0.5, ease: "easeOut" }}
-          className="relative w-full mt-2 flex-1"
-          style={{ height: "min(52vh, 480px)" }}
+          className="relative w-full flex-1"
+          style={{ height: "min(72vh, 680px)" }}
         >
-          {/* Bus — small accent floating top-right */}
+          {/* Bus — small floating accent */}
           <motion.img
             alt="Pizza balloon bus"
             src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-            className="absolute -top-6 right-0 sm:right-4 md:right-12 lg:right-20 w-20 sm:w-24 md:w-28 z-20 drop-shadow-lg animate-truck-drift opacity-90"
+            className="absolute -top-4 right-2 sm:right-8 md:right-16 lg:right-24 w-14 sm:w-18 md:w-22 z-20 drop-shadow-lg animate-truck-drift opacity-80"
             initial={{ opacity: 0, x: 30, y: -10 }}
-            animate={{ opacity: 0.9, x: 0, y: 0 }}
+            animate={{ opacity: 0.8, x: 0, y: 0 }}
             transition={{ duration: 1, delay: 1.1 }}
           />
 
@@ -95,18 +95,18 @@ const HeroSection = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 2.2 }}
-            className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[11px] text-muted-foreground/50 font-body tracking-wide z-20"
+            className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[11px] text-muted-foreground/50 font-body tracking-wide z-20"
           >
             Drag to explore · Click a city
           </motion.p>
         </motion.div>
 
-        {/* ── CTAs — below globe, centered ── */}
+        {/* ── CTAs ── */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.3 }}
-          className="flex flex-col sm:flex-row items-center gap-3 mt-3 pb-6"
+          className="flex flex-col sm:flex-row items-center gap-3 mt-1 pb-8"
         >
           <a
             href="#cities"
