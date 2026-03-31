@@ -1,28 +1,15 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
 import GlobeCanvas from "./globe/GlobeCanvas";
 import CityModal from "./globe/CityModal";
+import PartnerLogoStrip from "./PartnerLogoStrip";
+import HeroBus from "./HeroBus";
 import { GlobeCity } from "./globe/globeData";
-
-const partners = ["Base", "Brave", "Aavegotchi", "Stand With Crypto"];
 
 const HeroSection = () => {
   const [selectedCity, setSelectedCity] = useState<GlobeCity | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
-  const [busBehindGlobe, setBusBehindGlobe] = useState(false);
-  const busRef = useRef<HTMLImageElement>(null);
-
-  const handleBusLoop = useCallback(() => {
-    setBusBehindGlobe((prev) => !prev);
-  }, []);
-
-  useEffect(() => {
-    const el = busRef.current;
-    if (!el) return;
-    el.addEventListener("animationiteration", handleBusLoop);
-    return () => el.removeEventListener("animationiteration", handleBusLoop);
-  }, [handleBusLoop]);
 
   const handleSelectCity = (city: GlobeCity) => {
     setSelectedCity(city);
@@ -42,7 +29,6 @@ const HeroSection = () => {
             "radial-gradient(ellipse 60% 55% at 62% 48%, hsla(199,78%,96%,0.3) 0%, transparent 100%)",
         }}
       />
-      {/* Subtle edge vignette for depth */}
       <div
         className="absolute inset-0 pointer-events-none z-[1]"
         style={{
@@ -51,26 +37,8 @@ const HeroSection = () => {
         }}
       />
 
-      {/* ── Single bus — alternates z-index each loop ── */}
-      <motion.div
-        className="absolute top-0 right-0 pointer-events-none"
-        style={{
-          width: "55%",
-          height: "40%",
-          zIndex: busBehindGlobe ? 5 : 15,
-          transition: "z-index 0s",
-        }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.7 }}
-        transition={{ duration: 2.5, delay: 2 }}
-      >
-        <img
-          ref={busRef}
-          alt="Pizza balloon bus"
-          src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-          className="absolute top-4 sm:top-8 md:top-10 w-[15rem] sm:w-[20rem] md:w-[26rem] lg:w-[30rem] drop-shadow-lg animate-bus-front"
-        />
-      </motion.div>
+      {/* Bus — rendered as fixed overlay, outside canvas */}
+      <HeroBus />
 
       {/* ── Two-column layout ── */}
       <div className="relative z-[10] h-full w-full flex flex-col lg:flex-row items-stretch overflow-visible">
@@ -172,27 +140,13 @@ const HeroSection = () => {
             </a>
           </motion.div>
 
-          {/* Partner trust strip */}
+          {/* Partner logo strip */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.4, duration: 0.8 }}
-            className="mt-10 flex flex-col gap-2"
           >
-            <span className="text-[9px] font-hub tracking-[0.2em] uppercase text-foreground/20">
-              In collaboration with
-            </span>
-            <div className="flex items-center gap-5">
-              {partners.map((p) => (
-                <span
-                  key={p}
-                  className="text-[10px] font-hub tracking-[0.06em] uppercase text-foreground/22"
-                  style={{ color: "hsl(var(--foreground) / 0.22)" }}
-                >
-                  {p}
-                </span>
-              ))}
-            </div>
+            <PartnerLogoStrip />
           </motion.div>
         </div>
 
@@ -214,13 +168,13 @@ const HeroSection = () => {
             />
             <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={selectedCity?.slug ?? null} />
 
-            {/* Helper text */}
+            {/* Helper text — tighter to globe */}
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 2.2 }}
-              className="absolute -bottom-1 left-0 right-0 text-center text-[11.5px] font-display tracking-[0.18em] uppercase pointer-events-none"
-              style={{ color: "hsl(var(--foreground) / 0.38)" }}
+              className="absolute -bottom-0 left-0 right-0 text-center text-[10.5px] font-display tracking-[0.15em] uppercase pointer-events-none"
+              style={{ color: "hsl(var(--foreground) / 0.3)" }}
             >
               Drag to explore · Click a city
             </motion.p>
