@@ -177,7 +177,7 @@ const HeroSection = () => {
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="relative flex-1 min-h-0 w-full lg:w-auto h-[50vh] lg:h-full"
+          className="relative flex-1 min-h-0 w-full lg:w-auto h-[55vh] lg:h-full p-4 lg:p-8"
         >
           {/* Subtle spotlight behind globe */}
           <div
