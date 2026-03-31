@@ -170,16 +170,29 @@
   animation: spin-slow-ccw 180s linear infinite;
 }
 
-/* Truck gentle horizontal drift */
-@keyframes truck-drift {
-  0%, 100% { transform: translateX(0) translateY(0); }
-  30% { transform: translateX(6px) translateY(-3px); }
-  60% { transform: translateX(-4px) translateY(-5px); }
-  80% { transform: translateX(3px) translateY(-2px); }
+/* Bus cruise — full viewport loop with subtle bob */
+@keyframes bus-cruise {
+  0% {
+    left: -10%;
+    transform: translateY(0px);
+  }
+  25% {
+    transform: translateY(-6px);
+  }
+  50% {
+    transform: translateY(0px);
+  }
+  75% {
+    transform: translateY(-4px);
+  }
+  100% {
+    left: 110%;
+    transform: translateY(0px);
+  }
 }
 
-.animate-truck-drift {
-  animation: truck-drift 10s ease-in-out infinite;
+.animate-bus-cruise {
+  animation: bus-cruise 28s linear infinite;
 }
 
 /* Falling pizzabox parachute */
