@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { motion } from "framer-motion";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
 import GlobeCanvas from "./globe/GlobeCanvas";
@@ -10,6 +10,19 @@ const partners = ["Base", "Brave", "Aavegotchi", "Stand With Crypto"];
 const HeroSection = () => {
   const [selectedCity, setSelectedCity] = useState<GlobeCity | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [busBehindGlobe, setBusBehindGlobe] = useState(false);
+  const busRef = useRef<HTMLImageElement>(null);
+
+  const handleBusLoop = useCallback(() => {
+    setBusBehindGlobe((prev) => !prev);
+  }, []);
+
+  useEffect(() => {
+    const el = busRef.current;
+    if (!el) return;
+    el.addEventListener("animationiteration", handleBusLoop);
+    return () => el.removeEventListener("animationiteration", handleBusLoop);
+  }, [handleBusLoop]);
 
   const handleSelectCity = (city: GlobeCity) => {
     setSelectedCity(city);
@@ -30,32 +43,22 @@ const HeroSection = () => {
         }}
       />
 
-      {/* ── Bus BEHIND globe (z-[5], below globe z-[10]) ── */}
+      {/* ── Single bus — alternates z-index each loop ── */}
       <motion.div
-        className="absolute top-0 left-0 w-full pointer-events-none z-[5]"
-        style={{ height: "40%" }}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 0.7 }}
-        transition={{ duration: 2, delay: 2.5 }}
-      >
-        <img
-          alt="Pizza balloon bus (back)"
-          src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-          className="absolute top-10 sm:top-14 md:top-16 w-[28rem] sm:w-[36rem] md:w-[48rem] lg:w-[56rem] drop-shadow-lg animate-bus-back"
-          style={{ opacity: 0.6 }}
-        />
-      </motion.div>
-
-      {/* ── Bus IN FRONT of globe (z-[15], above globe z-[10]) ── */}
-      <motion.div
-        className="absolute top-0 left-0 w-full pointer-events-none z-[15]"
-        style={{ height: "40%" }}
+        className="absolute top-0 right-0 pointer-events-none"
+        style={{
+          width: "55%",
+          height: "40%",
+          zIndex: busBehindGlobe ? 5 : 15,
+          transition: "z-index 0s",
+        }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 0.92 }}
         transition={{ duration: 2, delay: 1.5 }}
       >
         <img
-          alt="Pizza balloon bus (front)"
+          ref={busRef}
+          alt="Pizza balloon bus"
           src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
           className="absolute top-4 sm:top-8 md:top-10 w-[28rem] sm:w-[36rem] md:w-[48rem] lg:w-[56rem] drop-shadow-xl animate-bus-front"
         />
