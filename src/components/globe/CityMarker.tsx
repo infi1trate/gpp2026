@@ -14,49 +14,55 @@ interface CityMarkerProps {
 
 const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMarkerProps) => {
   const [hovered, setHovered] = useState(false);
-  const markerRef = useRef<THREE.Mesh>(null);
-  const visRef = useRef(0);
-  const pulseRef = useRef(0);
-  const pos = useMemo(() => latLngToVector3(city.lat, city.lng, radius + 0.015), [city.lat, city.lng, radius]);
+  const groupRef = useRef<THREE.Group>(null);
+  const visRef = useRef(1);
+  const pulseRef = useRef(Math.random() * Math.PI * 2); // random phase offset
+  const pos = useMemo(() => latLngToVector3(city.lat, city.lng, radius + 0.018), [city.lat, city.lng, radius]);
   const isSelected = selectedSlug === city.slug;
   const hasPhotos = city.photos.length > 0;
 
+  // Reusable vectors to avoid GC
   const _worldPos = useMemo(() => new THREE.Vector3(), []);
-  const _camDir = useMemo(() => new THREE.Vector3(0, 0, 1), []);
+  const _camPos = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((state, delta) => {
-    if (!markerRef.current || !globeRef.current) return;
+    if (!groupRef.current) return;
 
-    markerRef.current.getWorldPosition(_worldPos);
-    const dot = _worldPos.clone().normalize().dot(_camDir);
+    // Get marker world position and camera world position
+    groupRef.current.getWorldPosition(_worldPos);
+    state.camera.getWorldPosition(_camPos);
 
-    // Smooth visibility based on facing camera
-    const targetVis = dot > 0.15 ? 1 : dot > 0.0 ? dot / 0.15 : 0;
-    visRef.current += (targetVis - visRef.current) * 0.15;
+    // Visibility: dot product of marker direction vs camera direction (both from origin)
+    const markerDir = _worldPos.clone().normalize();
+    const camDir = _camPos.clone().normalize();
+    const dot = markerDir.dot(camDir);
+
+    // Front-facing threshold — generous to show markers reliably
+    const targetVis = dot > 0.18 ? 1 : dot > 0.02 ? (dot - 0.02) / 0.16 : 0;
+    visRef.current += (targetVis - visRef.current) * 0.18;
+
     pulseRef.current += delta;
 
-    // Billboard: make marker always face camera
-    if (dot > 0.01) {
-      markerRef.current.lookAt(state.camera.position);
-    }
+    // Billboard: make the group face the camera by copying camera quaternion
+    // This ensures circles remain perfect regardless of globe rotation
+    groupRef.current.quaternion.copy(state.camera.quaternion);
   });
 
   const vis = visRef.current;
-  const showLabel = (hovered || isSelected) && vis > 0.3;
+  const showLabel = (hovered || isSelected) && vis > 0.35;
 
   // Dot sizing: cities with photos get a larger dot
-  const dotRadius = hasPhotos ? 0.022 : 0.015;
+  const dotRadius = hasPhotos ? 0.024 : 0.016;
 
-  // Colors using the design system palette
   const dotColor = isSelected
-    ? "#f6c944" // accent yellow
+    ? "#f6c944"
     : hovered
     ? "#e8601f"
     : hasPhotos
-    ? "#d94f00" // primary-ish
-    : "#c49a6c"; // muted warm
+    ? "#d94f00"
+    : "#c49a6c";
 
-  // Subtle pulse for photo cities
+  // Subtle pulse for photo cities only
   const pulse = hasPhotos ? 0.85 + Math.sin(pulseRef.current * 2.0) * 0.15 : 1;
 
   const handleClick = (e?: React.MouseEvent | THREE.Event) => {
@@ -79,32 +85,47 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
 
   return (
     <group position={pos}>
-      {/* Main dot marker — rendered as a flat circle facing camera */}
-      <mesh ref={markerRef} renderOrder={2}>
-        <circleGeometry args={[dotRadius, 24]} />
-        <meshBasicMaterial
-          color={dotColor}
-          transparent
-          opacity={vis * pulse}
-          depthWrite={false}
-        />
-      </mesh>
-
-      {/* Hover glow ring */}
-      {hovered && !isSelected && (
-        <mesh renderOrder={1} ref={(m) => m && markerRef.current && m.lookAt(m.parent!.localToWorld(new THREE.Vector3(0, 0, 1)))}>
-          <ringGeometry args={[dotRadius + 0.006, dotRadius + 0.018, 24]} />
-          <meshBasicMaterial color="#e8601f" transparent opacity={vis * 0.4} side={THREE.DoubleSide} depthWrite={false} />
+      {/* Billboarded group — quaternion set to camera quaternion each frame */}
+      <group ref={groupRef}>
+        {/* Dot marker — 32 segments for a perfect circle */}
+        <mesh renderOrder={2}>
+          <circleGeometry args={[dotRadius, 32]} />
+          <meshBasicMaterial
+            color={dotColor}
+            transparent
+            opacity={vis * pulse}
+            depthWrite={false}
+          />
         </mesh>
-      )}
 
-      {/* Selected ring */}
-      {isSelected && (
-        <mesh renderOrder={1}>
-          <ringGeometry args={[dotRadius + 0.008, dotRadius + 0.024, 24]} />
-          <meshBasicMaterial color="#f6c944" transparent opacity={vis * 0.55} side={THREE.DoubleSide} depthWrite={false} />
-        </mesh>
-      )}
+        {/* Hover glow ring */}
+        {hovered && !isSelected && (
+          <mesh renderOrder={1}>
+            <ringGeometry args={[dotRadius + 0.006, dotRadius + 0.02, 32]} />
+            <meshBasicMaterial
+              color="#e8601f"
+              transparent
+              opacity={vis * 0.4}
+              side={THREE.DoubleSide}
+              depthWrite={false}
+            />
+          </mesh>
+        )}
+
+        {/* Selected ring */}
+        {isSelected && (
+          <mesh renderOrder={1}>
+            <ringGeometry args={[dotRadius + 0.008, dotRadius + 0.026, 32]} />
+            <meshBasicMaterial
+              color="#f6c944"
+              transparent
+              opacity={vis * 0.55}
+              side={THREE.DoubleSide}
+              depthWrite={false}
+            />
+          </mesh>
+        )}
+      </group>
 
       {/* Label chip — only on hover or selected */}
       {showLabel && (
@@ -157,7 +178,7 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
         </Html>
       )}
 
-      {/* Invisible hit area — slightly larger sphere for easy clicking */}
+      {/* Invisible hit area */}
       <mesh {...pointerHandlers} visible={false}>
         <sphereGeometry args={[0.055, 8, 8]} />
         <meshBasicMaterial transparent opacity={0} />
