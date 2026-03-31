@@ -31,12 +31,12 @@ const PartnerLogoStrip = () => {
       loading="lazy"
       width={512}
       height={512}
-      className="h-[30px] md:h-[35px] w-auto object-contain grayscale opacity-40 hover:grayscale-0 hover:opacity-90 transition-all duration-300 shrink-0"
+      className="h-10 md:h-12 w-auto object-contain grayscale opacity-40 hover:grayscale-0 hover:opacity-90 transition-all duration-300 shrink-0"
     />
   ));
 
   return (
-    <div className="flex flex-col gap-2 mt-8 max-w-[340px]">
+    <div className="flex flex-col gap-2 mt-8 max-w-[480px]">
       <span
         className="text-[9px] font-hub tracking-[0.2em] uppercase"
         style={{ color: "hsl(var(--foreground) / 0.2)" }}
