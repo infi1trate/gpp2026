@@ -207,8 +207,8 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
                   </>
                 )}
 
-                {/* Dot indicators */}
-                {cityHasPhotos && photoCount > 1 && (
+                {/* Dot indicators — use scrollable thumbnails for many photos */}
+                {cityHasPhotos && photoCount > 1 && photoCount <= 8 && (
                   <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-1.5">
                     {city.photos.map((_, i) => (
                       <button
@@ -225,6 +225,26 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
                         aria-label={`Go to photo ${i + 1}`}
                       />
                     ))}
+                  </div>
+                )}
+                {/* Scrollable thumbnail strip for 9+ photos */}
+                {cityHasPhotos && photoCount > 8 && (
+                  <div className="absolute bottom-2 left-2 right-2 z-10">
+                    <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-hide">
+                      {city.photos.map((photo, i) => (
+                        <button
+                          key={i}
+                          onClick={() => { setDirection(i > currentIndex ? 1 : -1); setCurrentIndex(i); }}
+                          className="flex-shrink-0 w-10 h-10 rounded-lg overflow-hidden border-2 transition-all duration-200"
+                          style={{
+                            borderColor: i === currentIndex ? "white" : "transparent",
+                            opacity: i === currentIndex ? 1 : 0.6,
+                          }}
+                        >
+                          <img src={photo.src} alt="" className="w-full h-full object-cover" />
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
