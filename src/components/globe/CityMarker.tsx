@@ -14,49 +14,53 @@ interface CityMarkerProps {
 
 const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMarkerProps) => {
   const [hovered, setHovered] = useState(false);
-  const groupRef = useRef<THREE.Group>(null);
+  const markerRef = useRef<THREE.Mesh>(null);
   const visRef = useRef(0);
   const pulseRef = useRef(0);
-  const pos = useMemo(() => latLngToVector3(city.lat, city.lng, radius + 0.02), [city.lat, city.lng, radius]);
+  const pos = useMemo(() => latLngToVector3(city.lat, city.lng, radius + 0.015), [city.lat, city.lng, radius]);
   const isSelected = selectedSlug === city.slug;
   const hasPhotos = city.photos.length > 0;
 
   const _worldPos = useMemo(() => new THREE.Vector3(), []);
   const _camDir = useMemo(() => new THREE.Vector3(0, 0, 1), []);
-  const _lookTarget = useMemo(() => new THREE.Vector3(0, 0, 5), []);
-  const _up = useMemo(() => new THREE.Vector3(0, 1, 0), []);
-  const _mat = useMemo(() => new THREE.Matrix4(), []);
-  const _quat = useMemo(() => new THREE.Quaternion(), []);
 
-  useFrame((_, delta) => {
-    if (!groupRef.current || !globeRef.current) return;
+  useFrame((state, delta) => {
+    if (!markerRef.current || !globeRef.current) return;
 
-    groupRef.current.getWorldPosition(_worldPos);
+    markerRef.current.getWorldPosition(_worldPos);
     const dot = _worldPos.clone().normalize().dot(_camDir);
 
-    const targetVis = dot > 0.2 ? 1 : dot > 0.05 ? (dot - 0.05) / 0.15 : 0;
-    visRef.current += (targetVis - visRef.current) * 0.12;
+    // Smooth visibility based on facing camera
+    const targetVis = dot > 0.15 ? 1 : dot > 0.0 ? dot / 0.15 : 0;
+    visRef.current += (targetVis - visRef.current) * 0.15;
     pulseRef.current += delta;
 
-    if (dot > 0.02) {
-      groupRef.current.quaternion.copy(
-        _quat.setFromRotationMatrix(_mat.lookAt(_worldPos, _lookTarget, _up))
-      );
+    // Billboard: make marker always face camera
+    if (dot > 0.01) {
+      markerRef.current.lookAt(state.camera.position);
     }
   });
 
   const vis = visRef.current;
   const showLabel = (hovered || isSelected) && vis > 0.3;
 
-  // Dot sizing: cities with photos get a slightly larger dot
-  const dotRadius = hasPhotos ? 0.02 : 0.014;
-  const dotColor = isSelected ? "#f6c944" : hovered ? "#e8601f" : hasPhotos ? "#d94f00" : "#b87a50";
+  // Dot sizing: cities with photos get a larger dot
+  const dotRadius = hasPhotos ? 0.022 : 0.015;
+
+  // Colors using the design system palette
+  const dotColor = isSelected
+    ? "#f6c944" // accent yellow
+    : hovered
+    ? "#e8601f"
+    : hasPhotos
+    ? "#d94f00" // primary-ish
+    : "#c49a6c"; // muted warm
 
   // Subtle pulse for photo cities
-  const pulse = hasPhotos ? 0.8 + Math.sin(pulseRef.current * 2.5) * 0.2 : 1;
+  const pulse = hasPhotos ? 0.85 + Math.sin(pulseRef.current * 2.0) * 0.15 : 1;
 
   const handleClick = (e?: React.MouseEvent | THREE.Event) => {
-    if (e && 'stopPropagation' in e) (e as any).stopPropagation();
+    if (e && "stopPropagation" in e) (e as any).stopPropagation();
     onSelect(city);
   };
 
@@ -74,10 +78,10 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
   };
 
   return (
-    <group position={pos} ref={groupRef}>
-      {/* Dot marker */}
-      <mesh renderOrder={2}>
-        <circleGeometry args={[dotRadius, 16]} />
+    <group position={pos}>
+      {/* Main dot marker — rendered as a flat circle facing camera */}
+      <mesh ref={markerRef} renderOrder={2}>
+        <circleGeometry args={[dotRadius, 24]} />
         <meshBasicMaterial
           color={dotColor}
           transparent
@@ -88,17 +92,17 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
 
       {/* Hover glow ring */}
       {hovered && !isSelected && (
-        <mesh renderOrder={1}>
-          <ringGeometry args={[dotRadius + 0.006, dotRadius + 0.016, 16]} />
-          <meshBasicMaterial color="#e8601f" transparent opacity={vis * 0.35} side={THREE.DoubleSide} depthWrite={false} />
+        <mesh renderOrder={1} ref={(m) => m && markerRef.current && m.lookAt(m.parent!.localToWorld(new THREE.Vector3(0, 0, 1)))}>
+          <ringGeometry args={[dotRadius + 0.006, dotRadius + 0.018, 24]} />
+          <meshBasicMaterial color="#e8601f" transparent opacity={vis * 0.4} side={THREE.DoubleSide} depthWrite={false} />
         </mesh>
       )}
 
       {/* Selected ring */}
       {isSelected && (
         <mesh renderOrder={1}>
-          <ringGeometry args={[dotRadius + 0.008, dotRadius + 0.022, 16]} />
-          <meshBasicMaterial color="#f6c944" transparent opacity={vis * 0.5} side={THREE.DoubleSide} depthWrite={false} />
+          <ringGeometry args={[dotRadius + 0.008, dotRadius + 0.024, 24]} />
+          <meshBasicMaterial color="#f6c944" transparent opacity={vis * 0.55} side={THREE.DoubleSide} depthWrite={false} />
         </mesh>
       )}
 
@@ -109,15 +113,24 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
           distanceFactor={4.2}
           style={{
             pointerEvents: "auto",
-            transform: "translateY(-18px)",
+            transform: "translateY(-20px)",
             opacity: Math.min(vis, 1),
             transition: "opacity 0.15s ease-out",
           }}
         >
           <button
-            onClick={(e) => { e.stopPropagation(); handleClick(); }}
-            onMouseEnter={() => { setHovered(true); document.body.style.cursor = "pointer"; }}
-            onMouseLeave={() => { setHovered(false); document.body.style.cursor = "auto"; }}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleClick();
+            }}
+            onMouseEnter={() => {
+              setHovered(true);
+              document.body.style.cursor = "pointer";
+            }}
+            onMouseLeave={() => {
+              setHovered(false);
+              document.body.style.cursor = "auto";
+            }}
             className="flex items-center gap-1 rounded-full whitespace-nowrap select-none outline-none focus:outline-none"
             style={{
               padding: isSelected ? "3px 10px" : "3px 9px",
@@ -128,13 +141,9 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
               background: isSelected
                 ? "hsl(5, 85%, 50%)"
                 : "hsla(0, 0%, 100%, 0.95)",
-              color: isSelected
-                ? "white"
-                : "hsl(220, 25%, 25%)",
+              color: isSelected ? "white" : "hsl(220, 25%, 25%)",
               border: `1px solid ${
-                isSelected
-                  ? "hsl(5, 85%, 42%)"
-                  : "hsla(199, 20%, 78%, 0.5)"
+                isSelected ? "hsl(5, 85%, 42%)" : "hsla(199, 20%, 78%, 0.5)"
               }`,
               boxShadow: isSelected
                 ? "0 2px 10px hsla(5, 85%, 50%, 0.3)"
@@ -148,9 +157,9 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
         </Html>
       )}
 
-      {/* Invisible hit area */}
+      {/* Invisible hit area — slightly larger sphere for easy clicking */}
       <mesh {...pointerHandlers} visible={false}>
-        <sphereGeometry args={[0.06, 8, 8]} />
+        <sphereGeometry args={[0.055, 8, 8]} />
         <meshBasicMaterial transparent opacity={0} />
       </mesh>
     </group>
