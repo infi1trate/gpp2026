@@ -132,11 +132,11 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.9, duration: 0.6 }}
-            className="flex flex-col sm:flex-row items-start gap-4 mt-8"
+            className="flex flex-row items-start gap-4 mt-8"
           >
             <a
               href="#cities"
-              className="inline-flex items-center justify-center gap-2.5 rounded-full px-14 py-[1.1rem] font-display font-bold text-[1.05rem] transition-all duration-200 hover:scale-[1.04] active:scale-[0.97]"
+              className="inline-flex items-center justify-center gap-2.5 rounded-full px-10 sm:px-14 py-[1.1rem] font-display font-bold text-[1.05rem] whitespace-nowrap transition-all duration-200 hover:scale-[1.04] active:scale-[0.97]"
               style={{
                 background: "hsl(var(--primary))",
                 color: "hsl(var(--primary-foreground))",
@@ -151,7 +151,7 @@ const HeroSection = () => {
               href="https://www.rsv.pizza/gpp"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2.5 rounded-full px-14 py-[1.1rem] font-display font-bold text-[1.05rem] border-2 transition-all duration-200 hover:scale-[1.04] active:scale-[0.97]"
+              className="inline-flex items-center justify-center gap-2.5 rounded-full px-10 sm:px-14 py-[1.1rem] font-display font-bold text-[1.05rem] border-2 whitespace-nowrap transition-all duration-200 hover:scale-[1.04] active:scale-[0.97]"
               style={{
                 borderColor: "hsl(var(--border))",
                 background: "hsla(0, 0%, 100%, 0.75)",
