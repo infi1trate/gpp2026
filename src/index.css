@@ -290,3 +290,13 @@
 .animate-confetti-spin {
   animation: confetti-spin 3s linear infinite;
 }
+
+/* Subtle marker idle pulse */
+@keyframes marker-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.75; transform: scale(1.15); }
+}
+
+.marker-pulse {
+  animation: marker-pulse 3s ease-in-out infinite;
+}
