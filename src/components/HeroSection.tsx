@@ -61,14 +61,14 @@ const HeroSection = () => {
           transition: "z-index 0s",
         }}
         initial={{ opacity: 0 }}
-        animate={{ opacity: 0.92 }}
-        transition={{ duration: 2, delay: 1.5 }}
+        animate={{ opacity: 0.7 }}
+        transition={{ duration: 2.5, delay: 2 }}
       >
         <img
           ref={busRef}
           alt="Pizza balloon bus"
           src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-          className="absolute top-4 sm:top-8 md:top-10 w-[20rem] sm:w-[26rem] md:w-[34rem] lg:w-[40rem] drop-shadow-xl animate-bus-front"
+          className="absolute top-4 sm:top-8 md:top-10 w-[15rem] sm:w-[20rem] md:w-[26rem] lg:w-[30rem] drop-shadow-lg animate-bus-front"
         />
       </motion.div>
 
