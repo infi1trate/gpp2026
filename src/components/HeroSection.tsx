@@ -16,7 +16,7 @@ const HeroSection = () => {
   };
 
   return (
-    <section className="relative min-h-screen flex flex-col items-center overflow-hidden">
+    <section className="relative min-h-screen flex flex-col items-center overflow-x-clip">
       <Confetti />
 
       {/* Soft radial spotlight */}
@@ -71,8 +71,7 @@ const HeroSection = () => {
 
         {/* ── Bus — large ambient looping character ── */}
         <motion.div
-          className="absolute top-0 left-0 w-full pointer-events-none z-[5]"
-          style={{ height: "min(62vh, 580px)" }}
+          className="absolute top-0 left-0 w-full h-full pointer-events-none z-[5]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1.5, delay: 1.1 }}
@@ -89,10 +88,9 @@ const HeroSection = () => {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.2, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full mt-2"
-          style={{ height: "min(62vh, 580px)" }}
+          className="relative w-full mt-2 -mb-4"
+          style={{ height: "min(66vh, 620px)" }}
         >
-          {/* Globe */}
           <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={selectedCity?.slug ?? null} />
 
           {/* Helper text */}
@@ -100,7 +98,7 @@ const HeroSection = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 2.2 }}
-            className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[10px] text-muted-foreground/40 font-body tracking-wider z-20"
+            className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[10px] text-muted-foreground/40 font-body tracking-wider z-20"
           >
             Drag to explore · Click a city
           </motion.p>
