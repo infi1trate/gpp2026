@@ -24,19 +24,23 @@ const PartnerLogoStrip = () => {
   const [paused, setPaused] = useState(false);
 
   const logoRow = partners.map((p, i) => (
-    <img
+    <div
       key={`${p.name}-${i}`}
-      src={p.logo}
-      alt={p.name}
-      loading="lazy"
-      width={512}
-      height={512}
-      className="h-10 md:h-12 w-auto object-contain grayscale opacity-40 hover:grayscale-0 hover:opacity-90 transition-all duration-300 shrink-0"
-    />
+      className="flex h-16 md:h-20 min-w-[5.5rem] md:min-w-[6.75rem] items-center justify-center shrink-0 overflow-visible"
+    >
+      <img
+        src={p.logo}
+        alt={p.name}
+        loading="lazy"
+        width={512}
+        height={512}
+        className="max-h-full w-auto object-contain grayscale opacity-40 hover:grayscale-0 hover:opacity-90 transition-all duration-300 scale-[1.15]"
+      />
+    </div>
   ));
 
   return (
-    <div className="flex flex-col gap-2 mt-8 max-w-[480px]">
+    <div className="flex flex-col gap-2 mt-8 w-full max-w-[560px]">
       <span
         className="text-[9px] font-hub tracking-[0.2em] uppercase"
         style={{ color: "hsl(var(--foreground) / 0.2)" }}
