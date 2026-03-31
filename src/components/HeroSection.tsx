@@ -66,17 +66,18 @@ const HeroSection = () => {
           </motion.p>
         </motion.div>
 
-        {/* ── Bus — subtle ambient accent ── */}
+        {/* ── Bus — large ambient character ── */}
         <motion.div
-          className="absolute top-0 left-0 w-full h-full pointer-events-none z-[3]"
+          className="absolute top-0 left-0 w-full pointer-events-none z-[3]"
+          style={{ height: "35%" }}
           initial={{ opacity: 0 }}
-          animate={{ opacity: 0.6 }}
+          animate={{ opacity: 0.85 }}
           transition={{ duration: 2.5, delay: 1.8 }}
         >
           <img
             alt="Pizza balloon bus"
             src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-            className="absolute top-2 sm:top-4 w-20 sm:w-24 md:w-28 lg:w-32 drop-shadow-md animate-bus-cruise"
+            className="absolute top-4 sm:top-6 w-[5.5rem] sm:w-[7rem] md:w-[9rem] lg:w-[11rem] drop-shadow-lg animate-bus-cruise"
           />
         </motion.div>
 
