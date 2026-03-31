@@ -31,25 +31,25 @@ const globeFragmentShader = `
   void main() {
     vec3 color = texture2D(earthMap, vUv).rgb;
 
-    // 4-step cel-shaded lighting for flat poster feel with more depth
+    // 4-step cel-shaded lighting
     float rawLight = dot(vNormal, normalize(vec3(0.35, 0.85, 0.7)));
     float light;
     if (rawLight > 0.4) {
-      light = 1.05;
+      light = 1.08;
     } else if (rawLight > 0.15) {
-      light = 0.95;
+      light = 0.96;
     } else if (rawLight > -0.1) {
-      light = 0.85;
+      light = 0.84;
     } else {
-      light = 0.72;
+      light = 0.70;
     }
     color *= light;
 
-    // Atmosphere rim glow — warm sky-tone edge
-    float fresnel = pow(1.0 - max(dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), 2.2);
-    color = mix(color, vec3(0.72, 0.88, 0.96), fresnel * 0.45);
+    // Atmosphere rim glow
+    float fresnel = pow(1.0 - max(dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0), 2.5);
+    color = mix(color, vec3(0.72, 0.88, 0.96), fresnel * 0.5);
 
-    // Subtle warm highlight on lit side
+    // Warm highlight on lit side
     float sunSide = max(dot(vNormal, normalize(vec3(0.5, 0.3, 0.8))), 0.0);
     color += vec3(0.04, 0.03, 0.01) * sunSide;
 
@@ -57,7 +57,7 @@ const globeFragmentShader = `
   }
 `;
 
-const OUTLINE_SCALE = 1.018;
+const OUTLINE_SCALE = 1.016;
 
 const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging }: StylizedGlobeProps) => {
   const groupRef = useRef<THREE.Group>(null!);
@@ -78,9 +78,8 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging }: StylizedGlobe
 
   useFrame((_, delta) => {
     if (!groupRef.current) return;
-    // Smoother easing — slower interpolation for premium feel
     const targetSpeed = isDragging ? 0 : 0.05;
-    rotationSpeed.current += (targetSpeed - rotationSpeed.current) * 0.025;
+    rotationSpeed.current += (targetSpeed - rotationSpeed.current) * 0.02;
     groupRef.current.rotation.y += delta * rotationSpeed.current;
   });
 
@@ -95,27 +94,27 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging }: StylizedGlobe
       {/* Globe surface */}
       <mesh geometry={globeGeo} material={shaderMaterial} />
 
-      {/* Latitude lines */}
+      {/* Subtle latitude lines */}
       {[-0.55, -0.27, 0, 0.27, 0.55].map((yOffset) => {
         const r = Math.sqrt(1 - yOffset * yOffset) * GLOBE_RADIUS;
         return (
           <mesh key={yOffset} position={[0, yOffset * GLOBE_RADIUS, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[r, 0.0015, 4, 64]} />
-            <meshBasicMaterial color="#a0c8d8" transparent opacity={0.10} />
+            <torusGeometry args={[r, 0.0012, 4, 64]} />
+            <meshBasicMaterial color="#a0c8d8" transparent opacity={0.08} />
           </mesh>
         );
       })}
 
       {/* Inner atmosphere glow */}
       <mesh>
-        <sphereGeometry args={[GLOBE_RADIUS + 0.08, 64, 64]} />
-        <meshBasicMaterial color="#a8d8f0" transparent opacity={0.06} side={THREE.BackSide} />
+        <sphereGeometry args={[GLOBE_RADIUS + 0.07, 64, 64]} />
+        <meshBasicMaterial color="#a8d8f0" transparent opacity={0.05} side={THREE.BackSide} />
       </mesh>
 
       {/* Outer atmosphere halo */}
       <mesh>
-        <sphereGeometry args={[GLOBE_RADIUS + 0.22, 64, 64]} />
-        <meshBasicMaterial color="#c4dfef" transparent opacity={0.10} side={THREE.BackSide} />
+        <sphereGeometry args={[GLOBE_RADIUS + 0.2, 64, 64]} />
+        <meshBasicMaterial color="#c4dfef" transparent opacity={0.08} side={THREE.BackSide} />
       </mesh>
 
       {/* City markers */}
