@@ -89,10 +89,9 @@ const HeroSection = () => {
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.2, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full mt-2"
-          style={{ height: "min(62vh, 580px)" }}
+          className="relative w-full mt-2 -mb-4"
+          style={{ height: "min(66vh, 620px)" }}
         >
-          {/* Globe */}
           <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={selectedCity?.slug ?? null} />
 
           {/* Helper text */}
@@ -100,7 +99,7 @@ const HeroSection = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 2.2 }}
-            className="absolute bottom-1 left-1/2 -translate-x-1/2 text-[10px] text-muted-foreground/40 font-body tracking-wider z-20"
+            className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[10px] text-muted-foreground/40 font-body tracking-wider z-20"
           >
             Drag to explore · Click a city
           </motion.p>
