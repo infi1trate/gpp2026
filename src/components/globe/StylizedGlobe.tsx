@@ -106,10 +106,16 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging }: StylizedGlobe
         );
       })}
 
-      {/* Atmosphere halo */}
+      {/* Inner atmosphere glow */}
       <mesh>
-        <sphereGeometry args={[GLOBE_RADIUS + 0.18, 48, 48]} />
-        <meshBasicMaterial color="#c4dfef" transparent opacity={0.08} side={THREE.BackSide} />
+        <sphereGeometry args={[GLOBE_RADIUS + 0.08, 64, 64]} />
+        <meshBasicMaterial color="#a8d8f0" transparent opacity={0.06} side={THREE.BackSide} />
+      </mesh>
+
+      {/* Outer atmosphere halo */}
+      <mesh>
+        <sphereGeometry args={[GLOBE_RADIUS + 0.22, 64, 64]} />
+        <meshBasicMaterial color="#c4dfef" transparent opacity={0.10} side={THREE.BackSide} />
       </mesh>
 
       {/* City markers */}
