@@ -103,7 +103,7 @@ const HeroSection = () => {
           </motion.p>
 
           {/* 3D Globe */}
-          <GlobeCanvas onSelectCity={handleSelectCity} />
+          <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={selectedCity?.slug ?? null} />
         </motion.div>
 
         {/* CTAs */}
