@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronLeft, ChevronRight, MapPin } from "lucide-react";
-import { type CityEntry, hasPhotos } from "@/data/cityManifest";
+import { X, ChevronLeft, ChevronRight, MapPin, Loader2 } from "lucide-react";
+import { type CityEntry } from "@/data/cityManifest";
 
 interface CityModalProps {
   city: CityEntry | null;
@@ -9,40 +9,80 @@ interface CityModalProps {
   onClose: () => void;
 }
 
+const PHOTO_BASE =
+  "https://raw.githubusercontent.com/PizzaDAO/dow-pizza-party/main/public/photos";
+const API_BASE =
+  "https://api.github.com/repos/PizzaDAO/dow-pizza-party/contents/public/photos";
+
+/** Fetch all image URLs from a city's GitHub folder */
+async function fetchCityPhotos(slug: string): Promise<string[]> {
+  try {
+    const res = await fetch(`${API_BASE}/${slug}/2025`);
+    if (!res.ok) return [];
+    const files: { name: string; type: string }[] = await res.json();
+    const exts = /\.(jpe?g|png|webp|gif|avif)$/i;
+    return files
+      .filter((f) => f.type === "file" && exts.test(f.name))
+      .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+      .map((f) => `${PHOTO_BASE}/${slug}/2025/${f.name}`);
+  } catch {
+    return [];
+  }
+}
+
 const CityModal = ({ city, open, onClose }: CityModalProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(0);
+  const [photos, setPhotos] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
   const touchStart = useRef<number | null>(null);
-  const cityHasPhotos = city ? hasPhotos(city) : false;
-  const photoCount = city?.photos.length ?? 0;
-  const safeIndex = photoCount > 0 ? Math.min(currentIndex, photoCount - 1) : 0;
 
-  // Reset index when city changes
+  // Fetch photos when city changes
   useEffect(() => {
+    if (!city || !open) return;
     setCurrentIndex(0);
     setDirection(0);
-  }, [city?.slug]);
+
+    // Start with manifest photos as instant preview
+    const manifestUrls = city.photos.map((p) => p.src);
+    setPhotos(manifestUrls);
+
+    // Then fetch the full set from GitHub
+    setLoading(true);
+    fetchCityPhotos(city.slug).then((urls) => {
+      if (urls.length > 0) {
+        setPhotos(urls);
+      }
+      // If fetch fails, keep manifest photos
+      setLoading(false);
+    });
+  }, [city?.slug, open]);
 
   // Lock body scroll
   useEffect(() => {
     if (open) {
       document.body.style.overflow = "hidden";
-      return () => { document.body.style.overflow = ""; };
+      return () => {
+        document.body.style.overflow = "";
+      };
     }
   }, [open]);
 
-  // Keyboard navigation
+  const photoCount = photos.length;
+  const safeIndex = photoCount > 0 ? Math.min(currentIndex, photoCount - 1) : 0;
+  const hasImages = photoCount > 0;
+
   const goNext = useCallback(() => {
-    if (!cityHasPhotos || photoCount <= 1) return;
+    if (photoCount <= 1) return;
     setDirection(1);
     setCurrentIndex((i) => (i + 1) % photoCount);
-  }, [cityHasPhotos, photoCount]);
+  }, [photoCount]);
 
   const goPrev = useCallback(() => {
-    if (!cityHasPhotos || photoCount <= 1) return;
+    if (photoCount <= 1) return;
     setDirection(-1);
     setCurrentIndex((i) => (i - 1 + photoCount) % photoCount);
-  }, [cityHasPhotos, photoCount]);
+  }, [photoCount]);
 
   useEffect(() => {
     if (!open) return;
@@ -55,7 +95,6 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
     return () => window.removeEventListener("keydown", handleKey);
   }, [open, onClose, goNext, goPrev]);
 
-  // Touch / swipe handlers
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStart.current = e.touches[0].clientX;
   };
@@ -81,7 +120,7 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
     <AnimatePresence>
       {open && (
         <>
-          {/* Backdrop — soft frosted overlay */}
+          {/* Backdrop */}
           <motion.div
             className="fixed inset-0 z-50"
             initial={{ opacity: 0 }}
@@ -112,7 +151,8 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
               style={{
                 background: "hsla(0, 0%, 100%, 0.92)",
                 backdropFilter: "blur(24px)",
-                boxShadow: "0 24px 80px -12px hsla(220, 30%, 15%, 0.18), 0 8px 24px -8px hsla(220, 30%, 15%, 0.08)",
+                boxShadow:
+                  "0 24px 80px -12px hsla(220, 30%, 15%, 0.18), 0 8px 24px -8px hsla(220, 30%, 15%, 0.08)",
               }}
             >
               {/* Close button */}
@@ -128,14 +168,22 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
                 <X className="w-4 h-4 text-foreground" />
               </button>
 
-              {/* ── Gallery area ── */}
+              {/* Gallery area */}
               <div
                 className="relative w-full aspect-[4/3] overflow-hidden"
                 style={{ background: "hsl(var(--muted))" }}
                 onTouchStart={handleTouchStart}
                 onTouchEnd={handleTouchEnd}
               >
-                {cityHasPhotos ? (
+                {/* Loading state */}
+                {loading && !hasImages && (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <Loader2 className="w-8 h-8 text-muted-foreground animate-spin" />
+                  </div>
+                )}
+
+                {/* Photos */}
+                {hasImages && (
                   <AnimatePresence custom={direction} mode="popLayout">
                     <motion.img
                       key={`${city.slug}-${safeIndex}`}
@@ -145,17 +193,18 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
                       animate="center"
                       exit="exit"
                       transition={{ type: "spring", damping: 30, stiffness: 300 }}
-                      src={city.photos[safeIndex].src}
-                      alt={city.photos[safeIndex].alt || `${city.name} pizza party`}
+                      src={photos[safeIndex]}
+                      alt={`${city.name} pizza party photo ${safeIndex + 1}`}
                       className="absolute inset-0 w-full h-full object-cover"
                       onError={(e) => {
-                        (e.target as HTMLImageElement).src = "";
                         (e.target as HTMLImageElement).style.display = "none";
                       }}
                     />
                   </AnimatePresence>
-                ) : (
-                  /* ── Empty state ── */
+                )}
+
+                {/* Empty state */}
+                {!loading && !hasImages && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
                     <div className="relative">
                       <div
@@ -181,7 +230,7 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
                 )}
 
                 {/* Navigation arrows */}
-                {cityHasPhotos && photoCount > 1 && (
+                {hasImages && photoCount > 1 && (
                   <>
                     <button
                       onClick={goPrev}
@@ -208,51 +257,80 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
                   </>
                 )}
 
-                {/* Dot indicators — use scrollable thumbnails for many photos */}
-                {cityHasPhotos && photoCount > 1 && photoCount <= 8 && (
+                {/* Dot indicators (≤8 photos) */}
+                {hasImages && photoCount > 1 && photoCount <= 8 && (
                   <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-1.5">
-                    {city.photos.map((_, i) => (
+                    {photos.map((_, i) => (
                       <button
                         key={i}
-                        onClick={() => { setDirection(i > safeIndex ? 1 : -1); setCurrentIndex(i); }}
+                        onClick={() => {
+                          setDirection(i > safeIndex ? 1 : -1);
+                          setCurrentIndex(i);
+                        }}
                         className="w-2 h-2 rounded-full transition-all duration-300"
                         style={{
-                          background: i === safeIndex
-                            ? "hsl(0, 0%, 100%)"
-                            : "hsla(0, 0%, 100%, 0.45)",
+                          background:
+                            i === safeIndex
+                              ? "hsl(0, 0%, 100%)"
+                              : "hsla(0, 0%, 100%, 0.45)",
                           transform: i === safeIndex ? "scale(1.3)" : "scale(1)",
-                          boxShadow: i === safeIndex ? "0 1px 4px hsla(0,0%,0%,0.2)" : "none",
+                          boxShadow:
+                            i === safeIndex
+                              ? "0 1px 4px hsla(0,0%,0%,0.2)"
+                              : "none",
                         }}
                         aria-label={`Go to photo ${i + 1}`}
                       />
                     ))}
                   </div>
                 )}
-                {/* Scrollable thumbnail strip for 9+ photos */}
-                {cityHasPhotos && photoCount > 8 && (
+
+                {/* Thumbnail strip (9+ photos) */}
+                {hasImages && photoCount > 8 && (
                   <div className="absolute bottom-2 left-2 right-2 z-10">
                     <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-hide">
-                      {city.photos.map((photo, i) => (
+                      {photos.map((url, i) => (
                         <button
                           key={i}
-                          onClick={() => { setDirection(i > safeIndex ? 1 : -1); setCurrentIndex(i); }}
+                          onClick={() => {
+                            setDirection(i > safeIndex ? 1 : -1);
+                            setCurrentIndex(i);
+                          }}
                           className="flex-shrink-0 w-10 h-10 rounded-lg overflow-hidden border-2 transition-all duration-200"
                           style={{
                             borderColor: i === safeIndex ? "white" : "transparent",
                             opacity: i === safeIndex ? 1 : 0.6,
                           }}
                         >
-                          <img src={photo.src} alt="" className="w-full h-full object-cover" />
+                          <img
+                            src={url}
+                            alt=""
+                            className="w-full h-full object-cover"
+                          />
                         </button>
                       ))}
                     </div>
                   </div>
                 )}
+
+                {/* Loading indicator overlay when refreshing */}
+                {loading && hasImages && (
+                  <div className="absolute top-3 left-3 z-10">
+                    <div
+                      className="flex items-center gap-1.5 rounded-full px-2.5 py-1"
+                      style={{ background: "hsla(0, 0%, 100%, 0.8)" }}
+                    >
+                      <Loader2 className="w-3 h-3 text-muted-foreground animate-spin" />
+                      <span className="text-[10px] text-muted-foreground font-medium">
+                        Loading all photos…
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
 
-              {/* ── Info section ── */}
+              {/* Info section */}
               <div className="px-6 py-5 space-y-4">
-                {/* City header */}
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h2 className="font-display text-xl font-bold text-foreground flex items-center gap-2">
@@ -263,20 +341,22 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
                       <MapPin className="w-3.5 h-3.5" />
                       {city.country}
                       {city.year && (
-                        <span className="ml-1.5 text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: "hsl(var(--muted))" }}>
+                        <span
+                          className="ml-1.5 text-xs px-2 py-0.5 rounded-full font-medium"
+                          style={{ background: "hsl(var(--muted))" }}
+                        >
                           Since {city.year}
                         </span>
                       )}
                     </p>
                   </div>
-                  {cityHasPhotos && photoCount > 1 && (
+                  {hasImages && photoCount > 1 && (
                     <span className="text-xs font-display text-muted-foreground tabular-nums mt-1">
                       {safeIndex + 1} / {photoCount}
                     </span>
                   )}
                 </div>
 
-                {/* CTA */}
                 <a
                   href={`https://www.rsv.pizza/gpp?city=${city.slug}`}
                   target="_blank"
