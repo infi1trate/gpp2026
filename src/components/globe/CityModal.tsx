@@ -86,7 +86,7 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
             onClick={onClose}
             style={{
               background: "hsla(199, 78%, 82%, 0.65)",
