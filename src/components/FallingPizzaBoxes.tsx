@@ -4,11 +4,13 @@ import { useState, useCallback, useRef } from "react";
 interface FallingBox {
   left: string;
   size: string;
+  mobileSize: string;
   delay: string;
   duration: string;
   mirrored: boolean;
   swayDuration: string;
   startAngle: number;
+  hideOnMobile?: boolean;
 }
 
 interface BurstParticle {
@@ -31,23 +33,23 @@ interface Burst {
 }
 
 const boxes: FallingBox[] = [
-  { left: "2%", size: "85px", delay: "0s", duration: "18s", mirrored: true, swayDuration: "2.5s", startAngle: -12 },
-  { left: "7%", size: "55px", delay: "-4s", duration: "22s", mirrored: false, swayDuration: "3.8s", startAngle: 8 },
-  { left: "12%", size: "65px", delay: "-10s", duration: "20s", mirrored: true, swayDuration: "2.2s", startAngle: -5 },
-  { left: "85%", size: "60px", delay: "-14s", duration: "19s", mirrored: true, swayDuration: "3.0s", startAngle: -18 },
-  { left: "90%", size: "75px", delay: "-2s", duration: "23s", mirrored: false, swayDuration: "3.5s", startAngle: 10 },
-  { left: "95%", size: "50px", delay: "-8s", duration: "21s", mirrored: true, swayDuration: "2.8s", startAngle: -8 },
-  { left: "4%", size: "48px", delay: "-19s", duration: "26s", mirrored: false, swayDuration: "3.3s", startAngle: 5 },
-  { left: "93%", size: "58px", delay: "-12s", duration: "24s", mirrored: false, swayDuration: "4.5s", startAngle: 20 },
+  { left: "2%", size: "85px", mobileSize: "55px", delay: "0s", duration: "18s", mirrored: true, swayDuration: "2.5s", startAngle: -12 },
+  { left: "7%", size: "55px", mobileSize: "38px", delay: "-4s", duration: "22s", mirrored: false, swayDuration: "3.8s", startAngle: 8, hideOnMobile: true },
+  { left: "12%", size: "65px", mobileSize: "42px", delay: "-10s", duration: "20s", mirrored: true, swayDuration: "2.2s", startAngle: -5 },
+  { left: "85%", size: "60px", mobileSize: "40px", delay: "-14s", duration: "19s", mirrored: true, swayDuration: "3.0s", startAngle: -18 },
+  { left: "90%", size: "75px", mobileSize: "48px", delay: "-2s", duration: "23s", mirrored: false, swayDuration: "3.5s", startAngle: 10, hideOnMobile: true },
+  { left: "95%", size: "50px", mobileSize: "35px", delay: "-8s", duration: "21s", mirrored: true, swayDuration: "2.8s", startAngle: -8 },
+  { left: "4%", size: "48px", mobileSize: "32px", delay: "-19s", duration: "26s", mirrored: false, swayDuration: "3.3s", startAngle: 5, hideOnMobile: true },
+  { left: "93%", size: "58px", mobileSize: "38px", delay: "-12s", duration: "24s", mirrored: false, swayDuration: "4.5s", startAngle: 20, hideOnMobile: true },
 ];
 
 const SLICES = ["🍕"];
 const CONFETTI_COLORS = [
-  "hsl(5, 85%, 50%)",    // primary red
-  "hsl(45, 95%, 55%)",   // warm yellow
-  "hsl(25, 90%, 55%)",   // orange
-  "hsl(200, 80%, 55%)",  // sky blue
-  "hsl(340, 75%, 55%)",  // pink
+  "hsl(5, 85%, 50%)",
+  "hsl(45, 95%, 55%)",
+  "hsl(25, 90%, 55%)",
+  "hsl(200, 80%, 55%)",
+  "hsl(340, 75%, 55%)",
 ];
 
 const MAX_ACTIVE_BURSTS = 3;
@@ -56,7 +58,6 @@ let particleIdCounter = 0;
 function createBurst(x: number, y: number): Burst {
   const particles: BurstParticle[] = [];
 
-  // 8 pizza slices
   for (let i = 0; i < 8; i++) {
     const angle = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
     particles.push({
@@ -70,7 +71,6 @@ function createBurst(x: number, y: number): Burst {
     });
   }
 
-  // 16 confetti bits
   for (let i = 0; i < 16; i++) {
     const angle = (i / 16) * Math.PI * 2 + (Math.random() - 0.5) * 0.8;
     particles.push({
@@ -106,13 +106,11 @@ const FallingPizzaBoxes = () => {
     setHiddenBoxes(prev => new Set(prev).add(index));
     setBursts(prev => [...prev, burst]);
 
-    // Remove burst after animation
     setTimeout(() => {
       setBursts(prev => prev.filter(b => b.id !== burst.id));
       burstCount.current--;
     }, 2000);
 
-    // Respawn box after a delay
     setTimeout(() => {
       setHiddenBoxes(prev => {
         const next = new Set(prev);
@@ -128,7 +126,7 @@ const FallingPizzaBoxes = () => {
         {boxes.map((box, i) => (
           <div
             key={i}
-            className="absolute animate-pizzabox-fall"
+            className={`absolute animate-pizzabox-fall ${box.hideOnMobile ? 'hidden sm:block' : ''}`}
             style={{
               left: box.left,
               animationDelay: box.delay,
@@ -146,11 +144,19 @@ const FallingPizzaBoxes = () => {
               alt=""
               className="animate-pizzabox-sway transition-transform duration-200 hover:scale-110"
               style={{
-                width: box.size,
+                width: `var(--pizza-size, ${box.size})`,
                 transform: `${box.mirrored ? "scaleX(-1)" : ""} rotate(${box.startAngle}deg)`,
                 animationDuration: box.swayDuration,
-              }}
+                // @ts-ignore
+                "--pizza-size": box.size,
+              } as React.CSSProperties}
             />
+            {/* Use CSS to set mobile size */}
+            <style>{`
+              @media (max-width: 639px) {
+                [data-pizza-idx="${i}"] img { width: ${box.mobileSize} !important; }
+              }
+            `}</style>
           </div>
         ))}
       </div>

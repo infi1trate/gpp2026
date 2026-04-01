@@ -16,7 +16,7 @@ function buildLanes(cities: CityEntry[], laneCount: number): CityEntry[][] {
 }
 
 const LANE_COUNT = 5;
-const LANE_SPEEDS = [65, 50, 72, 45, 58]; // slower, calm pacing — top slowest, varied rhythm
+const LANE_SPEEDS = [65, 50, 72, 45, 58];
 const LANE_DIRECTIONS = [1, -1, 1, -1, 1];
 
 const CityLane = ({
@@ -31,17 +31,16 @@ const CityLane = ({
   onCityClick: (city: CityEntry) => void;
 }) => {
   const trackRef = useRef<HTMLDivElement>(null);
-  // Duplicate cities for seamless loop
   const doubled = [...cities, ...cities];
 
   return (
     <div
-      className="relative overflow-hidden group/lane py-1.5"
+      className="relative overflow-hidden group/lane py-1 sm:py-1.5"
       style={{ maskImage: "linear-gradient(to right, transparent, black 5%, black 95%, transparent)" }}
     >
       <div
         ref={trackRef}
-        className="flex gap-2.5 w-max group-hover/lane:[animation-play-state:paused]"
+        className="flex gap-2 sm:gap-2.5 w-max group-hover/lane:[animation-play-state:paused]"
         style={{
           animation: `${direction > 0 ? "lane-scroll-left" : "lane-scroll-right"} ${speed}s ease-in-out infinite`,
         }}
@@ -50,7 +49,7 @@ const CityLane = ({
           <button
             key={`${city.slug}-${i}`}
             onClick={() => onCityClick(city)}
-            className="shrink-0 flex items-center gap-2 rounded-full px-4 py-2 h-9 cursor-pointer transition-all duration-250 hover:scale-[1.05] hover:-translate-y-0.5 active:scale-95"
+            className="shrink-0 flex items-center gap-1.5 sm:gap-2 rounded-full px-3 sm:px-4 py-1.5 sm:py-2 h-8 sm:h-9 cursor-pointer transition-all duration-250 hover:scale-[1.05] hover:-translate-y-0.5 active:scale-95"
             style={{
               background: "hsla(0, 0%, 100%, 0.5)",
               border: "1px solid hsl(var(--border) / 0.12)",
@@ -69,8 +68,8 @@ const CityLane = ({
               el.style.boxShadow = "0 1px 3px hsla(220, 30%, 15%, 0.025)";
             }}
           >
-            <span className="text-sm leading-none">{city.flag}</span>
-            <span className="font-display font-bold text-xs text-foreground whitespace-nowrap leading-none">
+            <span className="text-xs sm:text-sm leading-none">{city.flag}</span>
+            <span className="font-display font-bold text-[10px] sm:text-xs text-foreground whitespace-nowrap leading-none">
               {city.name}
             </span>
           </button>
@@ -115,8 +114,8 @@ const CityFinder = () => {
   const showDropdown = focused && searchResults.length > 0;
 
   return (
-    <section id="cities" className="py-20 md:py-24">
-      <div className="container mx-auto px-6">
+    <section id="cities" className="py-14 sm:py-20 md:py-24">
+      <div className="container mx-auto px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -124,11 +123,11 @@ const CityFinder = () => {
           className="max-w-5xl mx-auto"
         >
           {/* Header */}
-          <div className="text-center mb-8">
+          <div className="text-center mb-6 sm:mb-8">
             <span className="font-hub text-[10px] uppercase tracking-[0.25em] text-muted-foreground mb-2 block">
               Explore the map
             </span>
-            <h2 className="font-hub-display text-3xl md:text-4xl text-foreground mb-1.5">
+            <h2 className="font-hub-display text-2xl sm:text-3xl md:text-4xl text-foreground mb-1.5">
               Find Your Party
             </h2>
             <p className="font-body text-sm text-muted-foreground max-w-md mx-auto">
@@ -137,7 +136,7 @@ const CityFinder = () => {
           </div>
 
           {/* Search */}
-          <div className="relative max-w-lg mx-auto mb-5">
+          <div className="relative max-w-lg mx-auto mb-4 sm:mb-5">
             <div
               className="relative flex items-center rounded-full overflow-hidden transition-all duration-300"
               style={{
@@ -150,7 +149,7 @@ const CityFinder = () => {
                   : "0 2px 12px hsla(220, 30%, 15%, 0.05)",
               }}
             >
-              <Search className="absolute left-5 w-5 h-5 text-muted-foreground pointer-events-none" />
+              <Search className="absolute left-4 sm:left-5 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground pointer-events-none" />
               <input
                 type="text"
                 placeholder="Search city or country…"
@@ -158,8 +157,8 @@ const CityFinder = () => {
                 onChange={(e) => setSearch(e.target.value)}
                 onFocus={() => setFocused(true)}
                 onBlur={() => setTimeout(() => setFocused(false), 150)}
-                className="w-full pl-13 pr-5 py-4 bg-transparent text-base font-body text-foreground placeholder:text-muted-foreground/50 focus:outline-none"
-                style={{ paddingLeft: "3.25rem" }}
+                className="w-full pl-11 sm:pl-13 pr-4 sm:pr-5 py-3 sm:py-4 bg-transparent text-sm sm:text-base font-body text-foreground placeholder:text-muted-foreground/50 focus:outline-none"
+                style={{ paddingLeft: "2.75rem" }}
               />
             </div>
 
@@ -183,7 +182,7 @@ const CityFinder = () => {
                     <button
                       key={city.slug}
                       onMouseDown={() => handleCityClick(city)}
-                      className="w-full flex items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-primary/5 group"
+                      className="w-full flex items-center gap-3 px-4 sm:px-5 py-3 text-left transition-colors hover:bg-primary/5 group min-h-[44px]"
                     >
                       <span className="text-lg">{city.flag}</span>
                       <div className="flex-1 min-w-0">
@@ -199,13 +198,13 @@ const CityFinder = () => {
             </AnimatePresence>
           </div>
 
-          {/* Region filters */}
-          <div className="flex flex-wrap items-center justify-center gap-1.5 mb-8">
+          {/* Region filters — scrollable on mobile */}
+          <div className="flex overflow-x-auto no-scrollbar sm:flex-wrap items-center justify-start sm:justify-center gap-1.5 mb-6 sm:mb-8 -mx-4 px-4 sm:mx-0 sm:px-0">
             {regions.map((region) => (
               <button
                 key={region}
                 onClick={() => setActiveRegion(region)}
-                className={`px-3.5 py-1 rounded-full font-body text-[11px] font-medium tracking-wide transition-all duration-200 ${
+                className={`shrink-0 px-3.5 py-1.5 sm:py-1 rounded-full font-body text-[11px] font-medium tracking-wide transition-all duration-200 min-h-[32px] ${
                   activeRegion === region
                     ? "bg-primary/10 text-primary"
                     : "text-muted-foreground/70 hover:text-foreground hover:bg-secondary/50"
@@ -216,9 +215,9 @@ const CityFinder = () => {
             ))}
           </div>
 
-          {/* Scrolling lanes */}
-          <div className="space-y-1">
-            {lanes.map((laneCities, i) => (
+          {/* Scrolling lanes — show fewer on mobile */}
+          <div className="space-y-0.5 sm:space-y-1">
+            {lanes.slice(0, typeof window !== 'undefined' && window.innerWidth < 640 ? 3 : LANE_COUNT).map((laneCities, i) => (
               <CityLane
                 key={`${activeRegion}-${i}`}
                 cities={laneCities}

@@ -281,3 +281,7 @@
     transform: translate(var(--dx), calc(var(--dy) + 100px)) rotate(var(--rot)) scale(0.1);
   }
 }
+
+/* Hide scrollbar utility */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
