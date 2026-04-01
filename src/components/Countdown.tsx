@@ -15,23 +15,15 @@ const Countdown = () => {
   if (days <= 0) return null;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 4 }}
+    <motion.span
+      initial={{ opacity: 0, y: 3 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.75, duration: 0.5 }}
-      className="mt-2"
+      transition={{ delay: 0.75, duration: 0.4 }}
+      className="block font-display font-medium text-[0.65em] tracking-[0.08em] uppercase mt-1"
+      style={{ color: "hsl(var(--foreground) / 0.7)" }}
     >
-      <span
-        className="inline-block font-display font-semibold text-[0.75rem] sm:text-[0.85rem] md:text-[0.95rem] tracking-[0.12em] uppercase rounded-full px-3.5 py-1.5"
-        style={{
-          background: "hsla(0, 0%, 100%, 0.35)",
-          color: "hsl(var(--foreground))",
-          border: "1px solid hsla(0, 0%, 100%, 0.4)",
-        }}
-      >
-        {days} days to go
-      </span>
-    </motion.div>
+      {days} days to go
+    </motion.span>
   );
 };
 
