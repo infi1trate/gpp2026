@@ -50,35 +50,37 @@ const CONFETTI_COLORS = [
   "hsl(340, 75%, 55%)",  // pink
 ];
 
-const MAX_ACTIVE_BURSTS = 2;
+const MAX_ACTIVE_BURSTS = 3;
 let particleIdCounter = 0;
 
 function createBurst(x: number, y: number): Burst {
   const particles: BurstParticle[] = [];
 
-  // 4 pizza slices
-  for (let i = 0; i < 4; i++) {
+  // 8 pizza slices
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
     particles.push({
       id: ++particleIdCounter,
       x: 0, y: 0,
       type: "slice",
       emoji: SLICES[0],
       rotation: Math.random() * 360,
-      dx: (Math.random() - 0.5) * 80,
-      dy: -(Math.random() * 30 + 10),
+      dx: Math.cos(angle) * (60 + Math.random() * 100),
+      dy: Math.sin(angle) * (60 + Math.random() * 80) - 40,
     });
   }
 
-  // 8 confetti bits
-  for (let i = 0; i < 8; i++) {
+  // 16 confetti bits
+  for (let i = 0; i < 16; i++) {
+    const angle = (i / 16) * Math.PI * 2 + (Math.random() - 0.5) * 0.8;
     particles.push({
       id: ++particleIdCounter,
       x: 0, y: 0,
       type: "confetti",
       color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
       rotation: Math.random() * 360,
-      dx: (Math.random() - 0.5) * 100,
-      dy: -(Math.random() * 50 + 20),
+      dx: Math.cos(angle) * (80 + Math.random() * 140),
+      dy: Math.sin(angle) * (80 + Math.random() * 100) - 50,
     });
   }
 
