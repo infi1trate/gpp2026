@@ -1,4 +1,5 @@
 import pizzabox from "@/assets/pizzabox.png";
+import { useState, useCallback, useRef } from "react";
 
 interface FallingBox {
   left: string;
@@ -8,6 +9,25 @@ interface FallingBox {
   mirrored: boolean;
   swayDuration: string;
   startAngle: number;
+}
+
+interface BurstParticle {
+  id: number;
+  x: number;
+  y: number;
+  type: "slice" | "confetti";
+  emoji?: string;
+  color?: string;
+  rotation: number;
+  dx: number;
+  dy: number;
+}
+
+interface Burst {
+  id: number;
+  x: number;
+  y: number;
+  particles: BurstParticle[];
 }
 
 const boxes: FallingBox[] = [
@@ -21,32 +41,158 @@ const boxes: FallingBox[] = [
   { left: "93%", size: "58px", delay: "-12s", duration: "24s", mirrored: false, swayDuration: "4.5s", startAngle: 20 },
 ];
 
+const SLICES = ["🍕"];
+const CONFETTI_COLORS = [
+  "hsl(5, 85%, 50%)",    // primary red
+  "hsl(45, 95%, 55%)",   // warm yellow
+  "hsl(25, 90%, 55%)",   // orange
+  "hsl(200, 80%, 55%)",  // sky blue
+  "hsl(340, 75%, 55%)",  // pink
+];
+
+const MAX_ACTIVE_BURSTS = 2;
+let particleIdCounter = 0;
+
+function createBurst(x: number, y: number): Burst {
+  const particles: BurstParticle[] = [];
+
+  // 4 pizza slices
+  for (let i = 0; i < 4; i++) {
+    particles.push({
+      id: ++particleIdCounter,
+      x: 0, y: 0,
+      type: "slice",
+      emoji: SLICES[0],
+      rotation: Math.random() * 360,
+      dx: (Math.random() - 0.5) * 80,
+      dy: -(Math.random() * 30 + 10),
+    });
+  }
+
+  // 8 confetti bits
+  for (let i = 0; i < 8; i++) {
+    particles.push({
+      id: ++particleIdCounter,
+      x: 0, y: 0,
+      type: "confetti",
+      color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+      rotation: Math.random() * 360,
+      dx: (Math.random() - 0.5) * 100,
+      dy: -(Math.random() * 50 + 20),
+    });
+  }
+
+  return { id: ++particleIdCounter, x, y, particles };
+}
+
 const FallingPizzaBoxes = () => {
+  const [hiddenBoxes, setHiddenBoxes] = useState<Set<number>>(new Set());
+  const [bursts, setBursts] = useState<Burst[]>([]);
+  const burstCount = useRef(0);
+
+  const handleClick = useCallback((e: React.MouseEvent, index: number) => {
+    if (burstCount.current >= MAX_ACTIVE_BURSTS) return;
+    if (hiddenBoxes.has(index)) return;
+
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    const burst = createBurst(cx, cy);
+    burstCount.current++;
+
+    setHiddenBoxes(prev => new Set(prev).add(index));
+    setBursts(prev => [...prev, burst]);
+
+    // Remove burst after animation
+    setTimeout(() => {
+      setBursts(prev => prev.filter(b => b.id !== burst.id));
+      burstCount.current--;
+    }, 1200);
+
+    // Respawn box after a delay
+    setTimeout(() => {
+      setHiddenBoxes(prev => {
+        const next = new Set(prev);
+        next.delete(index);
+        return next;
+      });
+    }, 4000);
+  }, [hiddenBoxes]);
+
   return (
-    <div className="fixed inset-0 pointer-events-none overflow-hidden z-[1]" aria-hidden="true">
-      {boxes.map((box, i) => (
-        <div
-          key={i}
-          className="absolute animate-pizzabox-fall"
-          style={{
-            left: box.left,
-            animationDelay: box.delay,
-            animationDuration: box.duration,
-          }}
-        >
-          <img
-            src={pizzabox}
-            alt=""
-            className="animate-pizzabox-sway"
+    <>
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-[1]" aria-hidden="true">
+        {boxes.map((box, i) => (
+          <div
+            key={i}
+            className="absolute animate-pizzabox-fall"
             style={{
-              width: box.size,
-              transform: `${box.mirrored ? "scaleX(-1)" : ""} rotate(${box.startAngle}deg)`,
-              animationDuration: box.swayDuration,
+              left: box.left,
+              animationDelay: box.delay,
+              animationDuration: box.duration,
+              opacity: hiddenBoxes.has(i) ? 0 : 1,
+              transition: "opacity 0.15s ease-out, transform 0.15s ease-out",
+              transform: hiddenBoxes.has(i) ? "scale(0.3)" : undefined,
+              pointerEvents: "auto",
+              cursor: "pointer",
             }}
-          />
-        </div>
-      ))}
-    </div>
+            onClick={(e) => handleClick(e, i)}
+          >
+            <img
+              src={pizzabox}
+              alt=""
+              className="animate-pizzabox-sway transition-transform duration-200 hover:scale-110"
+              style={{
+                width: box.size,
+                transform: `${box.mirrored ? "scaleX(-1)" : ""} rotate(${box.startAngle}deg)`,
+                animationDuration: box.swayDuration,
+              }}
+            />
+          </div>
+        ))}
+      </div>
+
+      {/* Burst effects layer */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-[60]" aria-hidden="true">
+        {bursts.map(burst => (
+          <div key={burst.id} style={{ position: "absolute", left: burst.x, top: burst.y }}>
+            {burst.particles.map(p => (
+              <span
+                key={p.id}
+                className="absolute"
+                style={{
+                  animation: p.type === "slice"
+                    ? "pizza-burst-slice 1.1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards"
+                    : "pizza-burst-confetti 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards",
+                  ["--dx" as string]: `${p.dx}px`,
+                  ["--dy" as string]: `${p.dy}px`,
+                  ["--rot" as string]: `${p.rotation}deg`,
+                  fontSize: p.type === "slice" ? "20px" : "0",
+                  left: "-10px",
+                  top: "-10px",
+                }}
+              >
+                {p.type === "slice" ? (
+                  p.emoji
+                ) : (
+                  <span
+                    style={{
+                      display: "block",
+                      width: "6px",
+                      height: "6px",
+                      borderRadius: "1px",
+                      backgroundColor: p.color,
+                      transform: `rotate(${p.rotation}deg)`,
+                    }}
+                  />
+                )}
+              </span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </>
   );
 };
 
