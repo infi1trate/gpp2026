@@ -78,7 +78,7 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging }: StylizedGlobe
 
   useFrame((_, delta) => {
     if (!groupRef.current) return;
-    const targetSpeed = isDragging ? 0 : 0.028;
+    const targetSpeed = isDragging ? 0 : 0.07;
     rotationSpeed.current += (targetSpeed - rotationSpeed.current) * 0.015;
     groupRef.current.rotation.y += delta * rotationSpeed.current;
   });
