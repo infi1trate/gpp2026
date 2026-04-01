@@ -36,41 +36,41 @@ const CityLane = ({
 
   return (
     <div
-      className="relative overflow-hidden group/lane"
-      style={{ maskImage: "linear-gradient(to right, transparent, black 4%, black 96%, transparent)" }}
+      className="relative overflow-hidden group/lane py-1.5"
+      style={{ maskImage: "linear-gradient(to right, transparent, black 5%, black 95%, transparent)" }}
     >
       <div
         ref={trackRef}
-        className="flex gap-2 w-max group-hover/lane:[animation-play-state:paused]"
+        className="flex gap-2.5 w-max group-hover/lane:[animation-play-state:paused]"
         style={{
-          animation: `${direction > 0 ? "lane-scroll-left" : "lane-scroll-right"} ${speed}s linear infinite`,
+          animation: `${direction > 0 ? "lane-scroll-left" : "lane-scroll-right"} ${speed}s ease-in-out infinite`,
         }}
       >
         {doubled.map((city, i) => (
           <button
             key={`${city.slug}-${i}`}
             onClick={() => onCityClick(city)}
-            className="shrink-0 flex items-center gap-2 rounded-full px-4 py-2 cursor-pointer transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95"
+            className="shrink-0 flex items-center gap-2 rounded-full px-4 py-2 h-9 cursor-pointer transition-all duration-250 hover:scale-[1.05] hover:-translate-y-0.5 active:scale-95"
             style={{
-              background: "hsla(0, 0%, 100%, 0.45)",
-              border: "1px solid hsl(var(--border) / 0.15)",
-              boxShadow: "0 1px 4px hsla(220, 30%, 15%, 0.03)",
+              background: "hsla(0, 0%, 100%, 0.5)",
+              border: "1px solid hsl(var(--border) / 0.12)",
+              boxShadow: "0 1px 3px hsla(220, 30%, 15%, 0.025)",
             }}
             onMouseEnter={(e) => {
               const el = e.currentTarget;
-              el.style.background = "hsla(0, 0%, 100%, 0.8)";
-              el.style.borderColor = "hsl(var(--border) / 0.35)";
-              el.style.boxShadow = "0 4px 16px hsla(220, 30%, 15%, 0.08)";
+              el.style.background = "hsla(0, 0%, 100%, 0.85)";
+              el.style.borderColor = "hsl(var(--border) / 0.3)";
+              el.style.boxShadow = "0 4px 14px hsla(220, 30%, 15%, 0.07)";
             }}
             onMouseLeave={(e) => {
               const el = e.currentTarget;
-              el.style.background = "hsla(0, 0%, 100%, 0.45)";
-              el.style.borderColor = "hsl(var(--border) / 0.15)";
-              el.style.boxShadow = "0 1px 4px hsla(220, 30%, 15%, 0.03)";
+              el.style.background = "hsla(0, 0%, 100%, 0.5)";
+              el.style.borderColor = "hsl(var(--border) / 0.12)";
+              el.style.boxShadow = "0 1px 3px hsla(220, 30%, 15%, 0.025)";
             }}
           >
-            <span className="text-sm">{city.flag}</span>
-            <span className="font-display font-bold text-xs text-foreground whitespace-nowrap">
+            <span className="text-sm leading-none">{city.flag}</span>
+            <span className="font-display font-bold text-xs text-foreground whitespace-nowrap leading-none">
               {city.name}
             </span>
           </button>
