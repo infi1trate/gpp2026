@@ -246,29 +246,37 @@
 @keyframes pizza-burst-slice {
   0% {
     opacity: 1;
-    transform: translate(0, 0) rotate(0deg) scale(0.5);
+    transform: translate(0, 0) rotate(0deg) scale(0.3);
   }
-  20% {
+  15% {
     opacity: 1;
-    transform: translate(calc(var(--dx) * 0.4), calc(var(--dy) * 1.2)) rotate(calc(var(--rot) * 0.4)) scale(1.1);
+    transform: translate(calc(var(--dx) * 0.5), calc(var(--dy) * 1.3)) rotate(calc(var(--rot) * 0.5)) scale(1.3);
+  }
+  60% {
+    opacity: 0.8;
+    transform: translate(calc(var(--dx) * 0.85), calc(var(--dy) * -0.5 + 80px)) rotate(calc(var(--rot) * 0.8)) scale(1);
   }
   100% {
     opacity: 0;
-    transform: translate(var(--dx), calc(var(--dy) * -1 + 120px)) rotate(var(--rot)) scale(0.6);
+    transform: translate(var(--dx), calc(var(--dy) * -1 + 180px)) rotate(var(--rot)) scale(0.5);
   }
 }
 
 @keyframes pizza-burst-confetti {
   0% {
     opacity: 1;
-    transform: translate(0, 0) rotate(0deg) scale(0.3);
+    transform: translate(0, 0) rotate(0deg) scale(0.2);
   }
-  15% {
+  10% {
     opacity: 1;
-    transform: translate(calc(var(--dx) * 0.3), calc(var(--dy) * 1.1)) rotate(calc(var(--rot) * 0.3)) scale(1);
+    transform: translate(calc(var(--dx) * 0.4), calc(var(--dy) * 1.2)) rotate(calc(var(--rot) * 0.3)) scale(1.2);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translate(calc(var(--dx) * 0.8), calc(var(--dy) * -0.3 + 60px)) rotate(calc(var(--rot) * 0.7)) scale(0.8);
   }
   100% {
     opacity: 0;
-    transform: translate(var(--dx), calc(var(--dy) * -1 + 90px)) rotate(var(--rot)) scale(0.2);
+    transform: translate(var(--dx), calc(var(--dy) * -1 + 140px)) rotate(var(--rot)) scale(0.1);
   }
 }
