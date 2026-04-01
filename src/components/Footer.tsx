@@ -2,25 +2,39 @@ import { Pizza } from "lucide-react";
 
 const Footer = () => {
   return (
-    <footer className="py-12 bg-foreground">
+    <footer className="py-14 md:py-16 bg-foreground">
       <div className="container mx-auto px-6">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-2">
-            <Pizza className="w-6 h-6 text-accent" />
-            <span className="font-display text-lg font-bold text-secondary">PizzaDAO</span>
+        <div className="flex flex-col items-center gap-8">
+          {/* Brand */}
+          <div className="flex flex-col items-center gap-3">
+            <div className="flex items-center gap-3">
+              <Pizza className="w-8 h-8 text-accent" />
+              <span className="font-hub-display text-2xl md:text-3xl text-secondary tracking-wide">
+                PizzaDAO
+              </span>
+            </div>
+            <p className="font-body text-sm text-secondary/30 max-w-xs text-center leading-relaxed">
+              The world's largest decentralized pizza party. Every May 22.
+            </p>
           </div>
-          <div className="flex items-center gap-6">
-            <a href="https://twitter.com/PizzaDAO" target="_blank" rel="noopener noreferrer" className="font-body text-sm text-secondary/60 hover:text-secondary transition-colors">
+
+          {/* Links */}
+          <div className="flex items-center gap-8">
+            <a href="https://twitter.com/PizzaDAO" target="_blank" rel="noopener noreferrer" className="font-body text-sm text-secondary/50 hover:text-secondary transition-colors">
               Twitter
             </a>
-            <a href="https://instagram.com/pizzadao" target="_blank" rel="noopener noreferrer" className="font-body text-sm text-secondary/60 hover:text-secondary transition-colors">
+            <a href="https://instagram.com/pizzadao" target="_blank" rel="noopener noreferrer" className="font-body text-sm text-secondary/50 hover:text-secondary transition-colors">
               Instagram
             </a>
-            <a href="https://discord.gg/pizzadao" target="_blank" rel="noopener noreferrer" className="font-body text-sm text-secondary/60 hover:text-secondary transition-colors">
+            <a href="https://discord.gg/pizzadao" target="_blank" rel="noopener noreferrer" className="font-body text-sm text-secondary/50 hover:text-secondary transition-colors">
               Discord
             </a>
           </div>
-          <p className="font-body text-sm text-secondary/40">
+
+          {/* Divider */}
+          <div className="w-12 h-px bg-secondary/10" />
+
+          <p className="font-body text-xs text-secondary/30">
             Molto Bene! 🍕 © 2026 PizzaDAO
           </p>
         </div>

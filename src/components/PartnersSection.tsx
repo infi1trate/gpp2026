@@ -38,8 +38,18 @@ const PartnersSection = () => {
           </h2>
         </motion.div>
 
-        <div className="max-w-3xl mx-auto">
-          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-6 md:gap-x-14 md:gap-y-8">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          className="max-w-4xl mx-auto rounded-3xl px-8 md:px-12 py-10 md:py-12"
+          style={{
+            background: "hsla(0, 0%, 100%, 0.4)",
+            border: "1px solid hsl(var(--border) / 0.25)",
+            boxShadow: "0 4px 20px hsla(220, 30%, 15%, 0.05), 0 1px 3px hsla(220, 30%, 15%, 0.03)",
+          }}
+        >
+          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-8 md:gap-x-14 md:gap-y-10">
             {partners.map((partner, i) => (
               <motion.a
                 key={partner.name}
@@ -56,12 +66,12 @@ const PartnersSection = () => {
                 <img
                   src={partner.logo}
                   alt={partner.name}
-                  className="h-10 md:h-12 w-auto object-contain grayscale opacity-35 group-hover:grayscale-0 group-hover:opacity-90 transition-all duration-300"
+                  className="h-10 md:h-14 w-auto object-contain grayscale opacity-40 group-hover:grayscale-0 group-hover:opacity-90 transition-all duration-300"
                 />
               </motion.a>
             ))}
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

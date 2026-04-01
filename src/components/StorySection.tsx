@@ -32,14 +32,19 @@ const StorySection = () => {
   return (
     <section id="about" className="relative py-16 md:py-20 overflow-hidden">
       <div className="container mx-auto px-6">
-        <motion.h2
+        <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="font-hub-display text-3xl md:text-4xl text-center text-foreground mb-12"
+          className="text-center mb-12"
         >
-          The Story
-        </motion.h2>
+          <span className="font-hub text-[10px] uppercase tracking-[0.25em] text-muted-foreground mb-2 block">
+            How it started
+          </span>
+          <h2 className="font-hub-display text-3xl md:text-4xl text-foreground">
+            The Story
+          </h2>
+        </motion.div>
 
         <div className="relative max-w-4xl mx-auto">
           {/* Dotted route */}
@@ -57,25 +62,26 @@ const StorySection = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.15, type: "spring", stiffness: 120 }}
-                whileHover={{ y: -6 }}
+                whileHover={{ y: -5 }}
                 className="relative flex flex-col items-center text-center"
               >
                 <div className="w-2.5 h-2.5 rounded-full bg-primary border-2 border-card shadow-sm mb-3 hidden md:block" />
 
                 <div
-                  className="rounded-2xl px-5 py-6 w-full transition-shadow hover:shadow-md"
+                  className="rounded-2xl px-6 py-7 w-full transition-all duration-300"
                   style={{
                     background: "hsla(0, 0%, 100%, 0.5)",
-                    border: "1px solid hsl(var(--border) / 0.3)",
+                    border: "1px solid hsl(var(--border) / 0.25)",
+                    boxShadow: "0 4px 20px hsla(220, 30%, 15%, 0.05), 0 1px 3px hsla(220, 30%, 15%, 0.03)",
                   }}
                 >
-                  <div className={`flex items-center justify-center w-12 h-12 rounded-xl ${story.iconBg} mx-auto mb-3`}>
-                    <story.icon className={`w-6 h-6 ${story.iconColor}`} strokeWidth={2} />
+                  <div className={`flex items-center justify-center w-14 h-14 rounded-2xl ${story.iconBg} mx-auto mb-4`}>
+                    <story.icon className={`w-7 h-7 ${story.iconColor}`} strokeWidth={1.8} />
                   </div>
                   <span className="font-hub text-[10px] text-muted-foreground tracking-widest uppercase">
                     {story.year}
                   </span>
-                  <h3 className="font-hub-display text-xl text-foreground mt-1 mb-2">
+                  <h3 className="font-hub-display text-xl text-foreground mt-1 mb-2.5">
                     {story.title}
                   </h3>
                   <p className="font-body text-sm text-muted-foreground leading-relaxed">
