@@ -85,7 +85,7 @@ const StatsSection = () => {
               }}
             >
               <stat.icon className={`w-5 h-5 ${stat.iconColor} mb-2.5 opacity-70`} strokeWidth={2} />
-              <span className={`font-hub-display text-5xl md:text-6xl ${stat.numberColor} leading-none transition-transform duration-200 group-hover:scale-[1.03]`}>
+              <span className={`font-hub-display text-5xl md:text-6xl ${stat.numberColor} leading-none transition-transform duration-300 group-hover:scale-[1.03]`}>
                 <AnimatedNumber target={stat.target} suffix={stat.suffix} inView={inView} />
               </span>
               <span className="font-body text-[11px] text-muted-foreground mt-2 font-medium tracking-wide uppercase opacity-70">
