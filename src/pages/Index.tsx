@@ -16,7 +16,7 @@ const Index = () => {
       <FallingPizzaBoxes />
       <Header />
       <HeroSection />
-      <CityMarquee />
+      
       <StatsSection />
       <StorySection />
       <CityFinder />
