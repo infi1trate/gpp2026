@@ -40,33 +40,37 @@ const HeroSection = () => {
 
       <HeroBus />
 
-      {/* Two-column layout — stacks on mobile */}
+      {/* 
+        MOBILE: stacked vertical — title → date/countdown → CTAs → globe → helper
+        DESKTOP: two-column side-by-side
+      */}
       <div className="relative z-[10] min-h-[100dvh] w-full flex flex-col lg:flex-row items-stretch overflow-visible">
-        {/* Left column */}
-        <div className="flex flex-col justify-center items-center lg:items-start lg:w-[45%] xl:w-[42%] 2xl:w-[40%] px-6 sm:px-10 lg:px-16 xl:px-24 2xl:px-28 pt-24 sm:pt-28 lg:pt-0 pb-6 lg:pb-0 shrink-0">
+        
+        {/* Left / Top column: text + CTAs */}
+        <div className="flex flex-col justify-center items-center lg:items-start lg:w-[45%] xl:w-[42%] 2xl:w-[40%] px-5 sm:px-10 lg:px-16 xl:px-24 2xl:px-28 pt-20 sm:pt-24 lg:pt-0 pb-2 sm:pb-6 lg:pb-0 shrink-0">
           {/* Eyebrow */}
           <motion.div
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.15 }}
-            className="flex items-center gap-2.5 mb-4 sm:mb-5"
+            className="flex items-center gap-2 sm:gap-2.5 mb-3 sm:mb-5"
           >
             <img src={pizzadaoLogo} alt="PizzaDAO" className="h-4 sm:h-5 md:h-6 w-auto" />
-            <span className="font-hub text-[10px] sm:text-[11px] md:text-xs text-foreground/40 tracking-[0.4em] uppercase">
+            <span className="font-hub text-[9px] sm:text-[11px] md:text-xs text-foreground/40 tracking-[0.35em] sm:tracking-[0.4em] uppercase">
               presents
             </span>
           </motion.div>
 
-          {/* Title */}
+          {/* Title block */}
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.25 }}
             className="text-center lg:text-left"
           >
-            <h1 className="font-hub-display leading-[0.85] tracking-[-0.03em]">
+            <h1 className="font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em]">
               <span
-                className="block text-[2.2rem] sm:text-[2.8rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5.2rem] 2xl:text-[5.8rem]"
+                className="block text-[2.6rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5.2rem] 2xl:text-[5.8rem]"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
@@ -75,7 +79,7 @@ const HeroSection = () => {
                 GLOBAL
               </span>
               <span
-                className="block text-[2.8rem] sm:text-[3.5rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-1"
+                className="block text-[3.2rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
@@ -84,7 +88,7 @@ const HeroSection = () => {
                 PIZZA
               </span>
               <span
-                className="block text-[2.8rem] sm:text-[3.5rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-1"
+                className="block text-[3.2rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
@@ -93,14 +97,16 @@ const HeroSection = () => {
                 PARTY
               </span>
             </h1>
+
+            {/* Date + Countdown — locked as a single unit */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6 }}
-              className="mt-3 sm:mt-4"
+              className="mt-2 sm:mt-4"
             >
               <span
-                className="font-hub-display text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-[2.6rem] tracking-[0.14em] font-bold uppercase"
+                className="font-hub-display text-lg sm:text-2xl md:text-3xl lg:text-4xl xl:text-[2.6rem] tracking-[0.12em] sm:tracking-[0.14em] font-bold uppercase"
                 style={{
                   background: "linear-gradient(180deg, hsla(0,0%,100%,1) 30%, hsla(0,0%,100%,0.75) 100%)",
                   WebkitBackgroundClip: "text",
@@ -115,16 +121,16 @@ const HeroSection = () => {
             </motion.div>
           </motion.div>
 
-          {/* CTAs */}
+          {/* CTAs — full-width stacked on mobile, inline on sm+ */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.9, duration: 0.6 }}
-            className="flex flex-col sm:flex-row items-center lg:items-start gap-3 mt-6 sm:mt-8 w-full sm:w-auto"
+            className="flex flex-col sm:flex-row items-stretch sm:items-center lg:items-start gap-2.5 sm:gap-3 mt-5 sm:mt-8 w-full sm:w-auto"
           >
             <a
               href="#cities"
-              className="group inline-flex items-center justify-center gap-2.5 rounded-full px-8 sm:px-11 md:px-14 py-[1rem] sm:py-[1.15rem] font-display font-bold text-[1rem] sm:text-[1.08rem] whitespace-nowrap transition-all duration-300 hover:scale-[1.04] hover:-translate-y-0.5 active:scale-[0.97] w-full sm:w-auto"
+              className="group inline-flex items-center justify-center gap-2.5 rounded-full px-8 sm:px-11 md:px-14 py-[0.95rem] sm:py-[1.15rem] font-display font-bold text-[0.95rem] sm:text-[1.08rem] whitespace-nowrap transition-all duration-300 hover:scale-[1.04] hover:-translate-y-0.5 active:scale-[0.97]"
               style={{
                 background: "hsl(var(--primary))",
                 color: "hsl(var(--primary-foreground))",
@@ -139,7 +145,7 @@ const HeroSection = () => {
               href="https://www.rsv.pizza/gpp"
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center justify-center gap-2.5 rounded-full px-6 sm:px-8 md:px-11 py-[0.9rem] sm:py-[1.05rem] font-display font-semibold text-[0.9rem] sm:text-[0.95rem] border whitespace-nowrap transition-all duration-300 hover:scale-[1.03] hover:-translate-y-0.5 active:scale-[0.97] w-full sm:w-auto"
+              className="group inline-flex items-center justify-center gap-2.5 rounded-full px-6 sm:px-8 md:px-11 py-[0.85rem] sm:py-[1.05rem] font-display font-semibold text-[0.88rem] sm:text-[0.95rem] border whitespace-nowrap transition-all duration-300 hover:scale-[1.03] hover:-translate-y-0.5 active:scale-[0.97]"
               style={{
                 borderColor: "hsl(var(--border))",
                 background: "hsla(0, 0%, 100%, 0.6)",
@@ -157,20 +163,20 @@ const HeroSection = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.2, duration: 0.8 }}
-            className="mt-8 sm:mt-10 hidden sm:block"
+            className="mt-8 sm:mt-10 hidden md:block"
           >
             <PartnerLogoStrip />
           </motion.div>
         </div>
 
-        {/* Right column: globe */}
+        {/* Right / Bottom: Globe — sized smaller on mobile, still prominent */}
         <motion.div
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="relative flex-1 min-h-0 w-full lg:w-auto px-4 pb-8 lg:px-8 lg:py-8 flex items-center justify-center overflow-visible"
+          className="relative flex-1 min-h-0 w-full lg:w-auto px-2 sm:px-4 pb-6 sm:pb-8 lg:px-8 lg:py-8 flex items-center justify-center overflow-visible"
         >
-          <div className="relative w-full max-w-[22rem] sm:max-w-[30rem] md:max-w-[38rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem] aspect-square overflow-visible">
+          <div className="relative w-[85vw] max-w-[20rem] sm:max-w-[28rem] md:max-w-[38rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem] aspect-square overflow-visible">
             <div
               className="absolute inset-[-15%] pointer-events-none"
               style={{
@@ -184,7 +190,7 @@ const HeroSection = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 2.2 }}
-              className="absolute -bottom-0 left-0 right-0 text-center text-[9px] sm:text-[10.5px] font-display tracking-[0.15em] uppercase pointer-events-none"
+              className="absolute -bottom-1 left-0 right-0 text-center text-[9px] sm:text-[10.5px] font-display tracking-[0.15em] uppercase pointer-events-none"
               style={{ color: "hsl(var(--foreground) / 0.3)" }}
             >
               Drag to explore · Click a city
