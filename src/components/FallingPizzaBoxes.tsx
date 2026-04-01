@@ -50,7 +50,7 @@ const CONFETTI_COLORS = [
   "hsl(340, 75%, 55%)",  // pink
 ];
 
-const MAX_ACTIVE_BURSTS = 2;
+const MAX_ACTIVE_BURSTS = 3;
 let particleIdCounter = 0;
 
 function createBurst(x: number, y: number): Burst {
