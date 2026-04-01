@@ -1,7 +1,8 @@
 import { useState, useMemo, useCallback, useRef } from "react";
-import { Search } from "lucide-react";
+import { Search, MapPin } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cityManifest, getRegions, type CityEntry } from "@/data/cityManifest";
+import { useIsMobile } from "@/hooks/use-mobile";
 import CityModal from "./globe/CityModal";
 
 const allCities = cityManifest;
@@ -15,7 +16,6 @@ function buildLanes(cities: CityEntry[], laneCount: number): CityEntry[][] {
   return lanes;
 }
 
-const LANE_COUNT = 5;
 const LANE_SPEEDS = [65, 50, 72, 45, 58];
 const LANE_DIRECTIONS = [1, -1, 1, -1, 1];
 
@@ -49,7 +49,7 @@ const CityLane = ({
           <button
             key={`${city.slug}-${i}`}
             onClick={() => onCityClick(city)}
-            className="shrink-0 flex items-center gap-1.5 sm:gap-2 rounded-full px-3 sm:px-4 py-1.5 sm:py-2 h-8 sm:h-9 cursor-pointer transition-all duration-250 hover:scale-[1.05] hover:-translate-y-0.5 active:scale-95"
+            className="shrink-0 flex items-center gap-1.5 sm:gap-2 rounded-full px-3.5 sm:px-4 py-2 sm:py-2 min-h-[40px] sm:min-h-[36px] cursor-pointer transition-all duration-250 hover:scale-[1.05] hover:-translate-y-0.5 active:scale-95"
             style={{
               background: "hsla(0, 0%, 100%, 0.5)",
               border: "1px solid hsl(var(--border) / 0.12)",
@@ -68,8 +68,8 @@ const CityLane = ({
               el.style.boxShadow = "0 1px 3px hsla(220, 30%, 15%, 0.025)";
             }}
           >
-            <span className="text-xs sm:text-sm leading-none">{city.flag}</span>
-            <span className="font-display font-bold text-[10px] sm:text-xs text-foreground whitespace-nowrap leading-none">
+            <span className="text-sm leading-none">{city.flag}</span>
+            <span className="font-display font-bold text-[11px] sm:text-xs text-foreground whitespace-nowrap leading-none">
               {city.name}
             </span>
           </button>
@@ -85,6 +85,7 @@ const CityFinder = () => {
   const [selectedCity, setSelectedCity] = useState<CityEntry | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [focused, setFocused] = useState(false);
+  const isMobile = useIsMobile();
 
   const filtered = useMemo(() => {
     let results = allCities;
@@ -102,7 +103,8 @@ const CityFinder = () => {
       .slice(0, 8);
   }, [search]);
 
-  const lanes = useMemo(() => buildLanes(filtered, LANE_COUNT), [filtered]);
+  const laneCount = isMobile ? 3 : 5;
+  const lanes = useMemo(() => buildLanes(filtered, laneCount), [filtered, laneCount]);
 
   const handleCityClick = useCallback((city: CityEntry) => {
     setSelectedCity(city);
@@ -135,10 +137,10 @@ const CityFinder = () => {
             </p>
           </div>
 
-          {/* Search */}
-          <div className="relative max-w-lg mx-auto mb-4 sm:mb-5">
+          {/* Search — larger on mobile */}
+          <div className="relative max-w-lg mx-auto mb-5 sm:mb-5">
             <div
-              className="relative flex items-center rounded-full overflow-hidden transition-all duration-300"
+              className="relative flex items-center rounded-2xl sm:rounded-full overflow-hidden transition-all duration-300"
               style={{
                 background: "hsla(0, 0%, 100%, 0.55)",
                 border: focused
@@ -149,7 +151,7 @@ const CityFinder = () => {
                   : "0 2px 12px hsla(220, 30%, 15%, 0.05)",
               }}
             >
-              <Search className="absolute left-4 sm:left-5 w-4 h-4 sm:w-5 sm:h-5 text-muted-foreground pointer-events-none" />
+              <Search className="absolute left-4 sm:left-5 w-5 h-5 sm:w-5 sm:h-5 text-muted-foreground pointer-events-none" />
               <input
                 type="text"
                 placeholder="Search city or country…"
@@ -157,8 +159,8 @@ const CityFinder = () => {
                 onChange={(e) => setSearch(e.target.value)}
                 onFocus={() => setFocused(true)}
                 onBlur={() => setTimeout(() => setFocused(false), 150)}
-                className="w-full pl-11 sm:pl-13 pr-4 sm:pr-5 py-3 sm:py-4 bg-transparent text-sm sm:text-base font-body text-foreground placeholder:text-muted-foreground/50 focus:outline-none"
-                style={{ paddingLeft: "2.75rem" }}
+                className="w-full py-4 sm:py-3.5 bg-transparent text-base sm:text-sm font-body text-foreground placeholder:text-muted-foreground/50 focus:outline-none"
+                style={{ paddingLeft: "3rem", paddingRight: "1.25rem" }}
               />
             </div>
 
@@ -182,7 +184,7 @@ const CityFinder = () => {
                     <button
                       key={city.slug}
                       onMouseDown={() => handleCityClick(city)}
-                      className="w-full flex items-center gap-3 px-4 sm:px-5 py-3 text-left transition-colors hover:bg-primary/5 group min-h-[44px]"
+                      className="w-full flex items-center gap-3 px-4 sm:px-5 py-3.5 sm:py-3 text-left transition-colors hover:bg-primary/5 active:bg-primary/10 group min-h-[48px] sm:min-h-[44px]"
                     >
                       <span className="text-lg">{city.flag}</span>
                       <div className="flex-1 min-w-0">
@@ -191,6 +193,7 @@ const CityFinder = () => {
                         </span>
                         <span className="text-xs text-muted-foreground">{city.country}</span>
                       </div>
+                      <MapPin className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />
                     </button>
                   ))}
                 </motion.div>
@@ -198,26 +201,31 @@ const CityFinder = () => {
             </AnimatePresence>
           </div>
 
-          {/* Region filters — scrollable on mobile */}
-          <div className="flex overflow-x-auto no-scrollbar sm:flex-wrap items-center justify-start sm:justify-center gap-1.5 mb-6 sm:mb-8 -mx-4 px-4 sm:mx-0 sm:px-0">
+          {/* Region filters — horizontally scrollable pills */}
+          <div className="flex overflow-x-auto no-scrollbar items-center gap-2 mb-6 sm:mb-8 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap sm:justify-center sm:gap-1.5">
             {regions.map((region) => (
               <button
                 key={region}
                 onClick={() => setActiveRegion(region)}
-                className={`shrink-0 px-3.5 py-1.5 sm:py-1 rounded-full font-body text-[11px] font-medium tracking-wide transition-all duration-200 min-h-[32px] ${
+                className={`shrink-0 px-4 py-2 sm:px-3.5 sm:py-1.5 rounded-full font-body text-[12px] sm:text-[11px] font-medium tracking-wide transition-all duration-200 min-h-[36px] sm:min-h-[32px] ${
                   activeRegion === region
                     ? "bg-primary/10 text-primary"
                     : "text-muted-foreground/70 hover:text-foreground hover:bg-secondary/50"
                 }`}
+                style={
+                  activeRegion === region
+                    ? { border: "1px solid hsl(var(--primary) / 0.15)" }
+                    : { border: "1px solid transparent" }
+                }
               >
                 {region}
               </button>
             ))}
           </div>
 
-          {/* Scrolling lanes — show fewer on mobile */}
+          {/* Scrolling lanes */}
           <div className="space-y-0.5 sm:space-y-1">
-            {lanes.slice(0, typeof window !== 'undefined' && window.innerWidth < 640 ? 3 : LANE_COUNT).map((laneCities, i) => (
+            {lanes.map((laneCities, i) => (
               <CityLane
                 key={`${activeRegion}-${i}`}
                 cities={laneCities}
