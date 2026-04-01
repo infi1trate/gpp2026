@@ -110,7 +110,7 @@ const FallingPizzaBoxes = () => {
     setTimeout(() => {
       setBursts(prev => prev.filter(b => b.id !== burst.id));
       burstCount.current--;
-    }, 1200);
+    }, 1800);
 
     // Respawn box after a delay
     setTimeout(() => {
