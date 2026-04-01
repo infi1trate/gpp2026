@@ -217,7 +217,7 @@ const CityFinder = () => {
           </div>
 
           {/* Scrolling lanes */}
-          <div className="space-y-2">
+          <div className="space-y-1">
             {lanes.map((laneCities, i) => (
               <CityLane
                 key={`${activeRegion}-${i}`}
