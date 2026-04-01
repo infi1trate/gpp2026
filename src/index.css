@@ -156,6 +156,17 @@
   animation: marquee 30s linear infinite;
 }
 
+/* City lane scrolling */
+@keyframes lane-scroll-left {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes lane-scroll-right {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
 /* Float animation */
 @keyframes float {
   0%, 100% { transform: translateY(0); }
