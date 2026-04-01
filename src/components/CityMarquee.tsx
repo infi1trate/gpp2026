@@ -36,38 +36,49 @@ const CityMarquee = () => {
   const [, setHovered] = useState<string | null>(null);
 
   return (
-    <section
-      className="relative py-5 md:py-6 overflow-hidden"
-      style={{
-        background: "hsl(var(--primary))",
-        boxShadow: "0 4px 24px hsla(5, 85%, 40%, 0.2), inset 0 1px 0 hsla(0,0%,100%,0.1)",
-      }}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => { setPaused(false); setHovered(null); }}
-    >
-      {/* Edge fades */}
-      <div
-        className="absolute left-0 top-0 bottom-0 w-16 z-10 pointer-events-none"
-        style={{ background: "linear-gradient(to right, hsl(var(--primary)), transparent)" }}
-      />
-      <div
-        className="absolute right-0 top-0 bottom-0 w-16 z-10 pointer-events-none"
-        style={{ background: "linear-gradient(to left, hsl(var(--primary)), transparent)" }}
-      />
-
-      <div className="flex whitespace-nowrap">
+    <div className="relative">
+      {/* Ticker ribbon */}
+      <section
+        className="relative py-5 md:py-6 overflow-hidden"
+        style={{
+          background: "hsl(var(--primary))",
+          boxShadow: "0 4px 24px hsla(5, 85%, 40%, 0.2), inset 0 1px 0 hsla(0,0%,100%,0.1)",
+        }}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => { setPaused(false); setHovered(null); }}
+      >
+        {/* Edge fades */}
         <div
-          className="flex"
-          style={{
-            animation: "marquee 140s linear infinite",
-            animationPlayState: paused ? "paused" : "running",
-          }}
-        >
-          <CityList onHover={setHovered} />
-          <CityList onHover={setHovered} />
+          className="absolute left-0 top-0 bottom-0 w-16 z-10 pointer-events-none"
+          style={{ background: "linear-gradient(to right, hsl(var(--primary)), transparent)" }}
+        />
+        <div
+          className="absolute right-0 top-0 bottom-0 w-16 z-10 pointer-events-none"
+          style={{ background: "linear-gradient(to left, hsl(var(--primary)), transparent)" }}
+        />
+
+        <div className="flex whitespace-nowrap">
+          <div
+            className="flex"
+            style={{
+              animation: "marquee 140s linear infinite",
+              animationPlayState: paused ? "paused" : "running",
+            }}
+          >
+            <CityList onHover={setHovered} />
+            <CityList onHover={setHovered} />
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      {/* Smooth transition fade into next section */}
+      <div
+        className="h-16 md:h-24 pointer-events-none"
+        style={{
+          background: "linear-gradient(to bottom, hsla(5, 85%, 50%, 0.08), transparent)",
+        }}
+      />
+    </div>
   );
 };
 

@@ -30,9 +30,9 @@ const stats = [
 
 const StatsSection = () => {
   return (
-    <section className="relative py-14 md:py-16 overflow-hidden">
+    <section className="relative py-10 md:py-12 overflow-hidden">
       <div className="container mx-auto px-6">
-        <div className="flex flex-col sm:flex-row flex-wrap justify-center items-center gap-6 md:gap-10 max-w-4xl mx-auto">
+        <div className="flex flex-col sm:flex-row flex-wrap justify-center items-stretch gap-4 md:gap-6 max-w-3xl mx-auto">
           {stats.map((stat, i) => (
             <motion.div
               key={stat.label}
@@ -40,10 +40,12 @@ const StatsSection = () => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1, type: "spring", stiffness: 120, damping: 14 }}
-              whileHover={{ scale: 1.05, y: -4 }}
-              className={`relative flex flex-col items-center text-center rounded-2xl px-8 py-6 ${stat.bg} backdrop-blur-sm cursor-default min-w-[150px]`}
+              whileHover={{ scale: 1.04, y: -3 }}
+              className="relative flex flex-col items-center text-center rounded-2xl px-8 py-6 cursor-default flex-1 min-w-[150px]"
               style={{
-                boxShadow: "0 4px 20px hsla(220, 30%, 15%, 0.04)",
+                background: "hsla(0, 0%, 100%, 0.45)",
+                border: "1px solid hsl(var(--border) / 0.25)",
+                boxShadow: "0 4px 20px hsla(220, 30%, 15%, 0.05), 0 1px 3px hsla(220, 30%, 15%, 0.03)",
               }}
             >
               <stat.icon className={`w-5 h-5 ${stat.iconColor} mb-2`} strokeWidth={2} />

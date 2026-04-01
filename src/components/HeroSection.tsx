@@ -5,7 +5,6 @@ import GlobeCanvas from "./globe/GlobeCanvas";
 import CityModal from "./globe/CityModal";
 import PartnerLogoStrip from "./PartnerLogoStrip";
 import HeroBus from "./HeroBus";
-import CitySearch from "./CitySearch";
 import { GlobeCity } from "./globe/globeData";
 
 const HeroSection = () => {
@@ -43,13 +42,13 @@ const HeroSection = () => {
       {/* Two-column layout */}
       <div className="relative z-[10] h-full w-full flex flex-col lg:flex-row items-stretch overflow-visible">
         {/* Left column */}
-        <div className="flex flex-col justify-center items-start lg:w-[45%] xl:w-[42%] px-8 sm:px-12 lg:px-16 xl:px-20 pt-28 lg:pt-0 shrink-0">
+        <div className="flex flex-col justify-center items-start lg:w-[45%] xl:w-[42%] 2xl:w-[40%] px-8 sm:px-12 lg:px-16 xl:px-24 2xl:px-28 pt-28 lg:pt-0 shrink-0">
           {/* Eyebrow */}
           <motion.div
             initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.15 }}
-            className="flex items-center gap-2.5 mb-4"
+            className="flex items-center gap-2.5 mb-5"
           >
             <img src={pizzadaoLogo} alt="PizzaDAO" className="h-5 md:h-6 w-auto" />
             <span className="font-hub text-[11px] md:text-xs text-foreground/40 tracking-[0.4em] uppercase">
@@ -63,30 +62,30 @@ const HeroSection = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.25 }}
           >
-            <h1 className="font-hub-display leading-[0.82] tracking-[-0.03em]">
+            <h1 className="font-hub-display leading-[0.85] tracking-[-0.03em]">
               <span
-                className="block text-[2.6rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5rem]"
+                className="block text-[2.6rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5.2rem] 2xl:text-[5.8rem]"
                 style={{
                   color: "hsl(var(--foreground))",
-                  textShadow: "0 1px 0 hsla(0,0%,100%,0.7), 0 3px 20px hsla(220,30%,10%,0.3)",
+                  textShadow: "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
                 }}
               >
                 GLOBAL
               </span>
               <span
-                className="block text-[3.2rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.2rem] -mt-1"
+                className="block text-[3.2rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-1"
                 style={{
                   color: "hsl(var(--foreground))",
-                  textShadow: "0 1px 0 hsla(0,0%,100%,0.7), 0 3px 20px hsla(220,30%,10%,0.3)",
+                  textShadow: "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
                 }}
               >
                 PIZZA
               </span>
               <span
-                className="block text-[3.2rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.2rem] -mt-1"
+                className="block text-[3.2rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-1"
                 style={{
                   color: "hsl(var(--foreground))",
-                  textShadow: "0 1px 0 hsla(0,0%,100%,0.7), 0 3px 20px hsla(220,30%,10%,0.3)",
+                  textShadow: "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
                 }}
               >
                 PARTY
@@ -96,7 +95,7 @@ const HeroSection = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6 }}
-              className="font-hub-display text-xl sm:text-2xl md:text-3xl tracking-[0.14em] mt-3 font-bold uppercase"
+              className="font-hub-display text-xl sm:text-2xl md:text-3xl xl:text-[2rem] tracking-[0.14em] mt-4 font-bold uppercase"
               style={{ color: "hsl(var(--primary))" }}
             >
               MAY 22 · 2026
@@ -108,7 +107,7 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.9, duration: 0.6 }}
-            className="flex flex-row items-start gap-3 mt-7"
+            className="flex flex-row items-start gap-3 mt-8"
           >
             <a
               href="#cities"
@@ -140,21 +139,12 @@ const HeroSection = () => {
             </a>
           </motion.div>
 
-          {/* City search */}
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.1, duration: 0.5 }}
-            className="mt-6 w-full"
-          >
-            <CitySearch onSelectCity={handleSelectCity} />
-          </motion.div>
-
           {/* Partner logos */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 1.4, duration: 0.8 }}
+            transition={{ delay: 1.2, duration: 0.8 }}
+            className="mt-10"
           >
             <PartnerLogoStrip />
           </motion.div>
