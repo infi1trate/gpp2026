@@ -112,6 +112,7 @@ const HeroSection = () => {
               </span>
               <Countdown />
             </motion.div>
+          </motion.div>
 
           {/* CTAs */}
           <motion.div
