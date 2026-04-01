@@ -5,6 +5,7 @@ import GlobeCanvas from "./globe/GlobeCanvas";
 import CityModal from "./globe/CityModal";
 import PartnerLogoStrip from "./PartnerLogoStrip";
 import HeroBus from "./HeroBus";
+import Countdown from "./Countdown";
 import { GlobeCity } from "./globe/globeData";
 
 const HeroSection = () => {
