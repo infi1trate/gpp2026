@@ -32,47 +32,63 @@ const Countdown = () => {
 
   const units: { key: keyof TimeLeft; label: string }[] = [
     { key: "days", label: "Days" },
-    { key: "hours", label: "Hrs" },
+    { key: "hours", label: "Hours" },
     { key: "minutes", label: "Min" },
     { key: "seconds", label: "Sec" },
   ];
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.75, duration: 0.5 }}
-      className="flex items-center gap-2 sm:gap-3 mt-5"
+      transition={{ delay: 1.0, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+      className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 z-20"
     >
-      {units.map(({ key, label }, i) => (
-        <div key={key} className="flex items-center gap-2 sm:gap-3">
-          <div className="flex flex-col items-center">
-            <span
-              className="font-hub-display text-[1.6rem] sm:text-[2rem] md:text-[2.4rem] xl:text-[2.8rem] leading-none tracking-tight tabular-nums"
-              style={{
-                color: "hsl(var(--foreground))",
-                textShadow: "0 2px 0 hsla(0,0%,100%,0.7), 0 3px 16px hsla(220,30%,10%,0.15)",
-              }}
-            >
-              {key === "days" ? time[key] : pad(time[key])}
-            </span>
-            <span
-              className="font-hub text-[9px] sm:text-[10px] tracking-[0.2em] uppercase mt-1"
-              style={{ color: "hsl(var(--foreground) / 0.4)" }}
-            >
-              {label}
-            </span>
+      <div
+        className="flex items-center gap-1 sm:gap-1.5 px-5 sm:px-8 py-3 sm:py-4 rounded-2xl"
+        style={{
+          background: "hsla(0, 0%, 100%, 0.45)",
+          backdropFilter: "blur(20px)",
+          WebkitBackdropFilter: "blur(20px)",
+          border: "1px solid hsla(0, 0%, 100%, 0.6)",
+          boxShadow:
+            "0 8px 32px hsla(220, 30%, 10%, 0.08), 0 2px 8px hsla(220, 30%, 10%, 0.04), inset 0 1px 0 hsla(0, 0%, 100%, 0.5)",
+        }}
+      >
+        {/* Pizza emoji accent */}
+        <span className="text-base sm:text-lg mr-1.5 sm:mr-3 opacity-80">🍕</span>
+
+        {units.map(({ key, label }, i) => (
+          <div key={key} className="flex items-center">
+            <div className="flex flex-col items-center min-w-[2.4rem] sm:min-w-[3.2rem]">
+              <span
+                className="font-hub-display text-[1.25rem] sm:text-[1.6rem] md:text-[1.8rem] leading-none tracking-tight tabular-nums"
+                style={{
+                  color: "hsl(var(--foreground))",
+                }}
+              >
+                {key === "days" ? time[key] : pad(time[key])}
+              </span>
+              <span
+                className="font-hub text-[8px] sm:text-[9px] tracking-[0.18em] uppercase mt-1"
+                style={{ color: "hsl(var(--foreground) / 0.4)" }}
+              >
+                {label}
+              </span>
+            </div>
+            {i < units.length - 1 && (
+              <span
+                className="font-hub-display text-[0.9rem] sm:text-[1.1rem] leading-none opacity-20 mx-0.5 sm:mx-1 -mt-2.5"
+                style={{ color: "hsl(var(--foreground))" }}
+              >
+                :
+              </span>
+            )}
           </div>
-          {i < units.length - 1 && (
-            <span
-              className="font-hub-display text-[1.2rem] sm:text-[1.5rem] md:text-[1.8rem] xl:text-[2rem] leading-none -mt-3 opacity-25"
-              style={{ color: "hsl(var(--foreground))" }}
-            >
-              :
-            </span>
-          )}
-        </div>
-      ))}
+        ))}
+
+        <span className="text-base sm:text-lg ml-1.5 sm:ml-3 opacity-80">🎉</span>
+      </div>
     </motion.div>
   );
 };
