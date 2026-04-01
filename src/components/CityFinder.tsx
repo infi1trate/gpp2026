@@ -16,8 +16,8 @@ function buildLanes(cities: CityEntry[], laneCount: number): CityEntry[][] {
 }
 
 const LANE_COUNT = 5;
-const LANE_SPEEDS = [32, 44, 28, 50, 36]; // seconds per loop — varied for visual rhythm
-const LANE_DIRECTIONS = [1, -1, 1, -1, 1]; // 1 = left, -1 = right
+const LANE_SPEEDS = [65, 50, 72, 45, 58]; // slower, calm pacing — top slowest, varied rhythm
+const LANE_DIRECTIONS = [1, -1, 1, -1, 1];
 
 const CityLane = ({
   cities,
