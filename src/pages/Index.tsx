@@ -9,7 +9,7 @@ import CityFinder from "@/components/CityFinder";
 import PartnersSection from "@/components/PartnersSection";
 import Footer from "@/components/Footer";
 
-const Index = () => {
+const Index = () => { // v2
   return (
     <div className="min-h-screen bg-background relative">
       <FloatingClouds />
