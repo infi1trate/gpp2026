@@ -1,4 +1,4 @@
-import { Pizza } from "lucide-react";
+import logo from "@/assets/pizzadao-logo.png";
 
 const Footer = () => {
   return (
@@ -6,13 +6,8 @@ const Footer = () => {
       <div className="container mx-auto px-6">
         <div className="flex flex-col items-center gap-8">
           {/* Brand */}
-          <div className="flex flex-col items-center gap-3">
-            <div className="flex items-center gap-3">
-              <Pizza className="w-8 h-8 text-accent" />
-              <span className="font-hub-display text-2xl md:text-3xl text-secondary tracking-wide">
-                PizzaDAO
-              </span>
-            </div>
+          <div className="flex flex-col items-center gap-4">
+            <img src={logo} alt="PizzaDAO" className="h-8 brightness-0 invert" />
             <p className="font-body text-sm text-secondary/30 max-w-xs text-center leading-relaxed">
               The world's largest decentralized pizza party. Every May 22.
             </p>
