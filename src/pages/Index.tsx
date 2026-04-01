@@ -5,9 +5,7 @@ import FallingPizzaBoxes from "@/components/FallingPizzaBoxes";
 import CityMarquee from "@/components/CityMarquee";
 import StatsSection from "@/components/StatsSection";
 import StorySection from "@/components/StorySection";
-import SectionDivider from "@/components/SectionDivider";
 import CityFinder from "@/components/CityFinder";
-
 import PartnersSection from "@/components/PartnersSection";
 import Footer from "@/components/Footer";
 
@@ -20,12 +18,8 @@ const Index = () => {
       <HeroSection />
       <CityMarquee />
       <StatsSection />
-      <SectionDivider />
       <StorySection />
-      <SectionDivider variant="cloud" />
       <CityFinder />
-      <SectionDivider variant="cloud" flip />
-      <SectionDivider variant="cloud" />
       <PartnersSection />
       <Footer />
     </div>

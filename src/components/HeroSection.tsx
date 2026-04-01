@@ -5,6 +5,7 @@ import GlobeCanvas from "./globe/GlobeCanvas";
 import CityModal from "./globe/CityModal";
 import PartnerLogoStrip from "./PartnerLogoStrip";
 import HeroBus from "./HeroBus";
+import CitySearch from "./CitySearch";
 import { GlobeCity } from "./globe/globeData";
 
 const HeroSection = () => {
@@ -21,7 +22,7 @@ const HeroSection = () => {
       className="relative w-full"
       style={{ height: "100dvh", overflow: "visible" }}
     >
-      {/* Soft vignette + depth layer */}
+      {/* Soft vignette */}
       <div
         className="absolute inset-0 pointer-events-none z-[1]"
         style={{
@@ -37,12 +38,11 @@ const HeroSection = () => {
         }}
       />
 
-      {/* Bus — rendered as fixed overlay, outside canvas */}
       <HeroBus />
 
-      {/* ── Two-column layout ── */}
+      {/* Two-column layout */}
       <div className="relative z-[10] h-full w-full flex flex-col lg:flex-row items-stretch overflow-visible">
-        {/* ── Left column: narrative ── */}
+        {/* Left column */}
         <div className="flex flex-col justify-center items-start lg:w-[45%] xl:w-[42%] px-8 sm:px-12 lg:px-16 xl:px-20 pt-28 lg:pt-0 shrink-0">
           {/* Eyebrow */}
           <motion.div
@@ -140,7 +140,17 @@ const HeroSection = () => {
             </a>
           </motion.div>
 
-          {/* Partner logo strip */}
+          {/* City search */}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.1, duration: 0.5 }}
+            className="mt-6 w-full"
+          >
+            <CitySearch onSelectCity={handleSelectCity} />
+          </motion.div>
+
+          {/* Partner logos */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -150,7 +160,7 @@ const HeroSection = () => {
           </motion.div>
         </div>
 
-        {/* ── Right column: globe ── */}
+        {/* Right column: globe */}
         <motion.div
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -158,7 +168,6 @@ const HeroSection = () => {
           className="relative flex-1 min-h-0 w-full lg:w-auto px-4 pb-8 lg:px-8 lg:py-8 flex items-center justify-center overflow-visible"
         >
           <div className="relative w-full max-w-[38rem] lg:max-w-[40rem] aspect-square overflow-visible">
-            {/* Radial glow behind globe */}
             <div
               className="absolute inset-[-15%] pointer-events-none"
               style={{
@@ -168,7 +177,6 @@ const HeroSection = () => {
             />
             <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={selectedCity?.slug ?? null} />
 
-            {/* Helper text — tighter to globe */}
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -182,7 +190,6 @@ const HeroSection = () => {
         </motion.div>
       </div>
 
-      {/* City modal */}
       <CityModal
         city={selectedCity}
         open={modalOpen}
