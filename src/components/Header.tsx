@@ -1,64 +1,168 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "./ui/button";
 import logo from "@/assets/pizzadao-logo.png";
+
+const navLinks = [
+  { label: "About", href: "#about" },
+  { label: "Find a Party", href: "#cities" },
+  { label: "Partners", href: "#partners" },
+];
 
 const Header = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // Lock body scroll when mobile menu is open
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => { document.body.style.overflow = ""; };
+  }, [mobileOpen]);
+
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
-      <div className="container mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
-        <a href="#" className="flex items-center">
-          <img src={logo} alt="PizzaDAO" className="h-7 sm:h-8" />
-        </a>
-
-        {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-8">
-          <a href="#about" className="font-body text-sm font-medium text-foreground/70 hover:text-foreground transition-colors">About</a>
-          <a href="#cities" className="font-body text-sm font-medium text-foreground/70 hover:text-foreground transition-colors">Find a Party</a>
-          <a href="#partners" className="font-body text-sm font-medium text-foreground/70 hover:text-foreground transition-colors">Partners</a>
-        </nav>
-
-        <div className="flex items-center gap-3">
-          <a href="https://www.rsv.pizza/gpp" target="_blank" rel="noopener noreferrer" className="hidden sm:block">
-            <Button variant="default" size="sm" className="font-display font-bold rounded-full px-6">
-              Host a Party
-            </Button>
+    <header className="fixed top-0 left-0 right-0 z-50">
+      {/* Bar */}
+      <div
+        className="backdrop-blur-md border-b transition-colors duration-300"
+        style={{
+          background: "hsla(var(--background) / 0.82)",
+          borderColor: "hsl(var(--border) / 0.4)",
+        }}
+      >
+        <div className="container mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
+          {/* Logo */}
+          <a href="#" className="flex items-center shrink-0">
+            <img src={logo} alt="PizzaDAO" className="h-7 sm:h-8" />
           </a>
 
-          {/* Mobile hamburger */}
-          <button
-            onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden flex items-center justify-center w-10 h-10 rounded-full transition-colors hover:bg-secondary/50"
-            aria-label="Toggle menu"
-          >
-            {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </div>
-      </div>
+          {/* Desktop nav — centered */}
+          <nav className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
+            {navLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="font-body text-[13px] font-medium text-foreground/60 hover:text-foreground transition-colors duration-200"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
 
-      {/* Mobile menu */}
-      {mobileOpen && (
-        <div className="md:hidden border-t border-border/30 bg-background/95 backdrop-blur-lg">
-          <nav className="flex flex-col px-6 py-4 gap-1">
-            <a href="#about" onClick={() => setMobileOpen(false)} className="font-body text-base font-medium text-foreground/80 py-3 transition-colors hover:text-foreground">About</a>
-            <a href="#cities" onClick={() => setMobileOpen(false)} className="font-body text-base font-medium text-foreground/80 py-3 transition-colors hover:text-foreground">Find a Party</a>
-            <a href="#partners" onClick={() => setMobileOpen(false)} className="font-body text-base font-medium text-foreground/80 py-3 transition-colors hover:text-foreground">Partners</a>
-            <a
-              href="https://www.rsv.pizza/gpp"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setMobileOpen(false)}
-              className="mt-2"
-            >
-              <Button variant="default" className="font-display font-bold rounded-full w-full py-3">
+          {/* Right side */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* CTA — visible on sm+ */}
+            <a href="https://www.rsv.pizza/gpp" target="_blank" rel="noopener noreferrer" className="hidden sm:block">
+              <Button variant="default" size="sm" className="font-display font-bold rounded-full px-5 sm:px-6 text-[13px]">
                 Host a Party
               </Button>
             </a>
-          </nav>
+
+            {/* Hamburger — md and below */}
+            <button
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className="md:hidden flex items-center justify-center w-10 h-10 rounded-full transition-all duration-200 hover:bg-foreground/5 active:scale-95"
+              aria-label="Toggle menu"
+              aria-expanded={mobileOpen}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                {mobileOpen ? (
+                  <motion.div
+                    key="close"
+                    initial={{ rotate: -90, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: 90, opacity: 0 }}
+                    transition={{ duration: 0.15 }}
+                  >
+                    <X className="w-5 h-5" />
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="menu"
+                    initial={{ rotate: 90, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: -90, opacity: 0 }}
+                    transition={{ duration: 0.15 }}
+                  >
+                    <Menu className="w-5 h-5" />
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </button>
+          </div>
         </div>
-      )}
+      </div>
+
+      {/* Mobile sheet overlay */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 z-[-1] md:hidden"
+              style={{ background: "hsla(var(--foreground) / 0.15)" }}
+              onClick={() => setMobileOpen(false)}
+            />
+
+            {/* Panel */}
+            <motion.nav
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="md:hidden border-b"
+              style={{
+                background: "hsla(var(--background) / 0.97)",
+                backdropFilter: "blur(24px)",
+                borderColor: "hsl(var(--border) / 0.25)",
+              }}
+            >
+              <div className="container mx-auto px-6 py-5 flex flex-col gap-1">
+                {navLinks.map((link, i) => (
+                  <motion.a
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMobileOpen(false)}
+                    initial={{ opacity: 0, x: -12 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.05, duration: 0.2 }}
+                    className="font-body text-[15px] font-medium text-foreground/75 hover:text-foreground py-3.5 transition-colors duration-200 border-b last:border-b-0"
+                    style={{ borderColor: "hsl(var(--border) / 0.1)" }}
+                  >
+                    {link.label}
+                  </motion.a>
+                ))}
+
+                {/* CTA in mobile menu (for phones where header CTA is hidden) */}
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.15, duration: 0.25 }}
+                  className="pt-3 sm:hidden"
+                >
+                  <a
+                    href="https://www.rsv.pizza/gpp"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <Button variant="default" className="font-display font-bold rounded-full w-full py-3 text-[15px]">
+                      Host a Party 🍕
+                    </Button>
+                  </a>
+                </motion.div>
+              </div>
+            </motion.nav>
+          </>
+        )}
+      </AnimatePresence>
     </header>
   );
 };
