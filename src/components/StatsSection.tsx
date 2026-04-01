@@ -63,7 +63,7 @@ const StatsSection = () => {
   const inView = useInView(ref, { once: true, margin: "-60px" });
 
   return (
-    <section className="relative py-10 md:py-12 overflow-hidden">
+    <section className="relative py-14 md:py-18 overflow-hidden">
       <div className="container mx-auto px-6">
         <div
           ref={ref}
@@ -76,16 +76,16 @@ const StatsSection = () => {
               whileInView={{ opacity: 1, y: stat.yOffset, rotate: stat.rotate }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.12, type: "spring", stiffness: 120, damping: 16 }}
-              whileHover={{ scale: 1.05, y: stat.yOffset - 5, boxShadow: "0 12px 40px hsla(220, 30%, 15%, 0.12), 0 2px 8px hsla(220, 30%, 15%, 0.06)" }}
-              className="relative flex flex-col items-center text-center rounded-2xl px-10 py-7 cursor-default flex-1 min-w-[160px] group"
+              whileHover={{ scale: 1.04, y: stat.yOffset - 4, boxShadow: "0 12px 36px hsla(220, 30%, 15%, 0.10), 0 2px 8px hsla(220, 30%, 15%, 0.04)" }}
+              className="relative flex flex-col items-center text-center rounded-2xl px-10 py-7 cursor-default flex-1 min-w-[160px] group transition-all duration-300"
               style={{
                 background: `linear-gradient(135deg, ${stat.tint}, hsla(0, 0%, 100%, 0.5))`,
                 border: "1px solid hsl(var(--border) / 0.2)",
-                boxShadow: "0 6px 24px hsla(220, 30%, 15%, 0.06), 0 1px 4px hsla(220, 30%, 15%, 0.03)",
+                boxShadow: "0 4px 20px hsla(220, 30%, 15%, 0.05), 0 1px 4px hsla(220, 30%, 15%, 0.02)",
               }}
             >
               <stat.icon className={`w-5 h-5 ${stat.iconColor} mb-2.5 opacity-70`} strokeWidth={2} />
-              <span className={`font-hub-display text-5xl md:text-6xl ${stat.numberColor} leading-none transition-transform duration-200 group-hover:scale-[1.03]`}>
+              <span className={`font-hub-display text-5xl md:text-6xl ${stat.numberColor} leading-none transition-transform duration-300 group-hover:scale-[1.03]`}>
                 <AnimatedNumber target={stat.target} suffix={stat.suffix} inView={inView} />
               </span>
               <span className="font-body text-[11px] text-muted-foreground mt-2 font-medium tracking-wide uppercase opacity-70">

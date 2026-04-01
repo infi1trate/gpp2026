@@ -4,10 +4,16 @@ import pizzabox from "@/assets/pizzabox.png";
 
 const MerchSection = () => {
   return (
-    <section id="merch" className="relative py-28 overflow-hidden">
+    <section id="merch" className="relative py-20 md:py-24 overflow-hidden">
       <div className="container mx-auto px-6">
         <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-0 bg-card/50 backdrop-blur-sm rounded-[2rem] border border-border/30 shadow-xl overflow-hidden">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-0 rounded-2xl overflow-hidden transition-all duration-300"
+            style={{
+              background: "linear-gradient(135deg, hsla(0, 0%, 100%, 0.6), hsla(0, 0%, 100%, 0.4))",
+              border: "1px solid hsl(var(--border) / 0.2)",
+              boxShadow: "0 4px 20px hsla(220, 30%, 15%, 0.05), 0 1px 4px hsla(220, 30%, 15%, 0.02)",
+            }}
+          >
             {/* Product artwork side */}
             <motion.div
               initial={{ opacity: 0, x: -30 }}
