@@ -181,6 +181,8 @@ const HeroSection = () => {
         </motion.div>
       </div>
 
+      <Countdown />
+
       <CityModal
         city={selectedCity}
         open={modalOpen}
