@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, MapPin, Loader2, ExternalLink, Calendar, Users, Clock } from "lucide-react";
 import { type CityEntry } from "@/data/cityManifest";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface CityModalProps {
   city: CityEntry | null;
@@ -29,7 +30,6 @@ async function fetchCityPhotos(slug: string): Promise<string[]> {
   }
 }
 
-// Generate a pseudo-random attendee count from the city name
 function getAttendeeCount(name: string): number {
   let hash = 0;
   for (let i = 0; i < name.length; i++) hash = ((hash << 5) - hash + name.charCodeAt(i)) | 0;
@@ -50,6 +50,7 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
   const [photos, setPhotos] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const touchStart = useRef<number | null>(null);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     if (!city || !open) return;
@@ -116,6 +117,273 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
 
   const attendeeCount = getAttendeeCount(city.name);
 
+  // --- Shared sub-components ---
+
+  const CloseButton = ({ className = "" }: { className?: string }) => (
+    <button
+      onClick={onClose}
+      className={`z-30 w-10 h-10 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95 ${className}`}
+      style={{
+        background: "hsla(0, 0%, 100%, 0.9)",
+        boxShadow: "0 2px 12px hsla(220, 30%, 15%, 0.12)",
+        backdropFilter: "blur(8px)",
+      }}
+      aria-label="Close"
+    >
+      <X className="w-4.5 h-4.5 sm:w-4 sm:h-4 text-foreground" />
+    </button>
+  );
+
+  const HeroImage = () => (
+    <div
+      className="relative w-full overflow-hidden"
+      style={{
+        aspectRatio: isMobile ? "16/9" : "16/10",
+        background: "hsl(var(--muted))",
+      }}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      {loading && !hasImages && (
+        <div className="absolute inset-0 flex items-center justify-center">
+          <Loader2 className="w-8 h-8 text-muted-foreground animate-spin" />
+        </div>
+      )}
+
+      {hasImages && (
+        <AnimatePresence custom={direction} mode="popLayout">
+          <motion.img
+            key={`${city.slug}-${safeIndex}`}
+            custom={direction}
+            variants={slideVariants}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ type: "spring", damping: 30, stiffness: 300 }}
+            src={photos[safeIndex]}
+            alt={`${city.name} pizza party photo ${safeIndex + 1}`}
+            className="absolute inset-0 w-full h-full object-cover"
+            style={{ animation: "modal-hero-zoom 0.8s ease-out forwards" }}
+            onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+          />
+        </AnimatePresence>
+      )}
+
+      {!loading && !hasImages && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+          <div className="relative">
+            <div
+              className="w-20 h-20 rounded-full flex items-center justify-center"
+              style={{ background: "hsla(199, 78%, 82%, 0.4)" }}
+            >
+              <span className="text-4xl">🍕</span>
+            </div>
+            <div
+              className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full flex items-center justify-center"
+              style={{ background: "hsl(var(--accent))" }}
+            >
+              <span className="text-base">📸</span>
+            </div>
+          </div>
+          <p className="text-sm font-display font-bold text-foreground/60">Photos coming soon</p>
+          <p className="text-xs text-muted-foreground max-w-[200px] text-center leading-relaxed">
+            Be the first to share moments from the {city.name} pizza party!
+          </p>
+        </div>
+      )}
+
+      {/* Bottom gradient */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-28 z-10 pointer-events-none"
+        style={{ background: "linear-gradient(to top, hsla(0, 0%, 0%, 0.45) 0%, transparent 100%)" }}
+      />
+
+      {/* Nav arrows — hidden on mobile (swipe instead) */}
+      {hasImages && photoCount > 1 && (
+        <>
+          <button
+            onClick={goPrev}
+            className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-9 sm:h-9 rounded-full hidden sm:flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95"
+            style={{ background: "hsla(0, 0%, 100%, 0.85)", boxShadow: "0 2px 12px hsla(220, 30%, 15%, 0.12)" }}
+            aria-label="Previous photo"
+          >
+            <ChevronLeft className="w-4 h-4 text-foreground" />
+          </button>
+          <button
+            onClick={goNext}
+            className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 sm:w-9 sm:h-9 rounded-full hidden sm:flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95"
+            style={{ background: "hsla(0, 0%, 100%, 0.85)", boxShadow: "0 2px 12px hsla(220, 30%, 15%, 0.12)" }}
+            aria-label="Next photo"
+          >
+            <ChevronRight className="w-4 h-4 text-foreground" />
+          </button>
+        </>
+      )}
+
+      {/* Dots */}
+      {hasImages && photoCount > 1 && photoCount <= 8 && (
+        <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex gap-1.5">
+          {photos.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => { setDirection(i > safeIndex ? 1 : -1); setCurrentIndex(i); }}
+              className="w-2.5 h-2.5 sm:w-2 sm:h-2 rounded-full transition-all duration-300"
+              style={{
+                background: i === safeIndex ? "hsl(0, 0%, 100%)" : "hsla(0, 0%, 100%, 0.45)",
+                transform: i === safeIndex ? "scale(1.3)" : "scale(1)",
+                boxShadow: i === safeIndex ? "0 1px 4px hsla(0,0%,0%,0.25)" : "none",
+              }}
+              aria-label={`Go to photo ${i + 1}`}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Thumbnail strip (9+) */}
+      {hasImages && photoCount > 8 && (
+        <div className="absolute bottom-2 left-2 right-2 z-20">
+          <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+            {photos.map((url, i) => (
+              <button
+                key={i}
+                onClick={() => { setDirection(i > safeIndex ? 1 : -1); setCurrentIndex(i); }}
+                className="flex-shrink-0 w-11 h-11 sm:w-10 sm:h-10 rounded-lg overflow-hidden border-2 transition-all duration-200"
+                style={{
+                  borderColor: i === safeIndex ? "white" : "transparent",
+                  opacity: i === safeIndex ? 1 : 0.6,
+                }}
+              >
+                <img src={url} alt="" className="w-full h-full object-cover" />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Photo counter */}
+      {hasImages && photoCount > 1 && (
+        <div className="absolute top-4 left-4 z-20">
+          <span
+            className="text-[11px] font-display font-bold tabular-nums px-2.5 py-1 rounded-full"
+            style={{ background: "hsla(0, 0%, 0%, 0.4)", color: "white", backdropFilter: "blur(4px)" }}
+          >
+            {safeIndex + 1} / {photoCount}
+          </span>
+        </div>
+      )}
+
+      {/* Loading indicator */}
+      {loading && hasImages && (
+        <div className="absolute top-4 right-14 sm:right-16 z-20">
+          <div className="flex items-center gap-1.5 rounded-full px-2.5 py-1" style={{ background: "hsla(0, 0%, 100%, 0.8)", backdropFilter: "blur(4px)" }}>
+            <Loader2 className="w-3 h-3 text-muted-foreground animate-spin" />
+            <span className="text-[10px] text-muted-foreground font-medium">Loading…</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  const ContentBody = () => (
+    <div className="px-5 sm:px-6 pt-5 pb-6 space-y-4">
+      {/* City & Country */}
+      <div>
+        <h2 className="font-hub-display text-[28px] sm:text-[26px] leading-tight text-foreground flex items-center gap-2.5">
+          <span className="text-[28px] sm:text-[26px]">{city.flag}</span>
+          {city.name}
+        </h2>
+        <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1.5">
+          <MapPin className="w-3.5 h-3.5" />
+          {city.country}
+          {city.region && (
+            <span className="text-muted-foreground/50 ml-1">· {city.region}</span>
+          )}
+        </p>
+      </div>
+
+      {/* Event metadata */}
+      <div
+        className="flex flex-wrap items-center gap-3 sm:gap-4 rounded-2xl px-4 py-3.5"
+        style={{
+          background: "hsl(var(--muted) / 0.4)",
+          border: "1px solid hsl(var(--border) / 0.3)",
+        }}
+      >
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Calendar className="w-3.5 h-3.5" />
+          <span className="font-medium">May 22, 2026</span>
+        </div>
+        <div className="w-px h-4 hidden sm:block" style={{ background: "hsl(var(--border) / 0.5)" }} />
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Clock className="w-3.5 h-3.5" />
+          <span className="font-medium">Evening</span>
+        </div>
+        {city.year && (
+          <>
+            <div className="w-px h-4 hidden sm:block" style={{ background: "hsl(var(--border) / 0.5)" }} />
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="font-medium">Since {city.year}</span>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Social proof */}
+      <div className="flex items-center gap-3">
+        <div className="flex -space-x-2">
+          {AVATAR_COLORS.slice(0, 4).map((color, i) => (
+            <div
+              key={i}
+              className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
+              style={{ background: color, border: "2px solid white", zIndex: 5 - i }}
+            >
+              {["🍕", "🎉", "🧀", "🔥"][i]}
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <Users className="w-3.5 h-3.5" />
+          <span className="font-medium">+{attendeeCount} going</span>
+        </div>
+      </div>
+
+      {/* Description */}
+      <p className="text-sm text-muted-foreground leading-relaxed">
+        Join the community for free pizza, live music, and good vibes at the {city.name} Global Pizza Party.
+      </p>
+
+      {/* CTAs — stacked on mobile */}
+      <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <a
+          href={`https://www.rsv.pizza/gpp?city=${city.slug}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-4 sm:py-3.5 font-display font-bold text-sm transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] min-h-[48px]"
+          style={{
+            background: "hsl(var(--primary))",
+            color: "hsl(var(--primary-foreground))",
+            boxShadow: "0 6px 20px -4px hsla(5, 85%, 50%, 0.3), 0 2px 6px -1px hsla(5, 85%, 50%, 0.15)",
+          }}
+        >
+          RSVP for {city.name} 🍕
+        </a>
+        <a
+          href={`https://map.pizzadao.xyz/?city=${city.slug}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-medium text-muted-foreground transition-all duration-200 hover:scale-[1.03] active:scale-[0.97] min-h-[48px]"
+          style={{
+            background: "hsl(var(--muted) / 0.4)",
+            border: "1px solid hsl(var(--border) / 0.4)",
+          }}
+        >
+          <ExternalLink className="w-4 h-4" />
+          View on Map
+        </a>
+      </div>
+    </div>
+  );
+
   return (
     <AnimatePresence>
       {open && (
@@ -135,293 +403,66 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
             }}
           />
 
-          {/* Modal */}
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 pointer-events-none"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
+          {isMobile ? (
+            /* ===== MOBILE: Bottom sheet ===== */
             <motion.div
-              className="relative w-full max-w-[440px] pointer-events-auto overflow-hidden"
-              initial={{ scale: 0.96, y: 24, opacity: 0 }}
-              animate={{ scale: 1, y: 0, opacity: 1 }}
-              exit={{ scale: 0.97, y: 16, opacity: 0 }}
-              transition={{ type: "spring", damping: 32, stiffness: 380, mass: 0.8 }}
+              className="fixed inset-x-0 bottom-0 z-50 pointer-events-auto"
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ type: "spring", damping: 32, stiffness: 340, mass: 0.9 }}
               style={{
-                borderRadius: "24px",
+                maxHeight: "95dvh",
+                borderTopLeftRadius: "20px",
+                borderTopRightRadius: "20px",
                 background: "hsla(0, 0%, 100%, 0.97)",
-                boxShadow: "0 40px 100px -20px hsla(220, 30%, 8%, 0.3), 0 12px 32px -8px hsla(220, 30%, 8%, 0.12), 0 0 0 1px hsla(220, 30%, 50%, 0.06)",
+                boxShadow: "0 -8px 40px hsla(220, 30%, 8%, 0.2)",
               }}
             >
-              {/* Close */}
-              <button
-                onClick={onClose}
-                className="absolute top-4 right-4 z-30 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95"
-                style={{
-                  background: "hsla(0, 0%, 100%, 0.9)",
-                  boxShadow: "0 2px 12px hsla(220, 30%, 15%, 0.12)",
-                  backdropFilter: "blur(8px)",
-                }}
-                aria-label="Close"
-              >
-                <X className="w-4 h-4 text-foreground" />
-              </button>
-
-              {/* Hero Image */}
-              <div
-                className="relative w-full aspect-[16/10] overflow-hidden"
-                style={{ background: "hsl(var(--muted))" }}
-                onTouchStart={handleTouchStart}
-                onTouchEnd={handleTouchEnd}
-              >
-                {loading && !hasImages && (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <Loader2 className="w-8 h-8 text-muted-foreground animate-spin" />
-                  </div>
-                )}
-
-                {hasImages && (
-                  <AnimatePresence custom={direction} mode="popLayout">
-                    <motion.img
-                      key={`${city.slug}-${safeIndex}`}
-                      custom={direction}
-                      variants={slideVariants}
-                      initial="enter"
-                      animate="center"
-                      exit="exit"
-                      transition={{ type: "spring", damping: 30, stiffness: 300 }}
-                      src={photos[safeIndex]}
-                      alt={`${city.name} pizza party photo ${safeIndex + 1}`}
-                      className="absolute inset-0 w-full h-full object-cover"
-                      style={{
-                        animation: "modal-hero-zoom 0.8s ease-out forwards",
-                      }}
-                      onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
-                    />
-                  </AnimatePresence>
-                )}
-
-                {!loading && !hasImages && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-                    <div className="relative">
-                      <div
-                        className="w-20 h-20 rounded-full flex items-center justify-center"
-                        style={{ background: "hsla(199, 78%, 82%, 0.4)" }}
-                      >
-                        <span className="text-4xl">🍕</span>
-                      </div>
-                      <div
-                        className="absolute -bottom-1 -right-1 w-8 h-8 rounded-full flex items-center justify-center"
-                        style={{ background: "hsl(var(--accent))" }}
-                      >
-                        <span className="text-base">📸</span>
-                      </div>
-                    </div>
-                    <p className="text-sm font-display font-bold text-foreground/60">Photos coming soon</p>
-                    <p className="text-xs text-muted-foreground max-w-[200px] text-center leading-relaxed">
-                      Be the first to share moments from the {city.name} pizza party!
-                    </p>
-                  </div>
-                )}
-
-                {/* Bottom gradient overlay for readability */}
-                <div
-                  className="absolute inset-x-0 bottom-0 h-28 z-10 pointer-events-none"
-                  style={{
-                    background: "linear-gradient(to top, hsla(0, 0%, 0%, 0.45) 0%, transparent 100%)",
-                  }}
-                />
-
-                {/* Nav arrows */}
-                {hasImages && photoCount > 1 && (
-                  <>
-                    <button
-                      onClick={goPrev}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95"
-                      style={{ background: "hsla(0, 0%, 100%, 0.85)", boxShadow: "0 2px 12px hsla(220, 30%, 15%, 0.12)" }}
-                      aria-label="Previous photo"
-                    >
-                      <ChevronLeft className="w-4 h-4 text-foreground" />
-                    </button>
-                    <button
-                      onClick={goNext}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95"
-                      style={{ background: "hsla(0, 0%, 100%, 0.85)", boxShadow: "0 2px 12px hsla(220, 30%, 15%, 0.12)" }}
-                      aria-label="Next photo"
-                    >
-                      <ChevronRight className="w-4 h-4 text-foreground" />
-                    </button>
-                  </>
-                )}
-
-                {/* Dots */}
-                {hasImages && photoCount > 1 && photoCount <= 8 && (
-                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex gap-1.5">
-                    {photos.map((_, i) => (
-                      <button
-                        key={i}
-                        onClick={() => { setDirection(i > safeIndex ? 1 : -1); setCurrentIndex(i); }}
-                        className="w-2 h-2 rounded-full transition-all duration-300"
-                        style={{
-                          background: i === safeIndex ? "hsl(0, 0%, 100%)" : "hsla(0, 0%, 100%, 0.45)",
-                          transform: i === safeIndex ? "scale(1.3)" : "scale(1)",
-                          boxShadow: i === safeIndex ? "0 1px 4px hsla(0,0%,0%,0.25)" : "none",
-                        }}
-                        aria-label={`Go to photo ${i + 1}`}
-                      />
-                    ))}
-                  </div>
-                )}
-
-                {/* Thumbnail strip (9+) */}
-                {hasImages && photoCount > 8 && (
-                  <div className="absolute bottom-2 left-2 right-2 z-20">
-                    <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-hide">
-                      {photos.map((url, i) => (
-                        <button
-                          key={i}
-                          onClick={() => { setDirection(i > safeIndex ? 1 : -1); setCurrentIndex(i); }}
-                          className="flex-shrink-0 w-10 h-10 rounded-lg overflow-hidden border-2 transition-all duration-200"
-                          style={{
-                            borderColor: i === safeIndex ? "white" : "transparent",
-                            opacity: i === safeIndex ? 1 : 0.6,
-                          }}
-                        >
-                          <img src={url} alt="" className="w-full h-full object-cover" />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Photo counter badge */}
-                {hasImages && photoCount > 1 && (
-                  <div className="absolute top-4 left-4 z-20">
-                    <span
-                      className="text-[11px] font-display font-bold tabular-nums px-2.5 py-1 rounded-full"
-                      style={{ background: "hsla(0, 0%, 0%, 0.4)", color: "white", backdropFilter: "blur(4px)" }}
-                    >
-                      {safeIndex + 1} / {photoCount}
-                    </span>
-                  </div>
-                )}
-
-                {/* Loading overlay */}
-                {loading && hasImages && (
-                  <div className="absolute top-4 right-16 z-20">
-                    <div className="flex items-center gap-1.5 rounded-full px-2.5 py-1" style={{ background: "hsla(0, 0%, 100%, 0.8)", backdropFilter: "blur(4px)" }}>
-                      <Loader2 className="w-3 h-3 text-muted-foreground animate-spin" />
-                      <span className="text-[10px] text-muted-foreground font-medium">Loading…</span>
-                    </div>
-                  </div>
-                )}
+              {/* Drag handle */}
+              <div className="flex justify-center pt-3 pb-1">
+                <div className="w-10 h-1 rounded-full" style={{ background: "hsl(var(--border))" }} />
               </div>
 
-              {/* Content */}
-              <div className="px-6 pt-5 pb-6 space-y-4">
-                {/* 1. City & Country */}
-                <div>
-                  <h2 className="font-hub-display text-[26px] leading-tight text-foreground flex items-center gap-2.5">
-                    <span className="text-[26px]">{city.flag}</span>
-                    {city.name}
-                  </h2>
-                  <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5" />
-                    {city.country}
-                    {city.region && (
-                      <span className="text-muted-foreground/50 ml-1">· {city.region}</span>
-                    )}
-                  </p>
-                </div>
+              {/* Close button */}
+              <CloseButton className="absolute top-3 right-3" />
 
-                {/* 2. Event metadata */}
-                <div
-                  className="flex items-center gap-4 rounded-2xl px-4 py-3.5"
-                  style={{
-                    background: "hsl(var(--muted) / 0.4)",
-                    border: "1px solid hsl(var(--border) / 0.3)",
-                  }}
-                >
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <Calendar className="w-3.5 h-3.5" />
-                    <span className="font-medium">May 22, 2026</span>
-                  </div>
-                  <div className="w-px h-4" style={{ background: "hsl(var(--border) / 0.5)" }} />
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <Clock className="w-3.5 h-3.5" />
-                    <span className="font-medium">Evening</span>
-                  </div>
-                  {city.year && (
-                    <>
-                      <div className="w-px h-4" style={{ background: "hsl(var(--border) / 0.5)" }} />
-                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                        <span className="font-medium">Since {city.year}</span>
-                      </div>
-                    </>
-                  )}
-                </div>
-
-                {/* 3. Social proof */}
-                <div className="flex items-center gap-3">
-                  <div className="flex -space-x-2">
-                    {AVATAR_COLORS.slice(0, 4).map((color, i) => (
-                      <div
-                        key={i}
-                        className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
-                        style={{
-                          background: color,
-                          border: "2px solid white",
-                          zIndex: 5 - i,
-                        }}
-                      >
-                        {["🍕", "🎉", "🧀", "🔥"][i]}
-                      </div>
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                    <Users className="w-3.5 h-3.5" />
-                    <span className="font-medium">+{attendeeCount} going</span>
-                  </div>
-                </div>
-
-                {/* 4. Description */}
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  Join the community for free pizza, live music, and good vibes at the {city.name} Global Pizza Party.
-                </p>
-
-                {/* 5. CTAs */}
-                <div className="flex gap-2.5 pt-1">
-                  <a
-                    href={`https://www.rsv.pizza/gpp?city=${city.slug}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 font-display font-bold text-sm transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
-                    style={{
-                      background: "hsl(var(--primary))",
-                      color: "hsl(var(--primary-foreground))",
-                      boxShadow: "0 6px 20px -4px hsla(5, 85%, 50%, 0.3), 0 2px 6px -1px hsla(5, 85%, 50%, 0.15)",
-                    }}
-                  >
-                    RSVP for {city.name} 🍕
-                  </a>
-                  <a
-                    href={`https://map.pizzadao.xyz/?city=${city.slug}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-medium text-muted-foreground transition-all duration-200 hover:scale-[1.03] active:scale-[0.97]"
-                    style={{
-                      background: "hsl(var(--muted) / 0.4)",
-                      border: "1px solid hsl(var(--border) / 0.4)",
-                    }}
-                  >
-                    <ExternalLink className="w-4 h-4" />
-                    Map
-                  </a>
-                </div>
+              {/* Scrollable content */}
+              <div className="overflow-y-auto" style={{ maxHeight: "calc(95dvh - 20px)" }}>
+                <HeroImage />
+                <ContentBody />
+                {/* Safe area spacer for iOS */}
+                <div className="h-6" style={{ paddingBottom: "env(safe-area-inset-bottom)" }} />
               </div>
             </motion.div>
-          </motion.div>
+          ) : (
+            /* ===== DESKTOP: Centered dialog ===== */
+            <motion.div
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8 pointer-events-none"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <motion.div
+                className="relative w-full max-w-[440px] pointer-events-auto overflow-hidden"
+                initial={{ scale: 0.96, y: 24, opacity: 0 }}
+                animate={{ scale: 1, y: 0, opacity: 1 }}
+                exit={{ scale: 0.97, y: 16, opacity: 0 }}
+                transition={{ type: "spring", damping: 32, stiffness: 380, mass: 0.8 }}
+                style={{
+                  borderRadius: "24px",
+                  background: "hsla(0, 0%, 100%, 0.97)",
+                  boxShadow: "0 40px 100px -20px hsla(220, 30%, 8%, 0.3), 0 12px 32px -8px hsla(220, 30%, 8%, 0.12), 0 0 0 1px hsla(220, 30%, 50%, 0.06)",
+                  maxHeight: "90vh",
+                  overflowY: "auto",
+                }}
+              >
+                <CloseButton className="absolute top-4 right-4" />
+                <HeroImage />
+                <ContentBody />
+              </motion.div>
+            </motion.div>
+          )}
         </>
       )}
     </AnimatePresence>
