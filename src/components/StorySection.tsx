@@ -36,7 +36,7 @@ const stories = [
 
 const StorySection = () => {
   return (
-    <section id="about" className="relative py-16 md:py-20 overflow-hidden">
+    <section id="about" className="relative py-20 md:py-24 overflow-hidden">
       <div className="container mx-auto px-6">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
