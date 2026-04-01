@@ -5,7 +5,7 @@ const AboutSection = () => {
     <section id="about" className="py-20 md:py-24 bg-secondary">
       <div className="container mx-auto px-6">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
