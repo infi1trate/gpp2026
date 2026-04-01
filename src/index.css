@@ -241,3 +241,34 @@
 .marker-pulse {
   animation: marker-pulse 3s ease-in-out infinite;
 }
+
+/* Pizza burst easter egg */
+@keyframes pizza-burst-slice {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.4), calc(var(--dy) * 1.2)) rotate(calc(var(--rot) * 0.4)) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), calc(var(--dy) * -1 + 120px)) rotate(var(--rot)) scale(0.6);
+  }
+}
+
+@keyframes pizza-burst-confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(0.3);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.3), calc(var(--dy) * 1.1)) rotate(calc(var(--rot) * 0.3)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), calc(var(--dy) * -1 + 90px)) rotate(var(--rot)) scale(0.2);
+  }
+}
