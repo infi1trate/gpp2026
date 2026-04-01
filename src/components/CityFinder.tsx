@@ -1,159 +1,232 @@
-import { useState, useMemo, useCallback } from "react";
-import { Search, MapPin } from "lucide-react";
-import { motion } from "framer-motion";
+import { useState, useMemo, useCallback, useRef } from "react";
+import { Search } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { cityManifest, getRegions, type CityEntry } from "@/data/cityManifest";
 import CityModal from "./globe/CityModal";
 
 const allCities = cityManifest;
 const regions = ["All", ...getRegions()];
 
+/* Split cities into N roughly-equal lanes, shuffled for variety */
+function buildLanes(cities: CityEntry[], laneCount: number): CityEntry[][] {
+  const shuffled = [...cities].sort(() => Math.random() - 0.5);
+  const lanes: CityEntry[][] = Array.from({ length: laneCount }, () => []);
+  shuffled.forEach((c, i) => lanes[i % laneCount].push(c));
+  return lanes;
+}
+
+const LANE_COUNT = 5;
+const LANE_SPEEDS = [32, 44, 28, 50, 36]; // seconds per loop — varied for visual rhythm
+const LANE_DIRECTIONS = [1, -1, 1, -1, 1]; // 1 = left, -1 = right
+
+const CityLane = ({
+  cities,
+  speed,
+  direction,
+  onCityClick,
+}: {
+  cities: CityEntry[];
+  speed: number;
+  direction: number;
+  onCityClick: (city: CityEntry) => void;
+}) => {
+  const trackRef = useRef<HTMLDivElement>(null);
+  // Duplicate cities for seamless loop
+  const doubled = [...cities, ...cities];
+
+  return (
+    <div
+      className="relative overflow-hidden group/lane"
+      style={{ maskImage: "linear-gradient(to right, transparent, black 4%, black 96%, transparent)" }}
+    >
+      <div
+        ref={trackRef}
+        className="flex gap-2 w-max group-hover/lane:[animation-play-state:paused]"
+        style={{
+          animation: `${direction > 0 ? "lane-scroll-left" : "lane-scroll-right"} ${speed}s linear infinite`,
+        }}
+      >
+        {doubled.map((city, i) => (
+          <button
+            key={`${city.slug}-${i}`}
+            onClick={() => onCityClick(city)}
+            className="shrink-0 flex items-center gap-2 rounded-full px-4 py-2 cursor-pointer transition-all duration-200 hover:scale-105 hover:-translate-y-0.5 active:scale-95"
+            style={{
+              background: "hsla(0, 0%, 100%, 0.45)",
+              border: "1px solid hsl(var(--border) / 0.15)",
+              boxShadow: "0 1px 4px hsla(220, 30%, 15%, 0.03)",
+            }}
+            onMouseEnter={(e) => {
+              const el = e.currentTarget;
+              el.style.background = "hsla(0, 0%, 100%, 0.8)";
+              el.style.borderColor = "hsl(var(--border) / 0.35)";
+              el.style.boxShadow = "0 4px 16px hsla(220, 30%, 15%, 0.08)";
+            }}
+            onMouseLeave={(e) => {
+              const el = e.currentTarget;
+              el.style.background = "hsla(0, 0%, 100%, 0.45)";
+              el.style.borderColor = "hsl(var(--border) / 0.15)";
+              el.style.boxShadow = "0 1px 4px hsla(220, 30%, 15%, 0.03)";
+            }}
+          >
+            <span className="text-sm">{city.flag}</span>
+            <span className="font-display font-bold text-xs text-foreground whitespace-nowrap">
+              {city.name}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 const CityFinder = () => {
   const [search, setSearch] = useState("");
   const [activeRegion, setActiveRegion] = useState("All");
   const [selectedCity, setSelectedCity] = useState<CityEntry | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
 
   const filtered = useMemo(() => {
     let results = allCities;
     if (activeRegion !== "All") {
       results = results.filter((c) => c.region === activeRegion);
     }
-    if (search) {
-      const q = search.toLowerCase();
-      results = results.filter(
-        (c) => c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q)
-      );
-    }
     return results;
-  }, [search, activeRegion]);
+  }, [activeRegion]);
+
+  const searchResults = useMemo(() => {
+    if (!search || search.length < 2) return [];
+    const q = search.toLowerCase();
+    return allCities
+      .filter((c) => c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q))
+      .slice(0, 8);
+  }, [search]);
+
+  const lanes = useMemo(() => buildLanes(filtered, LANE_COUNT), [filtered]);
 
   const handleCityClick = useCallback((city: CityEntry) => {
     setSelectedCity(city);
     setModalOpen(true);
+    setSearch("");
+    setFocused(false);
   }, []);
+
+  const showDropdown = focused && searchResults.length > 0;
 
   return (
     <section id="cities" className="py-16 md:py-20">
       <div className="container mx-auto px-6">
-        {/* Module container */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="max-w-5xl mx-auto rounded-3xl overflow-hidden"
-          style={{
-            background: "hsla(0, 0%, 100%, 0.4)",
-            border: "1px solid hsl(var(--border) / 0.25)",
-            boxShadow: "0 8px 40px hsla(220, 30%, 15%, 0.06), 0 2px 8px hsla(220, 30%, 15%, 0.03)",
-          }}
+          className="max-w-5xl mx-auto"
         >
-          {/* Header area */}
-          <div className="px-6 md:px-10 pt-8 md:pt-10 pb-6">
-            <div className="text-center mb-6">
-              <span className="font-hub text-[10px] uppercase tracking-[0.25em] text-muted-foreground mb-2 block">
-                Explore the map
-              </span>
-              <h2 className="font-hub-display text-3xl md:text-4xl text-foreground mb-1.5">
-                Browse All Cities
-              </h2>
-              <p className="font-body text-sm text-muted-foreground max-w-md mx-auto">
-                <span className="font-semibold text-primary">{allCities.length}</span> cities hosting pizza parties worldwide
-              </p>
-            </div>
-
-            {/* Search + filters */}
-            <div className="max-w-md mx-auto mb-5">
-              <div
-                className="relative flex items-center rounded-full overflow-hidden transition-all duration-300"
-                style={{
-                  background: "hsla(0, 0%, 100%, 0.6)",
-                  border: "1.5px solid hsl(var(--border) / 0.4)",
-                  boxShadow: "0 2px 8px hsla(220, 30%, 15%, 0.04)",
-                }}
-              >
-                <Search className="absolute left-4 w-4 h-4 text-muted-foreground pointer-events-none" />
-                <input
-                  type="text"
-                  placeholder="Search city or country…"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-11 pr-4 py-3 bg-transparent text-sm font-body text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-1.5">
-              {regions.map((region) => (
-                <button
-                  key={region}
-                  onClick={() => setActiveRegion(region)}
-                  className={`px-4 py-1.5 rounded-full font-hub text-[10px] tracking-wider uppercase transition-all duration-200 ${
-                    activeRegion === region
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                  style={
-                    activeRegion !== region
-                      ? {
-                          background: "hsla(0, 0%, 100%, 0.4)",
-                          border: "1px solid hsl(var(--border) / 0.15)",
-                        }
-                      : undefined
-                  }
-                >
-                  {region}
-                </button>
-              ))}
-            </div>
+          {/* Header */}
+          <div className="text-center mb-8">
+            <span className="font-hub text-[10px] uppercase tracking-[0.25em] text-muted-foreground mb-2 block">
+              Explore the map
+            </span>
+            <h2 className="font-hub-display text-3xl md:text-4xl text-foreground mb-1.5">
+              Find Your Party
+            </h2>
+            <p className="font-body text-sm text-muted-foreground max-w-md mx-auto">
+              <span className="font-semibold text-primary">{allCities.length}</span> cities hosting pizza parties worldwide
+            </p>
           </div>
 
-          {/* City grid */}
-          <div className="px-4 md:px-8 pb-6 md:pb-8">
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-1.5 max-h-[400px] overflow-y-auto pr-1 scrollbar-thin">
-              {filtered.map((city, i) => (
-                <motion.button
-                  key={city.slug}
-                  initial={{ opacity: 0 }}
-                  whileInView={{ opacity: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: (i % 24) * 0.01 }}
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => handleCityClick(city)}
-                  className="group flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition-all duration-200 cursor-pointer"
+          {/* Search */}
+          <div className="relative max-w-lg mx-auto mb-5">
+            <div
+              className="relative flex items-center rounded-full overflow-hidden transition-all duration-300"
+              style={{
+                background: "hsla(0, 0%, 100%, 0.55)",
+                border: focused
+                  ? "1.5px solid hsl(var(--primary) / 0.4)"
+                  : "1.5px solid hsl(var(--border) / 0.35)",
+                boxShadow: focused
+                  ? "0 6px 24px hsla(5, 85%, 50%, 0.08), 0 0 0 3px hsla(5, 85%, 50%, 0.05)"
+                  : "0 2px 12px hsla(220, 30%, 15%, 0.05)",
+              }}
+            >
+              <Search className="absolute left-5 w-5 h-5 text-muted-foreground pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Search city or country…"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setTimeout(() => setFocused(false), 150)}
+                className="w-full pl-13 pr-5 py-4 bg-transparent text-base font-body text-foreground placeholder:text-muted-foreground/50 focus:outline-none"
+                style={{ paddingLeft: "3.25rem" }}
+              />
+            </div>
+
+            {/* Search dropdown */}
+            <AnimatePresence>
+              {showDropdown && (
+                <motion.div
+                  initial={{ opacity: 0, y: 4, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 4, scale: 0.98 }}
+                  transition={{ duration: 0.15 }}
+                  className="absolute top-full left-0 right-0 mt-2 rounded-2xl overflow-hidden z-50"
                   style={{
-                    background: "hsla(0, 0%, 100%, 0.3)",
-                    border: "1px solid transparent",
-                  }}
-                  onMouseEnter={(e) => {
-                    (e.currentTarget as HTMLElement).style.background = "hsla(0, 0%, 100%, 0.65)";
-                    (e.currentTarget as HTMLElement).style.borderColor = "hsl(var(--border) / 0.3)";
-                  }}
-                  onMouseLeave={(e) => {
-                    (e.currentTarget as HTMLElement).style.background = "hsla(0, 0%, 100%, 0.3)";
-                    (e.currentTarget as HTMLElement).style.borderColor = "transparent";
+                    background: "hsla(0, 0%, 100%, 0.95)",
+                    backdropFilter: "blur(20px)",
+                    boxShadow: "0 12px 40px hsla(220, 30%, 15%, 0.12), 0 4px 12px hsla(220, 30%, 15%, 0.06)",
+                    border: "1px solid hsl(var(--border) / 0.3)",
                   }}
                 >
-                  <span className="text-base shrink-0">{city.flag}</span>
-                  <div className="min-w-0 flex-1">
-                    <span className="font-display font-bold text-xs text-foreground leading-tight block truncate">
-                      {city.name}
-                    </span>
-                    <span className="font-body text-[9px] text-muted-foreground/70 uppercase tracking-wider">
-                      {city.country}
-                    </span>
-                  </div>
-                  {city.photos.length > 0 && (
-                    <MapPin className="w-3 h-3 text-primary/50 shrink-0" />
-                  )}
-                </motion.button>
-              ))}
-              {filtered.length === 0 && (
-                <div className="col-span-full text-center py-10 font-body text-muted-foreground text-sm">
-                  No cities found — try a different search!
-                </div>
+                  {searchResults.map((city) => (
+                    <button
+                      key={city.slug}
+                      onMouseDown={() => handleCityClick(city)}
+                      className="w-full flex items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-primary/5 group"
+                    >
+                      <span className="text-lg">{city.flag}</span>
+                      <div className="flex-1 min-w-0">
+                        <span className="font-display font-bold text-sm text-foreground block truncate">
+                          {city.name}
+                        </span>
+                        <span className="text-xs text-muted-foreground">{city.country}</span>
+                      </div>
+                    </button>
+                  ))}
+                </motion.div>
               )}
-            </div>
+            </AnimatePresence>
+          </div>
+
+          {/* Region filters */}
+          <div className="flex flex-wrap items-center justify-center gap-1.5 mb-8">
+            {regions.map((region) => (
+              <button
+                key={region}
+                onClick={() => setActiveRegion(region)}
+                className={`px-3.5 py-1 rounded-full font-body text-[11px] font-medium tracking-wide transition-all duration-200 ${
+                  activeRegion === region
+                    ? "bg-primary/10 text-primary"
+                    : "text-muted-foreground/70 hover:text-foreground hover:bg-secondary/50"
+                }`}
+              >
+                {region}
+              </button>
+            ))}
+          </div>
+
+          {/* Scrolling lanes */}
+          <div className="space-y-2">
+            {lanes.map((laneCities, i) => (
+              <CityLane
+                key={`${activeRegion}-${i}`}
+                cities={laneCities}
+                speed={LANE_SPEEDS[i]}
+                direction={LANE_DIRECTIONS[i]}
+                onCityClick={handleCityClick}
+              />
+            ))}
           </div>
         </motion.div>
       </div>
