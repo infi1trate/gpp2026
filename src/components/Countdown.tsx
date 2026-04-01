@@ -1,18 +1,35 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 
 const TARGET = new Date("2026-05-22T00:00:00").getTime();
 const calcDays = () => Math.max(0, Math.ceil((TARGET - Date.now()) / (1000 * 60 * 60 * 24)));
 
 const Countdown = () => {
-  const [days, setDays] = useState(calcDays);
+  const actualDays = calcDays();
+  const [display, setDisplay] = useState(365);
+  const started = useRef(false);
 
   useEffect(() => {
-    const id = setInterval(() => setDays(calcDays()), 60_000);
-    return () => clearInterval(id);
-  }, []);
+    if (started.current || actualDays <= 0) return;
+    started.current = true;
 
-  if (days <= 0) return null;
+    const duration = 1800; // ms
+    const start = performance.now();
+    const from = 365;
+    const to = actualDays;
+
+    const tick = (now: number) => {
+      const t = Math.min((now - start) / duration, 1);
+      // Ease out cubic
+      const eased = 1 - Math.pow(1 - t, 3);
+      const val = Math.round(from + (to - from) * eased);
+      setDisplay(val);
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, [actualDays]);
+
+  if (actualDays <= 0) return null;
 
   return (
     <motion.span
@@ -22,7 +39,7 @@ const Countdown = () => {
       className="block font-display font-medium text-[0.65em] tracking-[0.08em] uppercase mt-1"
       style={{ color: "hsl(var(--foreground) / 0.7)" }}
     >
-      {days} days to go
+      <span className="font-bold" style={{ fontSize: "1.1em" }}>{display}</span> days to go
     </motion.span>
   );
 };
