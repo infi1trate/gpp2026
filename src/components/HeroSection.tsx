@@ -96,8 +96,14 @@ const HeroSection = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6 }}
-              className="font-hub-display text-xl sm:text-2xl md:text-3xl xl:text-[2rem] tracking-[0.14em] mt-4 font-bold uppercase"
-              style={{ color: "hsl(var(--primary))" }}
+              className="font-hub-display text-2xl sm:text-3xl md:text-4xl xl:text-[2.6rem] tracking-[0.14em] mt-4 font-bold uppercase"
+              style={{
+                background: "linear-gradient(180deg, hsla(0,0%,100%,1) 30%, hsla(0,0%,100%,0.75) 100%)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                backgroundClip: "text",
+                filter: "drop-shadow(0 2px 6px hsla(220,30%,10%,0.3))",
+              }}
             >
               MAY 22 · 2026
             </motion.p>
