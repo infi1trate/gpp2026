@@ -66,25 +66,39 @@ const StorySection = () => {
             </svg>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-8 md:gap-7 relative z-10">
+          {/* Vertical timeline connector — mobile only */}
+          <div className="block md:hidden absolute top-0 bottom-0 left-6 z-0">
+            <svg width="2" height="100%" className="overflow-visible">
+              <line
+                x1="1" y1="0" x2="1" y2="100%"
+                stroke="hsl(var(--border))"
+                strokeWidth="1.5"
+                strokeDasharray="5 6"
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
+
+          <div className="flex flex-col gap-6 sm:gap-8 md:grid md:grid-cols-3 md:gap-7 relative z-10">
             {stories.map((story, i) => (
               <motion.div
                 key={story.title}
                 initial={{ opacity: 0, y: 28, rotate: 0 }}
-                whileInView={{ opacity: 1, y: 0, rotate: story.rotate }}
+                whileInView={{ opacity: 1, y: 0, rotate: window.innerWidth >= 768 ? story.rotate : 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.14, type: "spring", stiffness: 120, damping: 16 }}
                 whileHover={{
                   y: -4,
                   boxShadow: "0 12px 36px hsla(220, 30%, 15%, 0.10), 0 2px 8px hsla(220, 30%, 15%, 0.04)",
                 }}
-                className="relative flex flex-col items-center text-center group cursor-default"
+                className="relative flex flex-col md:items-center md:text-center group cursor-default"
               >
-                {/* Connector dot — desktop only */}
-                <div className="w-2.5 h-2.5 rounded-full bg-primary border-2 border-card shadow-sm mb-4 hidden md:block" />
+                {/* Connector dot — desktop: above card, mobile: left side */}
+                <div className="hidden md:block w-2.5 h-2.5 rounded-full bg-primary border-2 border-card shadow-sm mb-4" />
+                <div className="block md:hidden absolute left-6 top-8 w-2.5 h-2.5 rounded-full bg-primary border-2 border-card shadow-sm -translate-x-1/2 z-10" />
 
                 <div
-                  className="rounded-2xl px-5 sm:px-7 py-6 sm:py-8 w-full h-full transition-all duration-300"
+                  className="rounded-2xl px-6 py-7 sm:px-7 sm:py-8 w-full h-full transition-all duration-300 ml-10 md:ml-0"
                   style={{
                     background: `linear-gradient(135deg, ${story.cardTint}, hsla(0, 0%, 100%, 0.5))`,
                     border: "1px solid hsl(var(--border) / 0.2)",
@@ -93,7 +107,7 @@ const StorySection = () => {
                 >
                   {/* Icon container */}
                   <div
-                    className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl mx-auto mb-3 sm:mb-4 transition-transform duration-200 group-hover:scale-105"
+                    className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl md:mx-auto mb-3 sm:mb-4 transition-transform duration-200 group-hover:scale-105"
                     style={{ background: story.iconTint }}
                   >
                     <story.icon className={`w-5 h-5 sm:w-6 sm:h-6 ${story.iconColor}`} strokeWidth={1.8} />
@@ -105,7 +119,7 @@ const StorySection = () => {
                   <h3 className="font-hub-display text-lg sm:text-xl text-foreground mt-1.5 mb-2 sm:mb-3">
                     {story.title}
                   </h3>
-                  <p className="font-body text-[12.5px] sm:text-[13px] text-muted-foreground leading-[1.7]">
+                  <p className="font-body text-[13px] sm:text-[13px] text-muted-foreground leading-[1.75]">
                     {story.body}
                   </p>
                 </div>
