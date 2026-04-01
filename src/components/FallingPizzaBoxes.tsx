@@ -165,12 +165,12 @@ const FallingPizzaBoxes = () => {
                 className="absolute"
                 style={{
                   animation: p.type === "slice"
-                    ? "pizza-burst-slice 1.1s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards"
-                    : "pizza-burst-confetti 0.9s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards",
+                    ? "pizza-burst-slice 1.6s cubic-bezier(0.22, 0.61, 0.36, 1) forwards"
+                    : "pizza-burst-confetti 1.3s cubic-bezier(0.22, 0.61, 0.36, 1) forwards",
                   ["--dx" as string]: `${p.dx}px`,
                   ["--dy" as string]: `${p.dy}px`,
                   ["--rot" as string]: `${p.rotation}deg`,
-                  fontSize: p.type === "slice" ? "20px" : "0",
+                  fontSize: p.type === "slice" ? "28px" : "0",
                   left: "-10px",
                   top: "-10px",
                 }}
