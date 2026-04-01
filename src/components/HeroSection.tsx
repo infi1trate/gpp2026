@@ -96,7 +96,7 @@ const HeroSection = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6 }}
-              className="font-hub-display text-2xl sm:text-3xl md:text-4xl xl:text-[2.6rem] tracking-[0.14em] mt-4 font-bold uppercase"
+              className="font-hub-display text-2xl sm:text-3xl md:text-4xl xl:text-[2.6rem] tracking-[0.14em] mt-4 font-bold uppercase flex items-baseline flex-wrap"
               style={{
                 background: "linear-gradient(180deg, hsla(0,0%,100%,1) 30%, hsla(0,0%,100%,0.75) 100%)",
                 WebkitBackgroundClip: "text",
@@ -106,10 +106,9 @@ const HeroSection = () => {
               }}
             >
               MAY 22 · 2026
+              <Countdown />
             </motion.p>
           </motion.div>
-
-          <Countdown />
 
           {/* CTAs */}
           <motion.div
