@@ -122,7 +122,7 @@ const FallingPizzaBoxes = () => {
 
   return (
     <>
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-[1]" aria-hidden="true">
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-[45]" aria-hidden="true">
         {boxes.map((box, i) => (
           <div
             key={i}
