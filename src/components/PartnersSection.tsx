@@ -42,31 +42,47 @@ const PartnersSection = () => {
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="max-w-4xl mx-auto rounded-3xl px-8 md:px-12 py-10 md:py-12"
+          className="max-w-3xl mx-auto rounded-3xl p-8 md:p-12"
           style={{
-            background: "hsla(0, 0%, 100%, 0.4)",
-            border: "1px solid hsl(var(--border) / 0.25)",
-            boxShadow: "0 4px 20px hsla(220, 30%, 15%, 0.05), 0 1px 3px hsla(220, 30%, 15%, 0.03)",
+            background: "hsla(0, 0%, 100%, 0.45)",
+            border: "1px solid hsl(var(--border) / 0.2)",
+            boxShadow:
+              "0 4px 24px hsla(220, 30%, 15%, 0.04), 0 1px 3px hsla(220, 30%, 15%, 0.02)",
           }}
         >
-          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-8 md:gap-x-14 md:gap-y-10">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
             {partners.map((partner, i) => (
               <motion.a
                 key={partner.name}
                 href={partner.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
+                initial={{ opacity: 0, y: 8 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.04 }}
-                whileHover={{ scale: 1.08, y: -2 }}
-                className="flex items-center justify-center group"
+                whileHover={{ y: -3, scale: 1.03 }}
+                className="flex items-center justify-center rounded-2xl p-5 md:p-6 transition-all duration-300 group"
+                style={{
+                  background: "hsla(0, 0%, 100%, 0.6)",
+                  border: "1px solid hsl(var(--border) / 0.15)",
+                  boxShadow: "0 1px 4px hsla(220, 30%, 15%, 0.03)",
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.boxShadow =
+                    "0 6px 20px hsla(220, 30%, 15%, 0.08), 0 2px 6px hsla(220, 30%, 15%, 0.04)";
+                  e.currentTarget.style.borderColor = "hsl(var(--border) / 0.3)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.boxShadow =
+                    "0 1px 4px hsla(220, 30%, 15%, 0.03)";
+                  e.currentTarget.style.borderColor = "hsl(var(--border) / 0.15)";
+                }}
               >
                 <img
                   src={partner.logo}
                   alt={partner.name}
-                  className="h-10 md:h-14 w-auto object-contain grayscale opacity-40 group-hover:grayscale-0 group-hover:opacity-90 transition-all duration-300"
+                  className="h-10 md:h-12 w-auto max-w-full object-contain opacity-[0.55] group-hover:opacity-100 transition-opacity duration-300"
                 />
               </motion.a>
             ))}
