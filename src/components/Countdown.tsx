@@ -36,7 +36,7 @@ const Countdown = () => {
       initial={{ opacity: 0, y: 3 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.75, duration: 0.4 }}
-      className="block font-display font-medium text-[0.65em] tracking-[0.08em] uppercase mt-1"
+      className="block font-display font-medium text-[0.8em] tracking-[0.08em] uppercase mt-1"
       style={{ color: "hsl(var(--foreground) / 0.7)" }}
     >
       <span className="font-bold" style={{ fontSize: "1.1em" }}>{display}</span> days to go
