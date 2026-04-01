@@ -7,24 +7,30 @@ const stories = [
     title: "The Origin",
     year: "2010",
     body: "Laszlo Hanyecz bought two pizzas for 10,000 BTC — the first real-world Bitcoin transaction. Bitcoin Pizza Day was born.",
-    iconBg: "bg-primary/10",
+    iconTint: "hsla(5, 85%, 50%, 0.08)",
     iconColor: "text-primary",
+    cardTint: "hsla(5, 85%, 50%, 0.04)",
+    rotate: -1,
   },
   {
     icon: Rocket,
     title: "The Movement",
     year: "2021",
     body: "PizzaDAO rallied a global community around one mission: free pizza for everyone. From a handful of cities to 500+, the movement keeps growing.",
-    iconBg: "bg-accent/15",
+    iconTint: "hsla(45, 95%, 57%, 0.12)",
     iconColor: "text-accent-foreground",
+    cardTint: "hsla(45, 95%, 57%, 0.05)",
+    rotate: 0.8,
   },
   {
     icon: PartyPopper,
     title: "The Party",
     year: "2026",
     body: "Every May 22, thousands gather worldwide to celebrate with free pizza, live music, and community vibes. The biggest decentralized party on Earth.",
-    iconBg: "bg-pizza-green/10",
+    iconTint: "hsla(145, 55%, 45%, 0.08)",
     iconColor: "text-pizza-green",
+    cardTint: "hsla(145, 55%, 45%, 0.04)",
+    rotate: 1.2,
   },
 ];
 
@@ -36,66 +42,73 @@ const StorySection = () => {
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-12"
+          className="text-center mb-14"
         >
-          <span className="font-hub text-[10px] uppercase tracking-[0.25em] text-muted-foreground mb-2 block">
+          <span className="font-hub text-[10px] uppercase tracking-[0.3em] text-muted-foreground mb-3 block">
             How it started
           </span>
-          <h2 className="font-hub-display text-3xl md:text-4xl text-foreground">
+          <h2 className="font-hub-display text-3xl md:text-[2.5rem] text-foreground">
             The Story
           </h2>
         </motion.div>
 
         <div className="relative max-w-4xl mx-auto">
-          {/* Dotted route */}
-          <div className="hidden md:block absolute top-1/2 left-[10%] right-[10%] -translate-y-1/2">
+          {/* Dotted connector line */}
+          <div className="hidden md:block absolute top-1/2 left-[8%] right-[8%] -translate-y-1/2 z-0">
             <svg width="100%" height="2" className="overflow-visible">
-              <line x1="0" y1="1" x2="100%" y2="1" stroke="hsl(var(--border))" strokeWidth="1.5" strokeDasharray="6 5" />
+              <line
+                x1="0" y1="1" x2="100%" y2="1"
+                stroke="hsl(var(--border))"
+                strokeWidth="1.5"
+                strokeDasharray="5 6"
+                strokeLinecap="round"
+              />
             </svg>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-6 relative z-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-7 relative z-10">
             {stories.map((story, i) => (
               <motion.div
                 key={story.title}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 28, rotate: 0 }}
+                whileInView={{ opacity: 1, y: 0, rotate: story.rotate }}
                 viewport={{ once: true }}
-                transition={{ delay: i * 0.15, type: "spring", stiffness: 120 }}
-                whileHover={{ y: -5 }}
-                className="relative flex flex-col items-center text-center"
+                transition={{ delay: i * 0.14, type: "spring", stiffness: 120, damping: 16 }}
+                whileHover={{
+                  y: -4,
+                  boxShadow: "0 12px 40px hsla(220, 30%, 15%, 0.10), 0 2px 8px hsla(220, 30%, 15%, 0.05)",
+                }}
+                className="relative flex flex-col items-center text-center group cursor-default"
               >
-                <div className="w-2.5 h-2.5 rounded-full bg-primary border-2 border-card shadow-sm mb-3 hidden md:block" />
+                {/* Connector dot */}
+                <div className="w-2.5 h-2.5 rounded-full bg-primary border-2 border-card shadow-sm mb-4 hidden md:block" />
 
                 <div
-                  className="rounded-2xl px-6 py-7 w-full transition-all duration-300"
+                  className="rounded-2xl px-7 py-8 w-full h-full transition-all duration-300"
                   style={{
-                    background: "hsla(0, 0%, 100%, 0.5)",
-                    border: "1px solid hsl(var(--border) / 0.25)",
-                    boxShadow: "0 4px 20px hsla(220, 30%, 15%, 0.05), 0 1px 3px hsla(220, 30%, 15%, 0.03)",
+                    background: `linear-gradient(135deg, ${story.cardTint}, hsla(0, 0%, 100%, 0.5))`,
+                    border: "1px solid hsl(var(--border) / 0.2)",
+                    boxShadow: "0 6px 24px hsla(220, 30%, 15%, 0.06), 0 1px 4px hsla(220, 30%, 15%, 0.03)",
                   }}
                 >
-                  <div className={`flex items-center justify-center w-14 h-14 rounded-2xl ${story.iconBg} mx-auto mb-4`}>
-                    <story.icon className={`w-7 h-7 ${story.iconColor}`} strokeWidth={1.8} />
+                  {/* Icon container */}
+                  <div
+                    className="flex items-center justify-center w-12 h-12 rounded-xl mx-auto mb-4 transition-transform duration-200 group-hover:scale-105"
+                    style={{ background: story.iconTint }}
+                  >
+                    <story.icon className={`w-6 h-6 ${story.iconColor}`} strokeWidth={1.8} />
                   </div>
-                  <span className="font-hub text-[10px] text-muted-foreground tracking-widest uppercase">
+
+                  <span className="font-hub text-[9px] text-muted-foreground/60 tracking-[0.2em] uppercase block">
                     {story.year}
                   </span>
-                  <h3 className="font-hub-display text-xl text-foreground mt-1 mb-2.5">
+                  <h3 className="font-hub-display text-xl text-foreground mt-1.5 mb-3">
                     {story.title}
                   </h3>
-                  <p className="font-body text-sm text-muted-foreground leading-relaxed">
+                  <p className="font-body text-[13px] text-muted-foreground leading-[1.7]">
                     {story.body}
                   </p>
                 </div>
-
-                {i < stories.length - 1 && (
-                  <div className="hidden md:block absolute -right-4 top-1/2 -translate-y-1/2 z-20">
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                      <path d="M4 2L10 7L4 12" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </div>
-                )}
               </motion.div>
             ))}
           </div>
