@@ -1,36 +1,45 @@
 import { motion } from "framer-motion";
-import { Handshake } from "lucide-react";
+
+import baseLogo from "@/assets/partners/base-logo.png";
+import braveLogo from "@/assets/partners/brave-logo.png";
+import aavegotchiLogo from "@/assets/partners/aavegotchi-logo.png";
+import standwithcryptoLogo from "@/assets/partners/standwithcrypto-logo.png";
+import ethereumLogo from "@/assets/partners/ethereum-logo.png";
+import chainlinkLogo from "@/assets/partners/chainlink-logo.png";
+import polygonLogo from "@/assets/partners/polygon-logo.png";
+import optimismLogo from "@/assets/partners/optimism-logo.png";
 
 const partners = [
-  { name: "Base", url: "https://www.base.org/" },
-  { name: "Stand With Crypto", url: "https://www.standwithcrypto.org/" },
-  { name: "World Pizza Champions", url: "https://www.worldpizzachampions.com/" },
-  { name: "Brave", url: "https://www.brave.com/" },
-  { name: "Aavegotchi", url: "https://www.aavegotchi.com/" },
-  { name: "Bittrees", url: "#" },
+  { name: "Base", logo: baseLogo, url: "https://www.base.org/" },
+  { name: "Brave", logo: braveLogo, url: "https://www.brave.com/" },
+  { name: "Aavegotchi", logo: aavegotchiLogo, url: "https://www.aavegotchi.com/" },
+  { name: "Stand With Crypto", logo: standwithcryptoLogo, url: "https://www.standwithcrypto.org/" },
+  { name: "Ethereum", logo: ethereumLogo, url: "https://ethereum.org/" },
+  { name: "Chainlink", logo: chainlinkLogo, url: "https://chain.link/" },
+  { name: "Polygon", logo: polygonLogo, url: "https://polygon.technology/" },
+  { name: "Optimism", logo: optimismLogo, url: "https://www.optimism.io/" },
 ];
 
 const PartnersSection = () => {
   return (
-    <section id="partners" className="py-24">
+    <section id="partners" className="py-16 md:py-20">
       <div className="container mx-auto px-6">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-14"
+          className="text-center mb-10"
         >
-          <div className="flex items-center gap-2 justify-center mb-3">
-            <Handshake className="w-5 h-5 text-primary" />
-            <span className="font-hub text-xs uppercase tracking-[0.2em] text-primary font-medium">Partners</span>
-          </div>
-          <h2 className="font-hub-display text-4xl md:text-5xl text-foreground">
+          <span className="font-hub text-[10px] uppercase tracking-[0.25em] text-muted-foreground mb-2 block">
+            In collaboration with
+          </span>
+          <h2 className="font-hub-display text-3xl md:text-4xl text-foreground">
             Our Partners
           </h2>
         </motion.div>
 
-        <div className="max-w-4xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-px bg-border/30 rounded-2xl overflow-hidden border border-border/30">
+        <div className="max-w-3xl mx-auto">
+          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-6 md:gap-x-14 md:gap-y-8">
             {partners.map((partner, i) => (
               <motion.a
                 key={partner.name}
@@ -40,12 +49,15 @@ const PartnersSection = () => {
                 initial={{ opacity: 0 }}
                 whileInView={{ opacity: 1 }}
                 viewport={{ once: true }}
-                transition={{ delay: i * 0.06 }}
-                className="flex items-center justify-center bg-card/70 backdrop-blur-sm p-8 md:p-10 hover:bg-card transition-colors group"
+                transition={{ delay: i * 0.04 }}
+                whileHover={{ scale: 1.08, y: -2 }}
+                className="flex items-center justify-center group"
               >
-                <span className="font-hub-display text-lg md:text-xl text-foreground/50 group-hover:text-foreground transition-colors text-center">
-                  {partner.name}
-                </span>
+                <img
+                  src={partner.logo}
+                  alt={partner.name}
+                  className="h-10 md:h-12 w-auto object-contain grayscale opacity-35 group-hover:grayscale-0 group-hover:opacity-90 transition-all duration-300"
+                />
               </motion.a>
             ))}
           </div>

@@ -6,8 +6,7 @@ const stats = [
     number: "500+",
     label: "Cities Worldwide",
     icon: Globe,
-    rotate: -4,
-    bg: "bg-primary/15",
+    bg: "bg-primary/10",
     iconColor: "text-primary",
     numberColor: "text-primary",
   },
@@ -15,8 +14,7 @@ const stats = [
     number: "25K+",
     label: "Attendees Expected",
     icon: Users,
-    rotate: 3,
-    bg: "bg-accent/25",
+    bg: "bg-accent/15",
     iconColor: "text-accent-foreground",
     numberColor: "text-accent-foreground",
   },
@@ -24,8 +22,7 @@ const stats = [
     number: "6th",
     label: "Annual Party",
     icon: CalendarHeart,
-    rotate: -2,
-    bg: "bg-pizza-green/15",
+    bg: "bg-pizza-green/10",
     iconColor: "text-pizza-green",
     numberColor: "text-pizza-green",
   },
@@ -33,32 +30,27 @@ const stats = [
 
 const StatsSection = () => {
   return (
-    <section className="relative py-20 overflow-hidden">
+    <section className="relative py-14 md:py-16 overflow-hidden">
       <div className="container mx-auto px-6">
-        <div className="flex flex-col sm:flex-row flex-wrap justify-center items-center gap-8 md:gap-12 max-w-5xl mx-auto">
+        <div className="flex flex-col sm:flex-row flex-wrap justify-center items-center gap-6 md:gap-10 max-w-4xl mx-auto">
           {stats.map((stat, i) => (
             <motion.div
               key={stat.label}
-              initial={{ opacity: 0, y: 30, rotate: 0 }}
-              whileInView={{ opacity: 1, y: 0, rotate: stat.rotate }}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.15, type: "spring", stiffness: 100, damping: 12 }}
-              whileHover={{ scale: 1.08, rotate: 0, y: -6 }}
-              className={`relative flex flex-col items-center text-center rounded-3xl px-8 py-7 ${stat.bg} backdrop-blur-sm shadow-lg border border-card/40 cursor-default min-w-[160px]`}
+              transition={{ delay: i * 0.1, type: "spring", stiffness: 120, damping: 14 }}
+              whileHover={{ scale: 1.05, y: -4 }}
+              className={`relative flex flex-col items-center text-center rounded-2xl px-8 py-6 ${stat.bg} backdrop-blur-sm cursor-default min-w-[150px]`}
+              style={{
+                boxShadow: "0 4px 20px hsla(220, 30%, 15%, 0.04)",
+              }}
             >
-              {/* Floating icon badge */}
-              <motion.div
-                className={`absolute -top-5 flex items-center justify-center w-12 h-12 rounded-2xl bg-card shadow-md border border-border/30`}
-                animate={{ y: [0, -4, 0] }}
-                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: i * 0.5 }}
-              >
-                <stat.icon className={`w-6 h-6 ${stat.iconColor}`} strokeWidth={2.2} />
-              </motion.div>
-
-              <span className={`font-hub-display text-5xl md:text-6xl ${stat.numberColor} mt-4 leading-none`}>
+              <stat.icon className={`w-5 h-5 ${stat.iconColor} mb-2`} strokeWidth={2} />
+              <span className={`font-hub-display text-4xl md:text-5xl ${stat.numberColor} leading-none`}>
                 {stat.number}
               </span>
-              <span className="font-body text-sm text-muted-foreground mt-2 font-medium">
+              <span className="font-body text-xs text-muted-foreground mt-1.5 font-medium">
                 {stat.label}
               </span>
             </motion.div>
