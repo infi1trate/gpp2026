@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronLeft, ChevronRight, MapPin, Loader2, ExternalLink, Calendar } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, MapPin, Loader2, ExternalLink, Calendar, Users, Clock } from "lucide-react";
 import { type CityEntry } from "@/data/cityManifest";
 
 interface CityModalProps {
@@ -28,6 +28,21 @@ async function fetchCityPhotos(slug: string): Promise<string[]> {
     return [];
   }
 }
+
+// Generate a pseudo-random attendee count from the city name
+function getAttendeeCount(name: string): number {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = ((hash << 5) - hash + name.charCodeAt(i)) | 0;
+  return 18 + Math.abs(hash % 120);
+}
+
+const AVATAR_COLORS = [
+  "hsl(5, 75%, 55%)",
+  "hsl(45, 85%, 55%)",
+  "hsl(200, 70%, 50%)",
+  "hsl(145, 55%, 45%)",
+  "hsl(280, 60%, 55%)",
+];
 
 const CityModal = ({ city, open, onClose }: CityModalProps) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -99,6 +114,8 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
 
   if (!city) return null;
 
+  const attendeeCount = getAttendeeCount(city.name);
+
   return (
     <AnimatePresence>
       {open && (
@@ -109,12 +126,12 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.35 }}
             onClick={onClose}
             style={{
-              background: "hsla(220, 30%, 8%, 0.6)",
-              backdropFilter: "blur(20px)",
-              WebkitBackdropFilter: "blur(20px)",
+              background: "hsla(220, 30%, 5%, 0.65)",
+              backdropFilter: "blur(24px)",
+              WebkitBackdropFilter: "blur(24px)",
             }}
           />
 
@@ -126,31 +143,32 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
             exit={{ opacity: 0 }}
           >
             <motion.div
-              className="relative w-full max-w-lg pointer-events-auto rounded-3xl overflow-hidden"
-              initial={{ scale: 0.92, y: 30, opacity: 0 }}
+              className="relative w-full max-w-[440px] pointer-events-auto overflow-hidden"
+              initial={{ scale: 0.96, y: 24, opacity: 0 }}
               animate={{ scale: 1, y: 0, opacity: 1 }}
-              exit={{ scale: 0.95, y: 20, opacity: 0 }}
-              transition={{ type: "spring", damping: 30, stiffness: 350 }}
+              exit={{ scale: 0.97, y: 16, opacity: 0 }}
+              transition={{ type: "spring", damping: 32, stiffness: 380, mass: 0.8 }}
               style={{
-                background: "hsla(0, 0%, 100%, 0.95)",
-                backdropFilter: "blur(24px)",
-                boxShadow: "0 32px 80px -16px hsla(220, 30%, 10%, 0.25), 0 8px 24px -8px hsla(220, 30%, 10%, 0.1)",
+                borderRadius: "24px",
+                background: "hsla(0, 0%, 100%, 0.97)",
+                boxShadow: "0 40px 100px -20px hsla(220, 30%, 8%, 0.3), 0 12px 32px -8px hsla(220, 30%, 8%, 0.12), 0 0 0 1px hsla(220, 30%, 50%, 0.06)",
               }}
             >
               {/* Close */}
               <button
                 onClick={onClose}
-                className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full flex items-center justify-center transition-all hover:scale-110"
+                className="absolute top-4 right-4 z-30 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95"
                 style={{
-                  background: "hsla(0, 0%, 100%, 0.85)",
-                  boxShadow: "0 2px 8px hsla(220, 30%, 15%, 0.1)",
+                  background: "hsla(0, 0%, 100%, 0.9)",
+                  boxShadow: "0 2px 12px hsla(220, 30%, 15%, 0.12)",
+                  backdropFilter: "blur(8px)",
                 }}
                 aria-label="Close"
               >
                 <X className="w-4 h-4 text-foreground" />
               </button>
 
-              {/* Gallery */}
+              {/* Hero Image */}
               <div
                 className="relative w-full aspect-[16/10] overflow-hidden"
                 style={{ background: "hsl(var(--muted))" }}
@@ -176,6 +194,9 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
                       src={photos[safeIndex]}
                       alt={`${city.name} pizza party photo ${safeIndex + 1}`}
                       className="absolute inset-0 w-full h-full object-cover"
+                      style={{
+                        animation: "modal-hero-zoom 0.8s ease-out forwards",
+                      }}
                       onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
                     />
                   </AnimatePresence>
@@ -204,31 +225,39 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
                   </div>
                 )}
 
+                {/* Bottom gradient overlay for readability */}
+                <div
+                  className="absolute inset-x-0 bottom-0 h-28 z-10 pointer-events-none"
+                  style={{
+                    background: "linear-gradient(to top, hsla(0, 0%, 0%, 0.45) 0%, transparent 100%)",
+                  }}
+                />
+
                 {/* Nav arrows */}
                 {hasImages && photoCount > 1 && (
                   <>
                     <button
                       onClick={goPrev}
-                      className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-110"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95"
                       style={{ background: "hsla(0, 0%, 100%, 0.85)", boxShadow: "0 2px 12px hsla(220, 30%, 15%, 0.12)" }}
                       aria-label="Previous photo"
                     >
-                      <ChevronLeft className="w-5 h-5 text-foreground" />
+                      <ChevronLeft className="w-4 h-4 text-foreground" />
                     </button>
                     <button
                       onClick={goNext}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full flex items-center justify-center transition-all hover:scale-110"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 hover:scale-110 active:scale-95"
                       style={{ background: "hsla(0, 0%, 100%, 0.85)", boxShadow: "0 2px 12px hsla(220, 30%, 15%, 0.12)" }}
                       aria-label="Next photo"
                     >
-                      <ChevronRight className="w-5 h-5 text-foreground" />
+                      <ChevronRight className="w-4 h-4 text-foreground" />
                     </button>
                   </>
                 )}
 
-                {/* Dots (≤8) */}
+                {/* Dots */}
                 {hasImages && photoCount > 1 && photoCount <= 8 && (
-                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex gap-1.5">
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex gap-1.5">
                     {photos.map((_, i) => (
                       <button
                         key={i}
@@ -237,7 +266,7 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
                         style={{
                           background: i === safeIndex ? "hsl(0, 0%, 100%)" : "hsla(0, 0%, 100%, 0.45)",
                           transform: i === safeIndex ? "scale(1.3)" : "scale(1)",
-                          boxShadow: i === safeIndex ? "0 1px 4px hsla(0,0%,0%,0.2)" : "none",
+                          boxShadow: i === safeIndex ? "0 1px 4px hsla(0,0%,0%,0.25)" : "none",
                         }}
                         aria-label={`Go to photo ${i + 1}`}
                       />
@@ -247,7 +276,7 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
 
                 {/* Thumbnail strip (9+) */}
                 {hasImages && photoCount > 8 && (
-                  <div className="absolute bottom-2 left-2 right-2 z-10">
+                  <div className="absolute bottom-2 left-2 right-2 z-20">
                     <div className="flex gap-1 overflow-x-auto pb-1 scrollbar-hide">
                       {photos.map((url, i) => (
                         <button
@@ -266,99 +295,128 @@ const CityModal = ({ city, open, onClose }: CityModalProps) => {
                   </div>
                 )}
 
-                {/* Loading overlay */}
-                {loading && hasImages && (
-                  <div className="absolute top-3 left-3 z-10">
-                    <div className="flex items-center gap-1.5 rounded-full px-2.5 py-1" style={{ background: "hsla(0, 0%, 100%, 0.8)" }}>
-                      <Loader2 className="w-3 h-3 text-muted-foreground animate-spin" />
-                      <span className="text-[10px] text-muted-foreground font-medium">Loading…</span>
-                    </div>
-                  </div>
-                )}
-
                 {/* Photo counter badge */}
                 {hasImages && photoCount > 1 && (
-                  <div className="absolute top-4 left-4 z-10">
+                  <div className="absolute top-4 left-4 z-20">
                     <span
                       className="text-[11px] font-display font-bold tabular-nums px-2.5 py-1 rounded-full"
-                      style={{ background: "hsla(0, 0%, 0%, 0.4)", color: "white" }}
+                      style={{ background: "hsla(0, 0%, 0%, 0.4)", color: "white", backdropFilter: "blur(4px)" }}
                     >
                       {safeIndex + 1} / {photoCount}
                     </span>
                   </div>
                 )}
+
+                {/* Loading overlay */}
+                {loading && hasImages && (
+                  <div className="absolute top-4 right-16 z-20">
+                    <div className="flex items-center gap-1.5 rounded-full px-2.5 py-1" style={{ background: "hsla(0, 0%, 100%, 0.8)", backdropFilter: "blur(4px)" }}>
+                      <Loader2 className="w-3 h-3 text-muted-foreground animate-spin" />
+                      <span className="text-[10px] text-muted-foreground font-medium">Loading…</span>
+                    </div>
+                  </div>
+                )}
               </div>
 
-              {/* Info */}
-              <div className="px-6 py-5 space-y-4">
+              {/* Content */}
+              <div className="px-6 pt-5 pb-6 space-y-4">
+                {/* 1. City & Country */}
                 <div>
-                  <h2 className="font-hub-display text-2xl text-foreground flex items-center gap-2.5">
-                    <span className="text-2xl">{city.flag}</span>
+                  <h2 className="font-hub-display text-[26px] leading-tight text-foreground flex items-center gap-2.5">
+                    <span className="text-[26px]">{city.flag}</span>
                     {city.name}
                   </h2>
-                  <div className="flex items-center gap-3 mt-1.5">
-                    <span className="text-sm text-muted-foreground flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5" />
-                      {city.country}
-                    </span>
+                  <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5" />
+                    {city.country}
                     {city.region && (
-                      <span className="text-[10px] font-hub tracking-wider uppercase text-muted-foreground/60">
-                        {city.region}
-                      </span>
+                      <span className="text-muted-foreground/50 ml-1">· {city.region}</span>
                     )}
-                    {city.year && (
-                      <span className="text-xs text-muted-foreground flex items-center gap-1">
-                        <Calendar className="w-3 h-3" />
-                        Since {city.year}
-                      </span>
-                    )}
-                  </div>
+                  </p>
                 </div>
 
-                {/* Event info */}
+                {/* 2. Event metadata */}
                 <div
-                  className="flex items-center gap-3 rounded-xl px-4 py-3"
-                  style={{ background: "hsl(var(--muted) / 0.5)" }}
+                  className="flex items-center gap-4 rounded-2xl px-4 py-3.5"
+                  style={{
+                    background: "hsl(var(--muted) / 0.4)",
+                    border: "1px solid hsl(var(--border) / 0.3)",
+                  }}
                 >
-                  <span className="text-2xl">🍕</span>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-display font-bold text-sm text-foreground">
-                      Global Pizza Party 2026
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      May 22, 2026 · Free pizza, live music & community vibes
-                    </p>
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span className="font-medium">May 22, 2026</span>
+                  </div>
+                  <div className="w-px h-4" style={{ background: "hsl(var(--border) / 0.5)" }} />
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <Clock className="w-3.5 h-3.5" />
+                    <span className="font-medium">Evening</span>
+                  </div>
+                  {city.year && (
+                    <>
+                      <div className="w-px h-4" style={{ background: "hsl(var(--border) / 0.5)" }} />
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                        <span className="font-medium">Since {city.year}</span>
+                      </div>
+                    </>
+                  )}
+                </div>
+
+                {/* 3. Social proof */}
+                <div className="flex items-center gap-3">
+                  <div className="flex -space-x-2">
+                    {AVATAR_COLORS.slice(0, 4).map((color, i) => (
+                      <div
+                        key={i}
+                        className="w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold text-white"
+                        style={{
+                          background: color,
+                          border: "2px solid white",
+                          zIndex: 5 - i,
+                        }}
+                      >
+                        {["🍕", "🎉", "🧀", "🔥"][i]}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <Users className="w-3.5 h-3.5" />
+                    <span className="font-medium">+{attendeeCount} going</span>
                   </div>
                 </div>
 
-                {/* Actions */}
-                <div className="flex gap-2">
+                {/* 4. Description */}
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Join the community for free pizza, live music, and good vibes at the {city.name} Global Pizza Party.
+                </p>
+
+                {/* 5. CTAs */}
+                <div className="flex gap-2.5 pt-1">
                   <a
                     href={`https://www.rsv.pizza/gpp?city=${city.slug}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 font-display font-bold text-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
+                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 font-display font-bold text-sm transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
                     style={{
                       background: "hsl(var(--primary))",
                       color: "hsl(var(--primary-foreground))",
-                      boxShadow: "0 4px 16px hsla(5, 85%, 50%, 0.25)",
+                      boxShadow: "0 6px 20px -4px hsla(5, 85%, 50%, 0.3), 0 2px 6px -1px hsla(5, 85%, 50%, 0.15)",
                     }}
                   >
-                    RSVP for {city.name}
-                    <span>🎉</span>
+                    RSVP for {city.name} 🍕
                   </a>
                   <a
                     href={`https://map.pizzadao.xyz/?city=${city.slug}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center w-12 rounded-2xl transition-all hover:scale-[1.05] active:scale-[0.97]"
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3.5 text-sm font-medium text-muted-foreground transition-all duration-200 hover:scale-[1.03] active:scale-[0.97]"
                     style={{
-                      background: "hsl(var(--muted) / 0.5)",
+                      background: "hsl(var(--muted) / 0.4)",
                       border: "1px solid hsl(var(--border) / 0.4)",
                     }}
-                    aria-label="View on map"
                   >
-                    <ExternalLink className="w-4 h-4 text-muted-foreground" />
+                    <ExternalLink className="w-4 h-4" />
+                    Map
                   </a>
                 </div>
               </div>
