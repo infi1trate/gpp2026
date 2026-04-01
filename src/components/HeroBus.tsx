@@ -3,11 +3,8 @@ import { motion } from "framer-motion";
 
 /**
  * Full-viewport bus animation.
- * - Traverses left → right across entire viewport
- * - Random vertical start per loop (20%–65%)
- * - Alternates z-index (front / behind globe) each loop
- * - Slightly varied speed per loop
- * - Slight delay between loops
+ * On mobile: smaller, constrained to bottom half so it doesn't overlap headline/CTAs.
+ * On desktop: full range as before.
  */
 const HeroBus = () => {
   const [inFront, setInFront] = useState(true);
@@ -16,13 +13,21 @@ const HeroBus = () => {
   const [duration, setDuration] = useState(28);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
 
+  const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
+
   const startLoop = useCallback(() => {
-    setTopPercent(20 + Math.random() * 45);
-    setDuration(24 + Math.random() * 10); // 24–34s
+    // On mobile: keep bus in bottom 40% of screen (55–85%)
+    // On desktop: full range (20–65%)
+    const mobile = typeof window !== "undefined" && window.innerWidth < 640;
+    if (mobile) {
+      setTopPercent(55 + Math.random() * 30);
+    } else {
+      setTopPercent(20 + Math.random() * 45);
+    }
+    setDuration(24 + Math.random() * 10);
     setVisible(true);
   }, []);
 
-  // Initial start with delay
   useEffect(() => {
     const t = setTimeout(() => startLoop(), 2500);
     return () => clearTimeout(t);
@@ -31,7 +36,6 @@ const HeroBus = () => {
   const handleAnimationComplete = useCallback(() => {
     setVisible(false);
     setInFront((prev) => !prev);
-    // Delay before next loop: 2–5s
     timeoutRef.current = setTimeout(() => startLoop(), 2000 + Math.random() * 3000);
   }, [startLoop]);
 
@@ -63,7 +67,7 @@ const HeroBus = () => {
       <motion.img
         alt="Pizza balloon bus"
         src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-        className="w-[15.5rem] sm:w-[17.5rem] md:w-[19.5rem] lg:w-[22rem] drop-shadow-lg"
+        className="w-[10rem] sm:w-[15.5rem] md:w-[19.5rem] lg:w-[22rem] drop-shadow-lg opacity-80 sm:opacity-100"
         animate={{
           y: [0, -14, -6, -18, -4, -12, 0],
           rotate: [0, 0.4, -0.3, 0.2, -0.4, 0.3, 0],
