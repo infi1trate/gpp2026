@@ -109,6 +109,8 @@ const HeroSection = () => {
             </motion.p>
           </motion.div>
 
+          <Countdown />
+
           {/* CTAs */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
