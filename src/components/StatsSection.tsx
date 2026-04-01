@@ -63,7 +63,7 @@ const StatsSection = () => {
   const inView = useInView(ref, { once: true, margin: "-60px" });
 
   return (
-    <section className="relative py-10 md:py-12 overflow-hidden">
+    <section className="relative py-14 md:py-18 overflow-hidden">
       <div className="container mx-auto px-6">
         <div
           ref={ref}
