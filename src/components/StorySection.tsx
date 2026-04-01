@@ -36,24 +36,24 @@ const stories = [
 
 const StorySection = () => {
   return (
-    <section id="about" className="relative py-20 md:py-24 overflow-hidden">
-      <div className="container mx-auto px-6">
+    <section id="about" className="relative py-14 sm:py-20 md:py-24 overflow-hidden">
+      <div className="container mx-auto px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-14"
+          className="text-center mb-8 sm:mb-14"
         >
-          <span className="font-hub text-[10px] uppercase tracking-[0.3em] text-muted-foreground mb-3 block">
+          <span className="font-hub text-[10px] uppercase tracking-[0.3em] text-muted-foreground mb-2 sm:mb-3 block">
             How it started
           </span>
-          <h2 className="font-hub-display text-3xl md:text-[2.5rem] text-foreground">
+          <h2 className="font-hub-display text-2xl sm:text-3xl md:text-[2.5rem] text-foreground">
             The Story
           </h2>
         </motion.div>
 
         <div className="relative max-w-4xl mx-auto">
-          {/* Dotted connector line */}
+          {/* Dotted connector line — desktop only */}
           <div className="hidden md:block absolute top-1/2 left-[8%] right-[8%] -translate-y-1/2 z-0">
             <svg width="100%" height="2" className="overflow-visible">
               <line
@@ -66,7 +66,7 @@ const StorySection = () => {
             </svg>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-7 relative z-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-8 md:gap-7 relative z-10">
             {stories.map((story, i) => (
               <motion.div
                 key={story.title}
@@ -80,11 +80,11 @@ const StorySection = () => {
                 }}
                 className="relative flex flex-col items-center text-center group cursor-default"
               >
-                {/* Connector dot */}
+                {/* Connector dot — desktop only */}
                 <div className="w-2.5 h-2.5 rounded-full bg-primary border-2 border-card shadow-sm mb-4 hidden md:block" />
 
                 <div
-                  className="rounded-2xl px-7 py-8 w-full h-full transition-all duration-300"
+                  className="rounded-2xl px-5 sm:px-7 py-6 sm:py-8 w-full h-full transition-all duration-300"
                   style={{
                     background: `linear-gradient(135deg, ${story.cardTint}, hsla(0, 0%, 100%, 0.5))`,
                     border: "1px solid hsl(var(--border) / 0.2)",
@@ -93,19 +93,19 @@ const StorySection = () => {
                 >
                   {/* Icon container */}
                   <div
-                    className="flex items-center justify-center w-12 h-12 rounded-xl mx-auto mb-4 transition-transform duration-200 group-hover:scale-105"
+                    className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl mx-auto mb-3 sm:mb-4 transition-transform duration-200 group-hover:scale-105"
                     style={{ background: story.iconTint }}
                   >
-                    <story.icon className={`w-6 h-6 ${story.iconColor}`} strokeWidth={1.8} />
+                    <story.icon className={`w-5 h-5 sm:w-6 sm:h-6 ${story.iconColor}`} strokeWidth={1.8} />
                   </div>
 
                   <span className="font-hub text-[9px] text-muted-foreground/60 tracking-[0.2em] uppercase block">
                     {story.year}
                   </span>
-                  <h3 className="font-hub-display text-xl text-foreground mt-1.5 mb-3">
+                  <h3 className="font-hub-display text-lg sm:text-xl text-foreground mt-1.5 mb-2 sm:mb-3">
                     {story.title}
                   </h3>
-                  <p className="font-body text-[13px] text-muted-foreground leading-[1.7]">
+                  <p className="font-body text-[12.5px] sm:text-[13px] text-muted-foreground leading-[1.7]">
                     {story.body}
                   </p>
                 </div>

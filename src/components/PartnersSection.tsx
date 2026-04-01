@@ -22,24 +22,24 @@ const partners = [
 
 const PartnersSection = () => {
   return (
-    <section id="partners" className="py-20 md:py-24">
-      <div className="container mx-auto px-6">
+    <section id="partners" className="py-14 sm:py-20 md:py-24">
+      <div className="container mx-auto px-4 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-14"
+          className="text-center mb-8 sm:mb-14"
         >
-          <span className="font-hub text-[10px] uppercase tracking-[0.3em] text-muted-foreground mb-3 block">
+          <span className="font-hub text-[10px] uppercase tracking-[0.3em] text-muted-foreground mb-2 sm:mb-3 block">
             In collaboration with
           </span>
-          <h2 className="font-hub-display text-3xl md:text-[2.5rem] text-foreground">
+          <h2 className="font-hub-display text-2xl sm:text-3xl md:text-[2.5rem] text-foreground">
             Our Partners
           </h2>
         </motion.div>
 
         <div className="max-w-4xl mx-auto">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 md:gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 md:gap-6">
             {partners.map((partner, i) => (
               <motion.a
                 key={partner.name}
@@ -51,7 +51,7 @@ const PartnersSection = () => {
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.06, type: "spring", stiffness: 120, damping: 16 }}
                 whileHover={{ y: -4, scale: 1.03 }}
-                className="flex flex-col items-center justify-center rounded-2xl p-6 md:p-8 aspect-[4/3] transition-all duration-300 group cursor-pointer"
+                className="flex flex-col items-center justify-center rounded-2xl p-4 sm:p-6 md:p-8 aspect-[4/3] transition-all duration-300 group cursor-pointer min-h-[100px]"
                 style={{
                   background: "linear-gradient(135deg, hsla(0, 0%, 100%, 0.7), hsla(0, 0%, 100%, 0.5))",
                   border: "1px solid hsl(var(--border) / 0.2)",
@@ -71,9 +71,9 @@ const PartnersSection = () => {
                 <img
                   src={partner.logo}
                   alt={partner.name}
-                  className="h-14 md:h-18 lg:h-20 w-auto max-w-[80%] object-contain opacity-80 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
+                  className="h-10 sm:h-14 md:h-18 lg:h-20 w-auto max-w-[80%] object-contain opacity-80 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
                 />
-                <span className="font-hub text-[10px] uppercase tracking-[0.15em] text-muted-foreground/0 group-hover:text-muted-foreground/70 transition-all duration-300 mt-3">
+                <span className="font-hub text-[9px] sm:text-[10px] uppercase tracking-[0.15em] text-muted-foreground/0 group-hover:text-muted-foreground/70 transition-all duration-300 mt-2 sm:mt-3">
                   {partner.name}
                 </span>
               </motion.a>
