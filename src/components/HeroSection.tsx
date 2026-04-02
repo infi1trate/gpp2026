@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
 import GlobeCanvas from "./globe/GlobeCanvas";
 import CityModal from "./globe/CityModal";
+import CityPreviewCard from "./CityPreviewCard";
 import PartnerLogoStrip from "./PartnerLogoStrip";
 import HeroBus from "./HeroBus";
 import Countdown from "./Countdown";
@@ -11,8 +12,12 @@ import { GlobeCity } from "./globe/globeData";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 
 const HeroSection = () => {
-  const [selectedCity, setSelectedCity] = useState<GlobeCity | null>(null);
+  // Two-step city interaction: preview → full modal
+  const [previewCity, setPreviewCity] = useState<GlobeCity | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [modalCity, setModalCity] = useState<GlobeCity | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+
   const [rainTrigger, setRainTrigger] = useState(0);
   const { bonusReady, claimBonus } = usePizzaCounter();
 
@@ -26,7 +31,6 @@ const HeroSection = () => {
     if (bonusReady) {
       claimBonus();
       setRainTrigger((t) => t + 1);
-      // Play a celebratory sound
       const audio = new Audio("/sounds/wow.mp3");
       audio.volume = 0.9;
       audio.play().catch(() => {});
@@ -36,9 +40,15 @@ const HeroSection = () => {
   }, [bonusReady, claimBonus, playSound]);
 
   const handleSelectCity = (city: GlobeCity) => {
-    setSelectedCity(city);
-    setModalOpen(true);
+    setPreviewCity(city);
+    setPreviewOpen(true);
   };
+
+  const handleViewEvent = useCallback((city: GlobeCity) => {
+    setPreviewOpen(false);
+    setModalCity(city);
+    setModalOpen(true);
+  }, []);
 
   return (
     <section
@@ -63,10 +73,6 @@ const HeroSection = () => {
 
       <HeroBus />
 
-      {/* 
-        MOBILE: stacked vertical — title → date/countdown → CTAs → globe → helper
-        DESKTOP: two-column side-by-side
-      */}
       <div className="relative z-[10] min-h-[100dvh] w-full flex flex-col lg:flex-row items-stretch overflow-hidden">
         
         {/* Left / Top column: text + CTAs */}
@@ -137,7 +143,7 @@ const HeroSection = () => {
               </span>
             </motion.h1>
 
-            {/* Date + Countdown — locked as a single unit */}
+            {/* Date + Countdown */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -160,7 +166,7 @@ const HeroSection = () => {
             </motion.div>
           </motion.div>
 
-          {/* CTAs — full-width stacked on mobile, inline on sm+ */}
+          {/* CTAs */}
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -197,7 +203,7 @@ const HeroSection = () => {
             </a>
           </motion.div>
 
-          {/* Partner logos — hide on very small screens */}
+          {/* Partner logos */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -208,7 +214,7 @@ const HeroSection = () => {
           </motion.div>
         </div>
 
-        {/* Right / Bottom: Globe — sized smaller on mobile, still prominent */}
+        {/* Right / Bottom: Globe */}
         <motion.div
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -223,7 +229,7 @@ const HeroSection = () => {
                   "radial-gradient(circle at 50% 50%, hsla(199,78%,92%,0.5) 0%, hsla(199,78%,88%,0.15) 40%, transparent 70%)",
               }}
             />
-            <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={selectedCity?.slug ?? null} />
+            <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={previewCity?.slug ?? modalCity?.slug ?? null} />
 
             <motion.p
               initial={{ opacity: 0 }}
@@ -238,8 +244,15 @@ const HeroSection = () => {
         </motion.div>
       </div>
 
+      <CityPreviewCard
+        city={previewCity}
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        onViewEvent={handleViewEvent}
+      />
+
       <CityModal
-        city={selectedCity}
+        city={modalCity}
         open={modalOpen}
         onClose={() => setModalOpen(false)}
       />
