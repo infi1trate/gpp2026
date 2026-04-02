@@ -7,6 +7,7 @@ import CityModal from "./globe/CityModal";
 import CityPreviewCard from "./CityPreviewCard";
 import CityLanes from "./CityLanes";
 import CityGrid from "./CityGrid";
+import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 
 const allCities = cityManifest;
 const regions = ["All", ...getRegions()];
