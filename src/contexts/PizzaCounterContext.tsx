@@ -87,6 +87,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   // Milestone tracking
   const milestoneAccum = useRef(0);
   const [bonusReady, setBonusReady] = useState(false);
+  const [milestoneProgress, setMilestoneProgress] = useState(0);
+  const [isMilestoneStreak, setIsMilestoneStreak] = useState(false);
 
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const celebrateTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
