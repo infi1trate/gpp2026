@@ -244,10 +244,7 @@ const HeroSection = () => {
         onClose={() => setModalOpen(false)}
       />
 
-      <PizzaRain
-        active={rainActive}
-        onComplete={() => setRainActive(false)}
-      />
+      <PizzaRain trigger={rainTrigger} />
     </section>
   );
 };
