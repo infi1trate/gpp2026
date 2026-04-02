@@ -45,7 +45,7 @@ function getLiveStreakTitle(pizzas: number): string {
 }
 
 const PizzaCounterToast = () => {
-  const { state, streakSummary } = usePizzaCounter();
+  const { state, streakSummary, milestoneProgress, bonusReady } = usePizzaCounter();
   const [displayCount, setDisplayCount] = useState(0);
   const [particles, setParticles] = useState<CelebrationParticle[]>([]);
   const prevCount = useRef(0);
