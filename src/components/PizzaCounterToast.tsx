@@ -45,7 +45,7 @@ function getLiveStreakTitle(pizzas: number): string {
 }
 
 const PizzaCounterToast = () => {
-  const { state, streakSummary } = usePizzaCounter();
+  const { state, streakSummary, milestoneProgress, bonusReady } = usePizzaCounter();
   const [displayCount, setDisplayCount] = useState(0);
   const [particles, setParticles] = useState<CelebrationParticle[]>([]);
   const prevCount = useRef(0);
@@ -236,6 +236,43 @@ const PizzaCounterToast = () => {
                 </motion.div>
               )}
             </AnimatePresence>
+
+            {/* Milestone progress bar — anticipation hint */}
+            {milestoneProgress > 0.6 && !bonusReady && state.phase === "active" && (
+              <motion.div
+                className="absolute -bottom-2.5 left-3 right-3 h-1.5 rounded-full overflow-hidden"
+                style={{ background: "hsl(var(--border) / 0.4)" }}
+                initial={{ opacity: 0, scaleX: 0.8 }}
+                animate={{ opacity: 1, scaleX: 1 }}
+                transition={{ duration: 0.4 }}
+              >
+                <motion.div
+                  className="h-full rounded-full"
+                  style={{
+                    background: milestoneProgress > 0.9
+                      ? "linear-gradient(90deg, hsl(var(--pizza-yellow)), hsl(var(--primary)))"
+                      : "hsl(var(--pizza-yellow))",
+                  }}
+                  initial={{ width: "60%" }}
+                  animate={{
+                    width: `${milestoneProgress * 100}%`,
+                    ...(milestoneProgress > 0.9 ? { boxShadow: "0 0 8px hsla(45, 95%, 55%, 0.6)" } : {}),
+                  }}
+                  transition={{ type: "spring", stiffness: 200, damping: 20 }}
+                />
+                {milestoneProgress > 0.85 && (
+                  <motion.span
+                    className="absolute -top-4 right-0 text-[9px] font-display font-bold whitespace-nowrap"
+                    style={{ color: "hsl(var(--pizza-yellow))" }}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: [0.6, 1, 0.6], y: 0 }}
+                    transition={{ opacity: { repeat: Infinity, duration: 1.2 }, y: { duration: 0.3 } }}
+                  >
+                    ✨ almost there...
+                  </motion.span>
+                )}
+              </motion.div>
+            )}
           </motion.div>
         </motion.div>
       )}

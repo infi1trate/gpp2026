@@ -23,12 +23,12 @@ function getShareUrl(text: string): string {
 }
 
 const PizzaSharePrompt = () => {
-  const { state, streakSummary, dismissShare } = usePizzaCounter();
+  const { state, streakSummary, dismissShare, isMilestoneStreak } = usePizzaCounter();
 
   const isVisible = state.phase === "share" && streakSummary;
   if (!isVisible || !streakSummary) return null;
 
-  const isMilestone = streakSummary.pizzas >= 1000;
+  const isMilestone = isMilestoneStreak || streakSummary.pizzas >= 1000;
   const tweetText = buildTweetText(
     streakSummary.pizzas,
     streakSummary.title,
@@ -48,14 +48,27 @@ const PizzaSharePrompt = () => {
           transition={{ type: "spring", stiffness: 380, damping: 26 }}
         >
           <motion.div
-            className="relative flex flex-col items-center gap-2 px-5 py-4 rounded-2xl shadow-lg border"
+            className="relative flex flex-col items-center gap-2 px-5 py-4 rounded-2xl shadow-lg border overflow-hidden"
             style={{
-              background: "hsla(0, 0%, 100%, 0.95)",
-              borderColor: "hsl(var(--border))",
+              background: isMilestone
+                ? "linear-gradient(180deg, hsla(45, 95%, 97%, 0.98) 0%, hsla(0, 0%, 100%, 0.96) 100%)"
+                : "hsla(0, 0%, 100%, 0.95)",
+              borderColor: isMilestone ? "hsla(45, 95%, 55%, 0.4)" : "hsl(var(--border))",
               backdropFilter: "blur(16px)",
               minWidth: "280px",
               maxWidth: "340px",
+              boxShadow: isMilestone
+                ? "0 8px 32px hsla(45, 95%, 55%, 0.2), 0 2px 8px hsla(220, 30%, 10%, 0.08)"
+                : undefined,
             }}
+            animate={isMilestone ? {
+              boxShadow: [
+                "0 8px 32px hsla(45, 95%, 55%, 0.15), 0 2px 8px hsla(220, 30%, 10%, 0.08)",
+                "0 8px 40px hsla(45, 95%, 55%, 0.35), 0 2px 8px hsla(220, 30%, 10%, 0.08)",
+                "0 8px 32px hsla(45, 95%, 55%, 0.15), 0 2px 8px hsla(220, 30%, 10%, 0.08)",
+              ],
+            } : {}}
+            transition={isMilestone ? { duration: 2, repeat: Infinity, ease: "easeInOut" } : {}}
           >
             {/* Dismiss */}
             <button
@@ -70,8 +83,9 @@ const PizzaSharePrompt = () => {
             <div className="flex items-center gap-2">
               <span className="text-xl">{isMilestone ? "🏆" : "🍕"}</span>
               <span className="font-display font-bold text-sm text-foreground">
-                {isMilestone ? "Legendary run!" : "Nice streak!"}
+                {isMilestone ? "Legendary Pizza Run!" : "Nice streak!"}
               </span>
+              {isMilestone && <span className="text-xl">🏆</span>}
             </div>
 
             {/* Stats */}

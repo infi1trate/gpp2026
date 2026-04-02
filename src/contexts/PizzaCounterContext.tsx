@@ -22,6 +22,8 @@ interface PizzaCounterContextValue {
   globalCount: number;
   streakSummary: StreakSummary | null;
   dismissShare: () => void;
+  milestoneProgress: number; // 0–1 progress toward next 1000
+  isMilestoneStreak: boolean; // true if this streak included a milestone claim
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
@@ -85,6 +87,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   // Milestone tracking
   const milestoneAccum = useRef(0);
   const [bonusReady, setBonusReady] = useState(false);
+  const [milestoneProgress, setMilestoneProgress] = useState(0);
+  const [isMilestoneStreak, setIsMilestoneStreak] = useState(false);
 
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const celebrateTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
@@ -103,7 +107,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setStreakSummary(null);
   }, []);
 
-  const finishStreak = useCallback((streakCount: number) => {
+  const finishStreak = useCallback((streakCount: number, wasMilestone: boolean) => {
     userTotalRef.current += streakCount;
     saveUserTotal(userTotalRef.current);
     const newGlobal = getSimulatedGlobal(userTotalRef.current);
@@ -117,20 +121,22 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setStreakSummary(summary);
     setState((prev) => ({ ...prev, phase: "summary" }));
 
-    // After summary, transition to share if streak was meaningful
+    // After summary, transition to share if meaningful or milestone
+    const showShare = wasMilestone || streakCount >= SHARE_THRESHOLD;
     summaryTimeoutRef.current = setTimeout(() => {
-      if (streakCount >= SHARE_THRESHOLD) {
+      if (showShare) {
         setState((prev) => ({ ...prev, phase: "share" }));
-        // Auto-dismiss share after 8s if user doesn't interact
         shareTimeoutRef.current = setTimeout(() => {
           setState({ count: 0, phase: "idle" });
           setStreakSummary(null);
-        }, 8000);
+          setIsMilestoneStreak(false);
+        }, wasMilestone ? 12000 : 8000);
       } else {
         setState({ count: 0, phase: "idle" });
         setStreakSummary(null);
+        setIsMilestoneStreak(false);
       }
-    }, 3500);
+    }, wasMilestone ? 4500 : 3500);
   }, []);
 
   const increment = useCallback((amount = 1) => {
@@ -146,6 +152,9 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       setBonusReady(true);
     }
 
+    // Update milestone progress
+    setMilestoneProgress((milestoneAccum.current % MILESTONE_INTERVAL) / MILESTONE_INTERVAL);
+
     setState((prev) => ({
       count: prev.count + amount,
       phase: "active",
@@ -156,7 +165,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       setState((prev) => ({ ...prev, phase: "celebrating" }));
       celebrateTimeoutRef.current = setTimeout(() => {
         setState((prev) => {
-          finishStreak(prev.count);
+          finishStreak(prev.count, false);
           return prev;
         });
       }, 1800);
@@ -166,6 +175,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const claimBonus = useCallback(() => {
     if (!bonusReady) return;
     setBonusReady(false);
+    setIsMilestoneStreak(true);
     clearAllTimeouts();
 
     setState((prev) => ({
@@ -177,7 +187,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       setState((prev) => ({ ...prev, phase: "celebrating" }));
       celebrateTimeoutRef.current = setTimeout(() => {
         setState((prev) => {
-          finishStreak(prev.count);
+          finishStreak(prev.count, true);
           return prev;
         });
       }, 1800);
@@ -193,7 +203,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <PizzaCounterContext.Provider value={{ state, increment, bonusReady, claimBonus, hasParticipated, globalCount, streakSummary, dismissShare }}>
+    <PizzaCounterContext.Provider value={{ state, increment, bonusReady, claimBonus, hasParticipated, globalCount, streakSummary, dismissShare, milestoneProgress, isMilestoneStreak }}>
       {children}
     </PizzaCounterContext.Provider>
   );
