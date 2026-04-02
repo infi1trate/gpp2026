@@ -249,7 +249,7 @@ const HeroSection = () => {
       <CityPreviewCard
         city={previewCity}
         open={previewOpen}
-        onClose={() => setPreviewOpen(false)}
+        onClose={() => { setPreviewOpen(false); setSelectedCitySlug(null); }}
         onViewEvent={handleViewEvent}
       />
 
