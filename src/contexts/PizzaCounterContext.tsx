@@ -107,7 +107,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setStreakSummary(null);
   }, []);
 
-  const finishStreak = useCallback((streakCount: number) => {
+  const finishStreak = useCallback((streakCount: number, wasMilestone: boolean) => {
     userTotalRef.current += streakCount;
     saveUserTotal(userTotalRef.current);
     const newGlobal = getSimulatedGlobal(userTotalRef.current);
@@ -121,20 +121,22 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setStreakSummary(summary);
     setState((prev) => ({ ...prev, phase: "summary" }));
 
-    // After summary, transition to share if streak was meaningful
+    // After summary, transition to share if meaningful or milestone
+    const showShare = wasMilestone || streakCount >= SHARE_THRESHOLD;
     summaryTimeoutRef.current = setTimeout(() => {
-      if (streakCount >= SHARE_THRESHOLD) {
+      if (showShare) {
         setState((prev) => ({ ...prev, phase: "share" }));
-        // Auto-dismiss share after 8s if user doesn't interact
         shareTimeoutRef.current = setTimeout(() => {
           setState({ count: 0, phase: "idle" });
           setStreakSummary(null);
-        }, 8000);
+          setIsMilestoneStreak(false);
+        }, wasMilestone ? 12000 : 8000);
       } else {
         setState({ count: 0, phase: "idle" });
         setStreakSummary(null);
+        setIsMilestoneStreak(false);
       }
-    }, 3500);
+    }, wasMilestone ? 4500 : 3500);
   }, []);
 
   const increment = useCallback((amount = 1) => {
