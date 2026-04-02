@@ -100,6 +100,8 @@ const FallingPizzaBoxes = () => {
     if (burstCount.current >= MAX_ACTIVE_BURSTS) return;
     if (hiddenBoxes.has(index)) return;
 
+    increment(1);
+
     const audio = new Audio("/sounds/pizza-explosion.mp3");
     audio.volume = 0.6;
     audio.play().catch(() => {});

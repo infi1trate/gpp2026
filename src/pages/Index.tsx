@@ -2,6 +2,8 @@ import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
 import FloatingClouds from "@/components/FloatingClouds";
 import FallingPizzaBoxes from "@/components/FallingPizzaBoxes";
+import PizzaCounterToast from "@/components/PizzaCounterToast";
+import { PizzaCounterProvider } from "@/contexts/PizzaCounterContext";
 
 import StatsSection from "@/components/StatsSection";
 import StorySection from "@/components/StorySection";
@@ -11,18 +13,21 @@ import Footer from "@/components/Footer";
 
 const Index = () => { // v2
   return (
-    <div className="min-h-screen bg-background relative overflow-x-hidden">
-      <FloatingClouds />
-      <FallingPizzaBoxes />
-      <Header />
-      <HeroSection />
-      
-      <StatsSection />
-      <StorySection />
-      <CityFinder />
-      <PartnersSection />
-      <Footer />
-    </div>
+    <PizzaCounterProvider>
+      <div className="min-h-screen bg-background relative overflow-x-hidden">
+        <FloatingClouds />
+        <FallingPizzaBoxes />
+        <Header />
+        <HeroSection />
+        
+        <StatsSection />
+        <StorySection />
+        <CityFinder />
+        <PartnersSection />
+        <Footer />
+        <PizzaCounterToast />
+      </div>
+    </PizzaCounterProvider>
   );
 };
 
