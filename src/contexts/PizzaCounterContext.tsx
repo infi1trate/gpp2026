@@ -95,6 +95,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     if (celebrateTimeoutRef.current) clearTimeout(celebrateTimeoutRef.current);
     if (summaryTimeoutRef.current) clearTimeout(summaryTimeoutRef.current);
+    if (shareTimeoutRef.current) clearTimeout(shareTimeoutRef.current);
   }, []);
 
   const finishStreak = useCallback((streakCount: number) => {
