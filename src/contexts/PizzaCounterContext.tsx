@@ -98,26 +98,38 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     if (shareTimeoutRef.current) clearTimeout(shareTimeoutRef.current);
   }, []);
 
+  const dismissShare = useCallback(() => {
+    setState({ count: 0, phase: "idle" });
+    setStreakSummary(null);
+  }, []);
+
   const finishStreak = useCallback((streakCount: number) => {
-    // Add streak to user total
     userTotalRef.current += streakCount;
     saveUserTotal(userTotalRef.current);
     const newGlobal = getSimulatedGlobal(userTotalRef.current);
     setGlobalCount(newGlobal);
 
-    // Show summary
-    setStreakSummary({
+    const summary = {
       pizzas: streakCount,
       title: getStreakTitle(streakCount),
       globalTotal: newGlobal,
-    });
-
+    };
+    setStreakSummary(summary);
     setState((prev) => ({ ...prev, phase: "summary" }));
 
-    // Auto-hide summary after 3.5s
+    // After summary, transition to share if streak was meaningful
     summaryTimeoutRef.current = setTimeout(() => {
-      setState({ count: 0, phase: "idle" });
-      setStreakSummary(null);
+      if (streakCount >= SHARE_THRESHOLD) {
+        setState((prev) => ({ ...prev, phase: "share" }));
+        // Auto-dismiss share after 8s if user doesn't interact
+        shareTimeoutRef.current = setTimeout(() => {
+          setState({ count: 0, phase: "idle" });
+          setStreakSummary(null);
+        }, 8000);
+      } else {
+        setState({ count: 0, phase: "idle" });
+        setStreakSummary(null);
+      }
     }, 3500);
   }, []);
 
