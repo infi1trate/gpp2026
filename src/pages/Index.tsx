@@ -11,7 +11,7 @@ import Footer from "@/components/Footer";
 
 const Index = () => { // v2
   return (
-    <div className="min-h-screen bg-background relative">
+    <div className="min-h-screen bg-background relative overflow-x-hidden">
       <FloatingClouds />
       <FallingPizzaBoxes />
       <Header />
