@@ -1,12 +1,14 @@
 import { useState, useCallback } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
 import GlobeCanvas from "./globe/GlobeCanvas";
 import CityModal from "./globe/CityModal";
 import PartnerLogoStrip from "./PartnerLogoStrip";
 import HeroBus from "./HeroBus";
 import Countdown from "./Countdown";
+import PizzaRain from "./PizzaRain";
 import { GlobeCity } from "./globe/globeData";
+import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 
 const HeroSection = () => {
   const [selectedCity, setSelectedCity] = useState<GlobeCity | null>(null);
