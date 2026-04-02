@@ -13,12 +13,27 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 const HeroSection = () => {
   const [selectedCity, setSelectedCity] = useState<GlobeCity | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [rainActive, setRainActive] = useState(false);
+  const { bonusReady, claimBonus } = usePizzaCounter();
 
   const playSound = useCallback(() => {
     const audio = new Audio("/sounds/globalpizzaparty.ogg");
     audio.volume = 0.7;
     audio.play().catch(() => {});
   }, []);
+
+  const handleTitleClick = useCallback(() => {
+    if (bonusReady) {
+      claimBonus();
+      setRainActive(true);
+      // Play a celebratory sound
+      const audio = new Audio("/sounds/globalpizzaparty.ogg");
+      audio.volume = 0.9;
+      audio.play().catch(() => {});
+    } else {
+      playSound();
+    }
+  }, [bonusReady, claimBonus, playSound]);
 
   const handleSelectCity = (city: GlobeCity) => {
     setSelectedCity(city);
