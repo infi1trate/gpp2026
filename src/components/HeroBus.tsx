@@ -129,6 +129,8 @@ const HeroBus = () => {
           zIndex: inFront ? 50 : 4,
           width: "100%",
           height: "auto",
+          opacity: inFront ? 1 : 0.45,
+          transition: "opacity 0.3s ease",
         }}
         initial={{ x: "-22vw" }}
         animate={{ x: "105vw" }}
@@ -141,8 +143,12 @@ const HeroBus = () => {
         <motion.img
           alt="Pizza balloon bus"
           src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-          className="w-[13rem] sm:w-[15.5rem] md:w-[19.5rem] lg:w-[22rem] drop-shadow-lg cursor-pointer"
-          style={{ pointerEvents: "auto" }}
+          className={
+            inFront
+              ? "w-[15.5rem] sm:w-[18.5rem] md:w-[23.5rem] lg:w-[26.5rem] drop-shadow-lg cursor-pointer"
+              : "w-[11.5rem] sm:w-[14rem] md:w-[17.5rem] lg:w-[20rem] drop-shadow-lg"
+          }
+          style={{ pointerEvents: inFront ? "auto" : "none" }}
           animate={{
             y: [0, -14, -6, -18, -4, -12, 0],
             rotate: [0, 0.4, -0.3, 0.2, -0.4, 0.3, 0],
@@ -152,12 +158,12 @@ const HeroBus = () => {
             repeat: Infinity,
             ease: "easeInOut",
           }}
-          whileHover={{
+          whileHover={inFront ? {
             rotate: [0, -6, 5, -4, 3, -1, 0],
             transition: { duration: 0.5 },
-          }}
-          whileTap={{ scale: 0.95 }}
-          onClick={handleBusClick}
+          } : undefined}
+          whileTap={inFront ? { scale: 0.95 } : undefined}
+          onClick={inFront ? handleBusClick : undefined}
         />
       </motion.div>
 
