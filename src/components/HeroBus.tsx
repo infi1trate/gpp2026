@@ -110,7 +110,7 @@ const HeroBus = () => {
 
     setTimeout(() => {
       setBursts((prev) => prev.filter((b) => b.id !== burst.id));
-    }, 2200);
+    }, 3200);
   }, []);
 
   if (!visible) return null;
