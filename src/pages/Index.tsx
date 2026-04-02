@@ -27,6 +27,7 @@ const Index = () => { // v2
         <PartnersSection />
         <Footer />
         <PizzaCounterToast />
+        <PizzaSharePrompt />
       </div>
     </PizzaCounterProvider>
   );
