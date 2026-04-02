@@ -10,6 +10,7 @@ import Countdown from "./Countdown";
 import PizzaRain from "./PizzaRain";
 import { GlobeCity } from "./globe/globeData";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
+import { addCityPizzas } from "./CityPreviewCard";
 
 const HeroSection = () => {
   // Two-step city interaction: preview → full modal
