@@ -22,6 +22,8 @@ interface PizzaCounterContextValue {
   globalCount: number;
   streakSummary: StreakSummary | null;
   dismissShare: () => void;
+  milestoneProgress: number; // 0–1 progress toward next 1000
+  isMilestoneStreak: boolean; // true if this streak included a milestone claim
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
