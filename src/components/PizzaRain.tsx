@@ -81,8 +81,8 @@ const PizzaRain = ({ active, onComplete }: PizzaRainProps) => {
 
   return (
     <div className="fixed inset-0 pointer-events-none z-[200] overflow-hidden" aria-hidden="true">
-      {batches.map((batch, bi) =>
-        batch.map((drop) => (
+      {batches.map((batch) =>
+        batch?.map((drop) => (
           <span
             key={drop.id}
             className="absolute"
