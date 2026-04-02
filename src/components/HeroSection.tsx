@@ -25,7 +25,7 @@ const HeroSection = () => {
   const handleTitleClick = useCallback(() => {
     if (bonusReady) {
       claimBonus();
-      setRainActive(true);
+      setRainTrigger((t) => t + 1);
       // Play a celebratory sound
       const audio = new Audio("/sounds/globalpizzaparty.ogg");
       audio.volume = 0.9;
