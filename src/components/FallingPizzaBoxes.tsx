@@ -146,7 +146,7 @@ const FallingPizzaBoxes = () => {
               alt=""
               className="animate-pizzabox-sway transition-transform duration-200 hover:scale-110"
               style={{
-                width: box.size,
+                width: `min(${box.size}, 12vw)`,
                 transform: `${box.mirrored ? "scaleX(-1)" : ""} rotate(${box.startAngle}deg)`,
                 animationDuration: box.swayDuration,
               }}

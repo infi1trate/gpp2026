@@ -98,7 +98,7 @@ const StorySection = () => {
                 <div className="block md:hidden absolute left-6 top-8 w-2.5 h-2.5 rounded-full bg-primary border-2 border-card shadow-sm -translate-x-1/2 z-10" />
 
                 <div
-                  className="rounded-2xl px-6 py-7 sm:px-7 sm:py-8 w-full h-full transition-all duration-300 ml-10 md:ml-0"
+                  className="rounded-2xl px-6 py-7 sm:px-7 sm:py-8 w-full h-full transition-all duration-300 ml-10 md:ml-0 min-w-0"
                   style={{
                     background: `linear-gradient(135deg, ${story.cardTint}, hsla(0, 0%, 100%, 0.5))`,
                     border: "1px solid hsl(var(--border) / 0.2)",

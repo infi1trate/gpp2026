@@ -53,7 +53,7 @@ const HeroBus = () => {
       style={{
         top: `${topPercent}%`,
         zIndex: inFront ? 50 : 4,
-        width: "100vw",
+        width: "100%",
         height: "auto",
       }}
       initial={{ x: "-22vw" }}

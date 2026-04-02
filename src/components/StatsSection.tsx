@@ -63,7 +63,7 @@ const StatsSection = () => {
   const inView = useInView(ref, { once: true, margin: "-60px" });
 
   return (
-    <section className="relative py-10 sm:py-14 md:py-18 overflow-hidden">
+    <section className="relative py-10 sm:py-14 md:py-18 overflow-hidden max-w-full">
       <div className="container mx-auto px-4 sm:px-6">
         {/* Mobile: horizontal scroll rail | Desktop: 3-col grid */}
         <div
