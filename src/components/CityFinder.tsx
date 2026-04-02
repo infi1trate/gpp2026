@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { cityManifest, getRegions, type CityEntry } from "@/data/cityManifest";
 import { useIsMobile } from "@/hooks/use-mobile";
 import CityModal from "./globe/CityModal";
+import CityPreviewCard from "./CityPreviewCard";
 import CityLanes from "./CityLanes";
 import CityGrid from "./CityGrid";
 
@@ -13,10 +14,14 @@ const regions = ["All", ...getRegions()];
 const CityFinder = () => {
   const [search, setSearch] = useState("");
   const [activeRegion, setActiveRegion] = useState("All");
-  const [selectedCity, setSelectedCity] = useState<CityEntry | null>(null);
-  const [modalOpen, setModalOpen] = useState(false);
   const [focused, setFocused] = useState(false);
   const isMobile = useIsMobile();
+
+  // Two-step: preview → full modal
+  const [previewCity, setPreviewCity] = useState<CityEntry | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [modalCity, setModalCity] = useState<CityEntry | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
 
   const filtered = useMemo(() => {
     if (activeRegion === "All") return allCities;
@@ -32,10 +37,16 @@ const CityFinder = () => {
   }, [search]);
 
   const handleCityClick = useCallback((city: CityEntry) => {
-    setSelectedCity(city);
-    setModalOpen(true);
+    setPreviewCity(city);
+    setPreviewOpen(true);
     setSearch("");
     setFocused(false);
+  }, []);
+
+  const handleViewEvent = useCallback((city: CityEntry) => {
+    setPreviewOpen(false);
+    setModalCity(city);
+    setModalOpen(true);
   }, []);
 
   const showDropdown = focused && searchResults.length > 0;
@@ -158,8 +169,15 @@ const CityFinder = () => {
         </motion.div>
       </div>
 
+      <CityPreviewCard
+        city={previewCity}
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        onViewEvent={handleViewEvent}
+      />
+
       <CityModal
-        city={selectedCity}
+        city={modalCity}
         open={modalOpen}
         onClose={() => setModalOpen(false)}
       />
