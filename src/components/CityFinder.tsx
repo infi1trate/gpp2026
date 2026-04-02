@@ -17,6 +17,7 @@ const CityFinder = () => {
   const [activeRegion, setActiveRegion] = useState("All");
   const [focused, setFocused] = useState(false);
   const isMobile = useIsMobile();
+  const { setSelectedCitySlug } = usePizzaCounter();
 
   // Two-step: preview → full modal
   const [previewCity, setPreviewCity] = useState<CityEntry | null>(null);
