@@ -83,8 +83,9 @@ const PizzaSharePrompt = () => {
             <div className="flex items-center gap-2">
               <span className="text-xl">{isMilestone ? "🏆" : "🍕"}</span>
               <span className="font-display font-bold text-sm text-foreground">
-                {isMilestone ? "Legendary run!" : "Nice streak!"}
+                {isMilestone ? "Legendary Pizza Run!" : "Nice streak!"}
               </span>
+              {isMilestone && <span className="text-xl">🏆</span>}
             </div>
 
             {/* Stats */}
