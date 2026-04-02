@@ -22,8 +22,10 @@ interface PizzaCounterContextValue {
   globalCount: number;
   streakSummary: StreakSummary | null;
   dismissShare: () => void;
-  milestoneProgress: number; // 0–1 progress toward next 1000
-  isMilestoneStreak: boolean; // true if this streak included a milestone claim
+  milestoneProgress: number;
+  isMilestoneStreak: boolean;
+  selectedCitySlug: string | null;
+  setSelectedCitySlug: (slug: string | null) => void;
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
@@ -36,15 +38,13 @@ export function usePizzaCounter() {
 
 const MILESTONE_INTERVAL = 1000;
 const BONUS_AMOUNT = 1000;
-const SHARE_THRESHOLD = 40; // minimum streak to show share prompt
+const SHARE_THRESHOLD = 40;
 
-// Simulated community base — grows slowly over time
 const SIMULATED_BASE = 847_293;
 const LAUNCH_DATE = new Date("2026-03-15").getTime();
 
 function getSimulatedGlobal(userTotal: number): number {
   const hoursSinceLaunch = Math.max(0, (Date.now() - LAUNCH_DATE) / 3_600_000);
-  // ~12 pizzas/hour organic growth
   return SIMULATED_BASE + Math.floor(hoursSinceLaunch * 12) + userTotal;
 }
 
@@ -74,21 +74,17 @@ function saveUserTotal(total: number) {
 }
 
 export function PizzaCounterProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<PizzaCounterState>({
-    count: 0,
-    phase: "idle",
-  });
-
+  const [state, setState] = useState<PizzaCounterState>({ count: 0, phase: "idle" });
   const [hasParticipated, setHasParticipated] = useState(false);
   const userTotalRef = useRef(loadUserTotal());
   const [globalCount, setGlobalCount] = useState(() => getSimulatedGlobal(userTotalRef.current));
   const [streakSummary, setStreakSummary] = useState<StreakSummary | null>(null);
 
-  // Milestone tracking
   const milestoneAccum = useRef(0);
   const [bonusReady, setBonusReady] = useState(false);
   const [milestoneProgress, setMilestoneProgress] = useState(0);
   const [isMilestoneStreak, setIsMilestoneStreak] = useState(false);
+  const [selectedCitySlug, setSelectedCitySlug] = useState<string | null>(null);
 
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const celebrateTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
@@ -121,7 +117,6 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setStreakSummary(summary);
     setState((prev) => ({ ...prev, phase: "summary" }));
 
-    // After summary, transition to share if meaningful or milestone
     const showShare = wasMilestone || streakCount >= SHARE_THRESHOLD;
     summaryTimeoutRef.current = setTimeout(() => {
       if (showShare) {
@@ -143,7 +138,6 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     clearAllTimeouts();
     setHasParticipated(true);
 
-    // Track milestone accumulation
     const prevAccum = milestoneAccum.current;
     milestoneAccum.current += amount;
     const prevMilestone = Math.floor(prevAccum / MILESTONE_INTERVAL);
@@ -152,15 +146,10 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       setBonusReady(true);
     }
 
-    // Update milestone progress
     setMilestoneProgress((milestoneAccum.current % MILESTONE_INTERVAL) / MILESTONE_INTERVAL);
 
-    setState((prev) => ({
-      count: prev.count + amount,
-      phase: "active",
-    }));
+    setState((prev) => ({ count: prev.count + amount, phase: "active" }));
 
-    // 3s inactivity → celebrate → summary
     timeoutRef.current = setTimeout(() => {
       setState((prev) => ({ ...prev, phase: "celebrating" }));
       celebrateTimeoutRef.current = setTimeout(() => {
@@ -178,10 +167,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setIsMilestoneStreak(true);
     clearAllTimeouts();
 
-    setState((prev) => ({
-      count: prev.count + BONUS_AMOUNT,
-      phase: "active",
-    }));
+    setState((prev) => ({ count: prev.count + BONUS_AMOUNT, phase: "active" }));
 
     timeoutRef.current = setTimeout(() => {
       setState((prev) => ({ ...prev, phase: "celebrating" }));
@@ -194,7 +180,6 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     }, 3000);
   }, [bonusReady, clearAllTimeouts, finishStreak]);
 
-  // Update global count periodically
   useEffect(() => {
     const id = setInterval(() => {
       setGlobalCount(getSimulatedGlobal(userTotalRef.current));
@@ -203,7 +188,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <PizzaCounterContext.Provider value={{ state, increment, bonusReady, claimBonus, hasParticipated, globalCount, streakSummary, dismissShare, milestoneProgress, isMilestoneStreak }}>
+    <PizzaCounterContext.Provider value={{ state, increment, bonusReady, claimBonus, hasParticipated, globalCount, streakSummary, dismissShare, milestoneProgress, isMilestoneStreak, selectedCitySlug, setSelectedCitySlug }}>
       {children}
     </PizzaCounterContext.Provider>
   );
