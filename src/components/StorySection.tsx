@@ -37,7 +37,7 @@ const stories = [
 const StorySection = () => {
   return (
     <section id="about" className="relative py-14 sm:py-20 md:py-24 overflow-hidden">
-      <div className="container mx-auto px-4 sm:px-6">
+      <div className="w-full max-w-4xl mx-auto px-5 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -52,7 +52,7 @@ const StorySection = () => {
           </h2>
         </motion.div>
 
-        <div className="relative max-w-4xl mx-auto">
+        <div className="relative">
           {/* Dotted connector line — desktop only */}
           <div className="hidden md:block absolute top-1/2 left-[8%] right-[8%] -translate-y-1/2 z-0">
             <svg width="100%" height="2" className="overflow-visible">
@@ -67,7 +67,7 @@ const StorySection = () => {
           </div>
 
           {/* Vertical timeline connector — mobile only */}
-          <div className="block md:hidden absolute top-0 bottom-0 left-6 z-0">
+          <div className="block md:hidden absolute top-4 bottom-4 left-3 z-0">
             <svg width="2" height="100%" className="overflow-visible">
               <line
                 x1="1" y1="0" x2="1" y2="100%"
@@ -79,26 +79,26 @@ const StorySection = () => {
             </svg>
           </div>
 
-          <div className="flex flex-col gap-6 sm:gap-8 md:grid md:grid-cols-3 md:gap-7 relative z-10">
+          <div className="flex flex-col gap-5 md:grid md:grid-cols-3 md:gap-7 relative z-10">
             {stories.map((story, i) => (
               <motion.div
                 key={story.title}
                 initial={{ opacity: 0, y: 28, rotate: 0 }}
-                whileInView={{ opacity: 1, y: 0, rotate: window.innerWidth >= 768 ? story.rotate : 0 }}
+                whileInView={{ opacity: 1, y: 0, rotate: typeof window !== "undefined" && window.innerWidth >= 768 ? story.rotate : 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.14, type: "spring", stiffness: 120, damping: 16 }}
                 whileHover={{
                   y: -4,
                   boxShadow: "0 12px 36px hsla(220, 30%, 15%, 0.10), 0 2px 8px hsla(220, 30%, 15%, 0.04)",
                 }}
-                className="relative flex flex-col md:items-center md:text-center group cursor-default"
+                className="relative flex items-start md:flex-col md:items-center md:text-center group cursor-default"
               >
-                {/* Connector dot — desktop: above card, mobile: left side */}
+                {/* Connector dot — desktop: above card, mobile: left side aligned with card */}
                 <div className="hidden md:block w-2.5 h-2.5 rounded-full bg-primary border-2 border-card shadow-sm mb-4" />
-                <div className="block md:hidden absolute left-6 top-8 w-2.5 h-2.5 rounded-full bg-primary border-2 border-card shadow-sm -translate-x-1/2 z-10" />
+                <div className="block md:hidden shrink-0 w-2.5 h-2.5 rounded-full bg-primary border-2 border-card shadow-sm mt-8 mr-3 relative z-10" style={{ marginLeft: "5px" }} />
 
                 <div
-                  className="rounded-2xl px-6 py-7 sm:px-7 sm:py-8 w-full h-full transition-all duration-300 ml-10 md:ml-0 min-w-0"
+                  className="rounded-2xl px-5 py-6 sm:px-7 sm:py-8 flex-1 min-w-0 transition-all duration-300"
                   style={{
                     background: `linear-gradient(135deg, ${story.cardTint}, hsla(0, 0%, 100%, 0.5))`,
                     border: "1px solid hsl(var(--border) / 0.2)",
@@ -119,7 +119,7 @@ const StorySection = () => {
                   <h3 className="font-hub-display text-lg sm:text-xl text-foreground mt-1.5 mb-2 sm:mb-3">
                     {story.title}
                   </h3>
-                  <p className="font-body text-[13px] sm:text-[13px] text-muted-foreground leading-[1.75]">
+                  <p className="font-body text-sm sm:text-[13px] text-muted-foreground leading-relaxed">
                     {story.body}
                   </p>
                 </div>
