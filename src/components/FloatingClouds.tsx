@@ -22,7 +22,7 @@ const clouds: Cloud[] = [
 
 const FloatingClouds = () => {
   return (
-    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0 w-full" aria-hidden="true">
       {clouds.map((cloud, i) => (
         <img
           key={i}
