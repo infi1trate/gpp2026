@@ -1,6 +1,6 @@
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 
 interface CelebrationParticle {
   id: number;
