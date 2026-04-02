@@ -104,7 +104,7 @@ const HeroBus = () => {
     audio.play().catch(() => {});
 
     // Increment pizza counter (bus drops 5 pizzas)
-    increment(5);
+    increment(40);
 
     // Create burst at click position
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
