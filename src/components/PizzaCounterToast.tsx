@@ -208,9 +208,18 @@ const PizzaCounterToast = () => {
                         {displayCount}
                       </motion.span>
                     </span>
-                    <span className="text-xs font-body text-muted-foreground whitespace-nowrap">
-                      free pizzas dropped!
-                    </span>
+                    <AnimatePresence mode="wait">
+                      <motion.span
+                        key={liveTitle || "base"}
+                        className="text-[10px] font-display text-muted-foreground whitespace-nowrap"
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.25 }}
+                      >
+                        {liveTitle || "free pizzas dropped!"}
+                      </motion.span>
+                    </AnimatePresence>
                   </div>
 
                   {/* Fire emoji accent */}
