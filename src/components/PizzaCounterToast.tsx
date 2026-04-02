@@ -50,7 +50,7 @@ const PizzaCounterToast = () => {
   const [particles, setParticles] = useState<CelebrationParticle[]>([]);
   const prevCount = useRef(0);
 
-  const isVisible = state.phase !== "idle";
+  const isVisible = state.phase !== "idle" && state.phase !== "share";
   const isCelebrating = state.phase === "celebrating";
   const isSummary = state.phase === "summary";
 
