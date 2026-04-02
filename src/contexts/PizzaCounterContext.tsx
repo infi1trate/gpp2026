@@ -22,7 +22,7 @@ export function usePizzaCounter() {
 }
 
 const MILESTONE_INTERVAL = 1000;
-const BONUS_AMOUNT = 5000;
+const BONUS_AMOUNT = 1000;
 
 export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<PizzaCounterState>({
