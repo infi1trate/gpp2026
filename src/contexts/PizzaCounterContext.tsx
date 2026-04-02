@@ -45,12 +45,12 @@ function getSimulatedGlobal(userTotal: number): number {
 }
 
 function getStreakTitle(pizzas: number): string {
-  if (pizzas >= 500) return "Pizza Legend 🏆";
-  if (pizzas >= 200) return "Slice Machine 🔥";
-  if (pizzas >= 100) return "Pizza Pro 🍕";
-  if (pizzas >= 40) return "Nice Drop 🎉";
-  if (pizzas >= 16) return "Getting Warmed Up ✨";
-  return "First Slice 👋";
+  if (pizzas >= 500) return "Global Pizza Party Mode 🌍";
+  if (pizzas >= 200) return "Pizza Distributor 🚀";
+  if (pizzas >= 100) return "Feeding the City 🏙️";
+  if (pizzas >= 40) return "Running the Route 🍕";
+  if (pizzas >= 16) return "Feeding the Block 🔥";
+  return "Warming Up the Oven 🫕";
 }
 
 const STORAGE_KEY = "gpp_user_pizza_total";

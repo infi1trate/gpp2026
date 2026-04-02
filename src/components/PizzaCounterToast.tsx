@@ -1,6 +1,6 @@
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 
 interface CelebrationParticle {
   id: number;
@@ -34,6 +34,16 @@ function formatNumber(n: number): string {
   return n.toLocaleString();
 }
 
+function getLiveStreakTitle(pizzas: number): string {
+  if (pizzas >= 500) return "Global Pizza Party Mode 🌍";
+  if (pizzas >= 200) return "Pizza Distributor 🚀";
+  if (pizzas >= 100) return "Feeding the City 🏙️";
+  if (pizzas >= 40) return "Running the Route 🍕";
+  if (pizzas >= 16) return "Feeding the Block 🔥";
+  if (pizzas >= 8) return "Warming Up the Oven 🫕";
+  return "";
+}
+
 const PizzaCounterToast = () => {
   const { state, streakSummary } = usePizzaCounter();
   const [displayCount, setDisplayCount] = useState(0);
@@ -43,6 +53,8 @@ const PizzaCounterToast = () => {
   const isVisible = state.phase !== "idle";
   const isCelebrating = state.phase === "celebrating";
   const isSummary = state.phase === "summary";
+
+  const liveTitle = useMemo(() => getLiveStreakTitle(state.count), [state.count]);
 
   // Animate count up
   useEffect(() => {
@@ -196,9 +208,18 @@ const PizzaCounterToast = () => {
                         {displayCount}
                       </motion.span>
                     </span>
-                    <span className="text-xs font-body text-muted-foreground whitespace-nowrap">
-                      free pizzas dropped!
-                    </span>
+                    <AnimatePresence mode="wait">
+                      <motion.span
+                        key={liveTitle || "base"}
+                        className="text-[10px] font-display text-muted-foreground whitespace-nowrap"
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.25 }}
+                      >
+                        {liveTitle || "free pizzas dropped!"}
+                      </motion.span>
+                    </AnimatePresence>
                   </div>
 
                   {/* Fire emoji accent */}
