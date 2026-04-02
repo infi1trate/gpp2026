@@ -3,6 +3,7 @@ import HeroSection from "@/components/HeroSection";
 import FloatingClouds from "@/components/FloatingClouds";
 import FallingPizzaBoxes from "@/components/FallingPizzaBoxes";
 import PizzaCounterToast from "@/components/PizzaCounterToast";
+import PizzaSharePrompt from "@/components/PizzaSharePrompt";
 import { PizzaCounterProvider } from "@/contexts/PizzaCounterContext";
 
 import StatsSection from "@/components/StatsSection";
@@ -26,6 +27,7 @@ const Index = () => { // v2
         <PartnersSection />
         <Footer />
         <PizzaCounterToast />
+        <PizzaSharePrompt />
       </div>
     </PizzaCounterProvider>
   );
