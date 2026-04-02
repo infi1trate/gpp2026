@@ -1,6 +1,7 @@
 import pizzabox from "@/assets/pizzabox.png";
 import { useState, useCallback, useRef } from "react";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
+import { addCityPizzas } from "./CityPreviewCard";
 
 interface FallingBox {
   left: string;
