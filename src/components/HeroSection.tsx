@@ -174,7 +174,7 @@ const HeroSection = () => {
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="relative flex-1 min-h-0 w-full lg:w-auto px-2 sm:px-4 pb-6 sm:pb-8 lg:px-8 lg:py-8 flex items-center justify-center overflow-visible"
+          className="relative flex-1 min-h-0 w-full lg:w-auto px-2 sm:px-4 pb-6 sm:pb-8 lg:px-8 lg:py-8 flex items-center justify-center overflow-hidden"
         >
           <div className="relative w-[85vw] max-w-[20rem] sm:max-w-[28rem] md:max-w-[38rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem] aspect-square overflow-visible">
             <div
