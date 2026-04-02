@@ -243,6 +243,11 @@ const HeroSection = () => {
         open={modalOpen}
         onClose={() => setModalOpen(false)}
       />
+
+      <PizzaRain
+        active={rainActive}
+        onComplete={() => setRainActive(false)}
+      />
     </section>
   );
 };
