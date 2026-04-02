@@ -168,8 +168,8 @@ const HeroBus = () => {
                   style={{
                     animation:
                       p.type === "slice"
-                        ? "bus-burst-slice 2.4s cubic-bezier(0.15, 0.6, 0.4, 1) forwards"
-                        : "bus-burst-confetti 2s cubic-bezier(0.15, 0.6, 0.4, 1) forwards",
+                        ? "bus-burst-slice 2.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards"
+                        : "bus-burst-confetti 1.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards",
                     ["--dx" as string]: `${p.dx}px`,
                     ["--dy" as string]: `${p.dy}px`,
                     ["--rot" as string]: `${p.rotation}deg`,
