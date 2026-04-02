@@ -92,16 +92,23 @@ const HeroSection = () => {
             className="text-center lg:text-left"
           >
             <motion.h1
-              className="font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em] cursor-pointer select-none"
+              className={`font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em] cursor-pointer select-none ${bonusReady ? "animate-[milestone-pulse_1.5s_ease-in-out_infinite]" : ""}`}
               whileHover={{ rotate: [0, -2, 2, -1, 1, 0], transition: { duration: 0.5 } }}
               whileTap={{ scale: 0.97 }}
-              onClick={playSound}
+              onClick={handleTitleClick}
+              animate={
+                bonusReady
+                  ? { scale: [1, 1.08, 0.97, 1.03, 1], transition: { duration: 0.6, ease: "easeOut" } }
+                  : { scale: 1 }
+              }
             >
               <span
                 className="block text-[3rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5.2rem] 2xl:text-[5.8rem]"
                 style={{
                   color: "hsl(var(--foreground))",
-                  textShadow: "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
+                  textShadow: bonusReady
+                    ? "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(45,95%,55%,0.5)"
+                    : "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
                 }}
               >
                 GLOBAL
@@ -110,7 +117,9 @@ const HeroSection = () => {
                 className="block text-[3.7rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
                 style={{
                   color: "hsl(var(--foreground))",
-                  textShadow: "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
+                  textShadow: bonusReady
+                    ? "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(45,95%,55%,0.5)"
+                    : "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
                 }}
               >
                 PIZZA
@@ -119,7 +128,9 @@ const HeroSection = () => {
                 className="block text-[3.7rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
                 style={{
                   color: "hsl(var(--foreground))",
-                  textShadow: "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
+                  textShadow: bonusReady
+                    ? "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(45,95%,55%,0.5)"
+                    : "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
                 }}
               >
                 PARTY
