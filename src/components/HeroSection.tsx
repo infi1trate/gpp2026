@@ -13,7 +13,7 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 const HeroSection = () => {
   const [selectedCity, setSelectedCity] = useState<GlobeCity | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
-  const [rainActive, setRainActive] = useState(false);
+  const [rainTrigger, setRainTrigger] = useState(0);
   const { bonusReady, claimBonus } = usePizzaCounter();
 
   const playSound = useCallback(() => {
