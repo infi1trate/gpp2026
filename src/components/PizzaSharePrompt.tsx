@@ -23,7 +23,7 @@ function getShareUrl(text: string): string {
 }
 
 const PizzaSharePrompt = () => {
-  const { state, streakSummary, dismissShare } = usePizzaCounter();
+  const { state, streakSummary, dismissShare, isMilestoneStreak } = usePizzaCounter();
 
   const isVisible = state.phase === "share" && streakSummary;
   if (!isVisible || !streakSummary) return null;
