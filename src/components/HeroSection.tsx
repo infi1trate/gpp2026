@@ -27,7 +27,7 @@ const HeroSection = () => {
       claimBonus();
       setRainTrigger((t) => t + 1);
       // Play a celebratory sound
-      const audio = new Audio("/sounds/globalpizzaparty.ogg");
+      const audio = new Audio("/sounds/wow.mp3");
       audio.volume = 0.9;
       audio.play().catch(() => {});
     } else {
