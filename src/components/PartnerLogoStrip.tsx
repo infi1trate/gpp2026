@@ -52,15 +52,6 @@ const PartnerLogoStrip = () => {
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
-        {/* Edge fades */}
-        <div
-          className="absolute left-0 top-0 bottom-0 w-6 z-10 pointer-events-none"
-          style={{ background: "linear-gradient(to right, hsl(var(--background)), transparent)" }}
-        />
-        <div
-          className="absolute right-0 top-0 bottom-0 w-6 z-10 pointer-events-none"
-          style={{ background: "linear-gradient(to left, hsl(var(--background)), transparent)" }}
-        />
 
         <div
           className="flex items-center gap-8 animate-marquee"
