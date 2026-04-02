@@ -16,11 +16,10 @@ const HeroBus = () => {
   const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
 
   const startLoop = useCallback(() => {
-    // On mobile: keep bus in bottom 40% of screen (55–85%)
-    // On desktop: full range (20–65%)
     const mobile = typeof window !== "undefined" && window.innerWidth < 640;
     if (mobile) {
-      setTopPercent(55 + Math.random() * 30);
+      // Mobile: only bottom 20% of screen to avoid all content
+      setTopPercent(75 + Math.random() * 15);
     } else {
       setTopPercent(20 + Math.random() * 45);
     }
