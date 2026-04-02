@@ -10,6 +10,7 @@ import Countdown from "./Countdown";
 import PizzaRain from "./PizzaRain";
 import { GlobeCity } from "./globe/globeData";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
+import { addCityPizzas } from "./CityPreviewCard";
 
 const HeroSection = () => {
   // Two-step city interaction: preview → full modal
@@ -19,7 +20,7 @@ const HeroSection = () => {
   const [modalOpen, setModalOpen] = useState(false);
 
   const [rainTrigger, setRainTrigger] = useState(0);
-  const { bonusReady, claimBonus } = usePizzaCounter();
+  const { bonusReady, claimBonus, setSelectedCitySlug } = usePizzaCounter();
 
   const playSound = useCallback(() => {
     const audio = new Audio("/sounds/globalpizzaparty.ogg");
@@ -42,6 +43,7 @@ const HeroSection = () => {
   const handleSelectCity = (city: GlobeCity) => {
     setPreviewCity(city);
     setPreviewOpen(true);
+    setSelectedCitySlug(city.slug);
   };
 
   const handleViewEvent = useCallback((city: GlobeCity) => {
@@ -247,7 +249,7 @@ const HeroSection = () => {
       <CityPreviewCard
         city={previewCity}
         open={previewOpen}
-        onClose={() => setPreviewOpen(false)}
+        onClose={() => { setPreviewOpen(false); setSelectedCitySlug(null); }}
         onViewEvent={handleViewEvent}
       />
 

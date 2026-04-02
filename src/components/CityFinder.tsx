@@ -7,6 +7,7 @@ import CityModal from "./globe/CityModal";
 import CityPreviewCard from "./CityPreviewCard";
 import CityLanes from "./CityLanes";
 import CityGrid from "./CityGrid";
+import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 
 const allCities = cityManifest;
 const regions = ["All", ...getRegions()];
@@ -16,6 +17,7 @@ const CityFinder = () => {
   const [activeRegion, setActiveRegion] = useState("All");
   const [focused, setFocused] = useState(false);
   const isMobile = useIsMobile();
+  const { setSelectedCitySlug } = usePizzaCounter();
 
   // Two-step: preview → full modal
   const [previewCity, setPreviewCity] = useState<CityEntry | null>(null);
@@ -39,9 +41,10 @@ const CityFinder = () => {
   const handleCityClick = useCallback((city: CityEntry) => {
     setPreviewCity(city);
     setPreviewOpen(true);
+    setSelectedCitySlug(city.slug);
     setSearch("");
     setFocused(false);
-  }, []);
+  }, [setSelectedCitySlug]);
 
   const handleViewEvent = useCallback((city: CityEntry) => {
     setPreviewOpen(false);
@@ -172,7 +175,7 @@ const CityFinder = () => {
       <CityPreviewCard
         city={previewCity}
         open={previewOpen}
-        onClose={() => setPreviewOpen(false)}
+        onClose={() => { setPreviewOpen(false); setSelectedCitySlug(null); }}
         onViewEvent={handleViewEvent}
       />
 
