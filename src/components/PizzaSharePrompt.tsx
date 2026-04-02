@@ -28,7 +28,7 @@ const PizzaSharePrompt = () => {
   const isVisible = state.phase === "share" && streakSummary;
   if (!isVisible || !streakSummary) return null;
 
-  const isMilestone = streakSummary.pizzas >= 1000;
+  const isMilestone = isMilestoneStreak || streakSummary.pizzas >= 1000;
   const tweetText = buildTweetText(
     streakSummary.pizzas,
     streakSummary.title,
