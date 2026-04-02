@@ -41,9 +41,10 @@ const CityFinder = () => {
   const handleCityClick = useCallback((city: CityEntry) => {
     setPreviewCity(city);
     setPreviewOpen(true);
+    setSelectedCitySlug(city.slug);
     setSearch("");
     setFocused(false);
-  }, []);
+  }, [setSelectedCitySlug]);
 
   const handleViewEvent = useCallback((city: CityEntry) => {
     setPreviewOpen(false);
