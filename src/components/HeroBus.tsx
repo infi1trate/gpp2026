@@ -1,24 +1,75 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 
-/**
- * Full-viewport bus animation.
- * On mobile: smaller, constrained to bottom half so it doesn't overlap headline/CTAs.
- * On desktop: full range as before.
- */
+interface BurstParticle {
+  id: number;
+  type: "slice" | "confetti";
+  emoji?: string;
+  color?: string;
+  rotation: number;
+  dx: number;
+  dy: number;
+}
+
+interface Burst {
+  id: number;
+  x: number;
+  y: number;
+  particles: BurstParticle[];
+}
+
+const CONFETTI_COLORS = [
+  "hsl(5, 85%, 50%)",
+  "hsl(45, 95%, 55%)",
+  "hsl(25, 90%, 55%)",
+  "hsl(200, 80%, 55%)",
+  "hsl(340, 75%, 55%)",
+];
+
+let particleId = 0;
+
+function createBusBurst(x: number, y: number): Burst {
+  const particles: BurstParticle[] = [];
+
+  // 5x the box burst: 40 slices (vs 8) and 80 confetti (vs 16)
+  for (let i = 0; i < 40; i++) {
+    const angle = (i / 40) * Math.PI * 2 + (Math.random() - 0.5) * 0.6;
+    particles.push({
+      id: ++particleId,
+      type: "slice",
+      emoji: "🍕",
+      rotation: Math.random() * 360,
+      dx: Math.cos(angle) * (80 + Math.random() * 160),
+      dy: Math.sin(angle) * (80 + Math.random() * 140) - 60,
+    });
+  }
+
+  for (let i = 0; i < 80; i++) {
+    const angle = (i / 80) * Math.PI * 2 + (Math.random() - 0.5) * 1;
+    particles.push({
+      id: ++particleId,
+      type: "confetti",
+      color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+      rotation: Math.random() * 360,
+      dx: Math.cos(angle) * (100 + Math.random() * 200),
+      dy: Math.sin(angle) * (100 + Math.random() * 160) - 70,
+    });
+  }
+
+  return { id: ++particleId, x, y, particles };
+}
+
 const HeroBus = () => {
   const [inFront, setInFront] = useState(true);
   const [visible, setVisible] = useState(false);
   const [topPercent, setTopPercent] = useState(30);
   const [duration, setDuration] = useState(28);
+  const [bursts, setBursts] = useState<Burst[]>([]);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
-
-  const isMobile = typeof window !== "undefined" && window.innerWidth < 640;
 
   const startLoop = useCallback(() => {
     const mobile = typeof window !== "undefined" && window.innerWidth < 640;
     if (mobile) {
-      // Mobile: only bottom 20% of screen to avoid all content
       setTopPercent(75 + Math.random() * 15);
     } else {
       setTopPercent(20 + Math.random() * 45);
@@ -44,40 +95,110 @@ const HeroBus = () => {
     };
   }, []);
 
+  const handleBusClick = useCallback((e: React.MouseEvent) => {
+    // Play sound
+    const audio = new Audio("/sounds/moltobene.ogg");
+    audio.volume = 0.8;
+    audio.play().catch(() => {});
+
+    // Create burst at click position
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const burst = createBusBurst(cx, cy);
+    setBursts((prev) => [...prev, burst]);
+
+    setTimeout(() => {
+      setBursts((prev) => prev.filter((b) => b.id !== burst.id));
+    }, 2200);
+  }, []);
+
   if (!visible) return null;
 
   return (
-    <motion.div
-      className="fixed pointer-events-none"
-      style={{
-        top: `${topPercent}%`,
-        zIndex: inFront ? 50 : 4,
-        width: "100%",
-        height: "auto",
-      }}
-      initial={{ x: "-22vw" }}
-      animate={{ x: "105vw" }}
-      transition={{
-        duration,
-        ease: "linear",
-      }}
-      onAnimationComplete={handleAnimationComplete}
-    >
-      <motion.img
-        alt="Pizza balloon bus"
-        src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-        className="w-[13rem] sm:w-[15.5rem] md:w-[19.5rem] lg:w-[22rem] drop-shadow-lg"
-        animate={{
-          y: [0, -14, -6, -18, -4, -12, 0],
-          rotate: [0, 0.4, -0.3, 0.2, -0.4, 0.3, 0],
+    <>
+      <motion.div
+        className="fixed pointer-events-none"
+        style={{
+          top: `${topPercent}%`,
+          zIndex: inFront ? 50 : 4,
+          width: "100%",
+          height: "auto",
         }}
+        initial={{ x: "-22vw" }}
+        animate={{ x: "105vw" }}
         transition={{
-          duration: 8,
-          repeat: Infinity,
-          ease: "easeInOut",
+          duration,
+          ease: "linear",
         }}
-      />
-    </motion.div>
+        onAnimationComplete={handleAnimationComplete}
+      >
+        <motion.img
+          alt="Pizza balloon bus"
+          src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
+          className="w-[13rem] sm:w-[15.5rem] md:w-[19.5rem] lg:w-[22rem] drop-shadow-lg cursor-pointer"
+          style={{ pointerEvents: "auto" }}
+          animate={{
+            y: [0, -14, -6, -18, -4, -12, 0],
+            rotate: [0, 0.4, -0.3, 0.2, -0.4, 0.3, 0],
+          }}
+          transition={{
+            duration: 8,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          whileHover={{
+            rotate: [0, -6, 5, -4, 3, -1, 0],
+            transition: { duration: 0.5 },
+          }}
+          whileTap={{ scale: 0.95 }}
+          onClick={handleBusClick}
+        />
+      </motion.div>
+
+      {/* Bus burst effects */}
+      {bursts.length > 0 && (
+        <div className="fixed inset-0 pointer-events-none overflow-hidden z-[70]" aria-hidden="true">
+          {bursts.map((burst) => (
+            <div key={burst.id} style={{ position: "absolute", left: burst.x, top: burst.y }}>
+              {burst.particles.map((p) => (
+                <span
+                  key={p.id}
+                  className="absolute"
+                  style={{
+                    animation:
+                      p.type === "slice"
+                        ? "pizza-burst-slice 1.4s cubic-bezier(0.22, 0.61, 0.36, 1) forwards"
+                        : "pizza-burst-confetti 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) forwards",
+                    ["--dx" as string]: `${p.dx}px`,
+                    ["--dy" as string]: `${p.dy}px`,
+                    ["--rot" as string]: `${p.rotation}deg`,
+                    fontSize: p.type === "slice" ? "28px" : "0",
+                    left: "-10px",
+                    top: "-10px",
+                  }}
+                >
+                  {p.type === "slice" ? (
+                    p.emoji
+                  ) : (
+                    <span
+                      style={{
+                        display: "block",
+                        width: "6px",
+                        height: "6px",
+                        borderRadius: "1px",
+                        backgroundColor: p.color,
+                        transform: `rotate(${p.rotation}deg)`,
+                      }}
+                    />
+                  )}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </>
   );
 };
 
