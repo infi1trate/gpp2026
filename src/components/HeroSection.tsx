@@ -12,6 +12,12 @@ const HeroSection = () => {
   const [selectedCity, setSelectedCity] = useState<GlobeCity | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
 
+  const playSound = useCallback(() => {
+    const audio = new Audio("/sounds/globalpizzaparty.ogg");
+    audio.volume = 0.7;
+    audio.play().catch(() => {});
+  }, []);
+
   const handleSelectCity = (city: GlobeCity) => {
     setSelectedCity(city);
     setModalOpen(true);
