@@ -66,7 +66,7 @@ const HeroBus = () => {
       <motion.img
         alt="Pizza balloon bus"
         src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-        className="w-[7rem] sm:w-[15.5rem] md:w-[19.5rem] lg:w-[22rem] drop-shadow-lg opacity-50 sm:opacity-100"
+        className="w-[7rem] sm:w-[15.5rem] md:w-[19.5rem] lg:w-[22rem] drop-shadow-lg"
         animate={{
           y: [0, -14, -6, -18, -4, -12, 0],
           rotate: [0, 0.4, -0.3, 0.2, -0.4, 0.3, 0],
