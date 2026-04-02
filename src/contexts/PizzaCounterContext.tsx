@@ -34,6 +34,7 @@ export function usePizzaCounter() {
 
 const MILESTONE_INTERVAL = 1000;
 const BONUS_AMOUNT = 1000;
+const SHARE_THRESHOLD = 40; // minimum streak to show share prompt
 
 // Simulated community base — grows slowly over time
 const SIMULATED_BASE = 847_293;
