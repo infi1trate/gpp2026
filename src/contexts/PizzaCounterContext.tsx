@@ -21,6 +21,7 @@ interface PizzaCounterContextValue {
   hasParticipated: boolean;
   globalCount: number;
   streakSummary: StreakSummary | null;
+  dismissShare: () => void;
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
