@@ -175,6 +175,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const claimBonus = useCallback(() => {
     if (!bonusReady) return;
     setBonusReady(false);
+    setIsMilestoneStreak(true);
     clearAllTimeouts();
 
     setState((prev) => ({
@@ -186,7 +187,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       setState((prev) => ({ ...prev, phase: "celebrating" }));
       celebrateTimeoutRef.current = setTimeout(() => {
         setState((prev) => {
-          finishStreak(prev.count);
+          finishStreak(prev.count, true);
           return prev;
         });
       }, 1800);
