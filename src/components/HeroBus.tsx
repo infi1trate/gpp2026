@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
+import { addCityPizzas } from "./CityPreviewCard";
 
 interface BurstParticle {
   id: number;
