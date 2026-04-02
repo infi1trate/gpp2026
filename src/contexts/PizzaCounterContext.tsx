@@ -152,6 +152,9 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       setBonusReady(true);
     }
 
+    // Update milestone progress
+    setMilestoneProgress((milestoneAccum.current % MILESTONE_INTERVAL) / MILESTONE_INTERVAL);
+
     setState((prev) => ({
       count: prev.count + amount,
       phase: "active",
@@ -162,7 +165,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       setState((prev) => ({ ...prev, phase: "celebrating" }));
       celebrateTimeoutRef.current = setTimeout(() => {
         setState((prev) => {
-          finishStreak(prev.count);
+          finishStreak(prev.count, false);
           return prev;
         });
       }, 1800);
