@@ -2,19 +2,19 @@ import logo from "@/assets/pizzadao-logo.png";
 
 const Footer = () => {
   return (
-    <footer className="py-12 sm:py-14 md:py-16 bg-foreground">
-      <div className="container mx-auto px-5 sm:px-6">
-        <div className="flex flex-col items-center gap-8 sm:gap-8">
+    <footer className="py-12 sm:py-14 md:py-16 bg-foreground overflow-hidden">
+      <div className="w-full px-5 sm:px-6 max-w-4xl mx-auto">
+        <div className="flex flex-col items-center gap-6 sm:gap-8">
           {/* Brand */}
-          <div className="flex flex-col items-center gap-4">
-            <img src={logo} alt="PizzaDAO" className="h-8 sm:h-8 brightness-0 invert" />
-            <p className="font-body text-sm sm:text-sm text-secondary/40 max-w-[280px] sm:max-w-xs text-center leading-relaxed">
+          <div className="flex flex-col items-center gap-3 sm:gap-4">
+            <img src={logo} alt="PizzaDAO" className="h-7 sm:h-8 brightness-0 invert" />
+            <p className="font-body text-[13px] sm:text-sm text-secondary/40 max-w-[260px] sm:max-w-xs text-center leading-relaxed">
               The world's largest decentralized pizza party. Every May 22.
             </p>
           </div>
 
-          {/* Links — generous tap targets on mobile */}
-          <div className="flex items-center gap-2 sm:gap-8">
+          {/* Links */}
+          <div className="flex items-center gap-1 sm:gap-8">
             <a
               href="https://twitter.com/PizzaDAO"
               target="_blank"
