@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 
 interface RainDrop {
   id: number;
@@ -11,20 +11,19 @@ interface RainDrop {
 
 let dropId = 0;
 
-// We render in batches for performance — 200 visible DOM nodes at a time
-const BATCH_SIZE = 200;
-const TOTAL_DROPS = 5000;
-const BATCHES = Math.ceil(TOTAL_DROPS / BATCH_SIZE);
+const TOTAL_DROPS = 1000;
+const BATCH_SIZE = 50;
+const BATCH_INTERVAL = 400; // ms between batches — creates a trickle effect
 
-function createBatch(batchIndex: number): RainDrop[] {
+function createBatch(): RainDrop[] {
   const drops: RainDrop[] = [];
   for (let i = 0; i < BATCH_SIZE; i++) {
     drops.push({
       id: ++dropId,
       x: Math.random() * 100,
-      delay: (batchIndex * 0.8) + Math.random() * 1.5,
-      duration: 2 + Math.random() * 2.5,
-      size: 14 + Math.random() * 18,
+      delay: Math.random() * 0.8,
+      duration: 2.5 + Math.random() * 2,
+      size: 14 + Math.random() * 16,
       wobble: (Math.random() - 0.5) * 40,
     });
   }
@@ -37,68 +36,69 @@ interface PizzaRainProps {
 }
 
 const PizzaRain = ({ active, onComplete }: PizzaRainProps) => {
-  const [batches, setBatches] = useState<RainDrop[][]>([]);
+  const [drops, setDrops] = useState<RainDrop[]>([]);
   const batchTimer = useRef<ReturnType<typeof setTimeout>>();
   const completeTimer = useRef<ReturnType<typeof setTimeout>>();
+  const batchesSent = useRef(0);
+  const stableOnComplete = useRef(onComplete);
+  stableOnComplete.current = onComplete;
 
   useEffect(() => {
     if (!active) {
-      setBatches([]);
+      setDrops([]);
+      batchesSent.current = 0;
       return;
     }
 
-    // Launch batches staggered
-    const allBatches: RainDrop[][] = [];
-    for (let b = 0; b < BATCHES; b++) {
-      allBatches.push(createBatch(b));
-    }
+    const totalBatches = Math.ceil(TOTAL_DROPS / BATCH_SIZE);
 
-    // Add batches progressively
-    let currentBatch = 0;
-    const addNext = () => {
-      if (currentBatch < allBatches.length) {
-        setBatches(prev => [...prev, allBatches[currentBatch]]);
-        currentBatch++;
-        batchTimer.current = setTimeout(addNext, 600);
+    const sendBatch = () => {
+      if (batchesSent.current >= totalBatches) return;
+      const batch = createBatch();
+      batchesSent.current++;
+
+      // Replace previous batch with new one to keep DOM small
+      setDrops(batch);
+
+      if (batchesSent.current < totalBatches) {
+        batchTimer.current = setTimeout(sendBatch, BATCH_INTERVAL);
+      } else {
+        // Final batch — clear after animations finish
+        completeTimer.current = setTimeout(() => {
+          setDrops([]);
+          stableOnComplete.current?.();
+        }, 5000);
       }
     };
-    addNext();
 
-    // Clean up after all animations complete
-    const totalDuration = (BATCHES * 0.8 + 1.5 + 4.5) * 1000;
-    completeTimer.current = setTimeout(() => {
-      setBatches([]);
-      onComplete?.();
-    }, totalDuration);
+    sendBatch();
 
     return () => {
       if (batchTimer.current) clearTimeout(batchTimer.current);
       if (completeTimer.current) clearTimeout(completeTimer.current);
     };
-  }, [active, onComplete]);
+  }, [active]);
 
-  if (batches.length === 0) return null;
+  if (drops.length === 0) return null;
 
   return (
     <div className="fixed inset-0 pointer-events-none z-[200] overflow-hidden" aria-hidden="true">
-      {batches.map((batch) =>
-        batch?.map((drop) => (
-          <span
-            key={drop.id}
-            className="absolute"
-            style={{
-              left: `${drop.x}%`,
-              top: "-30px",
-              fontSize: `${drop.size}px`,
-              animation: `pizza-rain-fall ${drop.duration}s ${drop.delay}s ease-in forwards`,
-              ["--wobble" as string]: `${drop.wobble}px`,
-              opacity: 0,
-            }}
-          >
-            🍕
-          </span>
-        ))
-      )}
+      {drops.map((drop) => (
+        <span
+          key={drop.id}
+          className="absolute"
+          style={{
+            left: `${drop.x}%`,
+            top: "-30px",
+            fontSize: `${drop.size}px`,
+            animation: `pizza-rain-fall ${drop.duration}s ${drop.delay}s ease-in forwards`,
+            ["--wobble" as string]: `${drop.wobble}px`,
+            opacity: 0,
+          }}
+        >
+          🍕
+        </span>
+      ))}
     </div>
   );
 };
