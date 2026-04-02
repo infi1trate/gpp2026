@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef, useCallback } from "react";
+import { useEffect, useState, useRef } from "react";
 
 interface RainDrop {
   id: number;
@@ -13,7 +13,7 @@ let dropId = 0;
 
 const TOTAL_DROPS = 1000;
 const BATCH_SIZE = 50;
-const BATCH_INTERVAL = 400; // ms between batches — creates a trickle effect
+const BATCH_INTERVAL = 400;
 
 function createBatch(): RainDrop[] {
   const drops: RainDrop[] = [];
@@ -31,42 +31,37 @@ function createBatch(): RainDrop[] {
 }
 
 interface PizzaRainProps {
-  active: boolean;
-  onComplete?: () => void;
+  trigger: number; // increment to start a rain
 }
 
-const PizzaRain = ({ active, onComplete }: PizzaRainProps) => {
+const PizzaRain = ({ trigger }: PizzaRainProps) => {
   const [drops, setDrops] = useState<RainDrop[]>([]);
   const batchTimer = useRef<ReturnType<typeof setTimeout>>();
   const completeTimer = useRef<ReturnType<typeof setTimeout>>();
-  const batchesSent = useRef(0);
-  const stableOnComplete = useRef(onComplete);
-  stableOnComplete.current = onComplete;
+  const prevTrigger = useRef(0);
 
   useEffect(() => {
-    if (!active) {
-      setDrops([]);
-      batchesSent.current = 0;
-      return;
-    }
+    if (trigger === 0 || trigger === prevTrigger.current) return;
+    prevTrigger.current = trigger;
+
+    // Clear any previous rain
+    if (batchTimer.current) clearTimeout(batchTimer.current);
+    if (completeTimer.current) clearTimeout(completeTimer.current);
 
     const totalBatches = Math.ceil(TOTAL_DROPS / BATCH_SIZE);
+    let batchesSent = 0;
 
     const sendBatch = () => {
-      if (batchesSent.current >= totalBatches) return;
+      if (batchesSent >= totalBatches) return;
       const batch = createBatch();
-      batchesSent.current++;
-
-      // Replace previous batch with new one to keep DOM small
+      batchesSent++;
       setDrops(batch);
 
-      if (batchesSent.current < totalBatches) {
+      if (batchesSent < totalBatches) {
         batchTimer.current = setTimeout(sendBatch, BATCH_INTERVAL);
       } else {
-        // Final batch — clear after animations finish
         completeTimer.current = setTimeout(() => {
           setDrops([]);
-          stableOnComplete.current?.();
         }, 5000);
       }
     };
@@ -77,7 +72,7 @@ const PizzaRain = ({ active, onComplete }: PizzaRainProps) => {
       if (batchTimer.current) clearTimeout(batchTimer.current);
       if (completeTimer.current) clearTimeout(completeTimer.current);
     };
-  }, [active]);
+  }, [trigger]);
 
   if (drops.length === 0) return null;
 
