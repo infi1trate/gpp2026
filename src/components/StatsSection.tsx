@@ -68,7 +68,7 @@ const StatsSection = () => {
         {/* Mobile: horizontal scroll rail | Desktop: 3-col grid */}
         <div
           ref={ref}
-          className="flex gap-4 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible max-w-3xl md:mx-auto"
+          className="flex flex-col gap-4 px-1 sm:px-0 md:grid md:grid-cols-3 md:gap-6 max-w-3xl md:mx-auto"
         >
           {stats.map((stat, i) => (
             <motion.div
@@ -78,27 +78,21 @@ const StatsSection = () => {
               viewport={{ once: true }}
               transition={{ delay: i * 0.12, type: "spring", stiffness: 120, damping: 16 }}
               whileHover={{ scale: 1.04, y: (window.innerWidth >= 768 ? stat.yOffset : 0) - 4, boxShadow: "0 12px 36px hsla(220, 30%, 15%, 0.10), 0 2px 8px hsla(220, 30%, 15%, 0.04)" }}
-              className="relative flex flex-col items-center text-center rounded-2xl px-6 sm:px-6 md:px-10 py-7 sm:py-7 cursor-default group transition-all duration-300 min-w-[70vw] sm:min-w-[44vw] md:min-w-0 snap-center shrink-0 md:shrink"
+              className="relative flex flex-col items-center text-center rounded-2xl px-6 md:px-10 py-7 cursor-default group transition-all duration-300"
               style={{
                 background: `linear-gradient(135deg, ${stat.tint}, hsla(0, 0%, 100%, 0.5))`,
                 border: "1px solid hsl(var(--border) / 0.2)",
                 boxShadow: "0 4px 20px hsla(220, 30%, 15%, 0.05), 0 1px 4px hsla(220, 30%, 15%, 0.02)",
               }}
             >
-              <stat.icon className={`w-5 h-5 sm:w-5 sm:h-5 ${stat.iconColor} mb-2.5 opacity-70`} strokeWidth={2} />
-              <span className={`font-hub-display text-4xl sm:text-4xl md:text-5xl lg:text-6xl ${stat.numberColor} leading-none transition-transform duration-300 group-hover:scale-[1.03]`}>
+              <stat.icon className={`w-5 h-5 ${stat.iconColor} mb-2.5 opacity-70`} strokeWidth={2} />
+              <span className={`font-hub-display text-4xl md:text-5xl lg:text-6xl ${stat.numberColor} leading-none transition-transform duration-300 group-hover:scale-[1.03]`}>
                 <AnimatedNumber target={stat.target} suffix={stat.suffix} inView={inView} />
               </span>
               <span className="font-body text-[10px] sm:text-[11px] text-muted-foreground mt-2 font-medium tracking-wide uppercase opacity-70">
                 {stat.label}
               </span>
             </motion.div>
-          ))}
-        </div>
-        {/* Scroll hint dots — mobile only */}
-        <div className="flex justify-center gap-1.5 mt-4 md:hidden">
-          {stats.map((_, i) => (
-            <div key={i} className="w-1.5 h-1.5 rounded-full bg-foreground/20" />
           ))}
         </div>
       </div>
