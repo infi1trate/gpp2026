@@ -36,14 +36,14 @@ interface Burst {
 // On mobile, only boxes WITHOUT hideOnMobile will show (indices 0, 2, 3, 5 = 4 boxes)
 // Positions adjusted: left-edge boxes stay left, right-edge boxes pushed to very edge
 const boxes: FallingBox[] = [
-  { left: "1%",  size: "85px", mobileSize: "36px", delay: "0s",   duration: "18s", mirrored: true,  swayDuration: "2.5s", startAngle: -12 },
-  { left: "7%",  size: "55px", mobileSize: "38px", delay: "-4s",  duration: "22s", mirrored: false, swayDuration: "3.8s", startAngle: 8,   hideOnMobile: true },
-  { left: "5%",  size: "65px", mobileSize: "38px", delay: "-10s", duration: "20s", mirrored: true,  swayDuration: "2.2s", startAngle: -5,  hideOnMobile: true },
-  { left: "93%", size: "60px", mobileSize: "32px", delay: "-14s", duration: "19s", mirrored: true,  swayDuration: "3.0s", startAngle: -18 },
-  { left: "90%", size: "75px", mobileSize: "48px", delay: "-2s",  duration: "23s", mirrored: false, swayDuration: "3.5s", startAngle: 10,  hideOnMobile: true },
-  { left: "94%", size: "50px", mobileSize: "32px", delay: "-8s",  duration: "21s", mirrored: true,  swayDuration: "2.8s", startAngle: -8,  hideOnMobile: true },
-  { left: "3%",  size: "48px", mobileSize: "32px", delay: "-19s", duration: "26s", mirrored: false, swayDuration: "3.3s", startAngle: 5,   hideOnMobile: true },
-  { left: "93%", size: "58px", mobileSize: "38px", delay: "-12s", duration: "24s", mirrored: false, swayDuration: "4.5s", startAngle: 20,  hideOnMobile: true },
+  { left: "1%",  size: "110px", mobileSize: "42px", delay: "0s",   duration: "20s", mirrored: true,  swayDuration: "2.5s", startAngle: -12 },
+  { left: "7%",  size: "55px",  mobileSize: "38px", delay: "-4s",  duration: "22s", mirrored: false, swayDuration: "3.8s", startAngle: 8,   hideOnMobile: true },
+  { left: "5%",  size: "72px",  mobileSize: "38px", delay: "-10s", duration: "20s", mirrored: true,  swayDuration: "2.2s", startAngle: -5,  hideOnMobile: true },
+  { left: "93%", size: "95px",  mobileSize: "36px", delay: "-14s", duration: "21s", mirrored: true,  swayDuration: "3.0s", startAngle: -18 },
+  { left: "90%", size: "48px",  mobileSize: "48px", delay: "-2s",  duration: "23s", mirrored: false, swayDuration: "3.5s", startAngle: 10,  hideOnMobile: true },
+  { left: "94%", size: "120px", mobileSize: "38px", delay: "-8s",  duration: "24s", mirrored: true,  swayDuration: "2.8s", startAngle: -8,  hideOnMobile: true },
+  { left: "3%",  size: "42px",  mobileSize: "32px", delay: "-19s", duration: "26s", mirrored: false, swayDuration: "3.3s", startAngle: 5,   hideOnMobile: true },
+  { left: "93%", size: "65px",  mobileSize: "38px", delay: "-12s", duration: "24s", mirrored: false, swayDuration: "4.5s", startAngle: 20,  hideOnMobile: true },
 ];
 
 const SLICES = ["🍕"];
