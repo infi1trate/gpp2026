@@ -1,9 +1,16 @@
-import { createContext, useContext, useCallback, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useCallback, useRef, useState, useEffect, type ReactNode } from "react";
+
+type Phase = "idle" | "active" | "celebrating" | "summary";
 
 interface PizzaCounterState {
   count: number;
-  visible: boolean;
-  celebrating: boolean;
+  phase: Phase;
+}
+
+interface StreakSummary {
+  pizzas: number;
+  title: string;
+  globalTotal: number;
 }
 
 interface PizzaCounterContextValue {
@@ -11,6 +18,9 @@ interface PizzaCounterContextValue {
   increment: (amount?: number) => void;
   bonusReady: boolean;
   claimBonus: () => void;
+  hasParticipated: boolean;
+  globalCount: number;
+  streakSummary: StreakSummary | null;
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
@@ -24,27 +34,94 @@ export function usePizzaCounter() {
 const MILESTONE_INTERVAL = 1000;
 const BONUS_AMOUNT = 1000;
 
+// Simulated community base — grows slowly over time
+const SIMULATED_BASE = 847_293;
+const LAUNCH_DATE = new Date("2026-03-15").getTime();
+
+function getSimulatedGlobal(userTotal: number): number {
+  const hoursSinceLaunch = Math.max(0, (Date.now() - LAUNCH_DATE) / 3_600_000);
+  // ~12 pizzas/hour organic growth
+  return SIMULATED_BASE + Math.floor(hoursSinceLaunch * 12) + userTotal;
+}
+
+function getStreakTitle(pizzas: number): string {
+  if (pizzas >= 500) return "Pizza Legend 🏆";
+  if (pizzas >= 200) return "Slice Machine 🔥";
+  if (pizzas >= 100) return "Pizza Pro 🍕";
+  if (pizzas >= 40) return "Nice Drop 🎉";
+  if (pizzas >= 16) return "Getting Warmed Up ✨";
+  return "First Slice 👋";
+}
+
+const STORAGE_KEY = "gpp_user_pizza_total";
+
+function loadUserTotal(): number {
+  try {
+    return parseInt(localStorage.getItem(STORAGE_KEY) || "0", 10) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+function saveUserTotal(total: number) {
+  try {
+    localStorage.setItem(STORAGE_KEY, String(total));
+  } catch {}
+}
+
 export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<PizzaCounterState>({
     count: 0,
-    visible: false,
-    celebrating: false,
+    phase: "idle",
   });
 
-  // Milestone tracking — only counts non-bonus increments
+  const [hasParticipated, setHasParticipated] = useState(false);
+  const userTotalRef = useRef(loadUserTotal());
+  const [globalCount, setGlobalCount] = useState(() => getSimulatedGlobal(userTotalRef.current));
+  const [streakSummary, setStreakSummary] = useState<StreakSummary | null>(null);
+
+  // Milestone tracking
   const milestoneAccum = useRef(0);
   const [bonusReady, setBonusReady] = useState(false);
 
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const celebrateTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
-  const hideTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const summaryTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
 
-  const increment = useCallback((amount = 1) => {
+  const clearAllTimeouts = useCallback(() => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     if (celebrateTimeoutRef.current) clearTimeout(celebrateTimeoutRef.current);
-    if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
+    if (summaryTimeoutRef.current) clearTimeout(summaryTimeoutRef.current);
+  }, []);
 
-    // Track milestone accumulation (non-bonus clicks only)
+  const finishStreak = useCallback((streakCount: number) => {
+    // Add streak to user total
+    userTotalRef.current += streakCount;
+    saveUserTotal(userTotalRef.current);
+    const newGlobal = getSimulatedGlobal(userTotalRef.current);
+    setGlobalCount(newGlobal);
+
+    // Show summary
+    setStreakSummary({
+      pizzas: streakCount,
+      title: getStreakTitle(streakCount),
+      globalTotal: newGlobal,
+    });
+
+    setState((prev) => ({ ...prev, phase: "summary" }));
+
+    // Auto-hide summary after 3.5s
+    summaryTimeoutRef.current = setTimeout(() => {
+      setState({ count: 0, phase: "idle" });
+      setStreakSummary(null);
+    }, 3500);
+  }, []);
+
+  const increment = useCallback((amount = 1) => {
+    clearAllTimeouts();
+    setHasParticipated(true);
+
+    // Track milestone accumulation
     const prevAccum = milestoneAccum.current;
     milestoneAccum.current += amount;
     const prevMilestone = Math.floor(prevAccum / MILESTONE_INTERVAL);
@@ -55,43 +132,52 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     setState((prev) => ({
       count: prev.count + amount,
-      visible: true,
-      celebrating: false,
+      phase: "active",
     }));
 
+    // 3s inactivity → celebrate → summary
     timeoutRef.current = setTimeout(() => {
-      setState((prev) => ({ ...prev, celebrating: true }));
-      hideTimeoutRef.current = setTimeout(() => {
-        setState({ count: 0, visible: false, celebrating: false });
+      setState((prev) => ({ ...prev, phase: "celebrating" }));
+      celebrateTimeoutRef.current = setTimeout(() => {
+        setState((prev) => {
+          finishStreak(prev.count);
+          return prev;
+        });
       }, 1800);
     }, 3000);
-  }, []);
+  }, [clearAllTimeouts, finishStreak]);
 
   const claimBonus = useCallback(() => {
     if (!bonusReady) return;
     setBonusReady(false);
-
-    // Add bonus to tally but NOT to milestoneAccum
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    if (celebrateTimeoutRef.current) clearTimeout(celebrateTimeoutRef.current);
-    if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
+    clearAllTimeouts();
 
     setState((prev) => ({
       count: prev.count + BONUS_AMOUNT,
-      visible: true,
-      celebrating: false,
+      phase: "active",
     }));
 
     timeoutRef.current = setTimeout(() => {
-      setState((prev) => ({ ...prev, celebrating: true }));
-      hideTimeoutRef.current = setTimeout(() => {
-        setState({ count: 0, visible: false, celebrating: false });
+      setState((prev) => ({ ...prev, phase: "celebrating" }));
+      celebrateTimeoutRef.current = setTimeout(() => {
+        setState((prev) => {
+          finishStreak(prev.count);
+          return prev;
+        });
       }, 1800);
     }, 3000);
-  }, [bonusReady]);
+  }, [bonusReady, clearAllTimeouts, finishStreak]);
+
+  // Update global count periodically
+  useEffect(() => {
+    const id = setInterval(() => {
+      setGlobalCount(getSimulatedGlobal(userTotalRef.current));
+    }, 30_000);
+    return () => clearInterval(id);
+  }, []);
 
   return (
-    <PizzaCounterContext.Provider value={{ state, increment, bonusReady, claimBonus }}>
+    <PizzaCounterContext.Provider value={{ state, increment, bonusReady, claimBonus, hasParticipated, globalCount, streakSummary }}>
       {children}
     </PizzaCounterContext.Provider>
   );

@@ -28,11 +28,21 @@ function createCelebration(): CelebrationParticle[] {
   return particles;
 }
 
+function formatNumber(n: number): string {
+  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
+  if (n >= 1_000) return (n / 1_000).toFixed(1).replace(/\.0$/, "") + "K";
+  return n.toLocaleString();
+}
+
 const PizzaCounterToast = () => {
-  const { state } = usePizzaCounter();
+  const { state, streakSummary } = usePizzaCounter();
   const [displayCount, setDisplayCount] = useState(0);
   const [particles, setParticles] = useState<CelebrationParticle[]>([]);
   const prevCount = useRef(0);
+
+  const isVisible = state.phase !== "idle";
+  const isCelebrating = state.phase === "celebrating";
+  const isSummary = state.phase === "summary";
 
   // Animate count up
   useEffect(() => {
@@ -56,24 +66,24 @@ const PizzaCounterToast = () => {
     prevCount.current = state.count;
   }, [state.count]);
 
-  // Reset display count when hidden
+  // Reset display count when idle
   useEffect(() => {
-    if (!state.visible) {
+    if (state.phase === "idle") {
       setDisplayCount(0);
       setParticles([]);
     }
-  }, [state.visible]);
+  }, [state.phase]);
 
   // Celebration particles
   useEffect(() => {
-    if (state.celebrating) {
+    if (isCelebrating) {
       setParticles(createCelebration());
     }
-  }, [state.celebrating]);
+  }, [isCelebrating]);
 
   return (
     <AnimatePresence>
-      {state.visible && (
+      {isVisible && (
         <motion.div
           className="fixed z-[100] flex items-center justify-center"
           style={{ bottom: "2rem", left: "50%", x: "-50%" }}
@@ -113,7 +123,7 @@ const PizzaCounterToast = () => {
               backdropFilter: "blur(12px)",
             }}
             animate={
-              state.celebrating
+              isCelebrating
                 ? {
                     scale: [1, 1.08, 1.02, 1.06, 1],
                     rotate: [0, -2, 2, -1, 0],
@@ -121,52 +131,90 @@ const PizzaCounterToast = () => {
                 : { scale: 1, rotate: 0 }
             }
             transition={
-              state.celebrating
+              isCelebrating
                 ? { duration: 0.6, ease: "easeInOut" }
                 : { type: "spring", stiffness: 300, damping: 20 }
             }
+            layout
           >
-            {/* Pizza icon */}
-            <motion.span
-              className="text-2xl"
-              animate={
-                state.celebrating
-                  ? { rotate: [0, -15, 15, -10, 10, 0], scale: [1, 1.3, 1] }
-                  : {}
-              }
-              transition={{ duration: 0.5 }}
-            >
-              🍕
-            </motion.span>
-
-            {/* Counter */}
-            <div className="flex flex-col items-start leading-tight">
-              <span className="font-display font-bold text-xl text-foreground tabular-nums">
-                <motion.span
-                  key={displayCount}
-                  initial={{ y: -8, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ type: "spring", stiffness: 500, damping: 30 }}
+            <AnimatePresence mode="wait">
+              {isSummary && streakSummary ? (
+                /* ── Summary view ── */
+                <motion.div
+                  key="summary"
+                  className="flex items-center gap-3"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.3 }}
                 >
-                  {displayCount}
-                </motion.span>
-              </span>
-              <span className="text-xs font-body text-muted-foreground whitespace-nowrap">
-                free pizzas dropped!
-              </span>
-            </div>
+                  <span className="text-2xl">🍕</span>
+                  <div className="flex flex-col items-start leading-tight">
+                    <span className="font-display font-bold text-sm text-foreground">
+                      {streakSummary.title}
+                    </span>
+                    <span className="font-display font-bold text-lg text-foreground tabular-nums">
+                      +{streakSummary.pizzas.toLocaleString()}
+                    </span>
+                    <span className="text-[10px] font-body text-muted-foreground whitespace-nowrap">
+                      {formatNumber(streakSummary.globalTotal)} pizzas dropped worldwide 🌍
+                    </span>
+                  </div>
+                </motion.div>
+              ) : (
+                /* ── Active counting view ── */
+                <motion.div
+                  key="counting"
+                  className="flex items-center gap-3"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  {/* Pizza icon */}
+                  <motion.span
+                    className="text-2xl"
+                    animate={
+                      isCelebrating
+                        ? { rotate: [0, -15, 15, -10, 10, 0], scale: [1, 1.3, 1] }
+                        : {}
+                    }
+                    transition={{ duration: 0.5 }}
+                  >
+                    🍕
+                  </motion.span>
 
-            {/* Fire emoji accent */}
-            {displayCount >= 5 && (
-              <motion.span
-                className="text-lg"
-                initial={{ scale: 0, rotate: -20 }}
-                animate={{ scale: 1, rotate: 0 }}
-                transition={{ type: "spring", stiffness: 400, damping: 15 }}
-              >
-                🔥
-              </motion.span>
-            )}
+                  {/* Counter */}
+                  <div className="flex flex-col items-start leading-tight">
+                    <span className="font-display font-bold text-xl text-foreground tabular-nums">
+                      <motion.span
+                        key={displayCount}
+                        initial={{ y: -8, opacity: 0 }}
+                        animate={{ y: 0, opacity: 1 }}
+                        transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                      >
+                        {displayCount}
+                      </motion.span>
+                    </span>
+                    <span className="text-xs font-body text-muted-foreground whitespace-nowrap">
+                      free pizzas dropped!
+                    </span>
+                  </div>
+
+                  {/* Fire emoji accent */}
+                  {displayCount >= 5 && (
+                    <motion.span
+                      className="text-lg"
+                      initial={{ scale: 0, rotate: -20 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 15 }}
+                    >
+                      🔥
+                    </motion.span>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </motion.div>
         </motion.div>
       )}
