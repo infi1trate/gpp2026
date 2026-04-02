@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
+import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 
 interface BurstParticle {
   id: number;
