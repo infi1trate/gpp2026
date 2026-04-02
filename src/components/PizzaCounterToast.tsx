@@ -34,6 +34,16 @@ function formatNumber(n: number): string {
   return n.toLocaleString();
 }
 
+function getLiveStreakTitle(pizzas: number): string {
+  if (pizzas >= 500) return "Global Pizza Party Mode 🌍";
+  if (pizzas >= 200) return "Pizza Distributor 🚀";
+  if (pizzas >= 100) return "Feeding the City 🏙️";
+  if (pizzas >= 40) return "Running the Route 🍕";
+  if (pizzas >= 16) return "Feeding the Block 🔥";
+  if (pizzas >= 8) return "Warming Up the Oven 🫕";
+  return "";
+}
+
 const PizzaCounterToast = () => {
   const { state, streakSummary } = usePizzaCounter();
   const [displayCount, setDisplayCount] = useState(0);
@@ -43,6 +53,8 @@ const PizzaCounterToast = () => {
   const isVisible = state.phase !== "idle";
   const isCelebrating = state.phase === "celebrating";
   const isSummary = state.phase === "summary";
+
+  const liveTitle = useMemo(() => getLiveStreakTitle(state.count), [state.count]);
 
   // Animate count up
   useEffect(() => {
