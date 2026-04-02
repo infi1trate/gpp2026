@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
 import GlobeCanvas from "./globe/GlobeCanvas";
@@ -11,6 +11,12 @@ import { GlobeCity } from "./globe/globeData";
 const HeroSection = () => {
   const [selectedCity, setSelectedCity] = useState<GlobeCity | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+
+  const playSound = useCallback(() => {
+    const audio = new Audio("/sounds/globalpizzaparty.ogg");
+    audio.volume = 0.7;
+    audio.play().catch(() => {});
+  }, []);
 
   const handleSelectCity = (city: GlobeCity) => {
     setSelectedCity(city);
@@ -68,7 +74,12 @@ const HeroSection = () => {
             transition={{ duration: 0.6, delay: 0.25 }}
             className="text-center lg:text-left"
           >
-            <h1 className="font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em]">
+            <motion.h1
+              className="font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em] cursor-pointer select-none"
+              whileHover={{ rotate: [0, -2, 2, -1, 1, 0], transition: { duration: 0.5 } }}
+              whileTap={{ scale: 0.97 }}
+              onClick={playSound}
+            >
               <span
                 className="block text-[3rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5.2rem] 2xl:text-[5.8rem]"
                 style={{
@@ -96,7 +107,7 @@ const HeroSection = () => {
               >
                 PARTY
               </span>
-            </h1>
+            </motion.h1>
 
             {/* Date + Countdown — locked as a single unit */}
             <motion.div
