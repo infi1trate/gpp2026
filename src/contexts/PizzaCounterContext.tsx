@@ -1,6 +1,6 @@
 import { createContext, useContext, useCallback, useRef, useState, useEffect, type ReactNode } from "react";
 
-type Phase = "idle" | "active" | "celebrating" | "summary";
+type Phase = "idle" | "active" | "celebrating" | "summary" | "share";
 
 interface PizzaCounterState {
   count: number;
