@@ -1,102 +1,144 @@
-import { useEffect, useState, useRef } from "react";
-
-interface RainDrop {
-  id: number;
-  x: number;
-  delay: number;
-  duration: number;
-  size: number;
-  wobble: number;
-}
-
-let dropId = 0;
-
-const TOTAL_DROPS = 1000;
-const BATCH_SIZE = 80;
-const BATCH_INTERVAL = 500;
-const MAX_DOM_NODES = 240; // keep at most ~3 batches visible
-
-function createBatch(stagger: number): RainDrop[] {
-  const drops: RainDrop[] = [];
-  for (let i = 0; i < BATCH_SIZE; i++) {
-    drops.push({
-      id: ++dropId,
-      x: Math.random() * 100,
-      delay: Math.random() * 0.6 + stagger * 0.1,
-      duration: 2.5 + Math.random() * 2,
-      size: 14 + Math.random() * 16,
-      wobble: (Math.random() - 0.5) * 40,
-    });
-  }
-  return drops;
-}
+import { useEffect, useRef } from "react";
 
 interface PizzaRainProps {
   trigger: number;
 }
 
+interface PizzaDrop {
+  drift: number;
+  duration: number;
+  font: string;
+  rotation: number;
+  size: number;
+  spawnAt: number;
+  spin: number;
+  swayAmplitude: number;
+  swaySeed: number;
+  swaySpeed: number;
+  x: number;
+}
+
+const TOTAL_DROPS = 1000;
+const SPAWN_WINDOW_MS = 12000;
+const MIN_DURATION_MS = 2800;
+const MAX_DURATION_MS = 4200;
+const FADE_START = 0.82;
+
+function createDrops(width: number): PizzaDrop[] {
+  return Array.from({ length: TOTAL_DROPS }, (_, index) => {
+    const size = 14 + Math.random() * 14;
+
+    return {
+      drift: (Math.random() - 0.5) * Math.min(width * 0.14, 96),
+      duration: MIN_DURATION_MS + Math.random() * (MAX_DURATION_MS - MIN_DURATION_MS),
+      font: `${size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`,
+      rotation: Math.random() * Math.PI * 2,
+      size,
+      spawnAt: (index / TOTAL_DROPS) * SPAWN_WINDOW_MS + Math.random() * 120,
+      spin: (Math.random() - 0.5) * Math.PI * 3,
+      swayAmplitude: 8 + Math.random() * 20,
+      swaySeed: Math.random() * Math.PI * 2,
+      swaySpeed: 2.6 + Math.random() * 2.2,
+      x: Math.random() * width,
+    };
+  });
+}
+
 const PizzaRain = ({ trigger }: PizzaRainProps) => {
-  const [drops, setDrops] = useState<RainDrop[]>([]);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const prevTrigger = useRef(0);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const frameRef = useRef<number>();
+  const prevTriggerRef = useRef(0);
 
   useEffect(() => {
-    if (trigger === 0 || trigger === prevTrigger.current) return;
-    prevTrigger.current = trigger;
+    const canvas = canvasRef.current;
+    if (!canvas || trigger === 0 || trigger === prevTriggerRef.current) return;
 
-    // Clear previous
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-    setDrops([]);
+    prevTriggerRef.current = trigger;
 
-    const totalBatches = Math.ceil(TOTAL_DROPS / BATCH_SIZE);
+    const context = canvas.getContext("2d");
+    if (!context) return;
 
-    for (let b = 0; b < totalBatches; b++) {
-      const t = setTimeout(() => {
-        const batch = createBatch(b);
-        setDrops((prev) => {
-          // Trim old drops to keep DOM manageable
-          const trimmed = prev.length > MAX_DOM_NODES
-            ? prev.slice(prev.length - MAX_DOM_NODES + BATCH_SIZE)
-            : prev;
-          return [...trimmed, ...batch];
-        });
-      }, b * BATCH_INTERVAL);
-      timers.current.push(t);
+    if (frameRef.current) {
+      cancelAnimationFrame(frameRef.current);
     }
 
-    // Final cleanup
-    const cleanupDelay = totalBatches * BATCH_INTERVAL + 5000;
-    const ct = setTimeout(() => setDrops([]), cleanupDelay);
-    timers.current.push(ct);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+
+    const resizeCanvas = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+    };
+
+    resizeCanvas();
+    const drops = createDrops(width);
+    const maxDuration = Math.max(...drops.map((drop) => drop.duration));
+    const endAt = SPAWN_WINDOW_MS + maxDuration;
+    const startTime = performance.now();
+
+    const drawFrame = (now: number) => {
+      const elapsed = now - startTime;
+      context.clearRect(0, 0, width, height);
+
+      let hasVisibleDrops = false;
+
+      for (const drop of drops) {
+        const localTime = elapsed - drop.spawnAt;
+        if (localTime < 0 || localTime > drop.duration) continue;
+
+        hasVisibleDrops = true;
+        const progress = localTime / drop.duration;
+        const gravity = progress * progress;
+        const sway = Math.sin(drop.swaySeed + progress * Math.PI * 2 * drop.swaySpeed) * drop.swayAmplitude;
+        const x = drop.x + drop.drift * progress + sway;
+        const y = -drop.size * 2 + (height + drop.size * 4) * gravity;
+        const alpha = progress > FADE_START
+          ? Math.max(0, 1 - (progress - FADE_START) / (1 - FADE_START))
+          : 1;
+
+        context.save();
+        context.globalAlpha = alpha;
+        context.translate(x, y);
+        context.rotate(drop.rotation + drop.spin * progress);
+        context.font = drop.font;
+        context.fillText("🍕", 0, 0);
+        context.restore();
+      }
+
+      if (elapsed < endAt || hasVisibleDrops) {
+        frameRef.current = requestAnimationFrame(drawFrame);
+      } else {
+        context.clearRect(0, 0, width, height);
+      }
+    };
+
+    frameRef.current = requestAnimationFrame(drawFrame);
+    window.addEventListener("resize", resizeCanvas);
 
     return () => {
-      timers.current.forEach(clearTimeout);
-      timers.current = [];
+      window.removeEventListener("resize", resizeCanvas);
+      if (frameRef.current) {
+        cancelAnimationFrame(frameRef.current);
+      }
+      context.clearRect(0, 0, width, height);
     };
   }, [trigger]);
 
-  if (drops.length === 0) return null;
-
   return (
-    <div className="fixed inset-0 pointer-events-none z-[200] overflow-hidden" aria-hidden="true">
-      {drops.map((drop) => (
-        <span
-          key={drop.id}
-          className="absolute"
-          style={{
-            left: `${drop.x}%`,
-            top: "-30px",
-            fontSize: `${drop.size}px`,
-            animation: `pizza-rain-fall ${drop.duration}s ${drop.delay}s ease-in forwards`,
-            ["--wobble" as string]: `${drop.wobble}px`,
-            opacity: 0,
-          }}
-        >
-          🍕
-        </span>
-      ))}
-    </div>
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="fixed inset-0 pointer-events-none z-[200]"
+      style={{ contain: "strict" }}
+    />
   );
 };
 
