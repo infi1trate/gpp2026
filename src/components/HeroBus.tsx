@@ -106,6 +106,7 @@ const HeroBus = () => {
 
     // Increment pizza counter (bus drops 5 pizzas)
     increment(40);
+    if (selectedCitySlug) addCityPizzas(selectedCitySlug, 40);
 
     // Create burst at click position
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
