@@ -43,6 +43,7 @@ const HeroSection = () => {
   const handleSelectCity = (city: GlobeCity) => {
     setPreviewCity(city);
     setPreviewOpen(true);
+    setSelectedCitySlug(city.slug);
   };
 
   const handleViewEvent = useCallback((city: GlobeCity) => {
