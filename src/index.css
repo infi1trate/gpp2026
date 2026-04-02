@@ -287,6 +287,45 @@
   }
 }
 
+/* Bus burst — longer arc with gravity tumble */
+@keyframes bus-burst-slice {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(0.7);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.5), calc(var(--dy) * 0.3)) rotate(calc(var(--rot) * 0.3)) scale(1);
+  }
+  70% {
+    opacity: 0.9;
+    transform: translate(calc(var(--dx) * 0.85), calc(var(--dy) * 0.6 + 180px)) rotate(calc(var(--rot) * 0.7)) scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), calc(var(--dy) + 420px)) rotate(var(--rot)) scale(0.7);
+  }
+}
+
+@keyframes bus-burst-confetti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(0.5);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.45), calc(var(--dy) * 0.25)) rotate(calc(var(--rot) * 0.35)) scale(0.4);
+  }
+  75% {
+    opacity: 0.7;
+    transform: translate(calc(var(--dx) * 0.8), calc(var(--dy) * 0.5 + 200px)) rotate(calc(var(--rot) * 0.75)) scale(0.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), calc(var(--dy) + 380px)) rotate(var(--rot)) scale(0.08);
+  }
+}
+
 /* Hide scrollbar utility */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
