@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
+import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 
 interface BurstParticle {
   id: number;
@@ -66,6 +67,7 @@ const HeroBus = () => {
   const [duration, setDuration] = useState(28);
   const [bursts, setBursts] = useState<Burst[]>([]);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const { increment } = usePizzaCounter();
 
   const startLoop = useCallback(() => {
     const mobile = typeof window !== "undefined" && window.innerWidth < 640;
@@ -100,6 +102,9 @@ const HeroBus = () => {
     const audio = new Audio("/sounds/moltobene.ogg");
     audio.volume = 0.8;
     audio.play().catch(() => {});
+
+    // Increment pizza counter (bus drops 5 pizzas)
+    increment(5);
 
     // Create burst at click position
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();

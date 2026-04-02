@@ -1,5 +1,6 @@
 import pizzabox from "@/assets/pizzabox.png";
 import { useState, useCallback, useRef } from "react";
+import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 
 interface FallingBox {
   left: string;
@@ -93,10 +94,13 @@ const FallingPizzaBoxes = () => {
   const [hiddenBoxes, setHiddenBoxes] = useState<Set<number>>(new Set());
   const [bursts, setBursts] = useState<Burst[]>([]);
   const burstCount = useRef(0);
+  const { increment } = usePizzaCounter();
 
   const handleClick = useCallback((e: React.MouseEvent, index: number) => {
     if (burstCount.current >= MAX_ACTIVE_BURSTS) return;
     if (hiddenBoxes.has(index)) return;
+
+    increment(1);
 
     const audio = new Audio("/sounds/pizza-explosion.mp3");
     audio.volume = 0.6;

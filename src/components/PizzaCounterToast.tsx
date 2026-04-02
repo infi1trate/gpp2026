@@ -1,0 +1,177 @@
+import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
+import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+
+interface CelebrationParticle {
+  id: number;
+  emoji: string;
+  dx: number;
+  dy: number;
+  rot: number;
+}
+
+let pId = 0;
+
+function createCelebration(): CelebrationParticle[] {
+  const emojis = ["🍕", "🎉", "🎊", "✨", "🔥", "🍕", "🍕", "🎉"];
+  const particles: CelebrationParticle[] = [];
+  for (let i = 0; i < 16; i++) {
+    const angle = (i / 16) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+    particles.push({
+      id: ++pId,
+      emoji: emojis[i % emojis.length],
+      dx: Math.cos(angle) * (40 + Math.random() * 80),
+      dy: Math.sin(angle) * (40 + Math.random() * 60) - 30,
+      rot: Math.random() * 360,
+    });
+  }
+  return particles;
+}
+
+const PizzaCounterToast = () => {
+  const { state } = usePizzaCounter();
+  const [displayCount, setDisplayCount] = useState(0);
+  const [particles, setParticles] = useState<CelebrationParticle[]>([]);
+  const prevCount = useRef(0);
+
+  // Animate count up
+  useEffect(() => {
+    if (state.count > prevCount.current && state.count > 0) {
+      const target = state.count;
+      const start = displayCount;
+      const diff = target - start;
+      if (diff <= 0) return;
+
+      let frame = 0;
+      const totalFrames = Math.min(diff * 3, 12);
+      const step = () => {
+        frame++;
+        const progress = Math.min(frame / totalFrames, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        setDisplayCount(Math.round(start + diff * eased));
+        if (frame < totalFrames) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+    prevCount.current = state.count;
+  }, [state.count]);
+
+  // Reset display count when hidden
+  useEffect(() => {
+    if (!state.visible) {
+      setDisplayCount(0);
+      setParticles([]);
+    }
+  }, [state.visible]);
+
+  // Celebration particles
+  useEffect(() => {
+    if (state.celebrating) {
+      setParticles(createCelebration());
+    }
+  }, [state.celebrating]);
+
+  return (
+    <AnimatePresence>
+      {state.visible && (
+        <motion.div
+          className="fixed z-[100] flex items-center justify-center"
+          style={{ bottom: "2rem", left: "50%", x: "-50%" }}
+          initial={{ y: 80, opacity: 0, scale: 0.7 }}
+          animate={{ y: 0, opacity: 1, scale: 1 }}
+          exit={{ y: 40, opacity: 0, scale: 0.8 }}
+          transition={{ type: "spring", stiffness: 400, damping: 25 }}
+        >
+          {/* Celebration particles */}
+          <AnimatePresence>
+            {particles.map((p) => (
+              <motion.span
+                key={p.id}
+                className="absolute pointer-events-none text-lg"
+                initial={{ x: 0, y: 0, opacity: 1, scale: 1, rotate: 0 }}
+                animate={{
+                  x: p.dx,
+                  y: p.dy - 40,
+                  opacity: 0,
+                  scale: 0.4,
+                  rotate: p.rot,
+                }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 1.2, ease: "easeOut" }}
+              >
+                {p.emoji}
+              </motion.span>
+            ))}
+          </AnimatePresence>
+
+          {/* Toast body */}
+          <motion.div
+            className="relative flex items-center gap-3 px-5 py-3 rounded-2xl shadow-lg border"
+            style={{
+              background: "hsla(0, 0%, 100%, 0.92)",
+              borderColor: "hsl(var(--border))",
+              backdropFilter: "blur(12px)",
+            }}
+            animate={
+              state.celebrating
+                ? {
+                    scale: [1, 1.08, 1.02, 1.06, 1],
+                    rotate: [0, -2, 2, -1, 0],
+                  }
+                : { scale: 1, rotate: 0 }
+            }
+            transition={
+              state.celebrating
+                ? { duration: 0.6, ease: "easeInOut" }
+                : { type: "spring", stiffness: 300, damping: 20 }
+            }
+          >
+            {/* Pizza icon */}
+            <motion.span
+              className="text-2xl"
+              animate={
+                state.celebrating
+                  ? { rotate: [0, -15, 15, -10, 10, 0], scale: [1, 1.3, 1] }
+                  : {}
+              }
+              transition={{ duration: 0.5 }}
+            >
+              🍕
+            </motion.span>
+
+            {/* Counter */}
+            <div className="flex flex-col items-start leading-tight">
+              <span className="font-display font-bold text-xl text-foreground tabular-nums">
+                <motion.span
+                  key={displayCount}
+                  initial={{ y: -8, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                >
+                  {displayCount}
+                </motion.span>
+              </span>
+              <span className="text-xs font-body text-muted-foreground whitespace-nowrap">
+                free pizzas dropped!
+              </span>
+            </div>
+
+            {/* Fire emoji accent */}
+            {displayCount >= 5 && (
+              <motion.span
+                className="text-lg"
+                initial={{ scale: 0, rotate: -20 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: "spring", stiffness: 400, damping: 15 }}
+              >
+                🔥
+              </motion.span>
+            )}
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+};
+
+export default PizzaCounterToast;
