@@ -89,6 +89,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const celebrateTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const summaryTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const shareTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
 
   const clearAllTimeouts = useCallback(() => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
