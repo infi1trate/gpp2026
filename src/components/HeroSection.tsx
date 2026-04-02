@@ -1,5 +1,5 @@
 import { useState, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
 import GlobeCanvas from "./globe/GlobeCanvas";
 import CityModal from "./globe/CityModal";
@@ -13,7 +13,7 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 const HeroSection = () => {
   const [selectedCity, setSelectedCity] = useState<GlobeCity | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
-  const [rainActive, setRainActive] = useState(false);
+  const [rainTrigger, setRainTrigger] = useState(0);
   const { bonusReady, claimBonus } = usePizzaCounter();
 
   const playSound = useCallback(() => {
@@ -25,7 +25,7 @@ const HeroSection = () => {
   const handleTitleClick = useCallback(() => {
     if (bonusReady) {
       claimBonus();
-      setRainActive(true);
+      setRainTrigger((t) => t + 1);
       // Play a celebratory sound
       const audio = new Audio("/sounds/globalpizzaparty.ogg");
       audio.volume = 0.9;
@@ -244,10 +244,7 @@ const HeroSection = () => {
         onClose={() => setModalOpen(false)}
       />
 
-      <PizzaRain
-        active={rainActive}
-        onComplete={() => setRainActive(false)}
-      />
+      <PizzaRain trigger={rainTrigger} />
     </section>
   );
 };
