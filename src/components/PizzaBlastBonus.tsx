@@ -92,7 +92,8 @@ const PizzaBlastBonus = () => {
     if (isAnnounce || isActive) {
       const audio = new Audio("/sounds/tarantella.mp3");
       audio.loop = true;
-      audio.volume = 0.15;
+      audio.volume = 0.22;
+      audio.currentTime = 5;
       audio.play().catch(() => {});
       bgMusicRef.current = audio;
       return () => {
