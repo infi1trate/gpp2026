@@ -200,8 +200,9 @@ const PizzaBlastBonus = () => {
 
     // Cannon tip position — cannon is centered at cannonX, tip is at top-center of cannon image
     const cannonPxWidth = window.innerWidth >= 768 ? 400 : window.innerWidth >= 640 ? 320 : 240;
-    const cx = cannonXRef.current * window.innerWidth;
-    const tipY = window.innerHeight - cannonPxWidth * 0.75; // tip near top of cannon image
+    const cannonCenterX = cannonXRef.current * window.innerWidth;
+    const cx = cannonCenterX;
+    const tipY = window.innerHeight - cannonPxWidth * 0.92; // tip at very top of cannon image
 
     // Puff at tip
     const newPuff = { id: ++puffId, x: cx, y: tipY };
