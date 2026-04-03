@@ -1,6 +1,6 @@
 import { createContext, useContext, useCallback, useRef, useState, useEffect, type ReactNode } from "react";
 
-type Phase = "idle" | "active" | "celebrating" | "summary" | "share";
+type Phase = "idle" | "active" | "celebrating" | "summary" | "share" | "blast-announce" | "blast-active" | "blast-summary";
 
 interface PizzaCounterState {
   count: number;
@@ -26,6 +26,8 @@ interface PizzaCounterContextValue {
   isMilestoneStreak: boolean;
   selectedCitySlug: string | null;
   setSelectedCitySlug: (slug: string | null) => void;
+  blastRoundActive: boolean;
+  endBlastRound: (blastPizzas: number) => void;
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
@@ -81,10 +83,12 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const [streakSummary, setStreakSummary] = useState<StreakSummary | null>(null);
 
   const milestoneAccum = useRef(0);
+  const milestoneClaimCount = useRef(0); // tracks how many milestones claimed
   const [bonusReady, setBonusReady] = useState(false);
   const [milestoneProgress, setMilestoneProgress] = useState(0);
   const [isMilestoneStreak, setIsMilestoneStreak] = useState(false);
   const [selectedCitySlug, setSelectedCitySlug] = useState<string | null>(null);
+  const [blastRoundActive, setBlastRoundActive] = useState(false);
 
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const celebrateTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
@@ -166,6 +170,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setBonusReady(false);
     setIsMilestoneStreak(true);
     clearAllTimeouts();
+    milestoneClaimCount.current += 1;
 
     setState((prev) => ({ count: prev.count + BONUS_AMOUNT, phase: "active" }));
 
@@ -173,12 +178,71 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       setState((prev) => ({ ...prev, phase: "celebrating" }));
       celebrateTimeoutRef.current = setTimeout(() => {
         setState((prev) => {
-          finishStreak(prev.count, true);
+          const streakCount = prev.count;
+          const wasMilestone = true;
+
+          // Every 2nd milestone claim triggers blast round
+          if (milestoneClaimCount.current % 2 === 0) {
+            // After milestone finishes, trigger blast announce
+            userTotalRef.current += streakCount;
+            saveUserTotal(userTotalRef.current);
+            const newGlobal = getSimulatedGlobal(userTotalRef.current);
+            setGlobalCount(newGlobal);
+            setStreakSummary({
+              pizzas: streakCount,
+              title: getStreakTitle(streakCount),
+              globalTotal: newGlobal,
+            });
+            // Go to blast-announce phase
+            setTimeout(() => {
+              setState({ count: 0, phase: "blast-announce" });
+              setBlastRoundActive(true);
+              // After 2s announce, start the active blast round
+              setTimeout(() => {
+                setState({ count: 0, phase: "blast-active" });
+              }, 2000);
+            }, 1500);
+            return { ...prev, phase: "summary" };
+          } else {
+            finishStreak(streakCount, wasMilestone);
+          }
           return prev;
         });
       }, 1800);
     }, 3000);
   }, [bonusReady, clearAllTimeouts, finishStreak]);
+
+  const endBlastRound = useCallback((blastPizzas: number) => {
+    setBlastRoundActive(false);
+    userTotalRef.current += blastPizzas;
+    saveUserTotal(userTotalRef.current);
+    const newGlobal = getSimulatedGlobal(userTotalRef.current);
+    setGlobalCount(newGlobal);
+
+    const summary = {
+      pizzas: blastPizzas,
+      title: `Pizza Blast Bonus 🎯`,
+      globalTotal: newGlobal,
+    };
+    setStreakSummary(summary);
+    setState({ count: 0, phase: "summary" });
+
+    const showShare = blastPizzas >= 100;
+    summaryTimeoutRef.current = setTimeout(() => {
+      if (showShare) {
+        setState({ count: 0, phase: "share" });
+        shareTimeoutRef.current = setTimeout(() => {
+          setState({ count: 0, phase: "idle" });
+          setStreakSummary(null);
+          setIsMilestoneStreak(false);
+        }, 10000);
+      } else {
+        setState({ count: 0, phase: "idle" });
+        setStreakSummary(null);
+        setIsMilestoneStreak(false);
+      }
+    }, 4000);
+  }, []);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -188,7 +252,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <PizzaCounterContext.Provider value={{ state, increment, bonusReady, claimBonus, hasParticipated, globalCount, streakSummary, dismissShare, milestoneProgress, isMilestoneStreak, selectedCitySlug, setSelectedCitySlug }}>
+    <PizzaCounterContext.Provider value={{ state, increment, bonusReady, claimBonus, hasParticipated, globalCount, streakSummary, dismissShare, milestoneProgress, isMilestoneStreak, selectedCitySlug, setSelectedCitySlug, blastRoundActive, endBlastRound }}>
       {children}
     </PizzaCounterContext.Provider>
   );
