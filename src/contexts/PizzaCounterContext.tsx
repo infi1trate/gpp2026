@@ -162,6 +162,12 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     clearAllTimeouts();
     setHasParticipated(true);
 
+    // If in combo recovery window, continue the combo
+    if (comboRecoveryRef.current) {
+      comboRecoveryRef.current = false;
+      if (comboRecoveryTimeoutRef.current) clearTimeout(comboRecoveryTimeoutRef.current);
+    }
+
     const prevAccum = milestoneAccum.current;
     milestoneAccum.current += amount;
     const prevMilestone = Math.floor(prevAccum / MILESTONE_INTERVAL);
