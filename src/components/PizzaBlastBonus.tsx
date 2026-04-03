@@ -351,72 +351,46 @@ const PizzaBlastBonus = () => {
             transition={{ duration: exiting ? 0.6 : 0.3 }}
             style={{ pointerEvents: isActive ? "auto" : "none" }}
           >
-            {/* SVG concentric rings — Looney Tunes "That's All Folks" style */}
+            {/* SVG concentric rings — Looney Tunes style with transparent center */}
             <svg
               className="absolute inset-0 w-full h-full"
               viewBox="0 0 1000 1000"
               preserveAspectRatio="xMidYMid slice"
               xmlns="http://www.w3.org/2000/svg"
             >
-              {/* Ring bands from outermost to innermost */}
-              {[
-                { r: 710, color: "hsl(5, 70%, 14%)" },
-                { r: 620, color: "hsl(8, 75%, 22%)" },
-                { r: 540, color: "hsl(12, 80%, 30%)" },
-                { r: 465, color: "hsl(18, 82%, 36%)" },
-                { r: 400, color: "hsl(22, 85%, 42%)" },
-                { r: 345, color: "hsl(28, 88%, 46%)" },
-                { r: 295, color: "hsl(32, 90%, 50%)" },
-                { r: 255, color: "hsl(25, 85%, 44%)" },
-              ].map((ring, i) => (
-                <motion.circle
-                  key={`lt-ring-${i}`}
-                  cx="500"
-                  cy="420"
-                  r={ring.r}
-                  fill={ring.color}
-                  initial={{ r: 0, opacity: 0 }}
-                  animate={{ r: ring.r, opacity: 1 }}
-                  transition={{
-                    r: { duration: 0.5, delay: i * 0.04, ease: [0.34, 1.56, 0.64, 1] },
-                    opacity: { duration: 0.15, delay: i * 0.04 },
-                  }}
-                />
-              ))}
-              {/* Center hole — transparent so globe shows through */}
-              <motion.circle
-                cx="500"
-                cy="420"
-                r={215}
-                fill="black"
-                initial={{ r: 0, opacity: 0 }}
-                animate={{ r: 215, opacity: 1 }}
-                transition={{
-                  r: { duration: 0.45, delay: 0.32, ease: [0.34, 1.56, 0.64, 1] },
-                  opacity: { duration: 0.15, delay: 0.32 },
-                }}
-              />
+              <defs>
+                <mask id="globe-cutout">
+                  <rect width="1000" height="1000" fill="white" />
+                  <circle cx="500" cy="420" r="215" fill="black" />
+                </mask>
+              </defs>
+              <g mask="url(#globe-cutout)">
+                {[
+                  { r: 710, color: "hsl(5, 70%, 14%)" },
+                  { r: 620, color: "hsl(8, 75%, 22%)" },
+                  { r: 540, color: "hsl(12, 80%, 30%)" },
+                  { r: 465, color: "hsl(18, 82%, 36%)" },
+                  { r: 400, color: "hsl(22, 85%, 42%)" },
+                  { r: 345, color: "hsl(28, 88%, 46%)" },
+                  { r: 295, color: "hsl(32, 90%, 50%)" },
+                  { r: 255, color: "hsl(25, 85%, 44%)" },
+                ].map((ring, i) => (
+                  <motion.circle
+                    key={`lt-ring-${i}`}
+                    cx="500"
+                    cy="420"
+                    r={ring.r}
+                    fill={ring.color}
+                    initial={{ r: 0, opacity: 0 }}
+                    animate={{ r: ring.r, opacity: 1 }}
+                    transition={{
+                      r: { duration: 0.5, delay: i * 0.04, ease: [0.34, 1.56, 0.64, 1] },
+                      opacity: { duration: 0.15, delay: i * 0.04 },
+                    }}
+                  />
+                ))}
+              </g>
             </svg>
-
-            {/* Cut out the center so globe is visible — overlay with mix-blend or mask */}
-            <div
-              className="absolute inset-0"
-              style={{
-                background: `radial-gradient(ellipse 38% 34% at 50% 42%, transparent 98%, transparent 100%)`,
-              }}
-            />
-
-            {/* Subtle pulse on rings during active play */}
-            {isActive && (
-              <motion.div
-                className="absolute inset-0"
-                animate={{ opacity: [0, 0.08, 0] }}
-                transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-                style={{
-                  background: `radial-gradient(ellipse 60% 55% at 50% 42%, transparent 35%, hsla(45, 95%, 57%, 0.3) 50%, transparent 65%)`,
-                }}
-              />
-            )}
           </motion.div>
         )}
       </AnimatePresence>
