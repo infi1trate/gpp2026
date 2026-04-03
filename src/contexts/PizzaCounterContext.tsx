@@ -233,7 +233,6 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
   const endBlastRound = useCallback((blastPizzas: number) => {
     clearAllTimeouts();
-    countRef.current = 0;
     setBlastRoundActive(false);
     userTotalRef.current += blastPizzas;
     saveUserTotal(userTotalRef.current);
@@ -246,20 +245,49 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       globalTotal: newGlobal,
     };
     setStreakSummary(summary);
-    setState({ count: 0, phase: "summary" });
+
+    // Restore pre-blast combo count so user can continue
+    const restoredCount = preBlastCountRef.current + blastPizzas;
+    countRef.current = restoredCount;
+    setState({ count: restoredCount, phase: "summary" });
 
     const showShare = blastPizzas >= 100;
     summaryTimeoutRef.current = setTimeout(() => {
       if (showShare) {
-        setState({ count: 0, phase: "share" });
+        setState({ count: restoredCount, phase: "share" });
         shareTimeoutRef.current = setTimeout(() => {
-          resetToIdle();
+          // Start 10s combo recovery window instead of immediate reset
+          comboRecoveryRef.current = true;
+          setState({ count: restoredCount, phase: "idle" });
+          setStreakSummary(null);
+          comboRecoveryTimeoutRef.current = setTimeout(() => {
+            // Recovery expired — truly reset
+            if (comboRecoveryRef.current) {
+              comboRecoveryRef.current = false;
+              countRef.current = 0;
+              preBlastCountRef.current = 0;
+              setIsMilestoneStreak(false);
+              setState({ count: 0, phase: "idle" });
+            }
+          }, 10000);
         }, 10000);
       } else {
-        resetToIdle();
+        // Start 10s combo recovery window
+        comboRecoveryRef.current = true;
+        setState({ count: restoredCount, phase: "idle" });
+        setStreakSummary(null);
+        comboRecoveryTimeoutRef.current = setTimeout(() => {
+          if (comboRecoveryRef.current) {
+            comboRecoveryRef.current = false;
+            countRef.current = 0;
+            preBlastCountRef.current = 0;
+            setIsMilestoneStreak(false);
+            setState({ count: 0, phase: "idle" });
+          }
+        }, 10000);
       }
     }, 4000);
-  }, [clearAllTimeouts, resetToIdle]);
+  }, [clearAllTimeouts]);
 
   useEffect(() => {
     const id = setInterval(() => {
