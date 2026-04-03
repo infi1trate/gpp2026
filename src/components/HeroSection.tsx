@@ -229,7 +229,7 @@ const HeroSection = () => {
             <GlobeCanvas
               onSelectCity={handleSelectCity}
               selectedSlug={cardCity?.slug ?? null}
-              photoPinSuppressed={blastRoundActive || cardOpen}
+              photoPinSuppressed={blastRoundActive || cardOpen || pinActivityLevel !== "idle"}
               isMobile={isMobile}
               onPhotoPinClick={handleSelectCity}
               pinActivityLevel={pinActivityLevel}
