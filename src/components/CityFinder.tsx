@@ -3,8 +3,7 @@ import { Search, MapPin } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cityManifest, getRegions, type CityEntry } from "@/data/cityManifest";
 import { useIsMobile } from "@/hooks/use-mobile";
-import CityModal from "./globe/CityModal";
-import CityPreviewCard from "./CityPreviewCard";
+import CityCard from "./CityCard";
 import CityLanes from "./CityLanes";
 import CityGrid from "./CityGrid";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
@@ -19,11 +18,8 @@ const CityFinder = () => {
   const isMobile = useIsMobile();
   const { setSelectedCitySlug } = usePizzaCounter();
 
-  // Two-step: preview → full modal
-  const [previewCity, setPreviewCity] = useState<CityEntry | null>(null);
-  const [previewOpen, setPreviewOpen] = useState(false);
-  const [modalCity, setModalCity] = useState<CityEntry | null>(null);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [cardCity, setCardCity] = useState<CityEntry | null>(null);
+  const [cardOpen, setCardOpen] = useState(false);
 
   const filtered = useMemo(() => {
     if (activeRegion === "All") return allCities;
@@ -39,18 +35,12 @@ const CityFinder = () => {
   }, [search]);
 
   const handleCityClick = useCallback((city: CityEntry) => {
-    setPreviewCity(city);
-    setPreviewOpen(true);
+    setCardCity(city);
+    setCardOpen(true);
     setSelectedCitySlug(city.slug);
     setSearch("");
     setFocused(false);
   }, [setSelectedCitySlug]);
-
-  const handleViewEvent = useCallback((city: CityEntry) => {
-    setPreviewOpen(false);
-    setModalCity(city);
-    setModalOpen(true);
-  }, []);
 
   const showDropdown = focused && searchResults.length > 0;
 
@@ -172,17 +162,10 @@ const CityFinder = () => {
         </motion.div>
       </div>
 
-      <CityPreviewCard
-        city={previewCity}
-        open={previewOpen}
-        onClose={() => { setPreviewOpen(false); setSelectedCitySlug(null); }}
-        onViewEvent={handleViewEvent}
-      />
-
-      <CityModal
-        city={modalCity}
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
+      <CityCard
+        city={cardCity}
+        open={cardOpen}
+        onClose={() => { setCardOpen(false); setSelectedCitySlug(null); }}
       />
     </section>
   );
