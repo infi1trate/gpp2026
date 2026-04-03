@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { getDeviceTier } from "@/hooks/use-performance";
 
 interface PizzaRainProps {
   trigger: number;
@@ -18,23 +19,28 @@ interface PizzaDrop {
   x: number;
 }
 
-const TOTAL_DROPS = 1000;
 const SPAWN_WINDOW_MS = 12000;
 const MIN_DURATION_MS = 2800;
 const MAX_DURATION_MS = 4200;
 const FADE_START = 0.82;
 
-function createDrops(width: number): PizzaDrop[] {
-  return Array.from({ length: TOTAL_DROPS }, (_, index) => {
-    const size = 14 + Math.random() * 14;
+function getDropCount(): number {
+  const tier = getDeviceTier();
+  if (tier === "low") return 300;
+  if (tier === "mid") return 600;
+  return 1000;
+}
 
+function createDrops(width: number, count: number): PizzaDrop[] {
+  return Array.from({ length: count }, (_, index) => {
+    const size = 14 + Math.random() * 14;
     return {
       drift: (Math.random() - 0.5) * Math.min(width * 0.14, 96),
       duration: MIN_DURATION_MS + Math.random() * (MAX_DURATION_MS - MIN_DURATION_MS),
       font: `${size}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`,
       rotation: Math.random() * Math.PI * 2,
       size,
-      spawnAt: (index / TOTAL_DROPS) * SPAWN_WINDOW_MS + Math.random() * 120,
+      spawnAt: (index / count) * SPAWN_WINDOW_MS + Math.random() * 120,
       spin: (Math.random() - 0.5) * Math.PI * 3,
       swayAmplitude: 8 + Math.random() * 20,
       swaySeed: Math.random() * Math.PI * 2,
@@ -79,7 +85,8 @@ const PizzaRain = ({ trigger }: PizzaRainProps) => {
     };
 
     resizeCanvas();
-    const drops = createDrops(width);
+    const dropCount = getDropCount();
+    const drops = createDrops(width, dropCount);
     const maxDuration = Math.max(...drops.map((drop) => drop.duration));
     const endAt = SPAWN_WINDOW_MS + maxDuration;
     const startTime = performance.now();

@@ -1,6 +1,7 @@
 import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { getDeviceTier } from "@/hooks/use-performance";
 import CityMarker from "./CityMarker";
 import LivePhotoPinMarker from "./LivePhotoPinMarker";
 import { globeCities, GlobeCity } from "./globeData";
@@ -68,8 +69,10 @@ const OUTLINE_SCALE = 1.016;
 const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle" }: StylizedGlobeProps) => {
   const groupRef = useRef<THREE.Group>(null!);
   const rotationSpeed = useRef(0.05);
+  const tier = useMemo(() => getDeviceTier(), []);
+  const segments = tier === "low" ? 48 : tier === "mid" ? 64 : 96;
 
-  const globeGeo = useMemo(() => new THREE.SphereGeometry(GLOBE_RADIUS, 96, 64), []);
+  const globeGeo = useMemo(() => new THREE.SphereGeometry(GLOBE_RADIUS, segments, Math.round(segments * 0.67)), [segments]);
   const earthTexture = useMemo(() => createEarthTexture(), []);
 
   const shaderMaterial = useMemo(
@@ -93,7 +96,7 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppres
     <group ref={groupRef}>
       {/* Outline shell */}
       <mesh scale={[OUTLINE_SCALE, OUTLINE_SCALE, OUTLINE_SCALE]}>
-        <sphereGeometry args={[GLOBE_RADIUS, 96, 64]} />
+        <sphereGeometry args={[GLOBE_RADIUS, segments, Math.round(segments * 0.67)]} />
         <meshBasicMaterial color="#5a9aaf" side={THREE.BackSide} />
       </mesh>
 
@@ -111,15 +114,17 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppres
         );
       })}
 
-      {/* Inner atmosphere glow */}
-      <mesh>
-        <sphereGeometry args={[GLOBE_RADIUS + 0.07, 64, 64]} />
-        <meshBasicMaterial color="#a8d8f0" transparent opacity={0.05} side={THREE.BackSide} />
-      </mesh>
+      {/* Inner atmosphere glow — skip on low-end */}
+      {tier !== "low" && (
+        <mesh>
+          <sphereGeometry args={[GLOBE_RADIUS + 0.07, 32, 32]} />
+          <meshBasicMaterial color="#a8d8f0" transparent opacity={0.05} side={THREE.BackSide} />
+        </mesh>
+      )}
 
       {/* Outer atmosphere halo */}
       <mesh>
-        <sphereGeometry args={[GLOBE_RADIUS + 0.2, 64, 64]} />
+        <sphereGeometry args={[GLOBE_RADIUS + 0.2, 32, 32]} />
         <meshBasicMaterial color="#c4dfef" transparent opacity={0.08} side={THREE.BackSide} />
       </mesh>
 

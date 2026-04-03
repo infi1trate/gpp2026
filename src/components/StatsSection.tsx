@@ -1,6 +1,7 @@
 import { motion, useInView } from "framer-motion";
 import { Globe, Users, CalendarHeart } from "lucide-react";
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect, useState, useMemo } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const stats = [
   {
@@ -61,23 +62,23 @@ const AnimatedNumber = ({ target, suffix, inView }: { target: number; suffix: st
 const StatsSection = () => {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-60px" });
+  const isMobile = useIsMobile();
 
   return (
-    <section className="relative py-10 sm:py-14 md:py-18 overflow-hidden max-w-full">
-      <div className="container mx-auto px-4 sm:px-6">
-        {/* Mobile: horizontal scroll rail | Desktop: 3-col grid */}
+    <section className="relative py-10 sm:py-14 md:py-18 overflow-hidden">
+      <div className="w-full max-w-3xl mx-auto px-5 sm:px-6">
         <div
           ref={ref}
-          className="flex flex-col gap-4 px-1 sm:px-0 md:grid md:grid-cols-3 md:gap-6 max-w-3xl md:mx-auto"
+          className="flex flex-col gap-4 md:grid md:grid-cols-3 md:gap-6"
         >
           {stats.map((stat, i) => (
             <motion.div
               key={stat.label}
               initial={{ opacity: 0, y: 30, rotate: 0 }}
-              whileInView={{ opacity: 1, y: window.innerWidth >= 768 ? stat.yOffset : 0, rotate: window.innerWidth >= 768 ? stat.rotate : 0 }}
+              whileInView={{ opacity: 1, y: !isMobile ? stat.yOffset : 0, rotate: !isMobile ? stat.rotate : 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.12, type: "spring", stiffness: 120, damping: 16 }}
-              whileHover={{ scale: 1.04, y: (window.innerWidth >= 768 ? stat.yOffset : 0) - 4, boxShadow: "0 12px 36px hsla(220, 30%, 15%, 0.10), 0 2px 8px hsla(220, 30%, 15%, 0.04)" }}
+              whileHover={!isMobile ? { scale: 1.04, y: stat.yOffset - 4, boxShadow: "0 12px 36px hsla(220, 30%, 15%, 0.10), 0 2px 8px hsla(220, 30%, 15%, 0.04)" } : undefined}
               className="relative flex flex-col items-center text-center rounded-2xl px-6 md:px-10 py-7 cursor-default group transition-all duration-300"
               style={{
                 background: `linear-gradient(135deg, ${stat.tint}, hsla(0, 0%, 100%, 0.5))`,

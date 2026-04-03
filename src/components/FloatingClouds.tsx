@@ -1,5 +1,7 @@
+import { useRef } from "react";
 import cloud1 from "@/assets/cloud1.png";
 import cloud2 from "@/assets/cloud2.png";
+import { useInViewport, usePrefersReducedMotion } from "@/hooks/use-performance";
 
 interface Cloud {
   src: string;
@@ -21,14 +23,25 @@ const clouds: Cloud[] = [
 ];
 
 const FloatingClouds = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInViewport(ref);
+  const reduced = usePrefersReducedMotion();
+
+  if (reduced) return null;
+
   return (
-    <div className="fixed inset-0 pointer-events-none overflow-hidden z-0 w-full hidden sm:block" aria-hidden="true">
+    <div
+      ref={ref}
+      className="fixed inset-0 pointer-events-none overflow-hidden z-0 w-full hidden sm:block"
+      aria-hidden="true"
+    >
       {clouds.map((cloud, i) => (
         <img
           key={i}
           src={cloud.src}
           alt=""
-          className="absolute animate-cloud-drift"
+          className="absolute animate-cloud-drift will-change-transform"
+          loading="lazy"
           style={{
             top: cloud.top,
             left: cloud.left,
@@ -36,6 +49,7 @@ const FloatingClouds = () => {
             opacity: cloud.opacity,
             animationDelay: cloud.delay,
             animationDuration: cloud.duration,
+            animationPlayState: inView ? "running" : "paused",
           }}
         />
       ))}

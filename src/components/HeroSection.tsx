@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
 import GlobeCanvas from "./globe/GlobeCanvas";
@@ -10,11 +10,14 @@ import PizzaRain from "./PizzaRain";
 import { GlobeCity } from "./globe/globeData";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useInViewport } from "@/hooks/use-performance";
 
 const HeroSection = () => {
   const isMobile = useIsMobile();
   const [cardCity, setCardCity] = useState<GlobeCity | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
+  const heroInView = useInViewport(heroRef);
 
   const [rainTrigger, setRainTrigger] = useState(0);
   const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive, pinActivityLevel } = usePizzaCounter();
@@ -45,6 +48,7 @@ const HeroSection = () => {
 
   return (
     <section
+      ref={heroRef}
       className="relative w-full"
       style={{ minHeight: "100dvh", overflow: "hidden" }}
     >
@@ -64,7 +68,7 @@ const HeroSection = () => {
         }}
       />
 
-      <HeroBus />
+      {heroInView && <HeroBus />}
 
       <div className={`relative z-[10] min-h-[100dvh] w-full flex flex-col lg:flex-row items-stretch overflow-hidden transition-all duration-700 ${blastRoundActive ? "justify-center" : ""}`}>
         
@@ -102,7 +106,7 @@ const HeroSection = () => {
               }
             >
               <span
-                className="block text-[3rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5.2rem] 2xl:text-[5.8rem]"
+                className="block text-[2.8rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5.2rem] 2xl:text-[5.8rem]"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
@@ -113,7 +117,7 @@ const HeroSection = () => {
                 GLOBAL
               </span>
               <span
-                className="block text-[3.7rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
+                className="block text-[3.4rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
@@ -124,7 +128,7 @@ const HeroSection = () => {
                 PIZZA
               </span>
               <span
-                className="block text-[3.7rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
+                className="block text-[3.4rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
@@ -144,7 +148,7 @@ const HeroSection = () => {
               className="mt-2 sm:mt-4"
             >
               <span
-                className="font-hub-display text-lg sm:text-2xl md:text-3xl lg:text-4xl xl:text-[2.6rem] tracking-[0.12em] sm:tracking-[0.14em] font-bold uppercase"
+                className="font-hub-display text-base sm:text-2xl md:text-3xl lg:text-4xl xl:text-[2.6rem] tracking-[0.12em] sm:tracking-[0.14em] font-bold uppercase"
                 style={{
                   background: "linear-gradient(180deg, hsla(0,0%,100%,1) 30%, hsla(0,0%,100%,0.75) 100%)",
                   WebkitBackgroundClip: "text",
@@ -214,7 +218,7 @@ const HeroSection = () => {
           transition={{ duration: 1.1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
           className={`relative min-h-0 w-full px-2 sm:px-4 pb-6 sm:pb-8 lg:px-8 lg:py-8 flex items-center justify-center overflow-hidden transition-all duration-700 ${blastRoundActive ? "flex-1 lg:w-full" : "flex-1 lg:w-auto"}`}
         >
-          <div className={`relative aspect-square overflow-hidden transition-all duration-700 ${blastRoundActive ? "w-[70vmin] max-w-[36rem]" : "w-[85vw] max-w-[20rem] sm:max-w-[28rem] md:max-w-[38rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"}`}>
+          <div className={`relative aspect-square overflow-hidden transition-all duration-700 ${blastRoundActive ? "w-[70vmin] max-w-[36rem]" : "w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"}`}>
             <div
               className="absolute inset-[-15%] pointer-events-none"
               style={{
