@@ -211,7 +211,7 @@ const PizzaBlastBonus = () => {
     setTimeout(() => setFiring(false), 200);
 
     const audio = new Audio("/sounds/pizza-explosion.mp3");
-    audio.volume = 0.5;
+    audio.volume = 0.2;
     audio.playbackRate = 1.2 + Math.random() * 0.3;
     audio.play().catch(() => {});
 
