@@ -238,7 +238,7 @@ const HeroSection = () => {
             }`}
             style={{
               transformOrigin: "center center",
-              transform: isBonusStage ? "scale(1.06)" : "scale(1)",
+                transform: isBonusStage ? "translateX(-2.75%) scale(1.06)" : "scale(1)",
               transition: "transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), width 0.5s cubic-bezier(0.16, 1, 0.3, 1), max-width 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
             }}
           >
