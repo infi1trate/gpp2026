@@ -260,27 +260,35 @@ const LivePhotoPinMarker = ({ radius, suppressed, isMobile, onCityClick, activit
     setPins((prev) => prev.filter((p) => p.id !== id));
   }, []);
 
-  // Spawn cycle
+  // Spawn cycle — reacts to activityLevel changes
   useEffect(() => {
+    if (suppressed) return;
+
     const schedule = () => {
-      const delay = SPAWN_MIN + Math.random() * (SPAWN_MAX - SPAWN_MIN);
+      const delay = config.spawnMin + Math.random() * (config.spawnMax - config.spawnMin);
       cycleRef.current = setTimeout(() => {
-        if (!suppressed) spawnPin();
+        spawnPin();
         schedule();
       }, delay);
     };
 
-    // Initial spawn after short delay
+    // Burst mode: immediately spawn a few pins
+    if (activityLevel === "burst") {
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => spawnPin(), i * 300);
+      }
+    }
+
     const initial = setTimeout(() => {
-      if (!suppressed) spawnPin();
+      spawnPin();
       schedule();
-    }, 2000);
+    }, activityLevel === "burst" ? 500 : 2000);
 
     return () => {
       clearTimeout(initial);
       if (cycleRef.current) clearTimeout(cycleRef.current);
     };
-  }, [suppressed, spawnPin]);
+  }, [suppressed, spawnPin, activityLevel, config.spawnMin, config.spawnMax]);
 
   // Clear all when suppressed
   useEffect(() => {
