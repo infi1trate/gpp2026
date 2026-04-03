@@ -6,6 +6,7 @@ import CityModal from "./globe/CityModal";
 import CityPreviewCard from "./CityPreviewCard";
 import PartnerLogoStrip from "./PartnerLogoStrip";
 import HeroBus from "./HeroBus";
+import LivePhotoPin from "./globe/LivePhotoPin";
 import Countdown from "./Countdown";
 import PizzaRain from "./PizzaRain";
 import { GlobeCity } from "./globe/globeData";
