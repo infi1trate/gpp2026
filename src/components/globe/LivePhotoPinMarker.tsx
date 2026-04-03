@@ -213,7 +213,7 @@ const SinglePin = ({
 
 /* ─── Multi-Pin Manager ─── */
 
-const LivePhotoPinMarker = ({ radius, suppressed, isMobile, onCityClick }: LivePhotoPinMarkerProps) => {
+const LivePhotoPinMarker = ({ radius, suppressed, isMobile, onCityClick, activityLevel = "idle" }: LivePhotoPinMarkerProps) => {
   const [pins, setPins] = useState<PinData[]>([]);
   const cycleRef = useRef<ReturnType<typeof setTimeout>>();
   const recentRegionsRef = useRef<string[]>([]);
