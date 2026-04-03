@@ -16,6 +16,7 @@ interface StylizedGlobeProps {
   isMobile?: boolean;
   onPhotoPinClick?: (city: CityEntry) => void;
   pinActivityLevel?: "idle" | "active" | "burst";
+  isBlastMode?: boolean;
 }
 
 const GLOBE_RADIUS = 1.98;
@@ -66,9 +67,10 @@ const globeFragmentShader = `
 
 const OUTLINE_SCALE = 1.016;
 
-const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle" }: StylizedGlobeProps) => {
+const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle", isBlastMode = false }: StylizedGlobeProps) => {
   const groupRef = useRef<THREE.Group>(null!);
   const rotationSpeed = useRef(0.05);
+  const blastTiltApplied = useRef(false);
   const tier = useMemo(() => getDeviceTier(), []);
   const segments = tier === "low" ? 48 : tier === "mid" ? 64 : 96;
 
@@ -87,9 +89,29 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppres
 
   useFrame((_, delta) => {
     if (!groupRef.current) return;
-    const targetSpeed = isDragging ? 0 : 0.07;
-    rotationSpeed.current += (targetSpeed - rotationSpeed.current) * 0.015;
-    groupRef.current.rotation.y += delta * rotationSpeed.current;
+
+    if (isBlastMode) {
+      // Faster rotation in blast mode
+      const blastSpeed = 0.18;
+      rotationSpeed.current += (blastSpeed - rotationSpeed.current) * 0.04;
+      groupRef.current.rotation.y += delta * rotationSpeed.current;
+      // Subtle diagonal tilt — ease toward target
+      groupRef.current.rotation.x += (0.15 - groupRef.current.rotation.x) * 0.03;
+      groupRef.current.rotation.z += (0.08 - groupRef.current.rotation.z) * 0.03;
+      // Snap Y to show landmasses on first entry
+      if (!blastTiltApplied.current) {
+        groupRef.current.rotation.y = -0.4; // faces Americas/Europe toward camera
+        blastTiltApplied.current = true;
+      }
+    } else {
+      const targetSpeed = isDragging ? 0 : 0.07;
+      rotationSpeed.current += (targetSpeed - rotationSpeed.current) * 0.015;
+      groupRef.current.rotation.y += delta * rotationSpeed.current;
+      // Ease back to neutral tilt
+      groupRef.current.rotation.x += (0 - groupRef.current.rotation.x) * 0.04;
+      groupRef.current.rotation.z += (0 - groupRef.current.rotation.z) * 0.04;
+      blastTiltApplied.current = false;
+    }
   });
 
   return (

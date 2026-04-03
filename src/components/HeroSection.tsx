@@ -286,6 +286,7 @@ const HeroSection = () => {
                 isMobile={isMobile}
                 onPhotoPinClick={handleSelectCity}
                 pinActivityLevel={pinActivityLevel}
+                isBlastMode={isBonusStage}
               />
             </div>
 
