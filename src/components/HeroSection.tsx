@@ -42,10 +42,11 @@ const HeroSection = () => {
   }, [bonusReady, claimBonus, playSound]);
 
   const handleSelectCity = useCallback((city: GlobeCity) => {
+    if (blastState !== "normal") return;
     setCardCity(city);
     setCardOpen(true);
     setSelectedCitySlug(city.slug);
-  }, [setSelectedCitySlug]);
+  }, [setSelectedCitySlug, blastState]);
 
   return (
     <section
