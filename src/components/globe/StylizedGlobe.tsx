@@ -133,6 +133,14 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppres
           globeRef={groupRef}
         />
       ))}
+
+      {/* Live photo pin — anchored to globe */}
+      <LivePhotoPinMarker
+        radius={GLOBE_RADIUS}
+        suppressed={photoPinSuppressed}
+        isMobile={isMobile}
+        onCityClick={onPhotoPinClick}
+      />
     </group>
   );
 };
