@@ -140,7 +140,7 @@ const HeroBus = () => {
       <motion.div
         className="fixed pointer-events-none"
         style={{
-          top: `${topPercent}%`,
+          top: `${topPx}px`,
           zIndex: inFront ? 50 : 4,
           width: "100%",
           height: "auto",
