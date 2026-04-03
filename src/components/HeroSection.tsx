@@ -7,6 +7,8 @@ import PartnerLogoStrip from "./PartnerLogoStrip";
 import HeroBus from "./HeroBus";
 import Countdown from "./Countdown";
 import PizzaRain from "./PizzaRain";
+import BonusReadyTag from "./BonusReadyTag";
+import OrbitingPizzas from "./OrbitingPizzas";
 import { GlobeCity } from "./globe/globeData";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useIsMobile } from "@/hooks/use-mobile";
