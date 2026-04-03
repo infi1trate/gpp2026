@@ -32,7 +32,6 @@ const HeroSection = () => {
   const handleTitleClick = useCallback(() => {
     if (bonusReady) {
       claimBonus();
-      setRainTrigger((t) => t + 1);
       const audio = new Audio("/sounds/wow.mp3");
       audio.volume = 0.4;
       audio.play().catch(() => {});
