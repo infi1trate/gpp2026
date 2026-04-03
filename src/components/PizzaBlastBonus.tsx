@@ -61,6 +61,7 @@ const PizzaBlastBonus = () => {
   const endBlastRoundRef = useRef(endBlastRound);
   endBlastRoundRef.current = endBlastRound;
   const cannonXRef = useRef(0.5);
+  const bgMusicRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => { bonusCountRef.current = bonusCount; }, [bonusCount]);
   useEffect(() => { cannonXRef.current = cannonX; }, [cannonX]);
