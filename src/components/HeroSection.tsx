@@ -20,7 +20,7 @@ const HeroSection = () => {
   const [modalOpen, setModalOpen] = useState(false);
 
   const [rainTrigger, setRainTrigger] = useState(0);
-  const { bonusReady, claimBonus, setSelectedCitySlug } = usePizzaCounter();
+  const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive } = usePizzaCounter();
 
   const playSound = useCallback(() => {
     const audio = new Audio("/sounds/globalpizzaparty.ogg");
