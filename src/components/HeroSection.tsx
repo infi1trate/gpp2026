@@ -222,10 +222,12 @@ const HeroSection = () => {
                   "radial-gradient(circle at 50% 50%, hsla(199,78%,92%,0.5) 0%, hsla(199,78%,88%,0.15) 40%, transparent 70%)",
               }}
             />
-            <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={cardCity?.slug ?? null} />
-            <LivePhotoPin
-              suppressed={blastRoundActive || cardOpen}
-              onCityClick={handleSelectCity}
+            <GlobeCanvas
+              onSelectCity={handleSelectCity}
+              selectedSlug={cardCity?.slug ?? null}
+              photoPinSuppressed={blastRoundActive || cardOpen}
+              isMobile={isMobile}
+              onPhotoPinClick={handleSelectCity}
             />
 
             <motion.p
