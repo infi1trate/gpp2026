@@ -9,63 +9,28 @@ const PIZZAS_PER_BLAST = 24;
 const MAX_VISIBLE_EMOJIS = 80;
 const EMOJI_COUNT_PER_BLAST = 10;
 
-// Entry phase durations (ms)
+// Entry phase durations (ms) — strict sequencing, no overlap
 const PHASE_FOCUS_DUR = 250;
 const PHASE_RINGS_DUR = 250;
 const PHASE_CANNON_DUR = 300;
+const PHASE_INTRO_HOLD = 800; // intro card visible before gameplay
 
 interface BlastEmoji {
-  x: number;
-  y: number;
-  targetX: number;
-  targetY: number;
-  progress: number;
-  speed: number;
-  rotation: number;
-  spin: number;
-  initialSize: number;
+  x: number; y: number; targetX: number; targetY: number;
+  progress: number; speed: number; rotation: number; spin: number; initialSize: number;
 }
 
-interface Puff {
-  id: number;
-  x: number;
-  y: number;
-}
-
-interface ImpactBurst {
-  id: number;
-  x: number;
-  y: number;
-  size: "sm" | "md" | "lg";
-}
-
-interface FloatingScore {
-  id: number;
-  x: number;
-  y: number;
-  value: string;
-  isLarge: boolean;
-}
-
-interface ReactionText {
-  id: number;
-  x: number;
-  y: number;
-  text: string;
-}
-
-interface MilestonePop {
-  id: number;
-  label: string;
-}
+interface ImpactBurst { id: number; x: number; y: number; size: "sm" | "md" | "lg"; }
+interface FloatingScore { id: number; x: number; y: number; value: string; isLarge: boolean; }
+interface ReactionText { id: number; x: number; y: number; text: string; }
+interface Puff { id: number; x: number; y: number; }
 
 let puffId = 0;
 let impactId = 0;
 let scoreId = 0;
-let milestonePopId = 0;
 let reactionId = 0;
 
-// Pre-render pizza emoji to an offscreen canvas for performance
+// Pre-render pizza emoji for perf
 let emojiCanvas: HTMLCanvasElement | null = null;
 function getEmojiCanvas(size: number): HTMLCanvasElement {
   if (emojiCanvas && emojiCanvas.width === size * 2) return emojiCanvas;
@@ -80,25 +45,18 @@ function getEmojiCanvas(size: number): HTMLCanvasElement {
   return emojiCanvas;
 }
 
-// Milestone thresholds during bonus round
 const BONUS_MILESTONES = [50, 100, 250, 500];
 
-// Reaction text phrases
 const REACTION_PHRASES = [
-  // Core
-  "INCREDIBLE!", "AMAZING!", "PERFECT!", "BOOM!", "NAILED IT!", "LET'S GO!", "INSANE!",
-  // Pizza-themed
-  "SAUCED!", "CHEESY!", "EXTRA CHEESE!", "SLICE MODE!", "CRUST MASTER!", "FULL DELIVERY!",
-  "PIPING HOT!", "FRESH OUT THE OVEN!", "DOUBLE PEPPERONI!", "SUPREME MOVE!",
-  // Meme / Fun
-  "ABSOLUTE HEAT!", "TOO CLEAN!", "GOING CRAZY!", "WORLD FED!", "FEED THE PLANET!",
-  "STACKED!", "OVERKILL!", "UNSTOPPABLE!", "THIS IS CHAOS!", "SEND IT!",
-  // Community / Global
-  "GLOBAL FEAST!", "EVERYONE EATS!", "WORLDWIDE!", "FEEDING THE WORLD!",
-  "ALL HANDS FED!", "PLANET SERVED!", "DELIVERED!",
-  // Wild cards
-  "CARBS ACTIVATED!", "CHEESE RAIN!", "SLICE STORM!", "DOUGH DOMINANCE!",
-  "PIZZA POWER!", "THE OVEN IS HOT!",
+  "SLICE MODE!", "WORLD FED!", "TOO CLEAN!", "ABSOLUTE HEAT!", "CHEESE RAIN!",
+  "FEED THE PLANET!", "SAUCED!", "PIPING HOT!", "DOUBLE PEPPERONI!", "FULL DELIVERY!",
+  "EXTRA CHEESE!", "GOING CRAZY!", "THIS IS CHAOS!", "CARBS ACTIVATED!", "WORLDWIDE!",
+  "STACKED!", "OVERKILL!", "SUPREME MOVE!", "UNSTOPPABLE!", "THE OVEN IS HOT!",
+  "DELIVERED!", "EVERYONE EATS!", "PLANET SERVED!", "FRESH OUT THE OVEN!", "BOOM!",
+  "PERFECT!", "SEND IT!", "TOO EASY!", "HEAT CHECK!", "BIG SLICE ENERGY!",
+  "FREE PIZZA FOREVER!", "ONE MORE PIE!", "SLICE STORM!", "DOUGH DOMINANCE!",
+  "CHEESE CASCADE!", "ABSOLUTE CINEMA!", "WORLD CLASS DELIVERY!", "MOLTISSIMO!",
+  "HOT DROP!", "SAUCE BOSS!", "FULL SEND!", "PARTY FED!", "OVEN STATUS: NUCLEAR!",
 ];
 
 let lastReactionIdx = -1;
@@ -109,7 +67,7 @@ function getRandomReaction(): string {
   return REACTION_PHRASES[idx];
 }
 
-type EntryPhase = "idle" | "focus" | "rings" | "cannon" | "ready";
+type EntryPhase = "idle" | "focus" | "rings" | "cannon" | "intro" | "ready";
 
 const PizzaBlastBonus = () => {
   const { state, endBlastRound, blastState } = usePizzaCounter();
@@ -117,12 +75,12 @@ const PizzaBlastBonus = () => {
   const isActive = state.phase === "blast-active";
   const isTransitioningIn = blastState === "transitioningToBonus";
   const isTransitioningOut = blastState === "transitioningOut";
+
   const [firing, setFiring] = useState(false);
   const [puffs, setPuffs] = useState<Puff[]>([]);
   const [impacts, setImpacts] = useState<ImpactBurst[]>([]);
   const [floatingScores, setFloatingScores] = useState<FloatingScore[]>([]);
   const [reactions, setReactions] = useState<ReactionText[]>([]);
-  const [milestonePops, setMilestonePops] = useState<MilestonePop[]>([]);
   const [bonusCount, setBonusCount] = useState(0);
   const [timeLeft, setTimeLeft] = useState(ROUND_DURATION);
   const [cannonX, setCannonX] = useState(0.5);
@@ -131,6 +89,7 @@ const PizzaBlastBonus = () => {
   const [entryPhase, setEntryPhase] = useState<EntryPhase>("idle");
   const [showExitRain, setShowExitRain] = useState(false);
   const [showExitSummary, setShowExitSummary] = useState(false);
+
   const roundStartRef = useRef(0);
   const frameRef = useRef<number>();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -169,7 +128,7 @@ const PizzaBlastBonus = () => {
     };
   }, [isActive, isAnnounce, isTransitioningIn]);
 
-  // Background music during blast round
+  // Background music
   useEffect(() => {
     if (isAnnounce || isActive || isTransitioningIn) {
       const audio = new Audio("/sounds/tarantella.mp3");
@@ -184,10 +143,7 @@ const PizzaBlastBonus = () => {
           if (a.volume > 0.03) {
             a.volume = Math.max(0, a.volume - 0.02);
             requestAnimationFrame(fadeOut);
-          } else {
-            a.pause();
-            a.currentTime = 0;
-          }
+          } else { a.pause(); a.currentTime = 0; }
         };
         fadeOut();
         bgMusicRef.current = null;
@@ -198,7 +154,6 @@ const PizzaBlastBonus = () => {
   // ── PHASED ENTRY SEQUENCE ──
   useEffect(() => {
     if (isAnnounce || isTransitioningIn) {
-      // Phase 1: Focus
       setEntryPhase("focus");
       setShowEntryRings(true);
       setExiting(false);
@@ -209,30 +164,18 @@ const PizzaBlastBonus = () => {
       consecutiveHitsRef.current = 0;
 
       const t1 = setTimeout(() => {
-        // Phase 2: Rings
         setEntryPhase("rings");
-        // Subtle whoomp sound
         const whoomp = new Audio("/sounds/pizza-explosion.mp3");
         whoomp.volume = 0.12;
         whoomp.playbackRate = 0.6;
         whoomp.play().catch(() => {});
       }, PHASE_FOCUS_DUR);
 
-      const t2 = setTimeout(() => {
-        // Phase 3: Cannon rises
-        setEntryPhase("cannon");
-      }, PHASE_FOCUS_DUR + PHASE_RINGS_DUR);
+      const t2 = setTimeout(() => setEntryPhase("cannon"), PHASE_FOCUS_DUR + PHASE_RINGS_DUR);
+      const t3 = setTimeout(() => setEntryPhase("intro"), PHASE_FOCUS_DUR + PHASE_RINGS_DUR + PHASE_CANNON_DUR);
+      const t4 = setTimeout(() => setEntryPhase("ready"), PHASE_FOCUS_DUR + PHASE_RINGS_DUR + PHASE_CANNON_DUR + PHASE_INTRO_HOLD);
 
-      const t3 = setTimeout(() => {
-        // Phase 4: Ready
-        setEntryPhase("ready");
-      }, PHASE_FOCUS_DUR + PHASE_RINGS_DUR + PHASE_CANNON_DUR);
-
-      return () => {
-        clearTimeout(t1);
-        clearTimeout(t2);
-        clearTimeout(t3);
-      };
+      return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
     } else if (isTransitioningOut) {
       setExiting(true);
       setEntryPhase("idle");
@@ -253,46 +196,42 @@ const PizzaBlastBonus = () => {
 
   // Round timer
   useEffect(() => {
-    if (isActive) {
-      roundStartRef.current = Date.now();
-      setBonusCount(0);
-      setTimeLeft(ROUND_DURATION);
-      emojisRef.current = [];
+    if (!isActive) return;
+    roundStartRef.current = Date.now();
+    setBonusCount(0);
+    setTimeLeft(ROUND_DURATION);
+    emojisRef.current = [];
 
-      const timer = setInterval(() => {
-        const elapsed = Date.now() - roundStartRef.current;
-        const remaining = Math.max(0, ROUND_DURATION - elapsed);
-        setTimeLeft(remaining);
+    const timer = setInterval(() => {
+      const elapsed = Date.now() - roundStartRef.current;
+      const remaining = Math.max(0, ROUND_DURATION - elapsed);
+      setTimeLeft(remaining);
 
-        if (bgMusicRef.current) {
-          const progress = 1 - remaining / ROUND_DURATION;
-          bgMusicRef.current.volume = 0.22 + progress * 0.13;
-        }
+      if (bgMusicRef.current) {
+        const progress = 1 - remaining / ROUND_DURATION;
+        bgMusicRef.current.volume = 0.22 + progress * 0.13;
+      }
 
-        if (remaining <= 0) {
-          clearInterval(timer);
-          // Trigger exit celebration with pizza rain
-          const finalCount = bonusCountRef.current;
-          setShowExitRain(true);
-          setShowExitSummary(true);
+      if (remaining <= 0) {
+        clearInterval(timer);
+        const finalCount = bonusCountRef.current;
+        // Pizza rain at the very end
+        setShowExitRain(true);
+        setShowExitSummary(true);
 
-          // End the round after celebration
-          setTimeout(() => {
-            endBlastRoundRef.current(finalCount);
-            setShowExitRain(false);
-          }, 2500);
+        // Quick exit — no dead air
+        setTimeout(() => {
+          endBlastRoundRef.current(finalCount);
+          setShowExitRain(false);
+        }, 1800);
+        setTimeout(() => setShowExitSummary(false), 2800);
+      }
+    }, 100);
 
-          setTimeout(() => {
-            setShowExitSummary(false);
-          }, 3500);
-        }
-      }, 100);
-
-      return () => clearInterval(timer);
-    }
+    return () => clearInterval(timer);
   }, [isActive]);
 
-  // Scroll to top when blast starts
+  // Scroll to top
   useEffect(() => {
     if (isAnnounce || isActive || isTransitioningIn) {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -301,10 +240,7 @@ const PizzaBlastBonus = () => {
 
   // Canvas rendering
   useEffect(() => {
-    if (!isActive && !showExitRain) {
-      emojisRef.current = [];
-      return;
-    }
+    if (!isActive && !showExitRain) { emojisRef.current = []; return; }
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -330,18 +266,16 @@ const PizzaBlastBonus = () => {
       for (let i = 0; i < emojis.length; i++) {
         const e = emojis[i];
         e.progress += 0.008 + e.speed * 0.0008;
-        const t = e.progress;
-        if (t >= 1) continue;
+        if (e.progress >= 1) continue;
 
-        const eased = 1 - (1 - t) * (1 - t);
+        const eased = 1 - (1 - e.progress) * (1 - e.progress);
         const currentX = e.x + (e.targetX - e.x) * eased;
         const currentY = e.y + (e.targetY - e.y) * eased;
-
-        const scale = Math.max(0.05, 1 - t * 0.9);
+        const scale = Math.max(0.05, 1 - e.progress * 0.9);
         const drawSize = e.initialSize * scale;
         if (drawSize < 3) continue;
 
-        const alpha = Math.max(0, 1 - t * 1.3);
+        const alpha = Math.max(0, 1 - e.progress * 1.3);
         e.rotation += e.spin;
 
         ctx.save();
@@ -355,7 +289,6 @@ const PizzaBlastBonus = () => {
         emojis[writeIdx++] = e;
       }
       emojisRef.current.length = Math.min(writeIdx, MAX_VISIBLE_EMOJIS);
-
       frameRef.current = requestAnimationFrame(draw);
     };
 
@@ -366,49 +299,34 @@ const PizzaBlastBonus = () => {
     };
   }, [isActive, showExitRain]);
 
-  // Exit pizza rain — spawn falling pizzas across viewport
+  // Exit pizza rain burst
   useEffect(() => {
     if (!showExitRain) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
     const emojis = emojisRef.current;
-
-    // Spawn a burst of pizzas falling from top
     for (let i = 0; i < 60; i++) {
       const startX = Math.random() * w;
       emojis.push({
-        x: startX,
-        y: -20 - Math.random() * 100,
-        targetX: startX + (Math.random() - 0.5) * 100,
-        targetY: h + 50,
-        progress: 0,
-        speed: 2 + Math.random() * 4,
-        rotation: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 0.08,
+        x: startX, y: -20 - Math.random() * 100,
+        targetX: startX + (Math.random() - 0.5) * 100, targetY: h + 50,
+        progress: 0, speed: 2 + Math.random() * 4,
+        rotation: Math.random() * Math.PI * 2, spin: (Math.random() - 0.5) * 0.08,
         initialSize: 30 + Math.random() * 40,
       });
     }
   }, [showExitRain]);
 
   const getImpactSize = useCallback((): "sm" | "md" | "lg" => {
-    const hits = hitCountRef.current;
-    if (hits >= 50) return "lg";
-    if (hits >= 25) return "md";
+    if (hitCountRef.current >= 50) return "lg";
+    if (hitCountRef.current >= 25) return "md";
     return "sm";
   }, []);
 
-  // Check for milestone feedback
   const checkMilestone = useCallback((count: number) => {
     for (const milestone of BONUS_MILESTONES) {
       if (count >= milestone && lastMilestoneRef.current < milestone) {
         lastMilestoneRef.current = milestone;
-        const pop: MilestonePop = {
-          id: ++milestonePopId,
-          label: milestone >= 500 ? "🔥 LEGENDARY!" : milestone >= 250 ? "🎯 INCREDIBLE!" : milestone >= 100 ? "🚀 ON FIRE!" : "⚡ NICE!",
-        };
-        setMilestonePops(prev => [...prev.slice(-2), pop]);
-        setTimeout(() => setMilestonePops(prev => prev.filter(p => p.id !== pop.id)), 2000);
-
         const audio = new Audio("/sounds/wow.mp3");
         audio.volume = 0.25;
         audio.play().catch(() => {});
@@ -423,7 +341,6 @@ const PizzaBlastBonus = () => {
     setFiring(true);
     setTimeout(() => setFiring(false), 200);
 
-    // Cannon fire sound
     const audio = new Audio("/sounds/pizza-explosion.mp3");
     audio.volume = 0.18;
     audio.playbackRate = 1.2 + Math.random() * 0.3;
@@ -431,7 +348,6 @@ const PizzaBlastBonus = () => {
 
     hitCountRef.current++;
 
-    // Track consecutive hits for combo scoring
     const now = Date.now();
     if (now - lastHitTimeRef.current < 400) {
       consecutiveHitsRef.current++;
@@ -440,53 +356,52 @@ const PizzaBlastBonus = () => {
     }
     lastHitTimeRef.current = now;
 
-    // Impact burst at globe center
+    // Impact at globe center area
     const targetX = window.innerWidth / 2;
     const targetY = window.innerHeight * 0.42;
     const burst: ImpactBurst = {
       id: ++impactId,
-      x: targetX + (Math.random() - 0.5) * 80,
-      y: targetY + (Math.random() - 0.5) * 60,
+      x: targetX + (Math.random() - 0.5) * 100,
+      y: targetY + (Math.random() - 0.5) * 80,
       size: getImpactSize(),
     };
     setImpacts(prev => [...prev.slice(-4), burst]);
     setTimeout(() => setImpacts(prev => prev.filter(b => b.id !== burst.id)), 700);
 
-    // Floating score near impact
+    // Floating score near impact — contextual position
     const isLargeScore = consecutiveHitsRef.current >= 8 || hitCountRef.current % 25 === 0;
     const scoreValue = isLargeScore ? `+${PIZZAS_PER_BLAST * 3}` : `+${PIZZAS_PER_BLAST}`;
     const score: FloatingScore = {
       id: ++scoreId,
-      x: targetX + (Math.random() - 0.5) * 120,
-      y: targetY + (Math.random() - 0.5) * 80,
+      x: burst.x + (Math.random() - 0.5) * 40,
+      y: burst.y + (Math.random() - 0.5) * 30,
       value: scoreValue,
       isLarge: isLargeScore,
     };
     setFloatingScores(prev => [...prev.slice(-6), score]);
-    setTimeout(() => setFloatingScores(prev => prev.filter(s => s.id !== score.id)), 1200);
+    setTimeout(() => setFloatingScores(prev => prev.filter(s => s.id !== score.id)), 1000);
 
-    // Reaction text — spawn every 3-5 hits
+    // Contextual reaction text — near impact, not fixed position
     if (hitCountRef.current % (3 + Math.floor(Math.random() * 3)) === 0) {
       const reaction: ReactionText = {
         id: ++reactionId,
-        x: targetX + (Math.random() - 0.5) * 200,
-        y: targetY + (Math.random() - 0.5) * 120,
+        x: targetX + (Math.random() - 0.5) * 220,
+        y: targetY + (Math.random() - 0.5) * 140,
         text: getRandomReaction(),
       };
       setReactions(prev => [...prev.slice(-3), reaction]);
-      setTimeout(() => setReactions(prev => prev.filter(r => r.id !== reaction.id)), 1500);
+      setTimeout(() => setReactions(prev => prev.filter(r => r.id !== reaction.id)), 1200);
     }
 
-    // Cannon tip position
-    const cannonPxWidth = window.innerWidth >= 768 ? 400 : window.innerWidth >= 640 ? 320 : 240;
+    // Cannon tip puff
+    const cannonPxW = window.innerWidth >= 768 ? 400 : window.innerWidth >= 640 ? 320 : 240;
     const cx = cannonXRef.current * window.innerWidth;
-    const tipY = window.innerHeight - cannonPxWidth * 0.92;
-
-    // Puff at tip
+    const tipY = window.innerHeight - cannonPxW * 0.92;
     const newPuff = { id: ++puffId, x: cx, y: tipY };
     setPuffs(prev => [...prev.slice(-3), newPuff]);
     setTimeout(() => setPuffs(prev => prev.filter(p => p.id !== newPuff.id)), 600);
 
+    // Canvas emojis
     const emojis = emojisRef.current;
     for (let i = 0; i < EMOJI_COUNT_PER_BLAST; i++) {
       emojis.push({
@@ -494,8 +409,7 @@ const PizzaBlastBonus = () => {
         y: tipY - 10 + (Math.random() - 0.5) * 20,
         targetX: targetX + (Math.random() - 0.5) * 140,
         targetY: targetY + (Math.random() - 0.5) * 100,
-        progress: 0,
-        speed: 6 + Math.random() * 8,
+        progress: 0, speed: 6 + Math.random() * 8,
         rotation: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.1,
         initialSize: 40 + Math.random() * 30,
@@ -510,7 +424,7 @@ const PizzaBlastBonus = () => {
     checkMilestone(newCount);
   }, [isActive, getImpactSize, checkMilestone]);
 
-  // Tap anywhere — only when active (not during entry transition)
+  // Tap anywhere to blast — only when active
   useEffect(() => {
     if (!isActive) return;
     const handler = (e: MouseEvent | TouchEvent) => {
@@ -530,12 +444,11 @@ const PizzaBlastBonus = () => {
   const cannonPxWidth = typeof window !== "undefined" ? (window.innerWidth >= 768 ? 400 : window.innerWidth >= 640 ? 320 : 240) : 300;
   const cannonPixelLeft = cannonX * (typeof window !== "undefined" ? window.innerWidth : 1000) - cannonPxWidth / 2;
   const timerProgress = 1 - timeLeft / ROUND_DURATION;
-
-  const showCannon = entryPhase === "cannon" || entryPhase === "ready" || isActive;
+  const showCannon = entryPhase === "cannon" || entryPhase === "intro" || entryPhase === "ready" || isActive;
 
   return (
     <>
-      {/* Looney Tunes concentric rings background */}
+      {/* ── Concentric rings background ── */}
       <AnimatePresence>
         {showEntryRings && (
           <motion.div
@@ -547,7 +460,7 @@ const PizzaBlastBonus = () => {
             style={{ pointerEvents: isActive ? "auto" : "none" }}
           >
             <svg
-              className="absolute w-full h-full"
+              className="absolute"
               style={{ left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: '200vmax', height: '200vmax' }}
               viewBox="0 0 1000 1000"
               preserveAspectRatio="xMidYMid slice"
@@ -574,14 +487,13 @@ const PizzaBlastBonus = () => {
                 ].map((ring, i) => (
                   <motion.circle
                     key={`lt-ring-${i}`}
-                    cx="500"
-                    cy="500"
+                    cx="500" cy="500"
                     r={ring.r}
                     fill={ring.color}
                     initial={{ r: 0, opacity: 0 }}
                     animate={{
-                      r: exiting ? 0 : (entryPhase === "rings" || entryPhase === "cannon" || entryPhase === "ready" || isActive) ? ring.r : 0,
-                      opacity: exiting ? 0 : (entryPhase === "rings" || entryPhase === "cannon" || entryPhase === "ready" || isActive) ? 1 : 0,
+                      r: exiting ? 0 : (entryPhase === "rings" || entryPhase === "cannon" || entryPhase === "intro" || entryPhase === "ready" || isActive) ? ring.r : 0,
+                      opacity: exiting ? 0 : (entryPhase === "rings" || entryPhase === "cannon" || entryPhase === "intro" || entryPhase === "ready" || isActive) ? 1 : 0,
                     }}
                     transition={{
                       r: {
@@ -589,10 +501,7 @@ const PizzaBlastBonus = () => {
                         delay: exiting ? (9 - i) * 0.03 : i * 0.04,
                         ease: exiting ? [0.55, 0, 1, 0.45] : [0.34, 1.56, 0.64, 1],
                       },
-                      opacity: {
-                        duration: exiting ? 0.2 : 0.15,
-                        delay: exiting ? (9 - i) * 0.03 : i * 0.04,
-                      },
+                      opacity: { duration: exiting ? 0.2 : 0.15, delay: exiting ? (9 - i) * 0.03 : i * 0.04 },
                     }}
                   />
                 ))}
@@ -602,87 +511,90 @@ const PizzaBlastBonus = () => {
         )}
       </AnimatePresence>
 
-      {/* Announcement title — shows during ready phase */}
+      {/* ── Intro Card — proper container, not floating text ── */}
       <AnimatePresence>
-        {(entryPhase === "ready" || isAnnounce) && !isActive && (
+        {(entryPhase === "intro" || (entryPhase === "ready" && !isActive)) && (
           <motion.div
-            className="fixed inset-0 z-[160] flex flex-col items-center justify-center pointer-events-none"
+            className="fixed inset-0 z-[162] flex items-center justify-center pointer-events-none"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 1.1 }}
-            transition={{ duration: 0.2 }}
+            exit={{ opacity: 0, y: -30 }}
+            transition={{ duration: 0.3 }}
           >
             <motion.div
-              className="text-center"
-              initial={{ scale: 0.3, opacity: 0, rotate: -5 }}
-              animate={{ scale: 1, opacity: 1, rotate: 0 }}
-              transition={{ type: "spring", stiffness: 500, damping: 20, duration: 0.3 }}
+              className="flex flex-col items-center gap-2 px-10 sm:px-14 py-7 sm:py-9 rounded-3xl"
+              style={{
+                background: "hsla(220, 30%, 6%, 0.88)",
+                backdropFilter: "blur(20px)",
+                boxShadow: "0 8px 48px hsla(0, 0%, 0%, 0.5), 0 0 0 1px hsla(0, 0%, 100%, 0.06)",
+              }}
+              initial={{ scale: 0.5, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.85, opacity: 0, y: -20 }}
+              transition={{ type: "spring", stiffness: 400, damping: 22 }}
             >
               <div
-                className="font-hub-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-wide"
+                className="font-hub-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-wide text-center"
                 style={{
                   color: "hsl(var(--primary))",
-                  textShadow: "0 4px 24px hsla(5, 85%, 50%, 0.5), 0 2px 8px hsla(220, 30%, 10%, 0.4)",
+                  textShadow: "0 4px 20px hsla(5, 85%, 50%, 0.45), 0 2px 6px hsla(0, 0%, 0%, 0.5)",
                 }}
               >
-                🍕 PIZZA BLAST BONUS
+                PIZZA BLAST BONUS
               </div>
-              <motion.div
-                className="mt-3 font-display text-lg sm:text-xl font-semibold tracking-wide"
+              <div
+                className="font-display text-base sm:text-lg font-medium tracking-wider text-center"
                 style={{
-                  color: "hsla(0, 0%, 100%, 0.85)",
-                  textShadow: "0 2px 12px hsla(220, 30%, 10%, 0.5)",
+                  color: "hsla(0, 0%, 95%, 0.85)",
+                  textShadow: "0 1px 8px hsla(0, 0%, 0%, 0.4)",
                 }}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.15 }}
               >
-                Pizza the planet 🌍
-              </motion.div>
+                Pizza the planet
+              </div>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Exit celebration summary */}
+      {/* ── Exit celebration summary card ── */}
       <AnimatePresence>
         {showExitSummary && (
           <motion.div
-            className="fixed inset-0 z-[190] flex flex-col items-center justify-center pointer-events-none"
+            className="fixed inset-0 z-[190] flex items-center justify-center pointer-events-none"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.35 }}
           >
             <motion.div
-              className="text-center px-8 py-6 rounded-3xl"
+              className="flex flex-col items-center gap-2 px-10 sm:px-14 py-7 sm:py-9 rounded-3xl"
               style={{
-                background: "hsla(0, 0%, 0%, 0.8)",
-                backdropFilter: "blur(16px)",
-                boxShadow: "0 0 40px hsla(45, 95%, 57%, 0.3)",
+                background: "hsla(220, 30%, 6%, 0.88)",
+                backdropFilter: "blur(20px)",
+                boxShadow: "0 8px 48px hsla(0, 0%, 0%, 0.5), 0 0 40px hsla(45, 95%, 57%, 0.2), 0 0 0 1px hsla(0, 0%, 100%, 0.06)",
               }}
               initial={{ scale: 0.6, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: -20 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
             >
               <div
-                className="font-hub-display text-3xl sm:text-4xl font-bold"
+                className="font-hub-display text-2xl sm:text-3xl md:text-4xl font-bold"
                 style={{ color: "hsl(var(--pizza-yellow))" }}
               >
                 🍕 BONUS COMPLETE
               </div>
               <div
-                className="mt-2 font-display text-xl sm:text-2xl font-bold tabular-nums"
+                className="font-display text-xl sm:text-2xl font-bold tabular-nums"
                 style={{ color: "hsla(0, 0%, 100%, 0.95)" }}
               >
                 +{bonusCount.toLocaleString()} pizzas dropped
               </div>
               <div
-                className="mt-1 font-display text-sm"
-                style={{ color: "hsla(0, 0%, 100%, 0.6)" }}
+                className="font-display text-sm"
+                style={{ color: "hsla(0, 0%, 100%, 0.55)" }}
               >
-                🌍 Feeding the world, one slice at a time
+                Feeding the world, one slice at a time
               </div>
             </motion.div>
           </motion.div>
@@ -714,7 +626,7 @@ const PizzaBlastBonus = () => {
         ))}
       </AnimatePresence>
 
-      {/* Impact bursts at globe center */}
+      {/* Impact bursts — contextual, near hits */}
       <AnimatePresence>
         {impacts.map(b => (
           <motion.div
@@ -722,10 +634,7 @@ const PizzaBlastBonus = () => {
             className="fixed pointer-events-none z-[168]"
             style={{ left: b.x, top: b.y, transform: "translate(-50%, -50%)" }}
             initial={{ scale: 0.2, opacity: 1 }}
-            animate={{
-              scale: b.size === "lg" ? 3.5 : b.size === "md" ? 2.5 : 1.8,
-              opacity: 0,
-            }}
+            animate={{ scale: b.size === "lg" ? 3.5 : b.size === "md" ? 2.5 : 1.8, opacity: 0 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
           >
@@ -742,7 +651,7 @@ const PizzaBlastBonus = () => {
         ))}
       </AnimatePresence>
 
-      {/* Floating score popups */}
+      {/* Floating score popups — contextual near impact */}
       <AnimatePresence>
         {floatingScores.map(s => (
           <motion.div
@@ -750,9 +659,9 @@ const PizzaBlastBonus = () => {
             className="fixed pointer-events-none z-[176]"
             style={{ left: s.x, top: s.y, transform: "translate(-50%, -50%)" }}
             initial={{ opacity: 1, y: 0, scale: s.isLarge ? 1.3 : 0.9 }}
-            animate={{ opacity: 0, y: -60, scale: s.isLarge ? 1.6 : 1.1 }}
+            animate={{ opacity: 0, y: -50, scale: s.isLarge ? 1.5 : 1.0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 1, ease: "easeOut" }}
+            transition={{ duration: 0.9, ease: "easeOut" }}
           >
             <span
               className="font-display font-bold tabular-nums whitespace-nowrap"
@@ -770,24 +679,24 @@ const PizzaBlastBonus = () => {
         ))}
       </AnimatePresence>
 
-      {/* Reaction text popups */}
+      {/* Reaction text — contextual, drifts from impact zone */}
       <AnimatePresence>
         {reactions.map(r => (
           <motion.div
             key={r.id}
             className="fixed pointer-events-none z-[177]"
             style={{ left: r.x, top: r.y, transform: "translate(-50%, -50%)" }}
-            initial={{ opacity: 0, y: 10, scale: 0.7, rotate: -5 + Math.random() * 10 }}
-            animate={{ opacity: 1, y: -30, scale: 1 }}
-            exit={{ opacity: 0, y: -70, scale: 0.8 }}
-            transition={{ duration: 1.2, ease: "easeOut" }}
+            initial={{ opacity: 0, y: 10, scale: 0.7 }}
+            animate={{ opacity: 1, y: -20, scale: 1 }}
+            exit={{ opacity: 0, y: -60, scale: 0.6 }}
+            transition={{ duration: 1, ease: "easeOut" }}
           >
             <span
               className="font-hub-display font-bold whitespace-nowrap"
               style={{
-                fontSize: "1.1rem",
+                fontSize: "1.05rem",
                 color: "hsla(0, 0%, 100%, 0.95)",
-                textShadow: "0 2px 8px hsla(0, 0%, 0%, 0.6), 0 0 20px hsla(45, 95%, 57%, 0.3)",
+                textShadow: "0 2px 8px hsla(0, 0%, 0%, 0.6), 0 0 16px hsla(45, 95%, 57%, 0.25)",
                 letterSpacing: "0.05em",
               }}
             >
@@ -797,70 +706,21 @@ const PizzaBlastBonus = () => {
         ))}
       </AnimatePresence>
 
-      {/* Milestone pops */}
-      <AnimatePresence>
-        {milestonePops.map(m => (
-          <motion.div
-            key={m.id}
-            className="fixed pointer-events-none z-[185] left-1/2"
-            style={{ top: "25%", transform: "translateX(-50%)" }}
-            initial={{ opacity: 0, scale: 0.5, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.8, y: -20 }}
-            transition={{ type: "spring", stiffness: 400, damping: 15 }}
-          >
-            <div
-              className="px-6 py-3 rounded-2xl font-display font-bold text-xl sm:text-2xl"
-              style={{
-                background: "hsla(0, 0%, 0%, 0.8)",
-                color: "hsl(45, 95%, 57%)",
-                boxShadow: "0 0 30px hsla(45, 95%, 57%, 0.4)",
-                backdropFilter: "blur(12px)",
-              }}
-            >
-              {m.label}
-            </div>
-          </motion.div>
-        ))}
-      </AnimatePresence>
-
-      {/* Globe glow ripple on sustained hits */}
+      {/* Globe glow on sustained hits */}
       {isActive && hitCountRef.current >= 10 && (
         <motion.div
           className="fixed pointer-events-none z-[155] rounded-full"
           style={{
-            left: "50%",
-            top: "42%",
-            transform: "translate(-50%, -50%)",
-            width: 280,
-            height: 280,
+            left: "50%", top: "42%", transform: "translate(-50%, -50%)",
+            width: 280, height: 280,
             background: `radial-gradient(circle, hsla(45, 95%, 57%, ${Math.min(0.15, hitCountRef.current * 0.002)}) 0%, transparent 70%)`,
           }}
-          animate={{
-            scale: [1, 1.05, 1],
-            opacity: [0.5, 0.8, 0.5],
-          }}
+          animate={{ scale: [1, 1.05, 1], opacity: [0.5, 0.8, 0.5] }}
           transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
         />
       )}
 
-      {/* Globe pulse shockwave at 50+ hits */}
-      {isActive && hitCountRef.current >= 50 && hitCountRef.current % 10 === 0 && (
-        <motion.div
-          className="fixed pointer-events-none z-[167] rounded-full"
-          style={{
-            left: "50%",
-            top: "42%",
-            transform: "translate(-50%, -50%)",
-            border: "2px solid hsla(45, 95%, 57%, 0.4)",
-          }}
-          initial={{ width: 40, height: 40, opacity: 0.8 }}
-          animate={{ width: 400, height: 400, opacity: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-        />
-      )}
-
-      {/* Cannon — tracks mouse horizontally, ONLY rises from bottom */}
+      {/* ── Cannon — rises from bottom only ── */}
       <AnimatePresence>
         {(showCannon || isAnnounce || isTransitioningIn) && (
           <motion.div
@@ -869,24 +729,17 @@ const PizzaBlastBonus = () => {
             initial={{ y: 400 }}
             animate={{
               y: exiting ? 400
-                : (entryPhase === "cannon") ? 20
-                : (entryPhase === "ready" || isActive) ? 0
+                : entryPhase === "cannon" ? 20
+                : (entryPhase === "intro" || entryPhase === "ready" || isActive) ? 0
                 : 400
             }}
             exit={{ y: 400 }}
             transition={
               entryPhase === "cannon"
-                ? {
-                    type: "spring",
-                    stiffness: 280,
-                    damping: 14,
-                    // Overshoot: goes past 0 to -6 then settles
-                  }
-                : entryPhase === "ready" || isActive
-                  ? { type: "spring", stiffness: 250, damping: 22 }
-                  : exiting
-                    ? { type: "spring", stiffness: 200, damping: 25 }
-                    : { type: "spring", stiffness: 250, damping: 22 }
+                ? { type: "spring", stiffness: 280, damping: 14 }
+                : exiting
+                  ? { type: "spring", stiffness: 200, damping: 25 }
+                  : { type: "spring", stiffness: 250, damping: 22 }
             }
           >
             <motion.img
@@ -900,30 +753,32 @@ const PizzaBlastBonus = () => {
         )}
       </AnimatePresence>
 
-      {/* Bonus counter HUD */}
+      {/* ── Bonus HUD — polished timer + score ── */}
       {isActive && (
         <motion.div
           className="fixed z-[180] pointer-events-none"
-          style={{ top: "2rem", left: "50%", x: "-50%" }}
+          style={{ top: "1.5rem", left: "50%", x: "-50%" }}
           initial={{ y: -60, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ type: "spring", stiffness: 300, damping: 25, delay: 0.1 }}
         >
           <div
-            className="flex flex-col items-center gap-1.5 px-8 py-4 rounded-2xl"
+            className="flex flex-col items-center gap-2 px-8 sm:px-10 py-4 sm:py-5 rounded-2xl"
             style={{
-              background: "hsla(0, 0%, 0%, 0.75)",
+              background: "hsla(220, 30%, 6%, 0.85)",
               backdropFilter: "blur(16px)",
-              boxShadow: `0 0 ${20 + timerProgress * 20}px hsla(45, 95%, 57%, ${0.15 + timerProgress * 0.25})`,
+              boxShadow: `0 4px 24px hsla(0, 0%, 0%, 0.4), 0 0 ${16 + timerProgress * 20}px hsla(45, 95%, 57%, ${0.1 + timerProgress * 0.2})`,
+              border: "1px solid hsla(0, 0%, 100%, 0.06)",
             }}
           >
             <span
               className="font-display font-bold text-3xl sm:text-4xl tabular-nums"
               style={{ color: "hsl(var(--pizza-yellow))" }}
             >
-              BONUS +{bonusCount}
+              +{bonusCount}
             </span>
-            <div className="w-48 h-2 rounded-full overflow-hidden" style={{ background: "hsla(0, 0%, 100%, 0.15)" }}>
+            {/* Timer bar */}
+            <div className="w-44 sm:w-52 h-2 rounded-full overflow-hidden" style={{ background: "hsla(0, 0%, 100%, 0.1)" }}>
               <motion.div
                 className="h-full rounded-full"
                 style={{
@@ -932,15 +787,13 @@ const PizzaBlastBonus = () => {
                     : timerProgress > 0.5
                       ? "linear-gradient(90deg, hsl(30, 90%, 50%), hsl(5, 85%, 50%))"
                       : "linear-gradient(90deg, hsl(45, 95%, 57%), hsl(30, 90%, 50%))",
-                  boxShadow: timerProgress > 0.75
-                    ? "0 0 8px hsla(5, 85%, 50%, 0.6)"
-                    : "none",
+                  boxShadow: timerProgress > 0.75 ? "0 0 8px hsla(5, 85%, 50%, 0.6)" : "none",
                 }}
                 animate={{ width: `${(1 - timerProgress) * 100}%` }}
                 transition={{ duration: 0.1 }}
               />
             </div>
-            <span className="text-xs font-display tabular-nums" style={{ color: "hsla(0, 0%, 100%, 0.6)" }}>
+            <span className="text-xs font-display tabular-nums" style={{ color: "hsla(0, 0%, 100%, 0.5)" }}>
               {(timeLeft / 1000).toFixed(1)}s
             </span>
           </div>
