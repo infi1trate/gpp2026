@@ -24,7 +24,7 @@ const HeroSection = () => {
 
   const playSound = useCallback(() => {
     const audio = new Audio("/sounds/globalpizzaparty.ogg");
-    audio.volume = 0.7;
+    audio.volume = 0.3;
     audio.play().catch(() => {});
   }, []);
 
