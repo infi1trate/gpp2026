@@ -218,17 +218,47 @@ const PizzaBlastBonus = () => {
 
       if (remaining <= 0) {
         clearInterval(timer);
-        const finalCount = bonusCountRef.current;
-        // Pizza rain at the very end
-        setShowExitRain(true);
+        const blastScore = bonusCountRef.current;
+
+        // Phase 1: Show blast score summary
+        setExitPhase("blast");
         setShowExitSummary(true);
 
-        // Quick exit — no dead air
+        // Phase 2: Rain bonus at 800ms
         setTimeout(() => {
-          endBlastRoundRef.current(finalCount);
+          setShowExitRain(true);
+          setExitPhase("rain");
+          setRainBonusCount(0);
+          // Animate rain bonus count up
+          let frame = 0;
+          const totalFrames = 30;
+          const step = () => {
+            frame++;
+            const progress = Math.min(frame / totalFrames, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            setRainBonusCount(Math.round(500 * eased));
+            if (frame < totalFrames) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }, 800);
+
+        // Phase 3: Show total at 2200ms
+        setTimeout(() => {
+          setExitPhase("total");
+          setBonusCount(blastScore + 500);
+        }, 2200);
+
+        // Phase 4: End blast round at 3200ms — pass total including rain
+        setTimeout(() => {
+          endBlastRoundRef.current(blastScore + 500);
           setShowExitRain(false);
-        }, 1800);
-        setTimeout(() => setShowExitSummary(false), 2800);
+        }, 3200);
+
+        // Phase 5: Hide summary at 4200ms
+        setTimeout(() => {
+          setShowExitSummary(false);
+          setExitPhase("blast");
+        }, 4200);
       }
     }, 100);
 
