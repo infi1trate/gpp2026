@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Scroll, Rocket, PartyPopper } from "lucide-react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const stories = [
   {
@@ -35,6 +36,8 @@ const stories = [
 ];
 
 const StorySection = () => {
+  const isMobile = useIsMobile();
+
   return (
     <section id="about" className="relative py-14 sm:py-20 md:py-24 overflow-hidden">
       <div className="w-full max-w-4xl mx-auto px-5 sm:px-6">
@@ -84,16 +87,16 @@ const StorySection = () => {
               <motion.div
                 key={story.title}
                 initial={{ opacity: 0, y: 28, rotate: 0 }}
-                whileInView={{ opacity: 1, y: 0, rotate: typeof window !== "undefined" && window.innerWidth >= 768 ? story.rotate : 0 }}
+                whileInView={{ opacity: 1, y: 0, rotate: !isMobile ? story.rotate : 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.14, type: "spring", stiffness: 120, damping: 16 }}
-                whileHover={{
+                whileHover={!isMobile ? {
                   y: -4,
                   boxShadow: "0 12px 36px hsla(220, 30%, 15%, 0.10), 0 2px 8px hsla(220, 30%, 15%, 0.04)",
-                }}
+                } : undefined}
                 className="relative flex items-start md:flex-col md:items-center md:text-center group cursor-default"
               >
-                {/* Connector dot — desktop: above card, mobile: left side aligned with card */}
+                {/* Connector dot */}
                 <div className="hidden md:block w-2.5 h-2.5 rounded-full bg-primary border-2 border-card shadow-sm mb-4" />
                 <div className="block md:hidden shrink-0 w-2.5 h-2.5 rounded-full bg-primary border-2 border-card shadow-sm mt-8 mr-3 relative z-10" style={{ marginLeft: "5px" }} />
 
@@ -105,7 +108,6 @@ const StorySection = () => {
                     boxShadow: "0 4px 20px hsla(220, 30%, 15%, 0.05), 0 1px 4px hsla(220, 30%, 15%, 0.02)",
                   }}
                 >
-                  {/* Icon container */}
                   <div
                     className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl md:mx-auto mb-3 sm:mb-4 transition-transform duration-200 group-hover:scale-105"
                     style={{ background: story.iconTint }}
