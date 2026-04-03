@@ -77,8 +77,6 @@ const PizzaCounterToast = () => {
       return () => clearTimeout(timer);
     }
   }, [bonusReady]);
-  const isCelebrating = state.phase === "celebrating";
-  const isSummary = state.phase === "summary";
 
   const liveTitle = useMemo(() => getLiveStreakTitle(state.count), [state.count]);
 
