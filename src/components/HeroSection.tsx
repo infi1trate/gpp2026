@@ -220,7 +220,7 @@ const HeroSection = () => {
           transition={{ duration: isBlastTransition ? 0.5 : 1.1, delay: isBlastTransition ? 0 : 0.4, ease: [0.16, 1, 0.3, 1] }}
           className={`relative min-h-0 w-full px-2 sm:px-4 pb-6 sm:pb-8 lg:px-8 lg:py-8 flex items-center justify-center overflow-visible transition-all duration-500 ${isBlastTransition || blastRoundActive ? "flex-1 lg:w-full" : "flex-1 lg:w-auto"}`}
         >
-          <div className={`relative aspect-square transition-all duration-500 ${isBlastTransition || blastRoundActive ? "w-[70vmin] max-w-[36rem]" : "w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"}`}>
+          <div className={`relative aspect-square transition-all duration-500 ${isBlastTransition || blastRoundActive ? "w-[70vmin] max-w-[36rem]" : "w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"}`} style={{ transformOrigin: "center center" }}>
             <div
               className="absolute inset-[-15%] pointer-events-none"
               style={{
