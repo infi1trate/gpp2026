@@ -96,7 +96,7 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppres
     <group ref={groupRef}>
       {/* Outline shell */}
       <mesh scale={[OUTLINE_SCALE, OUTLINE_SCALE, OUTLINE_SCALE]}>
-        <sphereGeometry args={[GLOBE_RADIUS, 96, 64]} />
+        <sphereGeometry args={[GLOBE_RADIUS, segments, Math.round(segments * 0.67)]} />
         <meshBasicMaterial color="#5a9aaf" side={THREE.BackSide} />
       </mesh>
 
