@@ -12,6 +12,7 @@ interface GlobeCanvasProps {
   photoPinSuppressed?: boolean;
   isMobile?: boolean;
   onPhotoPinClick?: (city: CityEntry) => void;
+  pinActivityLevel?: "idle" | "active" | "burst";
 }
 
 const CAMERA_FOV = 50;
@@ -37,7 +38,7 @@ const CameraAutoFit = () => {
   return null;
 };
 
-const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, isMobile = false, onPhotoPinClick }: GlobeCanvasProps) => {
+const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle" }: GlobeCanvasProps) => {
   const [isDragging, setIsDragging] = useState(false);
 
   const handleStart = useCallback(() => setIsDragging(true), []);
@@ -61,6 +62,7 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, i
           photoPinSuppressed={photoPinSuppressed}
           isMobile={isMobile}
           onPhotoPinClick={onPhotoPinClick}
+          pinActivityLevel={pinActivityLevel}
         />
       </Suspense>
       <OrbitControls

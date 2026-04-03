@@ -28,6 +28,8 @@ interface PizzaCounterContextValue {
   setSelectedCitySlug: (slug: string | null) => void;
   blastRoundActive: boolean;
   endBlastRound: (blastPizzas: number) => void;
+  /** 'idle' | 'active' | 'burst' — signals engagement level to the globe */
+  pinActivityLevel: "idle" | "active" | "burst";
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
@@ -94,6 +96,10 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const comboRecoveryTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const preBlastCountRef = useRef(0);
 
+  // Activity tracking for photo pins
+  const [pinActivityLevel, setPinActivityLevel] = useState<"idle" | "active" | "burst">("idle");
+  const activityTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const celebrateTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const summaryTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
@@ -112,6 +118,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     if (shareTimeoutRef.current) clearTimeout(shareTimeoutRef.current);
     if (blastAnnounceTimeoutRef.current) clearTimeout(blastAnnounceTimeoutRef.current);
     if (blastStartTimeoutRef.current) clearTimeout(blastStartTimeoutRef.current);
+    if (activityTimeoutRef.current) clearTimeout(activityTimeoutRef.current);
     if (comboRecoveryTimeoutRef.current) clearTimeout(comboRecoveryTimeoutRef.current);
   }, []);
 
@@ -162,6 +169,11 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     clearAllTimeouts();
     setHasParticipated(true);
 
+    // Signal active engagement to photo pin system
+    setPinActivityLevel("active");
+    if (activityTimeoutRef.current) clearTimeout(activityTimeoutRef.current);
+    activityTimeoutRef.current = setTimeout(() => setPinActivityLevel("idle"), 5000);
+
     // If in combo recovery window, continue the combo
     if (comboRecoveryRef.current) {
       comboRecoveryRef.current = false;
@@ -174,6 +186,10 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     const newMilestone = Math.floor(milestoneAccum.current / MILESTONE_INTERVAL);
     if (newMilestone > prevMilestone) {
       setBonusReady(true);
+      // Milestone reached — trigger burst of photo pins
+      setPinActivityLevel("burst");
+      if (activityTimeoutRef.current) clearTimeout(activityTimeoutRef.current);
+      activityTimeoutRef.current = setTimeout(() => setPinActivityLevel("idle"), 8000);
     }
 
     setMilestoneProgress((milestoneAccum.current % MILESTONE_INTERVAL) / MILESTONE_INTERVAL);
@@ -303,7 +319,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <PizzaCounterContext.Provider value={{ state, increment, bonusReady, claimBonus, hasParticipated, globalCount, streakSummary, dismissShare, milestoneProgress, isMilestoneStreak, selectedCitySlug, setSelectedCitySlug, blastRoundActive, endBlastRound }}>
+    <PizzaCounterContext.Provider value={{ state, increment, bonusReady, claimBonus, hasParticipated, globalCount, streakSummary, dismissShare, milestoneProgress, isMilestoneStreak, selectedCitySlug, setSelectedCitySlug, blastRoundActive, endBlastRound, pinActivityLevel }}>
       {children}
     </PizzaCounterContext.Provider>
   );

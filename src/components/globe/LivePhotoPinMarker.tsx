@@ -10,14 +10,19 @@ interface LivePhotoPinMarkerProps {
   suppressed: boolean;
   isMobile: boolean;
   onCityClick?: (city: CityEntry) => void;
+  activityLevel?: "idle" | "active" | "burst";
 }
 
 const LABELS = ["Live from", "New from", "Just dropped in", "Party update from"];
 const PHOTO_CITIES = cityManifest.filter((c) => c.photos.length > 0);
-const MAX_PINS = 3;
 const PIN_LIFETIME = 6000;
-const SPAWN_MIN = 3000;
-const SPAWN_MAX = 6000;
+
+// Timing/limits per activity level
+const ACTIVITY_CONFIG = {
+  idle:   { maxPins: 2, spawnMin: 5000, spawnMax: 8000 },
+  active: { maxPins: 3, spawnMin: 2000, spawnMax: 4000 },
+  burst:  { maxPins: 5, spawnMin: 400,  spawnMax: 1200 },
+} as const;
 
 function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -208,19 +213,20 @@ const SinglePin = ({
 
 /* ─── Multi-Pin Manager ─── */
 
-const LivePhotoPinMarker = ({ radius, suppressed, isMobile, onCityClick }: LivePhotoPinMarkerProps) => {
+const LivePhotoPinMarker = ({ radius, suppressed, isMobile, onCityClick, activityLevel = "idle" }: LivePhotoPinMarkerProps) => {
   const [pins, setPins] = useState<PinData[]>([]);
   const cycleRef = useRef<ReturnType<typeof setTimeout>>();
   const recentRegionsRef = useRef<string[]>([]);
 
+  const config = ACTIVITY_CONFIG[activityLevel];
+
   const spawnPin = useCallback(() => {
     setPins((prev) => {
-      if (prev.length >= MAX_PINS) return prev;
+      if (prev.length >= config.maxPins) return prev;
 
       const activeRegions = prev.map((p) => p.city.region);
       const recent = recentRegionsRef.current;
 
-      // Prefer cities from regions not currently shown or recently used
       let candidates = PHOTO_CITIES.filter(
         (c) => !activeRegions.includes(c.region) && !recent.includes(c.region)
       );
@@ -248,33 +254,41 @@ const LivePhotoPinMarker = ({ radius, suppressed, isMobile, onCityClick }: LiveP
         },
       ];
     });
-  }, []);
+  }, [config.maxPins]);
 
   const removePin = useCallback((id: number) => {
     setPins((prev) => prev.filter((p) => p.id !== id));
   }, []);
 
-  // Spawn cycle
+  // Spawn cycle — reacts to activityLevel changes
   useEffect(() => {
+    if (suppressed) return;
+
     const schedule = () => {
-      const delay = SPAWN_MIN + Math.random() * (SPAWN_MAX - SPAWN_MIN);
+      const delay = config.spawnMin + Math.random() * (config.spawnMax - config.spawnMin);
       cycleRef.current = setTimeout(() => {
-        if (!suppressed) spawnPin();
+        spawnPin();
         schedule();
       }, delay);
     };
 
-    // Initial spawn after short delay
+    // Burst mode: immediately spawn a few pins
+    if (activityLevel === "burst") {
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => spawnPin(), i * 300);
+      }
+    }
+
     const initial = setTimeout(() => {
-      if (!suppressed) spawnPin();
+      spawnPin();
       schedule();
-    }, 2000);
+    }, activityLevel === "burst" ? 500 : 2000);
 
     return () => {
       clearTimeout(initial);
       if (cycleRef.current) clearTimeout(cycleRef.current);
     };
-  }, [suppressed, spawnPin]);
+  }, [suppressed, spawnPin, activityLevel, config.spawnMin, config.spawnMax]);
 
   // Clear all when suppressed
   useEffect(() => {

@@ -14,6 +14,7 @@ interface StylizedGlobeProps {
   photoPinSuppressed?: boolean;
   isMobile?: boolean;
   onPhotoPinClick?: (city: CityEntry) => void;
+  pinActivityLevel?: "idle" | "active" | "burst";
 }
 
 const GLOBE_RADIUS = 1.98;
@@ -64,7 +65,7 @@ const globeFragmentShader = `
 
 const OUTLINE_SCALE = 1.016;
 
-const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppressed = false, isMobile = false, onPhotoPinClick }: StylizedGlobeProps) => {
+const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle" }: StylizedGlobeProps) => {
   const groupRef = useRef<THREE.Group>(null!);
   const rotationSpeed = useRef(0.05);
 
@@ -140,6 +141,7 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppres
         suppressed={photoPinSuppressed}
         isMobile={isMobile}
         onCityClick={onPhotoPinClick}
+        activityLevel={pinActivityLevel}
       />
     </group>
   );
