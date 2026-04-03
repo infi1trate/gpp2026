@@ -87,6 +87,22 @@ const PizzaBlastBonus = () => {
     };
   }, [isActive, isAnnounce]);
 
+  // Background music during blast round
+  useEffect(() => {
+    if (isAnnounce || isActive) {
+      const audio = new Audio("/sounds/tarantella.mp3");
+      audio.loop = true;
+      audio.volume = 0.15;
+      audio.play().catch(() => {});
+      bgMusicRef.current = audio;
+      return () => {
+        audio.pause();
+        audio.currentTime = 0;
+        bgMusicRef.current = null;
+      };
+    }
+  }, [isAnnounce, isActive]);
+
   // Round timer
   useEffect(() => {
     if (isActive) {
