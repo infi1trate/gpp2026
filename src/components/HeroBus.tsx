@@ -81,16 +81,12 @@ const HeroBus = () => {
     const mobile = vw < 640;
     const tablet = vw >= 640 && vw < 1024;
 
-    const busHeight = mobile ? 60 : tablet ? 140 : 200;
-    const maxTop = vh - busHeight - 16;
+    // Use generous bus height estimates to guarantee full visibility
+    const busHeight = mobile ? 120 : tablet ? 180 : 260;
+    const minTop = mobile ? 60 : 80;
+    const maxTop = Math.max(minTop, vh - busHeight - 24);
 
-    if (mobile) {
-      const minTop = Math.round(vh * 0.3);
-      setTopPx(minTop + Math.round(Math.random() * Math.max(0, maxTop - minTop)));
-    } else {
-      const minTop = Math.round(vh * 0.15);
-      setTopPx(minTop + Math.round(Math.random() * Math.max(0, maxTop - minTop)));
-    }
+    setTopPx(minTop + Math.round(Math.random() * Math.max(0, maxTop - minTop)));
     setDuration(mobile ? 16 + Math.random() * 6 : 24 + Math.random() * 10);
     setVisible(true);
   }, []);
