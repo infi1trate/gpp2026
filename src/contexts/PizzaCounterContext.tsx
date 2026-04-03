@@ -186,6 +186,10 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     const newMilestone = Math.floor(milestoneAccum.current / MILESTONE_INTERVAL);
     if (newMilestone > prevMilestone) {
       setBonusReady(true);
+      // Milestone reached — trigger burst of photo pins
+      setPinActivityLevel("burst");
+      if (activityTimeoutRef.current) clearTimeout(activityTimeoutRef.current);
+      activityTimeoutRef.current = setTimeout(() => setPinActivityLevel("idle"), 8000);
     }
 
     setMilestoneProgress((milestoneAccum.current % MILESTONE_INTERVAL) / MILESTONE_INTERVAL);
