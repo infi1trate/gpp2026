@@ -197,7 +197,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       celebrateTimeoutRef.current = setTimeout(() => {
         const streakCount = countRef.current;
 
-        if (milestoneClaimCount.current % 2 === 0) {
+        if (true) { // blast round on every milestone
           userTotalRef.current += streakCount;
           saveUserTotal(userTotalRef.current);
           const newGlobal = getSimulatedGlobal(userTotalRef.current);
