@@ -83,10 +83,12 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const [streakSummary, setStreakSummary] = useState<StreakSummary | null>(null);
 
   const milestoneAccum = useRef(0);
+  const milestoneClaimCount = useRef(0); // tracks how many milestones claimed
   const [bonusReady, setBonusReady] = useState(false);
   const [milestoneProgress, setMilestoneProgress] = useState(0);
   const [isMilestoneStreak, setIsMilestoneStreak] = useState(false);
   const [selectedCitySlug, setSelectedCitySlug] = useState<string | null>(null);
+  const [blastRoundActive, setBlastRoundActive] = useState(false);
 
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const celebrateTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
