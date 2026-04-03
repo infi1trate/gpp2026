@@ -100,6 +100,7 @@ const HeroBus = () => {
   }, []);
 
   const handleBusClick = useCallback((e: React.MouseEvent) => {
+    if (blastActive) return;
     // Play sound
     const audio = new Audio("/sounds/moltobene.ogg");
     audio.volume = 0.8;

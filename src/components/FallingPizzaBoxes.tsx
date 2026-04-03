@@ -101,6 +101,7 @@ const FallingPizzaBoxes = () => {
   const handleClick = useCallback((e: React.MouseEvent, index: number) => {
     if (burstCount.current >= MAX_ACTIVE_BURSTS) return;
     if (hiddenBoxes.has(index)) return;
+    if (blastActive) return;
 
     increment(8);
     if (selectedCitySlug) addCityPizzas(selectedCitySlug, 8);
