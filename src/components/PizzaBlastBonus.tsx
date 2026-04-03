@@ -29,7 +29,7 @@ let emojiId = 0;
 let puffId = 0;
 
 const PizzaBlastBonus = () => {
-  const { state, endBlastRound, increment } = usePizzaCounter();
+  const { state, endBlastRound } = usePizzaCounter();
   const isAnnounce = state.phase === "blast-announce";
   const isActive = state.phase === "blast-active";
   const [firing, setFiring] = useState(false);
@@ -166,8 +166,7 @@ const PizzaBlastBonus = () => {
 
     // Score
     setBonusCount(prev => prev + PIZZAS_PER_BLAST);
-    increment(PIZZAS_PER_BLAST);
-  }, [isActive, increment]);
+  }, [isActive]);
 
   // Handle tap anywhere during active round
   useEffect(() => {
