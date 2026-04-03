@@ -14,6 +14,7 @@ interface StylizedGlobeProps {
   photoPinSuppressed?: boolean;
   isMobile?: boolean;
   onPhotoPinClick?: (city: CityEntry) => void;
+  pinActivityLevel?: "idle" | "active" | "burst";
 }
 
 const GLOBE_RADIUS = 1.98;
