@@ -131,7 +131,7 @@ const HeroBus = () => {
           zIndex: inFront ? 50 : 4,
           width: "100%",
           height: "auto",
-          opacity: inFront ? 1 : 0.45,
+          opacity: inFront ? 1 : 0.25,
           transition: "opacity 0.3s ease",
         }}
         initial={{ x: "-22vw" }}
