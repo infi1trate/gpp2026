@@ -268,7 +268,9 @@ const PizzaBlastBonus = () => {
 
   if (!isAnnounce && !isActive) return null;
 
-  const cannonLeft = `${cannonX * 100}%`;
+  // Cannon pixel position — barrel tip offset from center (adjust if barrel isn't centered in image)
+  const cannonPxWidth = typeof window !== "undefined" ? (window.innerWidth >= 768 ? 400 : window.innerWidth >= 640 ? 320 : 240) : 300;
+  const cannonPixelLeft = cannonX * (typeof window !== "undefined" ? window.innerWidth : 1000) - cannonPxWidth / 2;
 
   return (
     <>
