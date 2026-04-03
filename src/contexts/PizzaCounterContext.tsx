@@ -278,37 +278,23 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     // Restore pre-blast combo count so user can continue
     const restoredCount = preBlastCountRef.current + blastPizzas;
     countRef.current = restoredCount;
-    setState({ count: restoredCount, phase: "summary" });
 
-    // Delay before fully transitioning out
+    // First: transition earth back smoothly (no toast yet)
+    setBlastRoundActive(false);
+
+    // After 600ms (earth settles), show summary toast for 6s
     setTimeout(() => {
-      setBlastRoundActive(false);
-    }, 400);
-
-    const showShare = blastPizzas >= 100;
-    summaryTimeoutRef.current = setTimeout(() => {
       setBlastState("normal");
+      setState({ count: restoredCount, phase: "summary" });
 
-      if (showShare) {
-        setState({ count: restoredCount, phase: "share" });
-        shareTimeoutRef.current = setTimeout(() => {
-          comboRecoveryRef.current = true;
-          setState({ count: restoredCount, phase: "idle" });
-          setStreakSummary(null);
-          comboRecoveryTimeoutRef.current = setTimeout(() => {
-            if (comboRecoveryRef.current) {
-              comboRecoveryRef.current = false;
-              countRef.current = 0;
-              preBlastCountRef.current = 0;
-              setIsMilestoneStreak(false);
-              setState({ count: 0, phase: "idle" });
-            }
-          }, 10000);
-        }, 10000);
-      } else {
+      // Keep streak toast visible for 6 seconds
+      summaryTimeoutRef.current = setTimeout(() => {
+        // Enter combo recovery — user can keep clicking to continue streak
         comboRecoveryRef.current = true;
-        setState({ count: restoredCount, phase: "idle" });
+        setState({ count: restoredCount, phase: "active" });
         setStreakSummary(null);
+
+        // Combo recovery window: 10s to keep clicking
         comboRecoveryTimeoutRef.current = setTimeout(() => {
           if (comboRecoveryRef.current) {
             comboRecoveryRef.current = false;
@@ -318,8 +304,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
             setState({ count: 0, phase: "idle" });
           }
         }, 10000);
-      }
-    }, 4000);
+      }, 6000);
+    }, 600);
   }, [clearAllTimeouts]);
 
   useEffect(() => {

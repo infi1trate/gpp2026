@@ -249,9 +249,12 @@ const HeroSection = () => {
           className={`relative flex items-center justify-center overflow-visible ${
             isBonusStage
               ? "fixed inset-0 z-[11] h-screen w-screen px-4 sm:px-6 lg:px-10 py-8"
-              : "min-h-0 w-full flex-1 lg:w-auto px-2 sm:px-4 pb-6 sm:pb-8 lg:px-8 lg:py-8 transition-all duration-500"
+              : "min-h-0 w-full flex-1 lg:w-auto px-2 sm:px-4 pb-6 sm:pb-8 lg:px-8 lg:py-8"
           }`}
-          style={{ transformOrigin: "center center" }}
+          style={{
+            transformOrigin: "center center",
+            transition: "all 0.7s cubic-bezier(0.16, 1, 0.3, 1)",
+          }}
         >
           <div
             className={`relative aspect-square overflow-visible ${
@@ -261,8 +264,8 @@ const HeroSection = () => {
             }`}
             style={{
               transformOrigin: "center center",
-                transform: isBonusStage ? "translateX(-2.75%) scale(1.06)" : "scale(1)",
-              transition: "transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), width 0.5s cubic-bezier(0.16, 1, 0.3, 1), max-width 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
+              transform: isBonusStage ? "translateX(-2.75%) scale(1.06)" : "scale(1)",
+              transition: "transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), width 0.7s cubic-bezier(0.16, 1, 0.3, 1), max-width 0.7s cubic-bezier(0.16, 1, 0.3, 1)",
             }}
           >
             <div
