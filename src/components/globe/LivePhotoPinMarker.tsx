@@ -14,111 +14,72 @@ interface LivePhotoPinMarkerProps {
 
 const LABELS = ["Live from", "New from", "Just dropped in", "Party update from"];
 const PHOTO_CITIES = cityManifest.filter((c) => c.photos.length > 0);
+const MAX_PINS = 3;
+const PIN_LIFETIME = 6000;
+const SPAWN_MIN = 3000;
+const SPAWN_MAX = 6000;
 
 function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-const LivePhotoPinMarker = ({ radius, suppressed, isMobile, onCityClick }: LivePhotoPinMarkerProps) => {
-  const [activeCity, setActiveCity] = useState<CityEntry | null>(null);
-  const [label, setLabel] = useState("");
-  const [photoSrc, setPhotoSrc] = useState("");
-  const [visible, setVisible] = useState(false);
+interface PinData {
+  id: number;
+  city: CityEntry;
+  label: string;
+  photoSrc: string;
+  born: number;
+}
+
+let pinIdCounter = 0;
+
+/* ─── Single Pin (rendered inside Three.js scene) ─── */
+
+const SinglePin = ({
+  pin,
+  radius,
+  isMobile,
+  onCityClick,
+  onExpire,
+}: {
+  pin: PinData;
+  radius: number;
+  isMobile: boolean;
+  onCityClick?: (city: CityEntry) => void;
+  onExpire: (id: number) => void;
+}) => {
   const [dotVisible, setDotVisible] = useState(false);
   const [opacity, setOpacity] = useState(0);
   const [edgeScale, setEdgeScale] = useState(1);
-
-  const lastSlugRef = useRef<string | null>(null);
-  const timerRef = useRef<ReturnType<typeof setTimeout>>();
-  const cycleRef = useRef<ReturnType<typeof setTimeout>>();
   const anchorRef = useRef<THREE.Group>(null);
   const _worldPos = useMemo(() => new THREE.Vector3(), []);
   const _camPos = useMemo(() => new THREE.Vector3(), []);
 
-  const pos = useMemo<[number, number, number]>(() => {
-    if (!activeCity) return [0, 0, 0];
-    return latLngToVector3(activeCity.lat, activeCity.lng, radius + 0.02);
-  }, [activeCity, radius]);
+  const pos = useMemo<[number, number, number]>(
+    () => latLngToVector3(pin.city.lat, pin.city.lng, radius + 0.02),
+    [pin.city.lat, pin.city.lng, radius]
+  );
 
-  // Visibility check per frame — backside culling + edge fade
+  // Auto-expire
+  useEffect(() => {
+    const timer = setTimeout(() => onExpire(pin.id), PIN_LIFETIME);
+    return () => clearTimeout(timer);
+  }, [pin.id, onExpire]);
+
   useFrame(({ camera }) => {
-    if (!anchorRef.current || !activeCity) {
-      if (dotVisible) setDotVisible(false);
-      return;
-    }
+    if (!anchorRef.current) return;
     anchorRef.current.getWorldPosition(_worldPos);
     camera.getWorldPosition(_camPos);
     const dot = _worldPos.clone().normalize().dot(_camPos.clone().normalize());
-
-    // dot > 0.15 = front-facing, fade near edges
     if (dot > 0.15) {
       if (!dotVisible) setDotVisible(true);
-      // Smooth fade: full at dot=0.5+, fading at 0.15-0.5
       const t = Math.min(1, (dot - 0.15) / 0.35);
       setOpacity(t);
-      // Scale down near edges
       setEdgeScale(0.7 + t * 0.3);
     } else {
       if (dotVisible) setDotVisible(false);
     }
   });
-
-  const getInterval = useCallback(() => {
-    const base = isMobile ? 16000 : 12000;
-    const jitter = 8000;
-    return base + Math.random() * jitter;
-  }, [isMobile]);
-
-  const showPin = useCallback(() => {
-    if (PHOTO_CITIES.length === 0) return;
-    let city = pickRandom(PHOTO_CITIES);
-    let attempts = 0;
-    while (city.slug === lastSlugRef.current && attempts < 5) {
-      city = pickRandom(PHOTO_CITIES);
-      attempts++;
-    }
-    lastSlugRef.current = city.slug;
-    const photo = pickRandom(city.photos);
-    setActiveCity(city);
-    setLabel(pickRandom(LABELS));
-    setPhotoSrc(photo.src);
-    setVisible(true);
-
-    timerRef.current = setTimeout(() => setVisible(false), isMobile ? 5000 : 6000);
-  }, [isMobile]);
-
-  const scheduleCycle = useCallback(() => {
-    cycleRef.current = setTimeout(() => {
-      if (!suppressed) showPin();
-      scheduleCycle();
-    }, getInterval());
-  }, [suppressed, showPin, getInterval]);
-
-  useEffect(() => {
-    const initial = setTimeout(() => {
-      if (!suppressed) showPin();
-      scheduleCycle();
-    }, isMobile ? 10000 : 6000);
-
-    return () => {
-      clearTimeout(initial);
-      if (timerRef.current) clearTimeout(timerRef.current);
-      if (cycleRef.current) clearTimeout(cycleRef.current);
-    };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (suppressed && visible) setVisible(false);
-  }, [suppressed, visible]);
-
-  const handleClick = useCallback(() => {
-    if (activeCity && onCityClick) {
-      setVisible(false);
-      onCityClick(activeCity);
-    }
-  }, [activeCity, onCityClick]);
-
-  if (!activeCity || !visible) return null;
 
   const showCard = dotVisible && opacity > 0.1;
 
@@ -137,9 +98,14 @@ const LivePhotoPinMarker = ({ radius, suppressed, isMobile, onCityClick }: LiveP
       >
         <div
           style={{ cursor: "pointer", position: "relative" }}
-          onClick={(e) => { e.stopPropagation(); handleClick(); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (onCityClick) {
+              onExpire(pin.id);
+              onCityClick(pin.city);
+            }
+          }}
         >
-          {/* Pulse ring */}
           <div
             style={{
               position: "absolute",
@@ -150,8 +116,6 @@ const LivePhotoPinMarker = ({ radius, suppressed, isMobile, onCityClick }: LiveP
               pointerEvents: "none",
             }}
           />
-
-          {/* Card */}
           <div
             style={{
               display: "flex",
@@ -163,12 +127,12 @@ const LivePhotoPinMarker = ({ radius, suppressed, isMobile, onCityClick }: LiveP
               background: "hsla(0, 0%, 100%, 0.94)",
               backdropFilter: "blur(16px)",
               border: "1px solid hsla(220, 20%, 80%, 0.25)",
-              boxShadow: "0 8px 28px hsla(220, 30%, 10%, 0.12), 0 2px 8px hsla(220, 30%, 10%, 0.06)",
+              boxShadow:
+                "0 8px 28px hsla(220, 30%, 10%, 0.12), 0 2px 8px hsla(220, 30%, 10%, 0.06)",
               maxWidth: isMobile ? 180 : 200,
               animation: "photo-pin-entry 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards",
             }}
           >
-            {/* Thumbnail */}
             <div
               style={{
                 width: isMobile ? 40 : 46,
@@ -179,22 +143,23 @@ const LivePhotoPinMarker = ({ radius, suppressed, isMobile, onCityClick }: LiveP
               }}
             >
               <img
-                src={photoSrc}
-                alt={activeCity.name}
+                src={pin.photoSrc}
+                alt={pin.city.name}
                 style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-                onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
+                onError={(e) => {
+                  (e.target as HTMLImageElement).style.display = "none";
+                }}
               />
               <div
                 style={{
                   position: "absolute",
                   inset: 0,
-                  background: "linear-gradient(135deg, hsla(45, 90%, 55%, 0.12) 0%, transparent 60%)",
+                  background:
+                    "linear-gradient(135deg, hsla(45, 90%, 55%, 0.12) 0%, transparent 60%)",
                   pointerEvents: "none",
                 }}
               />
             </div>
-
-            {/* Text */}
             <div style={{ minWidth: 0, padding: "6px 0" }}>
               <span
                 style={{
@@ -210,10 +175,10 @@ const LivePhotoPinMarker = ({ radius, suppressed, isMobile, onCityClick }: LiveP
                   whiteSpace: "nowrap",
                 }}
               >
-                {label}
+                {pin.label}
               </span>
               <span style={{ display: "flex", alignItems: "center", gap: 3, marginTop: 2 }}>
-                <span style={{ fontSize: 11, lineHeight: 1 }}>{activeCity.flag}</span>
+                <span style={{ fontSize: 11, lineHeight: 1 }}>{pin.city.flag}</span>
                 <span
                   style={{
                     fontFamily: "'Fredoka', sans-serif",
@@ -225,7 +190,7 @@ const LivePhotoPinMarker = ({ radius, suppressed, isMobile, onCityClick }: LiveP
                     whiteSpace: "nowrap",
                   }}
                 >
-                  {activeCity.name}
+                  {pin.city.name}
                 </span>
               </span>
             </div>
@@ -233,6 +198,97 @@ const LivePhotoPinMarker = ({ radius, suppressed, isMobile, onCityClick }: LiveP
         </div>
       </Html>
     </group>
+  );
+};
+
+/* ─── Multi-Pin Manager ─── */
+
+const LivePhotoPinMarker = ({ radius, suppressed, isMobile, onCityClick }: LivePhotoPinMarkerProps) => {
+  const [pins, setPins] = useState<PinData[]>([]);
+  const cycleRef = useRef<ReturnType<typeof setTimeout>>();
+  const recentRegionsRef = useRef<string[]>([]);
+
+  const spawnPin = useCallback(() => {
+    setPins((prev) => {
+      if (prev.length >= MAX_PINS) return prev;
+
+      const activeRegions = prev.map((p) => p.city.region);
+      const recent = recentRegionsRef.current;
+
+      // Prefer cities from regions not currently shown or recently used
+      let candidates = PHOTO_CITIES.filter(
+        (c) => !activeRegions.includes(c.region) && !recent.includes(c.region)
+      );
+      if (candidates.length === 0) {
+        candidates = PHOTO_CITIES.filter((c) => !activeRegions.includes(c.region));
+      }
+      if (candidates.length === 0) {
+        candidates = PHOTO_CITIES.filter((c) => !prev.some((p) => p.city.slug === c.slug));
+      }
+      if (candidates.length === 0) return prev;
+
+      const city = pickRandom(candidates);
+      const photo = pickRandom(city.photos);
+
+      recentRegionsRef.current = [...recent, city.region].slice(-5);
+
+      return [
+        ...prev,
+        {
+          id: ++pinIdCounter,
+          city,
+          label: pickRandom(LABELS),
+          photoSrc: photo.src,
+          born: Date.now(),
+        },
+      ];
+    });
+  }, []);
+
+  const removePin = useCallback((id: number) => {
+    setPins((prev) => prev.filter((p) => p.id !== id));
+  }, []);
+
+  // Spawn cycle
+  useEffect(() => {
+    const schedule = () => {
+      const delay = SPAWN_MIN + Math.random() * (SPAWN_MAX - SPAWN_MIN);
+      cycleRef.current = setTimeout(() => {
+        if (!suppressed) spawnPin();
+        schedule();
+      }, delay);
+    };
+
+    // Initial spawn after short delay
+    const initial = setTimeout(() => {
+      if (!suppressed) spawnPin();
+      schedule();
+    }, 2000);
+
+    return () => {
+      clearTimeout(initial);
+      if (cycleRef.current) clearTimeout(cycleRef.current);
+    };
+  }, [suppressed, spawnPin]);
+
+  // Clear all when suppressed
+  useEffect(() => {
+    if (suppressed) setPins([]);
+  }, [suppressed]);
+
+  return (
+    <>
+      {pins.map((pin) => (
+        <SinglePin
+          key={pin.id}
+          pin={pin}
+          radius={radius}
+          isMobile={isMobile}
+          onCityClick={onCityClick}
+          onExpire={removePin}
+        />
+      ))}
+    </>
   );
 };
 
