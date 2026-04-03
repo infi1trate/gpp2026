@@ -131,7 +131,7 @@ const HeroBus = () => {
           zIndex: inFront ? 50 : 4,
           width: "100%",
           height: "auto",
-          opacity: inFront ? 1 : 0.45,
+          opacity: inFront ? 1 : 0.25,
           transition: "opacity 0.3s ease",
         }}
         initial={{ x: "-22vw" }}
@@ -148,7 +148,7 @@ const HeroBus = () => {
           className={
             inFront
               ? "w-[15.5rem] sm:w-[18.5rem] md:w-[23.5rem] lg:w-[26.5rem] drop-shadow-lg cursor-pointer"
-              : "w-[11.5rem] sm:w-[14rem] md:w-[17.5rem] lg:w-[20rem] drop-shadow-lg"
+              : "w-[9rem] sm:w-[11rem] md:w-[14rem] lg:w-[16rem] drop-shadow-lg"
           }
           style={{ pointerEvents: inFront ? "auto" : "none" }}
           animate={{
