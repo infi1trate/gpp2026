@@ -182,7 +182,27 @@ const PizzaCounterToast = () => {
             layout
           >
             <AnimatePresence mode="wait">
-              {isSummary && streakSummary ? (
+              {showBonusFlash ? (
+                /* ── Bonus unlocked flash ── */
+                <motion.div
+                  key="bonus-flash"
+                  className="flex items-center gap-3"
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  <span className="text-2xl">🔥</span>
+                  <div className="flex flex-col items-start leading-tight">
+                    <span className="font-display font-bold text-sm" style={{ color: "hsl(5, 85%, 50%)" }}>
+                      BONUS UNLOCKED
+                    </span>
+                    <span className="font-display font-bold text-lg text-foreground tabular-nums">
+                      1,000 pizzas
+                    </span>
+                  </div>
+                </motion.div>
+              ) : isSummary && streakSummary ? (
                 /* ── Summary view ── */
                 <motion.div
                   key="summary"
