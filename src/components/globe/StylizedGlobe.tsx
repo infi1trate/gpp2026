@@ -114,15 +114,17 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppres
         );
       })}
 
-      {/* Inner atmosphere glow */}
-      <mesh>
-        <sphereGeometry args={[GLOBE_RADIUS + 0.07, 64, 64]} />
-        <meshBasicMaterial color="#a8d8f0" transparent opacity={0.05} side={THREE.BackSide} />
-      </mesh>
+      {/* Inner atmosphere glow — skip on low-end */}
+      {tier !== "low" && (
+        <mesh>
+          <sphereGeometry args={[GLOBE_RADIUS + 0.07, 32, 32]} />
+          <meshBasicMaterial color="#a8d8f0" transparent opacity={0.05} side={THREE.BackSide} />
+        </mesh>
+      )}
 
       {/* Outer atmosphere halo */}
       <mesh>
-        <sphereGeometry args={[GLOBE_RADIUS + 0.2, 64, 64]} />
+        <sphereGeometry args={[GLOBE_RADIUS + 0.2, 32, 32]} />
         <meshBasicMaterial color="#c4dfef" transparent opacity={0.08} side={THREE.BackSide} />
       </mesh>
 
