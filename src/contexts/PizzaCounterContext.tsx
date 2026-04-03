@@ -214,6 +214,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
           setState({ count: streakCount, phase: "summary" });
 
           blastAnnounceTimeoutRef.current = setTimeout(() => {
+            preBlastCountRef.current = streakCount;
             countRef.current = 0;
             setState({ count: 0, phase: "blast-announce" });
             setBlastRoundActive(true);
