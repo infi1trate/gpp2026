@@ -96,6 +96,10 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const comboRecoveryTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const preBlastCountRef = useRef(0);
 
+  // Activity tracking for photo pins
+  const [pinActivityLevel, setPinActivityLevel] = useState<"idle" | "active" | "burst">("idle");
+  const activityTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const celebrateTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const summaryTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
