@@ -340,7 +340,7 @@ const PizzaBlastBonus = () => {
 
   return (
     <>
-      {/* Radial rings vignette — warm concentric rings */}
+      {/* Looney Tunes concentric rings background */}
       <AnimatePresence>
         {showEntryRings && (
           <motion.div
@@ -351,76 +351,71 @@ const PizzaBlastBonus = () => {
             transition={{ duration: exiting ? 0.6 : 0.3 }}
             style={{ pointerEvents: isActive ? "auto" : "none" }}
           >
-            {/* Ring 1 — outer dark */}
+            {/* SVG concentric rings — Looney Tunes "That's All Folks" style */}
+            <svg
+              className="absolute inset-0 w-full h-full"
+              viewBox="0 0 1000 1000"
+              preserveAspectRatio="xMidYMid slice"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              {/* Ring bands from outermost to innermost */}
+              {[
+                { r: 710, color: "hsl(5, 70%, 14%)" },
+                { r: 620, color: "hsl(8, 75%, 22%)" },
+                { r: 540, color: "hsl(12, 80%, 30%)" },
+                { r: 465, color: "hsl(18, 82%, 36%)" },
+                { r: 400, color: "hsl(22, 85%, 42%)" },
+                { r: 345, color: "hsl(28, 88%, 46%)" },
+                { r: 295, color: "hsl(32, 90%, 50%)" },
+                { r: 255, color: "hsl(25, 85%, 44%)" },
+              ].map((ring, i) => (
+                <motion.circle
+                  key={`lt-ring-${i}`}
+                  cx="500"
+                  cy="420"
+                  r={ring.r}
+                  fill={ring.color}
+                  initial={{ r: 0, opacity: 0 }}
+                  animate={{ r: ring.r, opacity: 1 }}
+                  transition={{
+                    r: { duration: 0.5, delay: i * 0.04, ease: [0.34, 1.56, 0.64, 1] },
+                    opacity: { duration: 0.15, delay: i * 0.04 },
+                  }}
+                />
+              ))}
+              {/* Center hole — transparent so globe shows through */}
+              <motion.circle
+                cx="500"
+                cy="420"
+                r={215}
+                fill="black"
+                initial={{ r: 0, opacity: 0 }}
+                animate={{ r: 215, opacity: 1 }}
+                transition={{
+                  r: { duration: 0.45, delay: 0.32, ease: [0.34, 1.56, 0.64, 1] },
+                  opacity: { duration: 0.15, delay: 0.32 },
+                }}
+              />
+            </svg>
+
+            {/* Cut out the center so globe is visible — overlay with mix-blend or mask */}
             <div
               className="absolute inset-0"
               style={{
-                background: `radial-gradient(ellipse 55% 50% at 50% 42%, transparent 45%, hsla(15, 80%, 20%, 0.4) 65%, hsla(5, 85%, 12%, 0.85) 100%)`,
+                background: `radial-gradient(ellipse 38% 34% at 50% 42%, transparent 98%, transparent 100%)`,
               }}
             />
-            {/* Ring 2 — warm orange ring */}
-            <motion.div
-              className="absolute inset-0"
-              animate={{
-                opacity: [ringPulseIntensity * 0.5, ringPulseIntensity * 0.8, ringPulseIntensity * 0.5],
-              }}
-              transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-              style={{
-                background: `radial-gradient(ellipse 50% 45% at 50% 42%, transparent 40%, hsla(30, 90%, 50%, 0.15) 50%, hsla(15, 85%, 40%, 0.08) 60%, transparent 70%)`,
-              }}
-            />
-            {/* Ring 3 — yellow inner glow */}
-            <motion.div
-              className="absolute inset-0"
-              animate={{
-                opacity: [0.3, 0.5, 0.3],
-              }}
-              transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut", delay: 0.3 }}
-              style={{
-                background: `radial-gradient(ellipse 40% 35% at 50% 42%, transparent 35%, hsla(45, 95%, 57%, 0.12) 42%, transparent 55%)`,
-              }}
-            />
-            {/* Ring 4 — red outer pulse */}
-            <motion.div
-              className="absolute inset-0"
-              animate={{
-                opacity: [0.2, 0.5, 0.2],
-                scale: [1, 1.02, 1],
-              }}
-              transition={{ repeat: Infinity, duration: 2.5, ease: "easeInOut" }}
-              style={{
-                background: `radial-gradient(ellipse 60% 55% at 50% 42%, transparent 50%, hsla(5, 85%, 50%, 0.1) 60%, transparent 75%)`,
-              }}
-            />
-            {/* Looney tunes–style animated expanding rings on entry */}
-            {!exiting && (
-              <>
-                {[0, 1, 2, 3].map(i => (
-                  <motion.div
-                    key={`entry-ring-${i}`}
-                    className="absolute rounded-full border-2"
-                    style={{
-                      left: "50%",
-                      top: "42%",
-                      borderColor: i % 2 === 0 ? "hsla(45, 95%, 57%, 0.3)" : "hsla(5, 85%, 50%, 0.25)",
-                      transformOrigin: "center",
-                    }}
-                    initial={{ width: 0, height: 0, x: "-50%", y: "-50%", opacity: 0.8 }}
-                    animate={{
-                      width: [0, 800 + i * 200],
-                      height: [0, 800 + i * 200],
-                      opacity: [0.8, 0],
-                    }}
-                    transition={{
-                      duration: 1.2,
-                      delay: i * 0.12,
-                      ease: "easeOut",
-                      repeat: isActive ? Infinity : 0,
-                      repeatDelay: 3,
-                    }}
-                  />
-                ))}
-              </>
+
+            {/* Subtle pulse on rings during active play */}
+            {isActive && (
+              <motion.div
+                className="absolute inset-0"
+                animate={{ opacity: [0, 0.08, 0] }}
+                transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+                style={{
+                  background: `radial-gradient(ellipse 60% 55% at 50% 42%, transparent 35%, hsla(45, 95%, 57%, 0.3) 50%, transparent 65%)`,
+                }}
+              />
             )}
           </motion.div>
         )}
