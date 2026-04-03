@@ -65,7 +65,7 @@ const globeFragmentShader = `
 
 const OUTLINE_SCALE = 1.016;
 
-const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppressed = false, isMobile = false, onPhotoPinClick }: StylizedGlobeProps) => {
+const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle" }: StylizedGlobeProps) => {
   const groupRef = useRef<THREE.Group>(null!);
   const rotationSpeed = useRef(0.05);
 
