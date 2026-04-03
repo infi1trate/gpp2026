@@ -7,6 +7,7 @@ import cannonOn from "@/assets/cannon-on.png";
 const ROUND_DURATION = 15000;
 const PIZZAS_PER_BLAST = 24;
 const MAX_VISIBLE_EMOJIS = 80;
+const MAX_EXIT_RAIN_EMOJIS = 600;
 const EMOJI_COUNT_PER_BLAST = 10;
 
 // Entry phase durations (ms) — strict sequencing, no overlap
@@ -288,7 +289,7 @@ const PizzaBlastBonus = () => {
 
         emojis[writeIdx++] = e;
       }
-      emojisRef.current.length = Math.min(writeIdx, MAX_VISIBLE_EMOJIS);
+      emojisRef.current.length = Math.min(writeIdx, showExitRain ? MAX_EXIT_RAIN_EMOJIS : MAX_VISIBLE_EMOJIS);
       frameRef.current = requestAnimationFrame(draw);
     };
 
@@ -299,22 +300,38 @@ const PizzaBlastBonus = () => {
     };
   }, [isActive, showExitRain]);
 
-  // Exit pizza rain burst
+  // Exit pizza rain burst — 500 pizzas in staggered waves
   useEffect(() => {
     if (!showExitRain) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const emojis = emojisRef.current;
-    for (let i = 0; i < 60; i++) {
-      const startX = Math.random() * w;
-      emojis.push({
-        x: startX, y: -20 - Math.random() * 100,
-        targetX: startX + (Math.random() - 0.5) * 100, targetY: h + 50,
-        progress: 0, speed: 2 + Math.random() * 4,
-        rotation: Math.random() * Math.PI * 2, spin: (Math.random() - 0.5) * 0.08,
-        initialSize: 30 + Math.random() * 40,
-      });
+    const TOTAL = 500;
+    const WAVES = 5;
+    const PER_WAVE = Math.ceil(TOTAL / WAVES);
+    const timers: ReturnType<typeof setTimeout>[] = [];
+
+    for (let wave = 0; wave < WAVES; wave++) {
+      const t = setTimeout(() => {
+        const emojis = emojisRef.current;
+        for (let i = 0; i < PER_WAVE; i++) {
+          const startX = Math.random() * w;
+          emojis.push({
+            x: startX,
+            y: -20 - Math.random() * 200 - wave * 60,
+            targetX: startX + (Math.random() - 0.5) * 150,
+            targetY: h + 50 + Math.random() * 100,
+            progress: 0,
+            speed: 1.5 + Math.random() * 3.5,
+            rotation: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 0.08,
+            initialSize: 24 + Math.random() * 44,
+          });
+        }
+      }, wave * 250);
+      timers.push(t);
     }
+
+    return () => timers.forEach(clearTimeout);
   }, [showExitRain]);
 
   const getImpactSize = useCallback((): "sm" | "md" | "lg" => {
