@@ -12,6 +12,7 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const HeroSection = () => {
+  const isMobile = useIsMobile();
   const [cardCity, setCardCity] = useState<GlobeCity | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
 
