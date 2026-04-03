@@ -10,14 +10,19 @@ interface LivePhotoPinMarkerProps {
   suppressed: boolean;
   isMobile: boolean;
   onCityClick?: (city: CityEntry) => void;
+  activityLevel?: "idle" | "active" | "burst";
 }
 
 const LABELS = ["Live from", "New from", "Just dropped in", "Party update from"];
 const PHOTO_CITIES = cityManifest.filter((c) => c.photos.length > 0);
-const MAX_PINS = 3;
 const PIN_LIFETIME = 6000;
-const SPAWN_MIN = 3000;
-const SPAWN_MAX = 6000;
+
+// Timing/limits per activity level
+const ACTIVITY_CONFIG = {
+  idle:   { maxPins: 2, spawnMin: 5000, spawnMax: 8000 },
+  active: { maxPins: 3, spawnMin: 2000, spawnMax: 4000 },
+  burst:  { maxPins: 5, spawnMin: 400,  spawnMax: 1200 },
+} as const;
 
 function pickRandom<T>(arr: T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
