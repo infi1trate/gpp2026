@@ -233,6 +233,10 @@ const HeroSection = () => {
               }}
             />
             <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={previewCity?.slug ?? modalCity?.slug ?? null} />
+            <LivePhotoPin
+              suppressed={blastRoundActive || modalOpen || previewOpen}
+              onCityClick={handleSelectCity}
+            />
 
             <motion.p
               initial={{ opacity: 0 }}
