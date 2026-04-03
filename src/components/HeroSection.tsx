@@ -267,7 +267,7 @@ const HeroSection = () => {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 2.2 }}
-              className="absolute -bottom-1 left-0 right-0 text-center text-[9px] sm:text-[10.5px] font-display tracking-[0.15em] uppercase pointer-events-none"
+              className={`absolute -bottom-1 left-0 right-0 text-center text-[9px] sm:text-[10.5px] font-display tracking-[0.15em] uppercase pointer-events-none ${isBonusStage ? "hidden" : ""}`}
               style={{ color: "hsl(var(--foreground) / 0.3)" }}
             >
               Drag to explore · Click a city
