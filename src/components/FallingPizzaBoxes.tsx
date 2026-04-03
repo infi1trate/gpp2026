@@ -154,6 +154,19 @@ const FallingPizzaBoxes = () => {
               cursor: "pointer",
             }}
             onClick={(e) => handleClick(e, i)}
+            style={{
+              ...({
+                left: box.left,
+                animationDelay: box.delay,
+                animationDuration: box.duration,
+                opacity: hiddenBoxes.has(i) ? 0 : 1,
+                transition: "opacity 0.15s ease-out",
+                pointerEvents: "auto",
+                cursor: "pointer",
+                padding: "20px",
+                margin: "-20px",
+              }),
+            }}
           >
             <img
               src={pizzabox}
