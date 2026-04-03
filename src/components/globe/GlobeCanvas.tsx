@@ -3,11 +3,15 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import StylizedGlobe from "./StylizedGlobe";
 import { GlobeCity } from "./globeData";
+import { type CityEntry } from "@/data/cityManifest";
 import * as THREE from "three";
 
 interface GlobeCanvasProps {
   onSelectCity: (city: GlobeCity) => void;
   selectedSlug: string | null;
+  photoPinSuppressed?: boolean;
+  isMobile?: boolean;
+  onPhotoPinClick?: (city: CityEntry) => void;
 }
 
 const CAMERA_FOV = 50;
@@ -33,7 +37,7 @@ const CameraAutoFit = () => {
   return null;
 };
 
-const GlobeCanvas = ({ onSelectCity, selectedSlug }: GlobeCanvasProps) => {
+const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, isMobile = false, onPhotoPinClick }: GlobeCanvasProps) => {
   const [isDragging, setIsDragging] = useState(false);
 
   const handleStart = useCallback(() => setIsDragging(true), []);
@@ -54,6 +58,9 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug }: GlobeCanvasProps) => {
           onSelectCity={onSelectCity}
           selectedSlug={selectedSlug}
           isDragging={isDragging}
+          photoPinSuppressed={photoPinSuppressed}
+          isMobile={isMobile}
+          onPhotoPinClick={onPhotoPinClick}
         />
       </Suspense>
       <OrbitControls

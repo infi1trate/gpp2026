@@ -5,13 +5,14 @@ import GlobeCanvas from "./globe/GlobeCanvas";
 import CityCard from "./CityCard";
 import PartnerLogoStrip from "./PartnerLogoStrip";
 import HeroBus from "./HeroBus";
-import LivePhotoPin from "./globe/LivePhotoPin";
 import Countdown from "./Countdown";
 import PizzaRain from "./PizzaRain";
 import { GlobeCity } from "./globe/globeData";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const HeroSection = () => {
+  const isMobile = useIsMobile();
   const [cardCity, setCardCity] = useState<GlobeCity | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
 
@@ -221,10 +222,12 @@ const HeroSection = () => {
                   "radial-gradient(circle at 50% 50%, hsla(199,78%,92%,0.5) 0%, hsla(199,78%,88%,0.15) 40%, transparent 70%)",
               }}
             />
-            <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={cardCity?.slug ?? null} />
-            <LivePhotoPin
-              suppressed={blastRoundActive || cardOpen}
-              onCityClick={handleSelectCity}
+            <GlobeCanvas
+              onSelectCity={handleSelectCity}
+              selectedSlug={cardCity?.slug ?? null}
+              photoPinSuppressed={blastRoundActive || cardOpen}
+              isMobile={isMobile}
+              onPhotoPinClick={handleSelectCity}
             />
 
             <motion.p

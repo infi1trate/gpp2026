@@ -2,13 +2,18 @@ import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import CityMarker from "./CityMarker";
+import LivePhotoPinMarker from "./LivePhotoPinMarker";
 import { globeCities, GlobeCity } from "./globeData";
 import { createEarthTexture } from "./earthTexture";
+import { type CityEntry } from "@/data/cityManifest";
 
 interface StylizedGlobeProps {
   onSelectCity: (city: GlobeCity) => void;
   selectedSlug: string | null;
   isDragging: boolean;
+  photoPinSuppressed?: boolean;
+  isMobile?: boolean;
+  onPhotoPinClick?: (city: CityEntry) => void;
 }
 
 const GLOBE_RADIUS = 1.98;
@@ -59,7 +64,7 @@ const globeFragmentShader = `
 
 const OUTLINE_SCALE = 1.016;
 
-const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging }: StylizedGlobeProps) => {
+const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppressed = false, isMobile = false, onPhotoPinClick }: StylizedGlobeProps) => {
   const groupRef = useRef<THREE.Group>(null!);
   const rotationSpeed = useRef(0.05);
 
@@ -128,6 +133,14 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging }: StylizedGlobe
           globeRef={groupRef}
         />
       ))}
+
+      {/* Live photo pin — anchored to globe */}
+      <LivePhotoPinMarker
+        radius={GLOBE_RADIUS}
+        suppressed={photoPinSuppressed}
+        isMobile={isMobile}
+        onCityClick={onPhotoPinClick}
+      />
     </group>
   );
 };
