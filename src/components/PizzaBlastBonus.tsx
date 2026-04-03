@@ -34,8 +34,23 @@ interface ImpactBurst {
   size: "sm" | "md" | "lg";
 }
 
+interface FloatingScore {
+  id: number;
+  x: number;
+  y: number;
+  value: string;
+  isLarge: boolean;
+}
+
+interface MilestonePop {
+  id: number;
+  label: string;
+}
+
 let puffId = 0;
 let impactId = 0;
+let scoreId = 0;
+let milestonePopId = 0;
 
 // Pre-render pizza emoji to an offscreen canvas for performance
 let emojiCanvas: HTMLCanvasElement | null = null;
@@ -52,13 +67,20 @@ function getEmojiCanvas(size: number): HTMLCanvasElement {
   return emojiCanvas;
 }
 
+// Milestone thresholds during bonus round
+const BONUS_MILESTONES = [50, 100, 250, 500];
+
 const PizzaBlastBonus = () => {
-  const { state, endBlastRound } = usePizzaCounter();
+  const { state, endBlastRound, blastState } = usePizzaCounter();
   const isAnnounce = state.phase === "blast-announce";
   const isActive = state.phase === "blast-active";
+  const isTransitioningIn = blastState === "transitioningToBonus";
+  const isTransitioningOut = blastState === "transitioningOut";
   const [firing, setFiring] = useState(false);
   const [puffs, setPuffs] = useState<Puff[]>([]);
   const [impacts, setImpacts] = useState<ImpactBurst[]>([]);
+  const [floatingScores, setFloatingScores] = useState<FloatingScore[]>([]);
+  const [milestonePops, setMilestonePops] = useState<MilestonePop[]>([]);
   const [bonusCount, setBonusCount] = useState(0);
   const [timeLeft, setTimeLeft] = useState(ROUND_DURATION);
   const [cannonX, setCannonX] = useState(0.5);
@@ -74,13 +96,16 @@ const PizzaBlastBonus = () => {
   const cannonXRef = useRef(0.5);
   const bgMusicRef = useRef<HTMLAudioElement | null>(null);
   const hitCountRef = useRef(0);
+  const lastMilestoneRef = useRef(0);
+  const consecutiveHitsRef = useRef(0);
+  const lastHitTimeRef = useRef(0);
 
   useEffect(() => { bonusCountRef.current = bonusCount; }, [bonusCount]);
   useEffect(() => { cannonXRef.current = cannonX; }, [cannonX]);
 
   // Track mouse/touch for cannon X
   useEffect(() => {
-    if (!isActive && !isAnnounce) return;
+    if (!isActive && !isAnnounce && !isTransitioningIn) return;
     const handler = (e: MouseEvent) => {
       cannonXRef.current = e.clientX / window.innerWidth;
       setCannonX(cannonXRef.current);
@@ -97,11 +122,11 @@ const PizzaBlastBonus = () => {
       window.removeEventListener("mousemove", handler);
       window.removeEventListener("touchmove", touchHandler);
     };
-  }, [isActive, isAnnounce]);
+  }, [isActive, isAnnounce, isTransitioningIn]);
 
   // Background music during blast round
   useEffect(() => {
-    if (isAnnounce || isActive) {
+    if (isAnnounce || isActive || isTransitioningIn) {
       const audio = new Audio("/sounds/tarantella.mp3");
       audio.loop = true;
       audio.volume = 0.22;
@@ -109,7 +134,6 @@ const PizzaBlastBonus = () => {
       audio.play().catch(() => {});
       bgMusicRef.current = audio;
       return () => {
-        // Fade out music on exit
         const a = audio;
         const fadeOut = () => {
           if (a.volume > 0.03) {
@@ -124,16 +148,20 @@ const PizzaBlastBonus = () => {
         bgMusicRef.current = null;
       };
     }
-  }, [isAnnounce, isActive]);
+  }, [isAnnounce, isActive, isTransitioningIn]);
 
-  // Entry animation — show rings immediately
+  // Entry animation — show rings immediately on transition start
   useEffect(() => {
-    if (isAnnounce || isActive) {
+    if (isAnnounce || isActive || isTransitioningIn) {
       setShowEntryRings(true);
       setExiting(false);
       hitCountRef.current = 0;
+      lastMilestoneRef.current = 0;
+      consecutiveHitsRef.current = 0;
+    } else if (isTransitioningOut) {
+      // Start exit animation
+      setExiting(true);
     } else {
-      // Exiting
       if (showEntryRings) {
         setExiting(true);
         const t = setTimeout(() => {
@@ -143,7 +171,7 @@ const PizzaBlastBonus = () => {
         return () => clearTimeout(t);
       }
     }
-  }, [isAnnounce, isActive]);
+  }, [isAnnounce, isActive, isTransitioningIn, isTransitioningOut]);
 
   // Round timer
   useEffect(() => {
@@ -158,10 +186,9 @@ const PizzaBlastBonus = () => {
         const remaining = Math.max(0, ROUND_DURATION - elapsed);
         setTimeLeft(remaining);
 
-        // Audio escalation — increase volume as timer nears zero
         if (bgMusicRef.current) {
           const progress = 1 - remaining / ROUND_DURATION;
-          bgMusicRef.current.volume = 0.22 + progress * 0.13; // 0.22 → 0.35
+          bgMusicRef.current.volume = 0.22 + progress * 0.13;
         }
 
         if (remaining <= 0) {
@@ -174,14 +201,14 @@ const PizzaBlastBonus = () => {
     }
   }, [isActive]);
 
-  // Scroll to top when blast starts so globe is centered
+  // Scroll to top when blast starts
   useEffect(() => {
-    if (isAnnounce || isActive) {
+    if (isAnnounce || isActive || isTransitioningIn) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-  }, [isAnnounce, isActive]);
+  }, [isAnnounce, isActive, isTransitioningIn]);
 
-  // Canvas rendering — emojis fly from cannon tip toward viewport center, shrinking
+  // Canvas rendering
   useEffect(() => {
     if (!isActive) {
       emojisRef.current = [];
@@ -248,12 +275,31 @@ const PizzaBlastBonus = () => {
     };
   }, [isActive]);
 
-  // Determine impact burst size based on hit count
   const getImpactSize = useCallback((): "sm" | "md" | "lg" => {
     const hits = hitCountRef.current;
     if (hits >= 50) return "lg";
     if (hits >= 25) return "md";
     return "sm";
+  }, []);
+
+  // Check for milestone feedback
+  const checkMilestone = useCallback((count: number) => {
+    for (const milestone of BONUS_MILESTONES) {
+      if (count >= milestone && lastMilestoneRef.current < milestone) {
+        lastMilestoneRef.current = milestone;
+        const pop: MilestonePop = {
+          id: ++milestonePopId,
+          label: milestone >= 500 ? "🔥 LEGENDARY!" : milestone >= 250 ? "🎯 INCREDIBLE!" : milestone >= 100 ? "🚀 ON FIRE!" : "⚡ NICE!",
+        };
+        setMilestonePops(prev => [...prev.slice(-2), pop]);
+        setTimeout(() => setMilestonePops(prev => prev.filter(p => p.id !== pop.id)), 2000);
+
+        // Milestone sound
+        const audio = new Audio("/sounds/wow.mp3");
+        audio.volume = 0.25;
+        audio.play().catch(() => {});
+      }
+    }
   }, []);
 
   const handleBlast = useCallback(() => {
@@ -271,6 +317,15 @@ const PizzaBlastBonus = () => {
 
     hitCountRef.current++;
 
+    // Track consecutive hits for combo scoring
+    const now = Date.now();
+    if (now - lastHitTimeRef.current < 400) {
+      consecutiveHitsRef.current++;
+    } else {
+      consecutiveHitsRef.current = 1;
+    }
+    lastHitTimeRef.current = now;
+
     // Impact burst at globe center
     const targetX = window.innerWidth / 2;
     const targetY = window.innerHeight * 0.42;
@@ -282,6 +337,19 @@ const PizzaBlastBonus = () => {
     };
     setImpacts(prev => [...prev.slice(-4), burst]);
     setTimeout(() => setImpacts(prev => prev.filter(b => b.id !== burst.id)), 700);
+
+    // Floating score near impact
+    const isLargeScore = consecutiveHitsRef.current >= 8 || hitCountRef.current % 25 === 0;
+    const scoreValue = isLargeScore ? `+${PIZZAS_PER_BLAST * 3}` : `+${PIZZAS_PER_BLAST}`;
+    const score: FloatingScore = {
+      id: ++scoreId,
+      x: targetX + (Math.random() - 0.5) * 120,
+      y: targetY + (Math.random() - 0.5) * 80,
+      value: scoreValue,
+      isLarge: isLargeScore,
+    };
+    setFloatingScores(prev => [...prev.slice(-6), score]);
+    setTimeout(() => setFloatingScores(prev => prev.filter(s => s.id !== score.id)), 1200);
 
     // Cannon tip position
     const cannonPxWidth = window.innerWidth >= 768 ? 400 : window.innerWidth >= 640 ? 320 : 240;
@@ -311,8 +379,10 @@ const PizzaBlastBonus = () => {
       emojisRef.current = emojis.slice(-MAX_VISIBLE_EMOJIS);
     }
 
-    setBonusCount(prev => prev + PIZZAS_PER_BLAST);
-  }, [isActive, getImpactSize]);
+    const newCount = bonusCountRef.current + PIZZAS_PER_BLAST;
+    setBonusCount(newCount);
+    checkMilestone(newCount);
+  }, [isActive, getImpactSize, checkMilestone]);
 
   // Tap anywhere
   useEffect(() => {
@@ -329,14 +399,11 @@ const PizzaBlastBonus = () => {
     };
   }, [isActive, handleBlast]);
 
-  if (!isAnnounce && !isActive && !showEntryRings) return null;
+  if (!isAnnounce && !isActive && !showEntryRings && !isTransitioningIn && !isTransitioningOut) return null;
 
   const cannonPxWidth = typeof window !== "undefined" ? (window.innerWidth >= 768 ? 400 : window.innerWidth >= 640 ? 320 : 240) : 300;
   const cannonPixelLeft = cannonX * (typeof window !== "undefined" ? window.innerWidth : 1000) - cannonPxWidth / 2;
-
-  // Timer progress for visual escalation
   const timerProgress = 1 - timeLeft / ROUND_DURATION;
-  
 
   return (
     <>
@@ -351,7 +418,6 @@ const PizzaBlastBonus = () => {
             transition={{ duration: exiting ? 0.6 : 0.3 }}
             style={{ pointerEvents: isActive ? "auto" : "none" }}
           >
-            {/* SVG concentric rings — Looney Tunes style with transparent center */}
             <svg
               className="absolute w-full h-full"
               style={{ left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: '200vmax', height: '200vmax' }}
@@ -385,10 +451,20 @@ const PizzaBlastBonus = () => {
                     r={ring.r}
                     fill={ring.color}
                     initial={{ r: 0, opacity: 0 }}
-                    animate={{ r: ring.r, opacity: 1 }}
+                    animate={{
+                      r: exiting ? 0 : ring.r,
+                      opacity: exiting ? 0 : 1,
+                    }}
                     transition={{
-                      r: { duration: 0.5, delay: i * 0.04, ease: [0.34, 1.56, 0.64, 1] },
-                      opacity: { duration: 0.15, delay: i * 0.04 },
+                      r: {
+                        duration: exiting ? 0.4 : 0.5,
+                        delay: exiting ? (9 - i) * 0.03 : i * 0.04,
+                        ease: exiting ? [0.55, 0, 1, 0.45] : [0.34, 1.56, 0.64, 1],
+                      },
+                      opacity: {
+                        duration: exiting ? 0.2 : 0.15,
+                        delay: exiting ? (9 - i) * 0.03 : i * 0.04,
+                      },
                     }}
                   />
                 ))}
@@ -406,13 +482,13 @@ const PizzaBlastBonus = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, scale: 1.1 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.2 }}
           >
             <motion.div
               className="text-center"
               initial={{ scale: 0.3, opacity: 0, rotate: -5 }}
               animate={{ scale: 1, opacity: 1, rotate: 0 }}
-              transition={{ type: "spring", stiffness: 400, damping: 18, duration: 0.4 }}
+              transition={{ type: "spring", stiffness: 500, damping: 20, duration: 0.3 }}
             >
               <div
                 className="font-hub-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-wide"
@@ -428,7 +504,7 @@ const PizzaBlastBonus = () => {
                 style={{ color: "hsl(var(--primary-foreground))" }}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
+                transition={{ delay: 0.15 }}
               >
                 Tap anywhere to launch! 🍕
               </motion.div>
@@ -490,6 +566,81 @@ const PizzaBlastBonus = () => {
         ))}
       </AnimatePresence>
 
+      {/* Floating score popups */}
+      <AnimatePresence>
+        {floatingScores.map(s => (
+          <motion.div
+            key={s.id}
+            className="fixed pointer-events-none z-[176]"
+            style={{ left: s.x, top: s.y, transform: "translate(-50%, -50%)" }}
+            initial={{ opacity: 1, y: 0, scale: s.isLarge ? 1.3 : 0.9 }}
+            animate={{ opacity: 0, y: -60, scale: s.isLarge ? 1.6 : 1.1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1, ease: "easeOut" }}
+          >
+            <span
+              className="font-display font-bold tabular-nums whitespace-nowrap"
+              style={{
+                fontSize: s.isLarge ? "1.5rem" : "0.9rem",
+                color: s.isLarge ? "hsl(45, 95%, 57%)" : "hsla(0, 0%, 100%, 0.9)",
+                textShadow: s.isLarge
+                  ? "0 2px 12px hsla(45, 95%, 55%, 0.6), 0 1px 4px hsla(0, 0%, 0%, 0.4)"
+                  : "0 1px 6px hsla(0, 0%, 0%, 0.5)",
+              }}
+            >
+              {s.value}
+            </span>
+          </motion.div>
+        ))}
+      </AnimatePresence>
+
+      {/* Milestone pops */}
+      <AnimatePresence>
+        {milestonePops.map(m => (
+          <motion.div
+            key={m.id}
+            className="fixed pointer-events-none z-[185] left-1/2"
+            style={{ top: "25%", transform: "translateX(-50%)" }}
+            initial={{ opacity: 0, scale: 0.5, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.8, y: -20 }}
+            transition={{ type: "spring", stiffness: 400, damping: 15 }}
+          >
+            <div
+              className="px-6 py-3 rounded-2xl font-display font-bold text-xl sm:text-2xl"
+              style={{
+                background: "hsla(0, 0%, 0%, 0.8)",
+                color: "hsl(45, 95%, 57%)",
+                boxShadow: "0 0 30px hsla(45, 95%, 57%, 0.4)",
+                backdropFilter: "blur(12px)",
+              }}
+            >
+              {m.label}
+            </div>
+          </motion.div>
+        ))}
+      </AnimatePresence>
+
+      {/* Globe glow ripple on sustained hits */}
+      {isActive && hitCountRef.current >= 10 && (
+        <motion.div
+          className="fixed pointer-events-none z-[155] rounded-full"
+          style={{
+            left: "50%",
+            top: "42%",
+            transform: "translate(-50%, -50%)",
+            width: 280,
+            height: 280,
+            background: `radial-gradient(circle, hsla(45, 95%, 57%, ${Math.min(0.15, hitCountRef.current * 0.002)}) 0%, transparent 70%)`,
+          }}
+          animate={{
+            scale: [1, 1.05, 1],
+            opacity: [0.5, 0.8, 0.5],
+          }}
+          transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+        />
+      )}
+
       {/* Globe pulse shockwave at 50+ hits */}
       {isActive && hitCountRef.current >= 50 && hitCountRef.current % 10 === 0 && (
         <motion.div
@@ -506,19 +657,23 @@ const PizzaBlastBonus = () => {
         />
       )}
 
-      {/* Cannon — 2x size, tracks mouse horizontally */}
+      {/* Cannon — tracks mouse horizontally */}
       <AnimatePresence>
-        {(isAnnounce || isActive) && (
+        {(isAnnounce || isActive || isTransitioningIn) && (
           <motion.div
             className="fixed z-[165] pointer-events-none"
             style={{ bottom: 0, left: cannonPixelLeft, width: cannonPxWidth }}
             initial={{ y: 300 }}
-            animate={{ y: exiting ? 400 : isActive ? 0 : 20 }}
+            animate={{ y: exiting ? 400 : isActive ? 0 : isTransitioningIn ? 20 : 20 }}
             exit={{ y: 400 }}
             transition={
-              isAnnounce
-                ? { type: "spring", stiffness: 300, damping: 16, delay: 0.05 }
-                : { type: "spring", stiffness: 250, damping: 22 }
+              isTransitioningIn
+                ? { type: "spring", stiffness: 350, damping: 18 }
+                : isAnnounce
+                  ? { type: "spring", stiffness: 300, damping: 16, delay: 0.05 }
+                  : exiting
+                    ? { type: "spring", stiffness: 200, damping: 25 }
+                    : { type: "spring", stiffness: 250, damping: 22 }
             }
           >
             <motion.img
@@ -555,7 +710,6 @@ const PizzaBlastBonus = () => {
             >
               BONUS +{bonusCount}
             </span>
-            {/* Timer bar with color escalation */}
             <div className="w-48 h-2 rounded-full overflow-hidden" style={{ background: "hsla(0, 0%, 100%, 0.15)" }}>
               <motion.div
                 className="h-full rounded-full"

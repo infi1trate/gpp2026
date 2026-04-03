@@ -20,7 +20,8 @@ const HeroSection = () => {
   const heroInView = useInViewport(heroRef);
 
   const [rainTrigger, setRainTrigger] = useState(0);
-  const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive, pinActivityLevel } = usePizzaCounter();
+  const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState } = usePizzaCounter();
+  const isBlastTransition = blastState === "transitioningToBonus" || blastState === "bonus" || blastState === "transitioningOut";
 
   const playSound = useCallback(() => {
     const audio = new Audio("/sounds/globalpizzaparty.ogg");
@@ -70,10 +71,10 @@ const HeroSection = () => {
 
       {heroInView && <HeroBus />}
 
-      <div className={`relative z-[10] min-h-[100dvh] w-full flex flex-col lg:flex-row items-stretch overflow-hidden transition-all duration-700 ${blastRoundActive ? "justify-center" : ""}`}>
+      <div className={`relative z-[10] min-h-[100dvh] w-full flex flex-col lg:flex-row items-stretch overflow-hidden transition-all duration-500 ${isBlastTransition || blastRoundActive ? "justify-center" : ""}`}>
         
         {/* Left / Top column: text + CTAs — hide during blast */}
-        <div className={`flex flex-col justify-center items-center lg:items-start lg:w-[45%] xl:w-[42%] 2xl:w-[40%] px-5 sm:px-10 lg:px-16 xl:px-24 2xl:px-28 pt-20 sm:pt-24 lg:pt-0 pb-2 sm:pb-6 lg:pb-0 shrink-0 transition-all duration-500 ${blastRoundActive ? "opacity-0 pointer-events-none absolute" : "opacity-100"}`}>
+        <div className={`flex flex-col justify-center items-center lg:items-start lg:w-[45%] xl:w-[42%] 2xl:w-[40%] px-5 sm:px-10 lg:px-16 xl:px-24 2xl:px-28 pt-20 sm:pt-24 lg:pt-0 pb-2 sm:pb-6 lg:pb-0 shrink-0 transition-all duration-300 ${isBlastTransition || blastRoundActive ? "opacity-0 pointer-events-none absolute" : "opacity-100"}`}>
           {/* Eyebrow */}
           <motion.div
             initial={{ opacity: 0, y: -6 }}
@@ -214,11 +215,11 @@ const HeroSection = () => {
         {/* Right / Bottom: Globe */}
         <motion.div
           initial={{ opacity: 0, scale: 0.94 }}
-          animate={{ opacity: 1, scale: blastRoundActive ? 1.1 : 1 }}
-          transition={{ duration: 1.1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className={`relative min-h-0 w-full px-2 sm:px-4 pb-6 sm:pb-8 lg:px-8 lg:py-8 flex items-center justify-center overflow-hidden transition-all duration-700 ${blastRoundActive ? "flex-1 lg:w-full" : "flex-1 lg:w-auto"}`}
+          animate={{ opacity: 1, scale: isBlastTransition || blastRoundActive ? 1.1 : 1 }}
+          transition={{ duration: isBlastTransition ? 0.5 : 1.1, delay: isBlastTransition ? 0 : 0.4, ease: [0.16, 1, 0.3, 1] }}
+          className={`relative min-h-0 w-full px-2 sm:px-4 pb-6 sm:pb-8 lg:px-8 lg:py-8 flex items-center justify-center overflow-hidden transition-all duration-500 ${isBlastTransition || blastRoundActive ? "flex-1 lg:w-full" : "flex-1 lg:w-auto"}`}
         >
-          <div className={`relative aspect-square transition-all duration-700 ${blastRoundActive ? "w-[70vmin] max-w-[36rem]" : "w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"}`}>
+          <div className={`relative aspect-square transition-all duration-500 ${isBlastTransition || blastRoundActive ? "w-[70vmin] max-w-[36rem]" : "w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"}`}>
             <div
               className="absolute inset-[-15%] pointer-events-none"
               style={{
