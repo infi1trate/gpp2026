@@ -26,6 +26,8 @@ interface PizzaCounterContextValue {
   isMilestoneStreak: boolean;
   selectedCitySlug: string | null;
   setSelectedCitySlug: (slug: string | null) => void;
+  blastRoundActive: boolean;
+  endBlastRound: (blastPizzas: number) => void;
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
