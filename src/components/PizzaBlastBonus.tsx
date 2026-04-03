@@ -469,7 +469,7 @@ const PizzaBlastBonus = () => {
               <defs>
                 <mask id="globe-cutout">
                   <rect width="1000" height="1000" fill="white" />
-                  <circle cx="500" cy="500" r="145" fill="black" />
+                  <circle cx="500" cy="500" r="160" fill="black" />
                 </mask>
               </defs>
               <g mask="url(#globe-cutout)">
