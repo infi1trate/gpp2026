@@ -1,6 +1,7 @@
 import { useRef, useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { getDeviceTier } from "@/hooks/use-performance";
 import CityMarker from "./CityMarker";
 import LivePhotoPinMarker from "./LivePhotoPinMarker";
 import { globeCities, GlobeCity } from "./globeData";
