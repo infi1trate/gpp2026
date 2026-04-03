@@ -28,6 +28,8 @@ interface PizzaCounterContextValue {
   setSelectedCitySlug: (slug: string | null) => void;
   blastRoundActive: boolean;
   endBlastRound: (blastPizzas: number) => void;
+  /** 'idle' | 'active' | 'burst' — signals engagement level to the globe */
+  pinActivityLevel: "idle" | "active" | "burst";
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
