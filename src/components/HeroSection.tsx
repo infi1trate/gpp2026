@@ -18,6 +18,7 @@ const HeroSection = () => {
   const [cardOpen, setCardOpen] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const heroInView = useInViewport(heroRef);
+  const isBonusStage = isBlastTransition || blastRoundActive;
 
   const [rainTrigger, setRainTrigger] = useState(0);
   const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState } = usePizzaCounter();
@@ -51,7 +52,7 @@ const HeroSection = () => {
     <section
       ref={heroRef}
       className="relative w-full"
-      style={{ minHeight: "100dvh", overflow: isBlastTransition || blastRoundActive ? "visible" : "hidden" }}
+      style={{ minHeight: "100dvh", overflow: isBonusStage ? "visible" : "hidden" }}
     >
       {/* Soft vignette */}
       <div
@@ -73,13 +74,13 @@ const HeroSection = () => {
 
       <div
         className={`w-full flex flex-col lg:flex-row transition-all duration-500 ${
-          isBlastTransition || blastRoundActive
+          isBonusStage
             ? "fixed inset-0 z-[10] min-h-screen items-center justify-center overflow-visible pointer-events-none"
             : "relative z-[10] min-h-[100dvh] items-stretch overflow-hidden"
         }`}
       >
         {/* Left / Top column: text + CTAs — hide during blast */}
-        <div className={`flex flex-col justify-center items-center lg:items-start lg:w-[45%] xl:w-[42%] 2xl:w-[40%] px-5 sm:px-10 lg:px-16 xl:px-24 2xl:px-28 pt-20 sm:pt-24 lg:pt-0 pb-2 sm:pb-6 lg:pb-0 shrink-0 transition-all duration-300 ${isBlastTransition || blastRoundActive ? "opacity-0 pointer-events-none absolute" : "opacity-100"}`}>
+        <div className={`flex flex-col justify-center items-center lg:items-start lg:w-[45%] xl:w-[42%] 2xl:w-[40%] px-5 sm:px-10 lg:px-16 xl:px-24 2xl:px-28 pt-20 sm:pt-24 lg:pt-0 pb-2 sm:pb-6 lg:pb-0 shrink-0 transition-all duration-300 ${isBonusStage ? "opacity-0 pointer-events-none absolute" : "opacity-100"}`}>
           {/* Eyebrow */}
           <motion.div
             initial={{ opacity: 0, y: -6 }}
@@ -223,21 +224,21 @@ const HeroSection = () => {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
           className={`relative flex items-center justify-center overflow-visible ${
-            isBlastTransition || blastRoundActive
-              ? "min-h-screen w-full px-4 sm:px-6 lg:px-10 py-8"
+            isBonusStage
+              ? "fixed inset-0 z-[11] h-screen w-screen px-4 sm:px-6 lg:px-10 py-8"
               : "min-h-0 w-full flex-1 lg:w-auto px-2 sm:px-4 pb-6 sm:pb-8 lg:px-8 lg:py-8 transition-all duration-500"
           }`}
           style={{ transformOrigin: "center center" }}
         >
           <div
             className={`relative aspect-square overflow-visible ${
-              isBlastTransition || blastRoundActive
+              isBonusStage
                 ? "w-[76vmin] max-w-[44rem]"
                 : "w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
             }`}
             style={{
               transformOrigin: "center center",
-              transform: isBlastTransition || blastRoundActive ? "scale(1.06)" : "scale(1)",
+              transform: isBonusStage ? "scale(1.06)" : "scale(1)",
               transition: "transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), width 0.5s cubic-bezier(0.16, 1, 0.3, 1), max-width 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
             }}
           >
@@ -250,7 +251,7 @@ const HeroSection = () => {
             />
             <div
               className="absolute overflow-visible"
-              style={{ inset: isBlastTransition || blastRoundActive ? "-8%" : "0" }}
+              style={{ inset: isBonusStage ? "-8%" : "0" }}
             >
               <GlobeCanvas
                 onSelectCity={handleSelectCity}
