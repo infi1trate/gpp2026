@@ -164,6 +164,12 @@ const HeroSection = () => {
               </span>
             </motion.h1>
 
+            {/* Bonus Ready CTA Tag */}
+            <div className="relative flex justify-center lg:justify-start mt-3">
+              <BonusReadyTag />
+              <OrbitingPizzas />
+            </div>
+
             {/* Date + Countdown */}
             <motion.div
               initial={{ opacity: 0 }}
