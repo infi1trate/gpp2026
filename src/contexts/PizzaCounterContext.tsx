@@ -90,6 +90,9 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const [isMilestoneStreak, setIsMilestoneStreak] = useState(false);
   const [selectedCitySlug, setSelectedCitySlug] = useState<string | null>(null);
   const [blastRoundActive, setBlastRoundActive] = useState(false);
+  const comboRecoveryRef = useRef(false);
+  const comboRecoveryTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const preBlastCountRef = useRef(0);
 
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const celebrateTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
