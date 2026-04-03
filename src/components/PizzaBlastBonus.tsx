@@ -29,11 +29,10 @@ let emojiId = 0;
 let puffId = 0;
 
 const PizzaBlastBonus = () => {
-  const { state, blastRoundActive, endBlastRound, increment } = usePizzaCounter();
+  const { state, endBlastRound, increment } = usePizzaCounter();
   const isAnnounce = state.phase === "blast-announce";
   const isActive = state.phase === "blast-active";
   const [firing, setFiring] = useState(false);
-  const [emojis, setEmojis] = useState<BlastEmoji[]>([]);
   const [puffs, setPuffs] = useState<Puff[]>([]);
   const [bonusCount, setBonusCount] = useState(0);
   const [timeLeft, setTimeLeft] = useState(ROUND_DURATION);
@@ -41,6 +40,11 @@ const PizzaBlastBonus = () => {
   const frameRef = useRef<number>();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const emojisRef = useRef<BlastEmoji[]>([]);
+  const bonusCountRef = useRef(0);
+  const endBlastRoundRef = useRef(endBlastRound);
+  endBlastRoundRef.current = endBlastRound;
+
+  useEffect(() => { bonusCountRef.current = bonusCount; }, [bonusCount]);
 
   // Start the round when blast-active phase begins
   useEffect(() => {
@@ -56,16 +60,13 @@ const PizzaBlastBonus = () => {
         setTimeLeft(remaining);
         if (remaining <= 0) {
           clearInterval(timer);
-          endBlastRound(bonusCountRef.current);
+          endBlastRoundRef.current(bonusCountRef.current);
         }
       }, 100);
 
       return () => clearInterval(timer);
     }
   }, [isActive]);
-
-  const bonusCountRef = useRef(0);
-  useEffect(() => { bonusCountRef.current = bonusCount; }, [bonusCount]);
 
   // Canvas-based emoji rendering for performance
   useEffect(() => {
