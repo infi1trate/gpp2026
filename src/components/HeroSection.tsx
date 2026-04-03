@@ -2,8 +2,7 @@ import { useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
 import GlobeCanvas from "./globe/GlobeCanvas";
-import CityModal from "./globe/CityModal";
-import CityPreviewCard from "./CityPreviewCard";
+import CityCard from "./CityCard";
 import PartnerLogoStrip from "./PartnerLogoStrip";
 import HeroBus from "./HeroBus";
 import LivePhotoPin from "./globe/LivePhotoPin";
@@ -11,14 +10,10 @@ import Countdown from "./Countdown";
 import PizzaRain from "./PizzaRain";
 import { GlobeCity } from "./globe/globeData";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
-import { addCityPizzas } from "./CityPreviewCard";
 
 const HeroSection = () => {
-  // Two-step city interaction: preview → full modal
-  const [previewCity, setPreviewCity] = useState<GlobeCity | null>(null);
-  const [previewOpen, setPreviewOpen] = useState(false);
-  const [modalCity, setModalCity] = useState<GlobeCity | null>(null);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [cardCity, setCardCity] = useState<GlobeCity | null>(null);
+  const [cardOpen, setCardOpen] = useState(false);
 
   const [rainTrigger, setRainTrigger] = useState(0);
   const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive } = usePizzaCounter();
@@ -41,17 +36,11 @@ const HeroSection = () => {
     }
   }, [bonusReady, claimBonus, playSound]);
 
-  const handleSelectCity = (city: GlobeCity) => {
-    setPreviewCity(city);
-    setPreviewOpen(true);
+  const handleSelectCity = useCallback((city: GlobeCity) => {
+    setCardCity(city);
+    setCardOpen(true);
     setSelectedCitySlug(city.slug);
-  };
-
-  const handleViewEvent = useCallback((city: GlobeCity) => {
-    setPreviewOpen(false);
-    setModalCity(city);
-    setModalOpen(true);
-  }, []);
+  }, [setSelectedCitySlug]);
 
   return (
     <section
@@ -232,9 +221,9 @@ const HeroSection = () => {
                   "radial-gradient(circle at 50% 50%, hsla(199,78%,92%,0.5) 0%, hsla(199,78%,88%,0.15) 40%, transparent 70%)",
               }}
             />
-            <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={previewCity?.slug ?? modalCity?.slug ?? null} />
+            <GlobeCanvas onSelectCity={handleSelectCity} selectedSlug={cardCity?.slug ?? null} />
             <LivePhotoPin
-              suppressed={blastRoundActive || modalOpen || previewOpen}
+              suppressed={blastRoundActive || cardOpen}
               onCityClick={handleSelectCity}
             />
 
@@ -251,17 +240,10 @@ const HeroSection = () => {
         </motion.div>
       </div>
 
-      <CityPreviewCard
-        city={previewCity}
-        open={previewOpen}
-        onClose={() => { setPreviewOpen(false); setSelectedCitySlug(null); }}
-        onViewEvent={handleViewEvent}
-      />
-
-      <CityModal
-        city={modalCity}
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
+      <CityCard
+        city={cardCity}
+        open={cardOpen}
+        onClose={() => { setCardOpen(false); setSelectedCitySlug(null); }}
       />
 
       <PizzaRain trigger={rainTrigger} />
