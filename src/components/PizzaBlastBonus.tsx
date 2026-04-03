@@ -4,7 +4,7 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import cannonDefault from "@/assets/cannon-default.png";
 import cannonOn from "@/assets/cannon-on.png";
 
-const ROUND_DURATION = 5000; // 5 seconds
+const ROUND_DURATION = 8000; // 8 seconds
 const PIZZAS_PER_BLAST = 24;
 const MAX_VISIBLE_EMOJIS = 60;
 
