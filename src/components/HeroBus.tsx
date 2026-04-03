@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { addCityPizzas } from "@/lib/cityPizzas";
+import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance";
 
 interface BurstParticle {
   id: number;
@@ -30,12 +31,13 @@ const CONFETTI_COLORS = [
 
 let particleId = 0;
 
-function createBusBurst(x: number, y: number): Burst {
+function createBusBurst(x: number, y: number, tier: string): Burst {
   const particles: BurstParticle[] = [];
+  const sliceCount = tier === "low" ? 15 : tier === "mid" ? 25 : 40;
+  const confettiCount = tier === "low" ? 25 : tier === "mid" ? 50 : 80;
 
-  // 5x the box burst: 40 slices (vs 8) and 80 confetti (vs 16)
-  for (let i = 0; i < 40; i++) {
-    const angle = (i / 40) * Math.PI * 2 + (Math.random() - 0.5) * 0.6;
+  for (let i = 0; i < sliceCount; i++) {
+    const angle = (i / sliceCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.6;
     particles.push({
       id: ++particleId,
       type: "slice",
@@ -46,8 +48,8 @@ function createBusBurst(x: number, y: number): Burst {
     });
   }
 
-  for (let i = 0; i < 80; i++) {
-    const angle = (i / 80) * Math.PI * 2 + (Math.random() - 0.5) * 1;
+  for (let i = 0; i < confettiCount; i++) {
+    const angle = (i / confettiCount) * Math.PI * 2 + (Math.random() - 0.5) * 1;
     particles.push({
       id: ++particleId,
       type: "confetti",
@@ -70,6 +72,8 @@ const HeroBus = () => {
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const { increment, selectedCitySlug, state } = usePizzaCounter();
   const blastActive = state.phase === "blast-announce" || state.phase === "blast-active";
+  const tier = useDeviceTier();
+  const reduced = usePrefersReducedMotion();
 
   const startLoop = useCallback(() => {
     const vw = window.innerWidth;
@@ -77,12 +81,10 @@ const HeroBus = () => {
     const mobile = vw < 640;
     const tablet = vw >= 640 && vw < 1024;
 
-    // Estimate bus image height to keep it fully visible
     const busHeight = mobile ? 60 : tablet ? 140 : 200;
     const maxTop = vh - busHeight - 16;
 
     if (mobile) {
-      // Stay within the visible viewport: 30%-70% of available space
       const minTop = Math.round(vh * 0.3);
       setTopPx(minTop + Math.round(Math.random() * Math.max(0, maxTop - minTop)));
     } else {
@@ -94,9 +96,10 @@ const HeroBus = () => {
   }, []);
 
   useEffect(() => {
+    if (reduced) return;
     const t = setTimeout(() => startLoop(), 2500);
     return () => clearTimeout(t);
-  }, [startLoop]);
+  }, [startLoop, reduced]);
 
   const handleAnimationComplete = useCallback(() => {
     setVisible(false);
@@ -112,33 +115,31 @@ const HeroBus = () => {
 
   const handleBusClick = useCallback((e: React.MouseEvent) => {
     if (blastActive) return;
-    // Play sound
     const audio = new Audio("/sounds/moltobene.ogg");
     audio.volume = 0.35;
     audio.play().catch(() => {});
 
-    // Increment pizza counter (bus drops 5 pizzas)
     increment(40);
     if (selectedCitySlug) addCityPizzas(selectedCitySlug, 40);
 
-    // Create burst at click position
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const burst = createBusBurst(cx, cy);
-    setBursts((prev) => [...prev, burst]);
+    if (!reduced) {
+      const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const burst = createBusBurst(cx, cy, tier);
+      setBursts((prev) => [...prev, burst]);
+      setTimeout(() => {
+        setBursts((prev) => prev.filter((b) => b.id !== burst.id));
+      }, 3200);
+    }
+  }, [blastActive, increment, selectedCitySlug, tier, reduced]);
 
-    setTimeout(() => {
-      setBursts((prev) => prev.filter((b) => b.id !== burst.id));
-    }, 3200);
-  }, []);
-
-  if (!visible) return null;
+  if (!visible || reduced) return null;
 
   return (
     <>
       <motion.div
-        className="fixed pointer-events-none"
+        className="fixed pointer-events-none will-change-transform"
         style={{
           top: `${topPx}px`,
           zIndex: inFront ? 50 : 4,
@@ -190,7 +191,7 @@ const HeroBus = () => {
               {burst.particles.map((p) => (
                 <span
                   key={p.id}
-                  className="absolute"
+                  className="absolute will-change-transform"
                   style={{
                     animation:
                       p.type === "slice"

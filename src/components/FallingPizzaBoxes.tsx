@@ -2,6 +2,7 @@ import pizzabox from "@/assets/pizzabox.png";
 import { useState, useCallback, useRef } from "react";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { addCityPizzas } from "@/lib/cityPizzas";
+import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance";
 
 interface FallingBox {
   left: string;
@@ -34,8 +35,6 @@ interface Burst {
   particles: BurstParticle[];
 }
 
-// On mobile, only boxes WITHOUT hideOnMobile will show (indices 0, 2, 3, 5 = 4 boxes)
-// Positions adjusted: left-edge boxes stay left, right-edge boxes pushed to very edge
 const boxes: FallingBox[] = [
   { left: "1%",  size: "110px", mobileSize: "42px", delay: "0s",   duration: "20s", mirrored: true,  swayDuration: "2.5s", startAngle: -12 },
   { left: "7%",  size: "55px",  mobileSize: "38px", delay: "-4s",  duration: "22s", mirrored: false, swayDuration: "3.8s", startAngle: 8,   hideOnMobile: true },
@@ -59,11 +58,13 @@ const CONFETTI_COLORS = [
 const MAX_ACTIVE_BURSTS = 3;
 let particleIdCounter = 0;
 
-function createBurst(x: number, y: number): Burst {
+function createBurst(x: number, y: number, tier: string): Burst {
   const particles: BurstParticle[] = [];
+  const sliceCount = tier === "low" ? 4 : tier === "mid" ? 6 : 8;
+  const confettiCount = tier === "low" ? 6 : tier === "mid" ? 10 : 16;
 
-  for (let i = 0; i < 8; i++) {
-    const angle = (i / 8) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+  for (let i = 0; i < sliceCount; i++) {
+    const angle = (i / sliceCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
     particles.push({
       id: ++particleIdCounter,
       x: 0, y: 0,
@@ -75,8 +76,8 @@ function createBurst(x: number, y: number): Burst {
     });
   }
 
-  for (let i = 0; i < 16; i++) {
-    const angle = (i / 16) * Math.PI * 2 + (Math.random() - 0.5) * 0.8;
+  for (let i = 0; i < confettiCount; i++) {
+    const angle = (i / confettiCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.8;
     particles.push({
       id: ++particleIdCounter,
       x: 0, y: 0,
@@ -97,6 +98,8 @@ const FallingPizzaBoxes = () => {
   const burstCount = useRef(0);
   const { increment, selectedCitySlug, state } = usePizzaCounter();
   const blastActive = state.phase === "blast-announce" || state.phase === "blast-active";
+  const tier = useDeviceTier();
+  const reduced = usePrefersReducedMotion();
 
   const handleClick = useCallback((e: React.MouseEvent, index: number) => {
     if (burstCount.current >= MAX_ACTIVE_BURSTS) return;
@@ -114,17 +117,17 @@ const FallingPizzaBoxes = () => {
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
 
-    const burst = createBurst(cx, cy);
-    burstCount.current++;
+    if (!reduced) {
+      const burst = createBurst(cx, cy, tier);
+      burstCount.current++;
+      setBursts(prev => [...prev, burst]);
+      setTimeout(() => {
+        setBursts(prev => prev.filter(b => b.id !== burst.id));
+        burstCount.current--;
+      }, 2000);
+    }
 
     setHiddenBoxes(prev => new Set(prev).add(index));
-    setBursts(prev => [...prev, burst]);
-
-    setTimeout(() => {
-      setBursts(prev => prev.filter(b => b.id !== burst.id));
-      burstCount.current--;
-    }, 2000);
-
     setTimeout(() => {
       setHiddenBoxes(prev => {
         const next = new Set(prev);
@@ -132,7 +135,7 @@ const FallingPizzaBoxes = () => {
         return next;
       });
     }, 4000);
-  }, [hiddenBoxes]);
+  }, [hiddenBoxes, blastActive, increment, selectedCitySlug, tier, reduced]);
 
   return (
     <>
@@ -140,14 +143,13 @@ const FallingPizzaBoxes = () => {
         {boxes.map((box, i) => (
           <div
             key={i}
-            className={`absolute animate-pizzabox-fall ${box.hideOnMobile ? 'hidden sm:block' : ''}`}
+            className={`absolute will-change-transform ${reduced ? "" : "animate-pizzabox-fall"} ${box.hideOnMobile ? 'hidden sm:block' : ''}`}
             style={{
               left: box.left,
               animationDelay: box.delay,
               animationDuration: box.duration,
               opacity: hiddenBoxes.has(i) ? 0 : 1,
-              transition: "opacity 0.15s ease-out, transform 0.15s ease-out",
-              transform: hiddenBoxes.has(i) ? "scale(0.3)" : undefined,
+              transition: "opacity 0.15s ease-out",
               pointerEvents: "auto",
               cursor: "pointer",
             }}
@@ -156,7 +158,7 @@ const FallingPizzaBoxes = () => {
             <img
               src={pizzabox}
               alt=""
-              className="animate-pizzabox-sway transition-transform duration-200 hover:scale-110"
+              className={`${reduced ? "" : "animate-pizzabox-sway"} transition-transform duration-200 hover:scale-110`}
               style={{
                 width: `min(${box.size}, 12vw)`,
                 transform: `${box.mirrored ? "scaleX(-1)" : ""} rotate(${box.startAngle}deg)`,
@@ -168,44 +170,46 @@ const FallingPizzaBoxes = () => {
       </div>
 
       {/* Burst effects layer */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-[60]" aria-hidden="true">
-        {bursts.map(burst => (
-          <div key={burst.id} style={{ position: "absolute", left: burst.x, top: burst.y }}>
-            {burst.particles.map(p => (
-              <span
-                key={p.id}
-                className="absolute"
-                style={{
-                  animation: p.type === "slice"
-                    ? "pizza-burst-slice 1.4s cubic-bezier(0.22, 0.61, 0.36, 1) forwards"
-                    : "pizza-burst-confetti 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) forwards",
-                  ["--dx" as string]: `${p.dx}px`,
-                  ["--dy" as string]: `${p.dy}px`,
-                  ["--rot" as string]: `${p.rotation}deg`,
-                  fontSize: p.type === "slice" ? "28px" : "0",
-                  left: "-10px",
-                  top: "-10px",
-                }}
-              >
-                {p.type === "slice" ? (
-                  p.emoji
-                ) : (
-                  <span
-                    style={{
-                      display: "block",
-                      width: "6px",
-                      height: "6px",
-                      borderRadius: "1px",
-                      backgroundColor: p.color,
-                      transform: `rotate(${p.rotation}deg)`,
-                    }}
-                  />
-                )}
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
+      {bursts.length > 0 && (
+        <div className="fixed inset-0 pointer-events-none overflow-hidden z-[60]" aria-hidden="true">
+          {bursts.map(burst => (
+            <div key={burst.id} style={{ position: "absolute", left: burst.x, top: burst.y }}>
+              {burst.particles.map(p => (
+                <span
+                  key={p.id}
+                  className="absolute will-change-transform"
+                  style={{
+                    animation: p.type === "slice"
+                      ? "pizza-burst-slice 1.4s cubic-bezier(0.22, 0.61, 0.36, 1) forwards"
+                      : "pizza-burst-confetti 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) forwards",
+                    ["--dx" as string]: `${p.dx}px`,
+                    ["--dy" as string]: `${p.dy}px`,
+                    ["--rot" as string]: `${p.rotation}deg`,
+                    fontSize: p.type === "slice" ? "28px" : "0",
+                    left: "-10px",
+                    top: "-10px",
+                  }}
+                >
+                  {p.type === "slice" ? (
+                    p.emoji
+                  ) : (
+                    <span
+                      style={{
+                        display: "block",
+                        width: "6px",
+                        height: "6px",
+                        borderRadius: "1px",
+                        backgroundColor: p.color,
+                        transform: `rotate(${p.rotation}deg)`,
+                      }}
+                    />
+                  )}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
     </>
   );
 };
