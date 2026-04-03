@@ -4,23 +4,21 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import cannonDefault from "@/assets/cannon-default.png";
 import cannonOn from "@/assets/cannon-on.png";
 
-const ROUND_DURATION = 32000; // 32 seconds (4x of 8)
+const ROUND_DURATION = 32000;
 const PIZZAS_PER_BLAST = 24;
 const MAX_VISIBLE_EMOJIS = 80;
+const EMOJI_COUNT_PER_BLAST = 10;
 
 interface BlastEmoji {
-  id: number;
   x: number;
   y: number;
-  angle: number;
-  speed: number;
-  rotation: number;
-  spin: number;
-  size: number;
-  initialSize: number;
   targetX: number;
   targetY: number;
   progress: number;
+  speed: number;
+  rotation: number;
+  spin: number;
+  initialSize: number;
 }
 
 interface Puff {
@@ -29,8 +27,22 @@ interface Puff {
   y: number;
 }
 
-let emojiId = 0;
 let puffId = 0;
+
+// Pre-render pizza emoji to an offscreen canvas for performance
+let emojiCanvas: HTMLCanvasElement | null = null;
+function getEmojiCanvas(size: number): HTMLCanvasElement {
+  if (emojiCanvas && emojiCanvas.width === size * 2) return emojiCanvas;
+  emojiCanvas = document.createElement("canvas");
+  emojiCanvas.width = size * 2;
+  emojiCanvas.height = size * 2;
+  const ctx = emojiCanvas.getContext("2d")!;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `${size}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+  ctx.fillText("🍕", size, size);
+  return emojiCanvas;
+}
 
 const PizzaBlastBonus = () => {
   const { state, endBlastRound } = usePizzaCounter();
@@ -40,7 +52,7 @@ const PizzaBlastBonus = () => {
   const [puffs, setPuffs] = useState<Puff[]>([]);
   const [bonusCount, setBonusCount] = useState(0);
   const [timeLeft, setTimeLeft] = useState(ROUND_DURATION);
-  const [cannonX, setCannonX] = useState(0.5); // 0-1 normalized
+  const [cannonX, setCannonX] = useState(0.5);
   const roundStartRef = useRef(0);
   const frameRef = useRef<number>();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -53,15 +65,17 @@ const PizzaBlastBonus = () => {
   useEffect(() => { bonusCountRef.current = bonusCount; }, [bonusCount]);
   useEffect(() => { cannonXRef.current = cannonX; }, [cannonX]);
 
-  // Track mouse/touch position for cannon
+  // Track mouse/touch for cannon X
   useEffect(() => {
     if (!isActive && !isAnnounce) return;
     const handler = (e: MouseEvent) => {
-      setCannonX(e.clientX / window.innerWidth);
+      cannonXRef.current = e.clientX / window.innerWidth;
+      setCannonX(cannonXRef.current);
     };
     const touchHandler = (e: TouchEvent) => {
       if (e.touches.length > 0) {
-        setCannonX(e.touches[0].clientX / window.innerWidth);
+        cannonXRef.current = e.touches[0].clientX / window.innerWidth;
+        setCannonX(cannonXRef.current);
       }
     };
     window.addEventListener("mousemove", handler);
@@ -72,7 +86,7 @@ const PizzaBlastBonus = () => {
     };
   }, [isActive, isAnnounce]);
 
-  // Start the round when blast-active phase begins
+  // Round timer
   useEffect(() => {
     if (isActive) {
       roundStartRef.current = Date.now();
@@ -94,7 +108,14 @@ const PizzaBlastBonus = () => {
     }
   }, [isActive]);
 
-  // Canvas-based emoji rendering — emojis fly toward center (earth) and shrink
+  // Scroll to top when blast starts so globe is centered
+  useEffect(() => {
+    if (isAnnounce || isActive) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [isAnnounce, isActive]);
+
+  // Canvas rendering — emojis fly from cannon tip toward viewport center, shrinking
   useEffect(() => {
     if (!isActive) {
       emojisRef.current = [];
@@ -113,45 +134,48 @@ const PizzaBlastBonus = () => {
     canvas.style.width = `${w}px`;
     canvas.style.height = `${h}px`;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
 
-    const centerX = w / 2;
-    const centerY = h / 2;
+    // Pre-render emoji sprite at max size
+    const spriteSize = 64;
+    const sprite = getEmojiCanvas(spriteSize);
 
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
-      const alive: BlastEmoji[] = [];
+      let writeIdx = 0;
+      const emojis = emojisRef.current;
 
-      for (const e of emojisRef.current) {
-        // Move toward center (earth)
-        e.progress += 0.012 + (e.speed * 0.001);
-        const t = Math.min(e.progress, 1);
+      for (let i = 0; i < emojis.length; i++) {
+        const e = emojis[i];
+        e.progress += 0.008 + e.speed * 0.0008;
+        const t = e.progress;
+        if (t >= 1) continue;
 
-        // Interpolate position from spawn to center
-        const currentX = e.x + (e.targetX - e.x) * t;
-        const currentY = e.y + (e.targetY - e.y) * t;
+        // Ease-out interpolation
+        const eased = 1 - (1 - t) * (1 - t);
+        const currentX = e.x + (e.targetX - e.x) * eased;
+        const currentY = e.y + (e.targetY - e.y) * eased;
 
-        // Shrink as it approaches center
-        const scale = 1 - t * 0.85;
-        const currentSize = e.initialSize * scale;
+        // Shrink: start large, end tiny
+        const scale = Math.max(0.05, 1 - t * 0.9);
+        const drawSize = e.initialSize * scale;
+        if (drawSize < 3) continue;
 
+        const alpha = Math.max(0, 1 - t * 1.3);
         e.rotation += e.spin;
 
-        if (t < 1 && currentSize > 2) {
-          alive.push(e);
-          const alpha = Math.max(0, 1 - t * 1.2);
-          ctx.save();
-          ctx.globalAlpha = alpha;
-          ctx.translate(currentX, currentY);
-          ctx.rotate(e.rotation);
-          ctx.font = `${currentSize}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-          ctx.fillText("🍕", 0, 0);
-          ctx.restore();
-        }
-      }
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(currentX, currentY);
+        ctx.rotate(e.rotation);
+        // Draw from pre-rendered sprite, scaled
+        const halfDraw = drawSize / 2;
+        ctx.drawImage(sprite, 0, 0, spriteSize * 2, spriteSize * 2, -halfDraw, -halfDraw, drawSize, drawSize);
+        ctx.restore();
 
-      emojisRef.current = alive.slice(-MAX_VISIBLE_EMOJIS);
+        emojis[writeIdx++] = e;
+      }
+      emojisRef.current.length = Math.min(writeIdx, MAX_VISIBLE_EMOJIS);
+
       frameRef.current = requestAnimationFrame(draw);
     };
 
@@ -174,44 +198,43 @@ const PizzaBlastBonus = () => {
     audio.playbackRate = 1.2 + Math.random() * 0.3;
     audio.play().catch(() => {});
 
-    // Cannon position
+    // Cannon tip position — cannon is centered at cannonX, tip is at top-center of cannon image
+    const cannonPxWidth = window.innerWidth >= 768 ? 400 : window.innerWidth >= 640 ? 320 : 240;
     const cx = cannonXRef.current * window.innerWidth;
-    const cy = window.innerHeight - 100;
+    const tipY = window.innerHeight - cannonPxWidth * 0.75; // tip near top of cannon image
 
-    // Add puff at cannon position
-    const newPuff = { id: ++puffId, x: cx, y: cy - 60 };
+    // Puff at tip
+    const newPuff = { id: ++puffId, x: cx, y: tipY };
     setPuffs(prev => [...prev.slice(-3), newPuff]);
     setTimeout(() => setPuffs(prev => prev.filter(p => p.id !== newPuff.id)), 600);
 
-    // Target: center of screen (earth)
+    // Target: center of viewport (earth)
     const targetX = window.innerWidth / 2;
-    const targetY = window.innerHeight / 2;
+    const targetY = window.innerHeight * 0.42;
 
-    const newEmojis: BlastEmoji[] = [];
-    for (let i = 0; i < 12; i++) {
-      const spreadX = (Math.random() - 0.5) * 120;
-      const spreadY = (Math.random() - 0.5) * 80;
-      newEmojis.push({
-        id: ++emojiId,
-        x: cx + (Math.random() - 0.5) * 40,
-        y: cy - 40,
-        angle: 0,
-        speed: 8 + Math.random() * 10,
-        rotation: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 0.12,
-        size: 36 + Math.random() * 28, // 2x size (was 18+14)
-        initialSize: 36 + Math.random() * 28,
-        targetX: targetX + spreadX,
-        targetY: targetY + spreadY,
+    const emojis = emojisRef.current;
+    for (let i = 0; i < EMOJI_COUNT_PER_BLAST; i++) {
+      emojis.push({
+        x: cx + (Math.random() - 0.5) * 30,
+        y: tipY - 10 + (Math.random() - 0.5) * 20,
+        targetX: targetX + (Math.random() - 0.5) * 140,
+        targetY: targetY + (Math.random() - 0.5) * 100,
         progress: 0,
+        speed: 6 + Math.random() * 8,
+        rotation: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.1,
+        initialSize: 40 + Math.random() * 30,
       });
     }
-    emojisRef.current = [...emojisRef.current, ...newEmojis].slice(-MAX_VISIBLE_EMOJIS);
+    // Trim if over limit
+    if (emojis.length > MAX_VISIBLE_EMOJIS) {
+      emojisRef.current = emojis.slice(-MAX_VISIBLE_EMOJIS);
+    }
 
     setBonusCount(prev => prev + PIZZAS_PER_BLAST);
   }, [isActive]);
 
-  // Handle tap anywhere during active round
+  // Tap anywhere
   useEffect(() => {
     if (!isActive) return;
     const handler = (e: MouseEvent | TouchEvent) => {
@@ -232,11 +255,11 @@ const PizzaBlastBonus = () => {
 
   return (
     <>
-      {/* Dark vignette overlay with earth centered */}
+      {/* Dark vignette — clear center for earth */}
       <motion.div
         className="fixed inset-0 z-[150]"
         style={{
-          background: "radial-gradient(ellipse 50% 50% at 50% 50%, hsla(220, 30%, 8%, 0.15) 0%, hsla(220, 30%, 5%, 0.85) 60%, hsla(220, 30%, 3%, 0.95) 100%)",
+          background: "radial-gradient(ellipse 45% 40% at 50% 42%, hsla(220, 30%, 8%, 0.05) 0%, hsla(220, 30%, 5%, 0.8) 55%, hsla(220, 30%, 3%, 0.95) 100%)",
           pointerEvents: isActive ? "auto" : "none",
         }}
         initial={{ opacity: 0 }}
