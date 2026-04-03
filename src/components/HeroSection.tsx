@@ -104,7 +104,7 @@ const HeroSection = () => {
             className="text-center lg:text-left"
           >
             <motion.h1
-              className={`font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em] cursor-pointer select-none ${bonusReady ? "animate-[milestone-pulse_1.5s_ease-in-out_infinite]" : ""}`}
+              className={`font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em] cursor-pointer select-none relative ${bonusReady ? "animate-[milestone-pulse_1.5s_ease-in-out_infinite]" : ""}`}
               whileHover={{ rotate: [0, -2, 2, -1, 1, 0], transition: { duration: 0.5 } }}
               whileTap={{ scale: 0.97 }}
               onClick={handleTitleClick}
@@ -114,6 +114,21 @@ const HeroSection = () => {
                   : { scale: 1 }
               }
             >
+              {/* Shimmer sweep when bonus ready */}
+              {bonusReady && (
+                <span
+                  className="absolute inset-0 pointer-events-none overflow-hidden rounded-lg"
+                  style={{ zIndex: 1 }}
+                >
+                  <span
+                    className="absolute inset-0"
+                    style={{
+                      background: "linear-gradient(105deg, transparent 40%, hsla(45, 95%, 75%, 0.4) 48%, hsla(45, 95%, 85%, 0.6) 50%, hsla(45, 95%, 75%, 0.4) 52%, transparent 60%)",
+                      animation: "shimmer-sweep 2s ease-in-out infinite",
+                    }}
+                  />
+                </span>
+              )}
               <span
                 className="block text-[2.8rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5.2rem] 2xl:text-[5.8rem]"
                 style={{
