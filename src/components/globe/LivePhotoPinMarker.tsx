@@ -109,9 +109,9 @@ const SinglePin = ({
           <div
             style={{
               position: "absolute",
-              inset: -6,
-              borderRadius: 16,
-              border: "1.5px solid hsla(45, 90%, 55%, 0.3)",
+              inset: -8,
+              borderRadius: 20,
+              border: "1.5px solid hsla(45, 90%, 55%, 0.25)",
               animation: "photo-pin-pulse 2s ease-out forwards",
               pointerEvents: "none",
             }}
@@ -119,25 +119,21 @@ const SinglePin = ({
           <div
             style={{
               display: "flex",
-              alignItems: "center",
-              gap: 8,
-              paddingRight: 10,
-              borderRadius: 14,
+              flexDirection: "column",
+              borderRadius: 16,
               overflow: "hidden",
-              background: "hsla(0, 0%, 100%, 0.94)",
-              backdropFilter: "blur(16px)",
-              border: "1px solid hsla(220, 20%, 80%, 0.25)",
+              background: "hsla(0, 0%, 100%, 0.96)",
               boxShadow:
-                "0 8px 28px hsla(220, 30%, 10%, 0.12), 0 2px 8px hsla(220, 30%, 10%, 0.06)",
-              maxWidth: isMobile ? 180 : 200,
+                "0 12px 40px hsla(220, 30%, 10%, 0.15), 0 4px 14px hsla(220, 30%, 10%, 0.08)",
+              width: isMobile ? 160 : 200,
               animation: "photo-pin-entry 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards",
             }}
           >
+            {/* Image — dominant */}
             <div
               style={{
-                width: isMobile ? 40 : 46,
-                height: isMobile ? 40 : 46,
-                flexShrink: 0,
+                width: "100%",
+                aspectRatio: "4/3",
                 overflow: "hidden",
                 position: "relative",
               }}
@@ -150,40 +146,45 @@ const SinglePin = ({
                   (e.target as HTMLImageElement).style.display = "none";
                 }}
               />
+              {/* Subtle warm overlay */}
               <div
                 style={{
                   position: "absolute",
                   inset: 0,
-                  background:
-                    "linear-gradient(135deg, hsla(45, 90%, 55%, 0.12) 0%, transparent 60%)",
+                  background: "linear-gradient(to top, hsla(0,0%,0%,0.25) 0%, transparent 50%)",
                   pointerEvents: "none",
                 }}
               />
-            </div>
-            <div style={{ minWidth: 0, padding: "6px 0" }}>
+              {/* Label overlay on image */}
               <span
                 style={{
-                  display: "block",
-                  fontSize: 7,
+                  position: "absolute",
+                  top: 6,
+                  left: 6,
+                  fontSize: 8,
                   fontFamily: "'Fredoka', sans-serif",
-                  fontWeight: 500,
-                  letterSpacing: "0.08em",
+                  fontWeight: 600,
+                  letterSpacing: "0.06em",
                   textTransform: "uppercase",
-                  color: "hsl(5, 85%, 50%)",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
+                  color: "white",
+                  background: "hsla(0,0%,0%,0.35)",
+                  backdropFilter: "blur(6px)",
+                  padding: "2px 7px",
+                  borderRadius: 8,
                 }}
               >
                 {pin.label}
               </span>
-              <span style={{ display: "flex", alignItems: "center", gap: 3, marginTop: 2 }}>
-                <span style={{ fontSize: 11, lineHeight: 1 }}>{pin.city.flag}</span>
+            </div>
+            {/* Minimal text below */}
+            <div style={{ padding: "6px 10px 8px" }}>
+              <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                <span style={{ fontSize: 13, lineHeight: 1 }}>{pin.city.flag}</span>
                 <span
                   style={{
                     fontFamily: "'Fredoka', sans-serif",
                     fontWeight: 700,
-                    fontSize: 10,
+                    fontSize: 12,
                     color: "hsl(220, 25%, 20%)",
                     overflow: "hidden",
                     textOverflow: "ellipsis",
