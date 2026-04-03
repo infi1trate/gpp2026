@@ -18,11 +18,11 @@ const HeroSection = () => {
   const [cardOpen, setCardOpen] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const heroInView = useInViewport(heroRef);
-  const isBonusStage = isBlastTransition || blastRoundActive;
 
-  const [rainTrigger, setRainTrigger] = useState(0);
+  const [rainTrigger] = useState(0);
   const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState } = usePizzaCounter();
   const isBlastTransition = blastState === "transitioningToBonus" || blastState === "bonus" || blastState === "transitioningOut";
+  const isBonusStage = isBlastTransition || blastRoundActive;
 
   const playSound = useCallback(() => {
     const audio = new Audio("/sounds/globalpizzaparty.ogg");
