@@ -95,7 +95,8 @@ const FallingPizzaBoxes = () => {
   const [hiddenBoxes, setHiddenBoxes] = useState<Set<number>>(new Set());
   const [bursts, setBursts] = useState<Burst[]>([]);
   const burstCount = useRef(0);
-  const { increment, selectedCitySlug } = usePizzaCounter();
+  const { increment, selectedCitySlug, state } = usePizzaCounter();
+  const blastActive = state.phase === "blast-announce" || state.phase === "blast-active";
 
   const handleClick = useCallback((e: React.MouseEvent, index: number) => {
     if (burstCount.current >= MAX_ACTIVE_BURSTS) return;
