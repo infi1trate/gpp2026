@@ -114,7 +114,7 @@ const HeroBus = () => {
     if (blastActive) return;
     // Play sound
     const audio = new Audio("/sounds/moltobene.ogg");
-    audio.volume = 0.8;
+    audio.volume = 0.35;
     audio.play().catch(() => {});
 
     // Increment pizza counter (bus drops 5 pizzas)

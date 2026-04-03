@@ -107,7 +107,7 @@ const FallingPizzaBoxes = () => {
     if (selectedCitySlug) addCityPizzas(selectedCitySlug, 8);
 
     const audio = new Audio("/sounds/pizza-explosion.mp3");
-    audio.volume = 0.6;
+    audio.volume = 0.25;
     audio.play().catch(() => {});
 
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();

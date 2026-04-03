@@ -24,7 +24,7 @@ const HeroSection = () => {
 
   const playSound = useCallback(() => {
     const audio = new Audio("/sounds/globalpizzaparty.ogg");
-    audio.volume = 0.7;
+    audio.volume = 0.3;
     audio.play().catch(() => {});
   }, []);
 
@@ -33,7 +33,7 @@ const HeroSection = () => {
       claimBonus();
       setRainTrigger((t) => t + 1);
       const audio = new Audio("/sounds/wow.mp3");
-      audio.volume = 0.9;
+      audio.volume = 0.4;
       audio.play().catch(() => {});
     } else {
       playSound();
