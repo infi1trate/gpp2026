@@ -62,9 +62,21 @@ const PizzaCounterToast = () => {
   const { state, streakSummary, milestoneProgress, bonusReady } = usePizzaCounter();
   const [displayCount, setDisplayCount] = useState(0);
   const [particles, setParticles] = useState<CelebrationParticle[]>([]);
+  const [showBonusFlash, setShowBonusFlash] = useState(false);
   const prevCount = useRef(0);
 
   const isVisible = state.phase !== "idle" && state.phase !== "share" && state.phase !== "blast-announce" && state.phase !== "blast-active" && state.phase !== "blast-summary";
+  const isCelebrating = state.phase === "celebrating";
+  const isSummary = state.phase === "summary";
+
+  // Flash "BONUS UNLOCKED" when bonus becomes ready
+  useEffect(() => {
+    if (bonusReady) {
+      setShowBonusFlash(true);
+      const timer = setTimeout(() => setShowBonusFlash(false), 1200);
+      return () => clearTimeout(timer);
+    }
+  }, [bonusReady]);
   const isCelebrating = state.phase === "celebrating";
   const isSummary = state.phase === "summary";
 
