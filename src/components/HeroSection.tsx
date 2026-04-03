@@ -228,6 +228,7 @@ const HeroSection = () => {
               photoPinSuppressed={blastRoundActive || cardOpen}
               isMobile={isMobile}
               onPhotoPinClick={handleSelectCity}
+              pinActivityLevel={pinActivityLevel}
             />
 
             <motion.p
