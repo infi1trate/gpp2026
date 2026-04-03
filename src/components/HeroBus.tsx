@@ -64,7 +64,7 @@ function createBusBurst(x: number, y: number): Burst {
 const HeroBus = () => {
   const [inFront, setInFront] = useState(true);
   const [visible, setVisible] = useState(false);
-  const [topPercent, setTopPercent] = useState(30);
+  const [topPx, setTopPx] = useState(200);
   const [duration, setDuration] = useState(28);
   const [bursts, setBursts] = useState<Burst[]>([]);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
@@ -72,13 +72,24 @@ const HeroBus = () => {
   const blastActive = state.phase === "blast-announce" || state.phase === "blast-active";
 
   const startLoop = useCallback(() => {
-    const mobile = typeof window !== "undefined" && window.innerWidth < 640;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const mobile = vw < 640;
+    const tablet = vw >= 640 && vw < 1024;
+
+    // Estimate bus image height to keep it fully visible
+    const busHeight = mobile ? 60 : tablet ? 140 : 200;
+    const maxTop = vh - busHeight - 16;
+
     if (mobile) {
-      setTopPercent(75 + Math.random() * 15);
+      // Stay within the visible viewport: 30%-70% of available space
+      const minTop = Math.round(vh * 0.3);
+      setTopPx(minTop + Math.round(Math.random() * Math.max(0, maxTop - minTop)));
     } else {
-      setTopPercent(20 + Math.random() * 45);
+      const minTop = Math.round(vh * 0.15);
+      setTopPx(minTop + Math.round(Math.random() * Math.max(0, maxTop - minTop)));
     }
-    setDuration(24 + Math.random() * 10);
+    setDuration(mobile ? 16 + Math.random() * 6 : 24 + Math.random() * 10);
     setVisible(true);
   }, []);
 
