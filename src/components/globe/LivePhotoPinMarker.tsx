@@ -48,6 +48,7 @@ const SinglePin = ({
   onCityClick?: (city: CityEntry) => void;
   onExpire: (id: number) => void;
 }) => {
+  const [exiting, setExiting] = useState(false);
   const [dotVisible, setDotVisible] = useState(false);
   const [opacity, setOpacity] = useState(0);
   const [edgeScale, setEdgeScale] = useState(1);
