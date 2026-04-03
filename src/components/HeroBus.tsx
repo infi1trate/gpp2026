@@ -68,7 +68,8 @@ const HeroBus = () => {
   const [duration, setDuration] = useState(28);
   const [bursts, setBursts] = useState<Burst[]>([]);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
-  const { increment, selectedCitySlug } = usePizzaCounter();
+  const { increment, selectedCitySlug, state } = usePizzaCounter();
+  const blastActive = state.phase === "blast-announce" || state.phase === "blast-active";
 
   const startLoop = useCallback(() => {
     const mobile = typeof window !== "undefined" && window.innerWidth < 640;
