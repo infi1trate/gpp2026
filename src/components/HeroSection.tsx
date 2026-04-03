@@ -70,9 +70,9 @@ const HeroSection = () => {
         }}
       />
 
-      {heroInView && <HeroBus />}
+      {heroInView && !isBlastTransition && !blastRoundActive && <HeroBus />}
 
-      <div className={`relative z-[10] min-h-[100dvh] w-full flex flex-col lg:flex-row items-stretch overflow-hidden transition-all duration-500 ${isBlastTransition || blastRoundActive ? "justify-center" : ""}`}>
+      <div className={`relative z-[10] min-h-[100dvh] w-full flex flex-col lg:flex-row items-stretch transition-all duration-500 ${isBlastTransition || blastRoundActive ? "justify-center" : "overflow-hidden"}`}>
         
         {/* Left / Top column: text + CTAs — hide during blast */}
         <div className={`flex flex-col justify-center items-center lg:items-start lg:w-[45%] xl:w-[42%] 2xl:w-[40%] px-5 sm:px-10 lg:px-16 xl:px-24 2xl:px-28 pt-20 sm:pt-24 lg:pt-0 pb-2 sm:pb-6 lg:pb-0 shrink-0 transition-all duration-300 ${isBlastTransition || blastRoundActive ? "opacity-0 pointer-events-none absolute" : "opacity-100"}`}>
