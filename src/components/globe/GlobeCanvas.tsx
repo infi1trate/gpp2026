@@ -12,6 +12,7 @@ interface GlobeCanvasProps {
   photoPinSuppressed?: boolean;
   isMobile?: boolean;
   onPhotoPinClick?: (city: CityEntry) => void;
+  pinActivityLevel?: "idle" | "active" | "burst";
 }
 
 const CAMERA_FOV = 50;
