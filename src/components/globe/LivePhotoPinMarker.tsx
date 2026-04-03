@@ -218,14 +218,15 @@ const LivePhotoPinMarker = ({ radius, suppressed, isMobile, onCityClick, activit
   const cycleRef = useRef<ReturnType<typeof setTimeout>>();
   const recentRegionsRef = useRef<string[]>([]);
 
+  const config = ACTIVITY_CONFIG[activityLevel];
+
   const spawnPin = useCallback(() => {
     setPins((prev) => {
-      if (prev.length >= MAX_PINS) return prev;
+      if (prev.length >= config.maxPins) return prev;
 
       const activeRegions = prev.map((p) => p.city.region);
       const recent = recentRegionsRef.current;
 
-      // Prefer cities from regions not currently shown or recently used
       let candidates = PHOTO_CITIES.filter(
         (c) => !activeRegions.includes(c.region) && !recent.includes(c.region)
       );
@@ -253,7 +254,7 @@ const LivePhotoPinMarker = ({ radius, suppressed, isMobile, onCityClick, activit
         },
       ];
     });
-  }, []);
+  }, [config.maxPins]);
 
   const removePin = useCallback((id: number) => {
     setPins((prev) => prev.filter((p) => p.id !== id));
