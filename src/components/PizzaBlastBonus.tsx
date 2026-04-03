@@ -606,7 +606,7 @@ const PizzaBlastBonus = () => {
         )}
       </AnimatePresence>
 
-      {/* ── Exit celebration summary card ── */}
+      {/* ── Exit celebration summary card — phased ── */}
       <AnimatePresence>
         {showExitSummary && (
           <motion.div
@@ -628,24 +628,65 @@ const PizzaBlastBonus = () => {
               exit={{ scale: 0.9, opacity: 0, y: -20 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
             >
-              <div
-                className="font-hub-display text-2xl sm:text-3xl md:text-4xl font-bold"
-                style={{ color: "hsl(var(--pizza-yellow))" }}
-              >
-                🍕 BONUS COMPLETE
-              </div>
-              <div
-                className="font-display text-xl sm:text-2xl font-bold tabular-nums"
-                style={{ color: "hsla(0, 0%, 100%, 0.95)" }}
-              >
-                +{bonusCount.toLocaleString()} pizzas dropped
-              </div>
-              <div
-                className="font-display text-sm"
-                style={{ color: "hsla(0, 0%, 100%, 0.55)" }}
-              >
-                Feeding the world, one slice at a time
-              </div>
+              <AnimatePresence mode="wait">
+                {exitPhase === "blast" && (
+                  <motion.div key="blast-phase" className="flex flex-col items-center gap-2"
+                    initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    <div className="font-hub-display text-2xl sm:text-3xl md:text-4xl font-bold"
+                      style={{ color: "hsl(var(--pizza-yellow))" }}>
+                      🍕 BONUS COMPLETE
+                    </div>
+                    <div className="font-display text-xl sm:text-2xl font-bold tabular-nums"
+                      style={{ color: "hsla(0, 0%, 100%, 0.95)" }}>
+                      +{bonusCount.toLocaleString()} pizzas
+                    </div>
+                  </motion.div>
+                )}
+                {exitPhase === "rain" && (
+                  <motion.div key="rain-phase" className="flex flex-col items-center gap-2"
+                    initial={{ opacity: 0, y: 10, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -10 }}
+                    transition={{ type: "spring", stiffness: 350, damping: 22 }}
+                  >
+                    <div className="font-hub-display text-2xl sm:text-3xl md:text-4xl font-bold"
+                      style={{ color: "hsl(var(--primary))" }}>
+                      🌧️ PIZZA RAIN BONUS
+                    </div>
+                    <motion.div className="font-display text-2xl sm:text-3xl font-bold tabular-nums"
+                      style={{ color: "hsl(var(--pizza-yellow))" }}
+                      animate={{ scale: [1, 1.08, 1] }}
+                      transition={{ repeat: Infinity, duration: 0.6 }}
+                    >
+                      +{rainBonusCount.toLocaleString()} extra
+                    </motion.div>
+                    <div className="font-display text-xs" style={{ color: "hsla(0, 0%, 100%, 0.5)" }}>
+                      Bonus on your bonus! 🎁
+                    </div>
+                  </motion.div>
+                )}
+                {exitPhase === "total" && (
+                  <motion.div key="total-phase" className="flex flex-col items-center gap-3"
+                    initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 18 }}
+                  >
+                    <div className="font-hub-display text-2xl sm:text-3xl md:text-4xl font-bold"
+                      style={{ color: "hsl(var(--pizza-yellow))", textShadow: "0 0 24px hsla(45, 95%, 57%, 0.5)" }}>
+                      🏆 TOTAL BONUS
+                    </div>
+                    <motion.div className="font-display text-3xl sm:text-4xl font-bold tabular-nums"
+                      style={{ color: "hsla(0, 0%, 100%, 0.95)" }}
+                      initial={{ scale: 1.3 }} animate={{ scale: 1 }}
+                      transition={{ type: "spring", stiffness: 250, damping: 15 }}
+                    >
+                      +{bonusCount.toLocaleString()} pizzas
+                    </motion.div>
+                    <div className="font-display text-sm" style={{ color: "hsla(0, 0%, 100%, 0.55)" }}>
+                      Feeding the world, one slice at a time 🌍
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </motion.div>
           </motion.div>
         )}
