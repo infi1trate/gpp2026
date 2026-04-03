@@ -215,10 +215,9 @@ const PizzaBlastBonus = () => {
     audio.playbackRate = 1.2 + Math.random() * 0.3;
     audio.play().catch(() => {});
 
-    // Cannon tip position — cannon is centered at cannonX, tip is at top-center of cannon image
+    // Cannon tip position — cannon center is at mouse X via translateX(-50%)
     const cannonPxWidth = window.innerWidth >= 768 ? 400 : window.innerWidth >= 640 ? 320 : 240;
-    const cannonCenterX = cannonXRef.current * window.innerWidth;
-    const cx = cannonCenterX;
+    const cx = cannonXRef.current * window.innerWidth;
     const tipY = window.innerHeight - cannonPxWidth * 0.92; // tip at very top of cannon image
 
     // Puff at tip
