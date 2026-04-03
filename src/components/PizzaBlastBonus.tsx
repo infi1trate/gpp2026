@@ -4,9 +4,9 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import cannonDefault from "@/assets/cannon-default.png";
 import cannonOn from "@/assets/cannon-on.png";
 
-const ROUND_DURATION = 8000; // 8 seconds
+const ROUND_DURATION = 32000; // 32 seconds (4x of 8)
 const PIZZAS_PER_BLAST = 24;
-const MAX_VISIBLE_EMOJIS = 60;
+const MAX_VISIBLE_EMOJIS = 80;
 
 interface BlastEmoji {
   id: number;
@@ -17,6 +17,10 @@ interface BlastEmoji {
   rotation: number;
   spin: number;
   size: number;
+  initialSize: number;
+  targetX: number;
+  targetY: number;
+  progress: number;
 }
 
 interface Puff {
@@ -36,6 +40,7 @@ const PizzaBlastBonus = () => {
   const [puffs, setPuffs] = useState<Puff[]>([]);
   const [bonusCount, setBonusCount] = useState(0);
   const [timeLeft, setTimeLeft] = useState(ROUND_DURATION);
+  const [cannonX, setCannonX] = useState(0.5); // 0-1 normalized
   const roundStartRef = useRef(0);
   const frameRef = useRef<number>();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -43,8 +48,29 @@ const PizzaBlastBonus = () => {
   const bonusCountRef = useRef(0);
   const endBlastRoundRef = useRef(endBlastRound);
   endBlastRoundRef.current = endBlastRound;
+  const cannonXRef = useRef(0.5);
 
   useEffect(() => { bonusCountRef.current = bonusCount; }, [bonusCount]);
+  useEffect(() => { cannonXRef.current = cannonX; }, [cannonX]);
+
+  // Track mouse/touch position for cannon
+  useEffect(() => {
+    if (!isActive && !isAnnounce) return;
+    const handler = (e: MouseEvent) => {
+      setCannonX(e.clientX / window.innerWidth);
+    };
+    const touchHandler = (e: TouchEvent) => {
+      if (e.touches.length > 0) {
+        setCannonX(e.touches[0].clientX / window.innerWidth);
+      }
+    };
+    window.addEventListener("mousemove", handler);
+    window.addEventListener("touchmove", touchHandler, { passive: true });
+    return () => {
+      window.removeEventListener("mousemove", handler);
+      window.removeEventListener("touchmove", touchHandler);
+    };
+  }, [isActive, isAnnounce]);
 
   // Start the round when blast-active phase begins
   useEffect(() => {
@@ -68,7 +94,7 @@ const PizzaBlastBonus = () => {
     }
   }, [isActive]);
 
-  // Canvas-based emoji rendering for performance
+  // Canvas-based emoji rendering — emojis fly toward center (earth) and shrink
   useEffect(() => {
     if (!isActive) {
       emojisRef.current = [];
@@ -90,26 +116,36 @@ const PizzaBlastBonus = () => {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
-    const GRAVITY = 0.12;
+    const centerX = w / 2;
+    const centerY = h / 2;
 
     const draw = () => {
       ctx.clearRect(0, 0, w, h);
       const alive: BlastEmoji[] = [];
 
       for (const e of emojisRef.current) {
-        e.x += Math.cos(e.angle) * e.speed * 0.3;
-        e.y += Math.sin(e.angle) * e.speed * 0.3 + GRAVITY * 4;
-        e.speed *= 0.985;
+        // Move toward center (earth)
+        e.progress += 0.012 + (e.speed * 0.001);
+        const t = Math.min(e.progress, 1);
+
+        // Interpolate position from spawn to center
+        const currentX = e.x + (e.targetX - e.x) * t;
+        const currentY = e.y + (e.targetY - e.y) * t;
+
+        // Shrink as it approaches center
+        const scale = 1 - t * 0.85;
+        const currentSize = e.initialSize * scale;
+
         e.rotation += e.spin;
 
-        if (e.y < h + 40 && e.x > -40 && e.x < w + 40) {
+        if (t < 1 && currentSize > 2) {
           alive.push(e);
-          const alpha = Math.max(0, Math.min(1, 1 - (e.y - h * 0.7) / (h * 0.3)));
+          const alpha = Math.max(0, 1 - t * 1.2);
           ctx.save();
           ctx.globalAlpha = alpha;
-          ctx.translate(e.x, e.y);
+          ctx.translate(currentX, currentY);
           ctx.rotate(e.rotation);
-          ctx.font = `${e.size}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+          ctx.font = `${currentSize}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
           ctx.fillText("🍕", 0, 0);
           ctx.restore();
         }
@@ -130,41 +166,48 @@ const PizzaBlastBonus = () => {
     if (!isActive) return;
     if (Date.now() - roundStartRef.current > ROUND_DURATION) return;
 
-    // Swap to firing image briefly
     setFiring(true);
     setTimeout(() => setFiring(false), 200);
 
-    // Sound
     const audio = new Audio("/sounds/pizza-explosion.mp3");
     audio.volume = 0.5;
     audio.playbackRate = 1.2 + Math.random() * 0.3;
     audio.play().catch(() => {});
 
-    // Add puff
-    const newPuff = { id: ++puffId, x: window.innerWidth / 2, y: window.innerHeight - 180 };
+    // Cannon position
+    const cx = cannonXRef.current * window.innerWidth;
+    const cy = window.innerHeight - 100;
+
+    // Add puff at cannon position
+    const newPuff = { id: ++puffId, x: cx, y: cy - 60 };
     setPuffs(prev => [...prev.slice(-3), newPuff]);
     setTimeout(() => setPuffs(prev => prev.filter(p => p.id !== newPuff.id)), 600);
 
-    // Create emoji burst from cannon position
-    const cx = window.innerWidth / 2;
-    const cy = window.innerHeight - 140;
+    // Target: center of screen (earth)
+    const targetX = window.innerWidth / 2;
+    const targetY = window.innerHeight / 2;
+
     const newEmojis: BlastEmoji[] = [];
     for (let i = 0; i < 12; i++) {
-      const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.2; // upward spread
+      const spreadX = (Math.random() - 0.5) * 120;
+      const spreadY = (Math.random() - 0.5) * 80;
       newEmojis.push({
         id: ++emojiId,
-        x: cx + (Math.random() - 0.5) * 30,
-        y: cy - 20,
-        angle,
-        speed: 12 + Math.random() * 14,
+        x: cx + (Math.random() - 0.5) * 40,
+        y: cy - 40,
+        angle: 0,
+        speed: 8 + Math.random() * 10,
         rotation: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 0.15,
-        size: 18 + Math.random() * 14,
+        spin: (Math.random() - 0.5) * 0.12,
+        size: 36 + Math.random() * 28, // 2x size (was 18+14)
+        initialSize: 36 + Math.random() * 28,
+        targetX: targetX + spreadX,
+        targetY: targetY + spreadY,
+        progress: 0,
       });
     }
     emojisRef.current = [...emojisRef.current, ...newEmojis].slice(-MAX_VISIBLE_EMOJIS);
 
-    // Score
     setBonusCount(prev => prev + PIZZAS_PER_BLAST);
   }, [isActive]);
 
@@ -185,12 +228,17 @@ const PizzaBlastBonus = () => {
 
   if (!isAnnounce && !isActive) return null;
 
+  const cannonLeft = `${cannonX * 100}%`;
+
   return (
     <>
-      {/* Dim overlay */}
+      {/* Dark vignette overlay with earth centered */}
       <motion.div
         className="fixed inset-0 z-[150]"
-        style={{ background: "hsla(220, 30%, 10%, 0.4)", pointerEvents: isActive ? "auto" : "none" }}
+        style={{
+          background: "radial-gradient(ellipse 50% 50% at 50% 50%, hsla(220, 30%, 8%, 0.15) 0%, hsla(220, 30%, 5%, 0.85) 60%, hsla(220, 30%, 3%, 0.95) 100%)",
+          pointerEvents: isActive ? "auto" : "none",
+        }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
@@ -261,12 +309,12 @@ const PizzaBlastBonus = () => {
         ))}
       </AnimatePresence>
 
-      {/* Cannon */}
+      {/* Cannon — 2x size, tracks mouse horizontally */}
       <AnimatePresence>
         {(isAnnounce || isActive) && (
           <motion.div
             className="fixed z-[165] pointer-events-none"
-            style={{ bottom: 0, left: "50%", x: "-50%" }}
+            style={{ bottom: 0, left: cannonLeft, transform: "translateX(-50%)" }}
             initial={{ y: 300 }}
             animate={{ y: isActive ? 0 : 20 }}
             exit={{ y: 400 }}
@@ -279,7 +327,7 @@ const PizzaBlastBonus = () => {
             <motion.img
               src={firing ? cannonOn : cannonDefault}
               alt="Pizza Cannon"
-              className="w-[120px] sm:w-[160px] md:w-[200px]"
+              className="w-[240px] sm:w-[320px] md:w-[400px]"
               animate={firing ? { y: [0, 8, -4, 0], rotate: [0, -2, 1, 0] } : { y: 0 }}
               transition={{ duration: 0.2 }}
             />
