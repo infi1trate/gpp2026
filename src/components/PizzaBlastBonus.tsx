@@ -289,7 +289,7 @@ const PizzaBlastBonus = () => {
 
         emojis[writeIdx++] = e;
       }
-      emojisRef.current.length = Math.min(writeIdx, MAX_VISIBLE_EMOJIS);
+      emojisRef.current.length = Math.min(writeIdx, showExitRain ? MAX_EXIT_RAIN_EMOJIS : MAX_VISIBLE_EMOJIS);
       frameRef.current = requestAnimationFrame(draw);
     };
 
