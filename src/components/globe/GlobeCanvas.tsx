@@ -38,7 +38,7 @@ const CameraAutoFit = () => {
   return null;
 };
 
-const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, isMobile = false, onPhotoPinClick }: GlobeCanvasProps) => {
+const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle" }: GlobeCanvasProps) => {
   const [isDragging, setIsDragging] = useState(false);
 
   const handleStart = useCallback(() => setIsDragging(true), []);
