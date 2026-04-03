@@ -152,6 +152,8 @@ const FallingPizzaBoxes = () => {
               transition: "opacity 0.15s ease-out",
               pointerEvents: "auto",
               cursor: "pointer",
+              padding: "20px",
+              margin: "-20px",
             }}
             onClick={(e) => handleClick(e, i)}
           >
