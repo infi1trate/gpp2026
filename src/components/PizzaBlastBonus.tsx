@@ -353,7 +353,8 @@ const PizzaBlastBonus = () => {
           >
             {/* SVG concentric rings — Looney Tunes style with transparent center */}
             <svg
-              className="absolute inset-0 w-full h-full"
+              className="absolute w-full h-full"
+              style={{ left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: '200vmax', height: '200vmax' }}
               viewBox="0 0 1000 1000"
               preserveAspectRatio="xMidYMid slice"
               xmlns="http://www.w3.org/2000/svg"
@@ -361,24 +362,26 @@ const PizzaBlastBonus = () => {
               <defs>
                 <mask id="globe-cutout">
                   <rect width="1000" height="1000" fill="white" />
-                  <circle cx="500" cy="420" r="215" fill="black" />
+                  <circle cx="500" cy="500" r="145" fill="black" />
                 </mask>
               </defs>
               <g mask="url(#globe-cutout)">
                 {[
-                  { r: 710, color: "hsl(5, 70%, 14%)" },
-                  { r: 620, color: "hsl(8, 75%, 22%)" },
-                  { r: 540, color: "hsl(12, 80%, 30%)" },
-                  { r: 465, color: "hsl(18, 82%, 36%)" },
-                  { r: 400, color: "hsl(22, 85%, 42%)" },
-                  { r: 345, color: "hsl(28, 88%, 46%)" },
-                  { r: 295, color: "hsl(32, 90%, 50%)" },
-                  { r: 255, color: "hsl(25, 85%, 44%)" },
+                  { r: 900, color: "hsl(220, 35%, 8%)" },
+                  { r: 780, color: "hsl(215, 40%, 14%)" },
+                  { r: 670, color: "hsl(210, 42%, 20%)" },
+                  { r: 570, color: "hsl(205, 45%, 26%)" },
+                  { r: 480, color: "hsl(200, 48%, 32%)" },
+                  { r: 400, color: "hsl(198, 50%, 38%)" },
+                  { r: 330, color: "hsl(195, 52%, 44%)" },
+                  { r: 270, color: "hsl(200, 48%, 36%)" },
+                  { r: 220, color: "hsl(205, 45%, 30%)" },
+                  { r: 175, color: "hsl(210, 42%, 24%)" },
                 ].map((ring, i) => (
                   <motion.circle
                     key={`lt-ring-${i}`}
                     cx="500"
-                    cy="420"
+                    cy="500"
                     r={ring.r}
                     fill={ring.color}
                     initial={{ r: 0, opacity: 0 }}
