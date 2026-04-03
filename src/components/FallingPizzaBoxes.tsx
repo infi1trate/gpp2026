@@ -1,8 +1,9 @@
 import pizzabox from "@/assets/pizzabox.png";
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useMemo } from "react";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { addCityPizzas } from "@/lib/cityPizzas";
 import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance";
+import SpeechBubble, { getRandomCopy } from "./SpeechBubble";
 
 interface FallingBox {
   left: string;
@@ -66,48 +67,69 @@ function createBurst(x: number, y: number, tier: string): Burst {
   for (let i = 0; i < sliceCount; i++) {
     const angle = (i / sliceCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
     particles.push({
-      id: ++particleIdCounter,
-      x: 0, y: 0,
-      type: "slice",
-      emoji: SLICES[0],
+      id: ++particleIdCounter, x: 0, y: 0, type: "slice", emoji: SLICES[0],
       rotation: Math.random() * 360,
       dx: Math.cos(angle) * (60 + Math.random() * 100),
       dy: Math.sin(angle) * (60 + Math.random() * 80) - 40,
     });
   }
-
   for (let i = 0; i < confettiCount; i++) {
     const angle = (i / confettiCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.8;
     particles.push({
-      id: ++particleIdCounter,
-      x: 0, y: 0,
-      type: "confetti",
+      id: ++particleIdCounter, x: 0, y: 0, type: "confetti",
       color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
       rotation: Math.random() * 360,
       dx: Math.cos(angle) * (80 + Math.random() * 140),
       dy: Math.sin(angle) * (80 + Math.random() * 100) - 50,
     });
   }
-
   return { id: ++particleIdCounter, x, y, particles };
+}
+
+/** Determine bubble frequency based on progress */
+function getBubbleChance(progress: number): number {
+  if (progress >= 0.9) return 0.33;
+  if (progress >= 0.5) return 0.2;
+  return 0.1;
 }
 
 const FallingPizzaBoxes = () => {
   const [hiddenBoxes, setHiddenBoxes] = useState<Set<number>>(new Set());
   const [bursts, setBursts] = useState<Burst[]>([]);
   const burstCount = useRef(0);
-  const { increment, selectedCitySlug, state } = usePizzaCounter();
+  const { increment, selectedCitySlug, state, milestoneProgress, bonusReady } = usePizzaCounter();
   const blastActive = state.phase === "blast-announce" || state.phase === "blast-active";
   const tier = useDeviceTier();
   const reduced = usePrefersReducedMotion();
+
+  // Generate speech bubble assignments (stable per render cycle, refreshed on progress changes)
+  const bubbleAssignments = useMemo(() => {
+    const chance = getBubbleChance(milestoneProgress);
+    const assignments: Record<number, string> = {};
+    let count = 0;
+    for (let i = 0; i < boxes.length; i++) {
+      if (count >= 3) break;
+      if (Math.random() < chance) {
+        assignments[i] = getRandomCopy();
+        count++;
+      }
+    }
+    return assignments;
+    // Re-roll bubbles periodically based on milestone progress bracket
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [Math.floor(milestoneProgress * 10), bonusReady]);
 
   const handleClick = useCallback((e: React.MouseEvent, index: number) => {
     if (burstCount.current >= MAX_ACTIVE_BURSTS) return;
     if (hiddenBoxes.has(index)) return;
     if (blastActive) return;
 
-    increment(8);
-    if (selectedCitySlug) addCityPizzas(selectedCitySlug, 8);
+    // Bonus reward for speech-bubble boxes
+    const hasBubble = index in bubbleAssignments;
+    const amount = hasBubble ? 10 : 8;
+
+    increment(amount);
+    if (selectedCitySlug) addCityPizzas(selectedCitySlug, amount);
 
     const audio = new Audio("/sounds/pizza-explosion.mp3");
     audio.volume = 0.25;
@@ -135,7 +157,7 @@ const FallingPizzaBoxes = () => {
         return next;
       });
     }, 4000);
-  }, [hiddenBoxes, blastActive, increment, selectedCitySlug, tier, reduced]);
+  }, [hiddenBoxes, blastActive, increment, selectedCitySlug, tier, reduced, bubbleAssignments]);
 
   return (
     <>
@@ -152,21 +174,38 @@ const FallingPizzaBoxes = () => {
               transition: "opacity 0.15s ease-out",
               pointerEvents: "auto",
               cursor: "pointer",
-              padding: "20px",
-              margin: "-20px",
+              padding: "24px",
+              margin: "-24px",
             }}
             onClick={(e) => handleClick(e, i)}
           >
-            <img
-              src={pizzabox}
-              alt=""
-              className={`${reduced ? "" : "animate-pizzabox-sway"} transition-transform duration-200 hover:scale-110`}
-              style={{
-                width: `min(${box.size}, 12vw)`,
-                transform: `${box.mirrored ? "scaleX(-1)" : ""} rotate(${box.startAngle}deg)`,
-                animationDuration: box.swayDuration,
-              }}
-            />
+            {/* Speech bubble */}
+            {!hiddenBoxes.has(i) && i in bubbleAssignments && state.phase === "active" && (
+              <SpeechBubble text={bubbleAssignments[i]} />
+            )}
+            <div className="relative">
+              {/* Gold highlight glow when bonus is ready */}
+              {bonusReady && !hiddenBoxes.has(i) && i in bubbleAssignments && (
+                <div
+                  className="absolute inset-[-6px] rounded-lg pointer-events-none"
+                  style={{
+                    boxShadow: "0 0 12px hsla(45, 95%, 57%, 0.5), 0 0 4px hsla(45, 95%, 57%, 0.3)",
+                    border: "1.5px solid hsla(45, 95%, 57%, 0.4)",
+                    transition: "opacity 0.3s",
+                  }}
+                />
+              )}
+              <img
+                src={pizzabox}
+                alt=""
+                className={`${reduced ? "" : "animate-pizzabox-sway"} transition-transform duration-200 hover:scale-110`}
+                style={{
+                  width: `min(${box.size}, 12vw)`,
+                  transform: `${box.mirrored ? "scaleX(-1)" : ""} rotate(${box.startAngle}deg)`,
+                  animationDuration: box.swayDuration,
+                }}
+              />
+            </div>
           </div>
         ))}
       </div>
@@ -192,19 +231,12 @@ const FallingPizzaBoxes = () => {
                     top: "-10px",
                   }}
                 >
-                  {p.type === "slice" ? (
-                    p.emoji
-                  ) : (
-                    <span
-                      style={{
-                        display: "block",
-                        width: "6px",
-                        height: "6px",
-                        borderRadius: "1px",
-                        backgroundColor: p.color,
-                        transform: `rotate(${p.rotation}deg)`,
-                      }}
-                    />
+                  {p.type === "slice" ? p.emoji : (
+                    <span style={{
+                      display: "block", width: "6px", height: "6px",
+                      borderRadius: "1px", backgroundColor: p.color,
+                      transform: `rotate(${p.rotation}deg)`,
+                    }} />
                   )}
                 </span>
               ))}

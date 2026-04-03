@@ -62,11 +62,21 @@ const PizzaCounterToast = () => {
   const { state, streakSummary, milestoneProgress, bonusReady } = usePizzaCounter();
   const [displayCount, setDisplayCount] = useState(0);
   const [particles, setParticles] = useState<CelebrationParticle[]>([]);
+  const [showBonusFlash, setShowBonusFlash] = useState(false);
   const prevCount = useRef(0);
 
   const isVisible = state.phase !== "idle" && state.phase !== "share" && state.phase !== "blast-announce" && state.phase !== "blast-active" && state.phase !== "blast-summary";
   const isCelebrating = state.phase === "celebrating";
   const isSummary = state.phase === "summary";
+
+  // Flash "BONUS UNLOCKED" when bonus becomes ready
+  useEffect(() => {
+    if (bonusReady) {
+      setShowBonusFlash(true);
+      const timer = setTimeout(() => setShowBonusFlash(false), 1200);
+      return () => clearTimeout(timer);
+    }
+  }, [bonusReady]);
 
   const liveTitle = useMemo(() => getLiveStreakTitle(state.count), [state.count]);
 
@@ -170,7 +180,27 @@ const PizzaCounterToast = () => {
             layout
           >
             <AnimatePresence mode="wait">
-              {isSummary && streakSummary ? (
+              {showBonusFlash ? (
+                /* ── Bonus unlocked flash ── */
+                <motion.div
+                  key="bonus-flash"
+                  className="flex items-center gap-3"
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  <span className="text-2xl">🔥</span>
+                  <div className="flex flex-col items-start leading-tight">
+                    <span className="font-display font-bold text-sm" style={{ color: "hsl(5, 85%, 50%)" }}>
+                      BONUS UNLOCKED
+                    </span>
+                    <span className="font-display font-bold text-lg text-foreground tabular-nums">
+                      1,000 pizzas
+                    </span>
+                  </div>
+                </motion.div>
+              ) : isSummary && streakSummary ? (
                 /* ── Summary view ── */
                 <motion.div
                   key="summary"
