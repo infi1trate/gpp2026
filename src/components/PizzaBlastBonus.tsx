@@ -336,7 +336,7 @@ const PizzaBlastBonus = () => {
 
   // Timer progress for visual escalation
   const timerProgress = 1 - timeLeft / ROUND_DURATION;
-  const ringPulseIntensity = isActive ? 0.6 + timerProgress * 0.4 : 0.5;
+  
 
   return (
     <>
