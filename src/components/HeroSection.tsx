@@ -5,11 +5,11 @@ import GlobeCanvas from "./globe/GlobeCanvas";
 import CityCard from "./CityCard";
 import PartnerLogoStrip from "./PartnerLogoStrip";
 import HeroBus from "./HeroBus";
-import LivePhotoPin from "./globe/LivePhotoPin";
 import Countdown from "./Countdown";
 import PizzaRain from "./PizzaRain";
 import { GlobeCity } from "./globe/globeData";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 const HeroSection = () => {
   const [cardCity, setCardCity] = useState<GlobeCity | null>(null);
