@@ -69,8 +69,10 @@ const OUTLINE_SCALE = 1.016;
 const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle" }: StylizedGlobeProps) => {
   const groupRef = useRef<THREE.Group>(null!);
   const rotationSpeed = useRef(0.05);
+  const tier = useMemo(() => getDeviceTier(), []);
+  const segments = tier === "low" ? 48 : tier === "mid" ? 64 : 96;
 
-  const globeGeo = useMemo(() => new THREE.SphereGeometry(GLOBE_RADIUS, 96, 64), []);
+  const globeGeo = useMemo(() => new THREE.SphereGeometry(GLOBE_RADIUS, segments, Math.round(segments * 0.67)), [segments]);
   const earthTexture = useMemo(() => createEarthTexture(), []);
 
   const shaderMaterial = useMemo(
