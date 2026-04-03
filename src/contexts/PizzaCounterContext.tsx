@@ -77,13 +77,14 @@ function saveUserTotal(total: number) {
 
 export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<PizzaCounterState>({ count: 0, phase: "idle" });
+  const countRef = useRef(0);
   const [hasParticipated, setHasParticipated] = useState(false);
   const userTotalRef = useRef(loadUserTotal());
   const [globalCount, setGlobalCount] = useState(() => getSimulatedGlobal(userTotalRef.current));
   const [streakSummary, setStreakSummary] = useState<StreakSummary | null>(null);
 
   const milestoneAccum = useRef(0);
-  const milestoneClaimCount = useRef(0); // tracks how many milestones claimed
+  const milestoneClaimCount = useRef(0);
   const [bonusReady, setBonusReady] = useState(false);
   const [milestoneProgress, setMilestoneProgress] = useState(0);
   const [isMilestoneStreak, setIsMilestoneStreak] = useState(false);
@@ -94,18 +95,36 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const celebrateTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const summaryTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const shareTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const blastAnnounceTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const blastStartTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+
+  useEffect(() => {
+    countRef.current = state.count;
+  }, [state.count]);
 
   const clearAllTimeouts = useCallback(() => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     if (celebrateTimeoutRef.current) clearTimeout(celebrateTimeoutRef.current);
     if (summaryTimeoutRef.current) clearTimeout(summaryTimeoutRef.current);
     if (shareTimeoutRef.current) clearTimeout(shareTimeoutRef.current);
+    if (blastAnnounceTimeoutRef.current) clearTimeout(blastAnnounceTimeoutRef.current);
+    if (blastStartTimeoutRef.current) clearTimeout(blastStartTimeoutRef.current);
   }, []);
 
-  const dismissShare = useCallback(() => {
+  const resetToIdle = useCallback(() => {
+    countRef.current = 0;
+    setBlastRoundActive(false);
+    setIsMilestoneStreak(false);
     setState({ count: 0, phase: "idle" });
     setStreakSummary(null);
   }, []);
+
+  useEffect(() => () => clearAllTimeouts(), [clearAllTimeouts]);
+
+  const dismissShare = useCallback(() => {
+    clearAllTimeouts();
+    resetToIdle();
+  }, [clearAllTimeouts, resetToIdle]);
 
   const finishStreak = useCallback((streakCount: number, wasMilestone: boolean) => {
     userTotalRef.current += streakCount;
@@ -118,25 +137,22 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       title: getStreakTitle(streakCount),
       globalTotal: newGlobal,
     };
+
     setStreakSummary(summary);
-    setState((prev) => ({ ...prev, phase: "summary" }));
+    setState({ count: streakCount, phase: "summary" });
 
     const showShare = wasMilestone || streakCount >= SHARE_THRESHOLD;
     summaryTimeoutRef.current = setTimeout(() => {
       if (showShare) {
-        setState((prev) => ({ ...prev, phase: "share" }));
+        setState({ count: streakCount, phase: "share" });
         shareTimeoutRef.current = setTimeout(() => {
-          setState({ count: 0, phase: "idle" });
-          setStreakSummary(null);
-          setIsMilestoneStreak(false);
+          resetToIdle();
         }, wasMilestone ? 12000 : 8000);
       } else {
-        setState({ count: 0, phase: "idle" });
-        setStreakSummary(null);
-        setIsMilestoneStreak(false);
+        resetToIdle();
       }
     }, wasMilestone ? 4500 : 3500);
-  }, []);
+  }, [resetToIdle]);
 
   const increment = useCallback((amount = 1) => {
     clearAllTimeouts();
@@ -152,67 +168,67 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     setMilestoneProgress((milestoneAccum.current % MILESTONE_INTERVAL) / MILESTONE_INTERVAL);
 
-    setState((prev) => ({ count: prev.count + amount, phase: "active" }));
+    const nextCount = countRef.current + amount;
+    countRef.current = nextCount;
+    setState({ count: nextCount, phase: "active" });
 
     timeoutRef.current = setTimeout(() => {
-      setState((prev) => ({ ...prev, phase: "celebrating" }));
+      setState({ count: countRef.current, phase: "celebrating" });
       celebrateTimeoutRef.current = setTimeout(() => {
-        setState((prev) => {
-          finishStreak(prev.count, false);
-          return prev;
-        });
+        finishStreak(countRef.current, false);
       }, 1800);
     }, 3000);
   }, [clearAllTimeouts, finishStreak]);
 
   const claimBonus = useCallback(() => {
     if (!bonusReady) return;
+
     setBonusReady(false);
     setIsMilestoneStreak(true);
     clearAllTimeouts();
     milestoneClaimCount.current += 1;
 
-    setState((prev) => ({ count: prev.count + BONUS_AMOUNT, phase: "active" }));
+    const nextCount = countRef.current + BONUS_AMOUNT;
+    countRef.current = nextCount;
+    setState({ count: nextCount, phase: "active" });
 
     timeoutRef.current = setTimeout(() => {
-      setState((prev) => ({ ...prev, phase: "celebrating" }));
+      setState({ count: countRef.current, phase: "celebrating" });
       celebrateTimeoutRef.current = setTimeout(() => {
-        setState((prev) => {
-          const streakCount = prev.count;
-          const wasMilestone = true;
+        const streakCount = countRef.current;
 
-          // Every 2nd milestone claim triggers blast round
-          if (milestoneClaimCount.current % 2 === 0) {
-            // After milestone finishes, trigger blast announce
-            userTotalRef.current += streakCount;
-            saveUserTotal(userTotalRef.current);
-            const newGlobal = getSimulatedGlobal(userTotalRef.current);
-            setGlobalCount(newGlobal);
-            setStreakSummary({
-              pizzas: streakCount,
-              title: getStreakTitle(streakCount),
-              globalTotal: newGlobal,
-            });
-            // Go to blast-announce phase
-            setTimeout(() => {
-              setState({ count: 0, phase: "blast-announce" });
-              setBlastRoundActive(true);
-              // After 2s announce, start the active blast round
-              setTimeout(() => {
-                setState({ count: 0, phase: "blast-active" });
-              }, 2000);
-            }, 1500);
-            return { ...prev, phase: "summary" };
-          } else {
-            finishStreak(streakCount, wasMilestone);
-          }
-          return prev;
-        });
+        if (milestoneClaimCount.current % 2 === 0) {
+          userTotalRef.current += streakCount;
+          saveUserTotal(userTotalRef.current);
+          const newGlobal = getSimulatedGlobal(userTotalRef.current);
+          setGlobalCount(newGlobal);
+          setStreakSummary({
+            pizzas: streakCount,
+            title: getStreakTitle(streakCount),
+            globalTotal: newGlobal,
+          });
+          setState({ count: streakCount, phase: "summary" });
+
+          blastAnnounceTimeoutRef.current = setTimeout(() => {
+            countRef.current = 0;
+            setState({ count: 0, phase: "blast-announce" });
+            setBlastRoundActive(true);
+
+            blastStartTimeoutRef.current = setTimeout(() => {
+              setState({ count: 0, phase: "blast-active" });
+            }, 2000);
+          }, 1500);
+          return;
+        }
+
+        finishStreak(streakCount, true);
       }, 1800);
     }, 3000);
   }, [bonusReady, clearAllTimeouts, finishStreak]);
 
   const endBlastRound = useCallback((blastPizzas: number) => {
+    clearAllTimeouts();
+    countRef.current = 0;
     setBlastRoundActive(false);
     userTotalRef.current += blastPizzas;
     saveUserTotal(userTotalRef.current);
@@ -221,7 +237,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     const summary = {
       pizzas: blastPizzas,
-      title: `Pizza Blast Bonus 🎯`,
+      title: "Pizza Blast Bonus 🎯",
       globalTotal: newGlobal,
     };
     setStreakSummary(summary);
@@ -232,17 +248,13 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       if (showShare) {
         setState({ count: 0, phase: "share" });
         shareTimeoutRef.current = setTimeout(() => {
-          setState({ count: 0, phase: "idle" });
-          setStreakSummary(null);
-          setIsMilestoneStreak(false);
+          resetToIdle();
         }, 10000);
       } else {
-        setState({ count: 0, phase: "idle" });
-        setStreakSummary(null);
-        setIsMilestoneStreak(false);
+        resetToIdle();
       }
     }, 4000);
-  }, []);
+  }, [clearAllTimeouts, resetToIdle]);
 
   useEffect(() => {
     const id = setInterval(() => {
