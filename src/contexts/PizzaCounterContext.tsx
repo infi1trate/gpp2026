@@ -235,6 +235,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
           });
           setState({ count: streakCount, phase: "summary" });
 
+          // Immediate transition — no delay
           blastAnnounceTimeoutRef.current = setTimeout(() => {
             preBlastCountRef.current = streakCount;
             countRef.current = 0;
@@ -243,8 +244,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
             blastStartTimeoutRef.current = setTimeout(() => {
               setState({ count: 0, phase: "blast-active" });
-            }, 2000);
-          }, 1500);
+            }, 800); // Fast announce → active transition
+          }, 600); // Minimal delay after summary
           return;
         }
 
