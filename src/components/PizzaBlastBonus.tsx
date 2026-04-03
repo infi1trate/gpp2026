@@ -166,8 +166,7 @@ const PizzaBlastBonus = () => {
 
     // Score
     setBonusCount(prev => prev + PIZZAS_PER_BLAST);
-    increment(PIZZAS_PER_BLAST);
-  }, [isActive, increment]);
+  }, [isActive]);
 
   // Handle tap anywhere during active round
   useEffect(() => {
