@@ -196,8 +196,6 @@ const SinglePin = ({
               </span>
             </div>
           </div>
-            </div>
-          </div>
         </div>
       </Html>
     </group>
