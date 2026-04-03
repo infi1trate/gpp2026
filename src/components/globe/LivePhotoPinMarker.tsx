@@ -61,10 +61,11 @@ const SinglePin = ({
     [pin.city.lat, pin.city.lng, radius]
   );
 
-  // Auto-expire
+  // Auto-expire with exit animation
   useEffect(() => {
+    const exitStart = setTimeout(() => setExiting(true), PIN_LIFETIME - 500);
     const timer = setTimeout(() => onExpire(pin.id), PIN_LIFETIME);
-    return () => clearTimeout(timer);
+    return () => { clearTimeout(exitStart); clearTimeout(timer); };
   }, [pin.id, onExpire]);
 
   useFrame(({ camera }) => {
