@@ -356,7 +356,7 @@ const PizzaBlastBonus = () => {
         {(isAnnounce || isActive) && (
           <motion.div
             className="fixed z-[165] pointer-events-none"
-            style={{ bottom: 0, left: cannonLeft, transform: "translateX(-50%)" }}
+            style={{ bottom: 0, left: cannonPixelLeft, width: cannonPxWidth }}
             initial={{ y: 300 }}
             animate={{ y: isActive ? 0 : 20 }}
             exit={{ y: 400 }}
