@@ -112,6 +112,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     if (shareTimeoutRef.current) clearTimeout(shareTimeoutRef.current);
     if (blastAnnounceTimeoutRef.current) clearTimeout(blastAnnounceTimeoutRef.current);
     if (blastStartTimeoutRef.current) clearTimeout(blastStartTimeoutRef.current);
+    if (comboRecoveryTimeoutRef.current) clearTimeout(comboRecoveryTimeoutRef.current);
   }, []);
 
   const resetToIdle = useCallback(() => {
