@@ -215,10 +215,9 @@ const PizzaBlastBonus = () => {
     audio.playbackRate = 1.2 + Math.random() * 0.3;
     audio.play().catch(() => {});
 
-    // Cannon tip position — cannon is centered at cannonX, tip is at top-center of cannon image
+    // Cannon tip position — cannon center is at mouse X via translateX(-50%)
     const cannonPxWidth = window.innerWidth >= 768 ? 400 : window.innerWidth >= 640 ? 320 : 240;
-    const cannonCenterX = cannonXRef.current * window.innerWidth;
-    const cx = cannonCenterX;
+    const cx = cannonXRef.current * window.innerWidth;
     const tipY = window.innerHeight - cannonPxWidth * 0.92; // tip at very top of cannon image
 
     // Puff at tip
@@ -269,7 +268,9 @@ const PizzaBlastBonus = () => {
 
   if (!isAnnounce && !isActive) return null;
 
-  const cannonLeft = `${cannonX * 100}%`;
+  // Cannon pixel position — barrel tip offset from center (adjust if barrel isn't centered in image)
+  const cannonPxWidth = typeof window !== "undefined" ? (window.innerWidth >= 768 ? 400 : window.innerWidth >= 640 ? 320 : 240) : 300;
+  const cannonPixelLeft = cannonX * (typeof window !== "undefined" ? window.innerWidth : 1000) - cannonPxWidth / 2;
 
   return (
     <>
@@ -355,7 +356,7 @@ const PizzaBlastBonus = () => {
         {(isAnnounce || isActive) && (
           <motion.div
             className="fixed z-[165] pointer-events-none"
-            style={{ bottom: 0, left: cannonLeft, transform: "translateX(-50%)" }}
+            style={{ bottom: 0, left: cannonPixelLeft, width: cannonPxWidth }}
             initial={{ y: 300 }}
             animate={{ y: isActive ? 0 : 20 }}
             exit={{ y: 400 }}
