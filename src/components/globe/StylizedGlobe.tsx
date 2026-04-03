@@ -141,6 +141,7 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppres
         suppressed={photoPinSuppressed}
         isMobile={isMobile}
         onCityClick={onPhotoPinClick}
+        activityLevel={pinActivityLevel}
       />
     </group>
   );

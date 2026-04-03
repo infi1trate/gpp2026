@@ -17,7 +17,7 @@ const HeroSection = () => {
   const [cardOpen, setCardOpen] = useState(false);
 
   const [rainTrigger, setRainTrigger] = useState(0);
-  const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive } = usePizzaCounter();
+  const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive, pinActivityLevel } = usePizzaCounter();
 
   const playSound = useCallback(() => {
     const audio = new Audio("/sounds/globalpizzaparty.ogg");

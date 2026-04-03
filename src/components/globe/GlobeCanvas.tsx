@@ -62,6 +62,7 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, i
           photoPinSuppressed={photoPinSuppressed}
           isMobile={isMobile}
           onPhotoPinClick={onPhotoPinClick}
+          pinActivityLevel={pinActivityLevel}
         />
       </Suspense>
       <OrbitControls
