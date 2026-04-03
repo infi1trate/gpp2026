@@ -20,7 +20,8 @@ const HeroSection = () => {
   const heroInView = useInViewport(heroRef);
 
   const [rainTrigger, setRainTrigger] = useState(0);
-  const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive, pinActivityLevel } = usePizzaCounter();
+  const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState } = usePizzaCounter();
+  const isBlastTransition = blastState === "transitioningToBonus" || blastState === "bonus" || blastState === "transitioningOut";
 
   const playSound = useCallback(() => {
     const audio = new Audio("/sounds/globalpizzaparty.ogg");
