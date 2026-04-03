@@ -169,6 +169,11 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     clearAllTimeouts();
     setHasParticipated(true);
 
+    // Signal active engagement to photo pin system
+    setPinActivityLevel("active");
+    if (activityTimeoutRef.current) clearTimeout(activityTimeoutRef.current);
+    activityTimeoutRef.current = setTimeout(() => setPinActivityLevel("idle"), 5000);
+
     // If in combo recovery window, continue the combo
     if (comboRecoveryRef.current) {
       comboRecoveryRef.current = false;
