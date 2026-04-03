@@ -44,6 +44,20 @@ function getLiveStreakTitle(pizzas: number): string {
   return "";
 }
 
+/** Heat meter color based on progress 0→1 */
+function getHeatColor(progress: number): string {
+  if (progress >= 0.9) return "hsl(0, 90%, 48%)"; // glowing red
+  if (progress >= 0.7) return "hsl(5, 85%, 50%)"; // red
+  if (progress >= 0.4) return "hsl(25, 90%, 50%)"; // orange
+  return "hsl(45, 95%, 57%)"; // yellow
+}
+
+function getHeatGlow(progress: number): string {
+  if (progress >= 0.9) return "0 0 12px hsla(0, 90%, 50%, 0.7), 0 0 4px hsla(0, 90%, 50%, 0.4)";
+  if (progress >= 0.7) return "0 0 8px hsla(5, 85%, 50%, 0.5)";
+  return "none";
+}
+
 const PizzaCounterToast = () => {
   const { state, streakSummary, milestoneProgress, bonusReady } = usePizzaCounter();
   const [displayCount, setDisplayCount] = useState(0);
@@ -93,6 +107,9 @@ const PizzaCounterToast = () => {
     }
   }, [isCelebrating]);
 
+  // Show heat meter when progress > 0 and actively counting
+  const showHeatMeter = milestoneProgress > 0 && !bonusReady && state.phase === "active";
+
   return (
     <AnimatePresence>
       {isVisible && (
@@ -131,8 +148,11 @@ const PizzaCounterToast = () => {
             className="relative flex items-center gap-3 px-5 py-3 rounded-2xl shadow-lg border"
             style={{
               background: "hsla(0, 0%, 100%, 0.92)",
-              borderColor: "hsl(var(--border))",
+              borderColor: bonusReady ? "hsl(var(--pizza-yellow))" : "hsl(var(--border))",
               backdropFilter: "blur(12px)",
+              boxShadow: bonusReady
+                ? "0 0 20px hsla(45, 95%, 57%, 0.4), 0 4px 16px hsla(0, 0%, 0%, 0.1)"
+                : "0 4px 16px hsla(0, 0%, 0%, 0.1)",
             }}
             animate={
               isCelebrating
@@ -183,7 +203,6 @@ const PizzaCounterToast = () => {
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.3 }}
                 >
-                  {/* Pizza icon */}
                   <motion.span
                     className="text-2xl"
                     animate={
@@ -196,7 +215,6 @@ const PizzaCounterToast = () => {
                     🍕
                   </motion.span>
 
-                  {/* Counter */}
                   <div className="flex flex-col items-start leading-tight">
                     <span className="font-display font-bold text-xl text-foreground tabular-nums">
                       <motion.span
@@ -222,7 +240,6 @@ const PizzaCounterToast = () => {
                     </AnimatePresence>
                   </div>
 
-                  {/* Fire emoji accent */}
                   {displayCount >= 5 && (
                     <motion.span
                       className="text-lg"
@@ -237,40 +254,61 @@ const PizzaCounterToast = () => {
               )}
             </AnimatePresence>
 
-            {/* Milestone progress bar — anticipation hint */}
-            {milestoneProgress > 0.6 && !bonusReady && state.phase === "active" && (
+            {/* Pizza Heat Meter — always visible when accumulating, color-transitions */}
+            {showHeatMeter && (
               <motion.div
-                className="absolute -bottom-2.5 left-3 right-3 h-1.5 rounded-full overflow-hidden"
-                style={{ background: "hsl(var(--border) / 0.4)" }}
+                className="absolute -bottom-3 left-3 right-3 h-2 rounded-full overflow-hidden"
+                style={{ background: "hsl(var(--border) / 0.3)" }}
                 initial={{ opacity: 0, scaleX: 0.8 }}
                 animate={{ opacity: 1, scaleX: 1 }}
                 transition={{ duration: 0.4 }}
               >
                 <motion.div
-                  className="h-full rounded-full"
+                  className="h-full rounded-full transition-colors duration-300"
                   style={{
-                    background: milestoneProgress > 0.9
-                      ? "linear-gradient(90deg, hsl(var(--pizza-yellow)), hsl(var(--primary)))"
-                      : "hsl(var(--pizza-yellow))",
+                    background: `linear-gradient(90deg, hsl(45, 95%, 57%), ${getHeatColor(milestoneProgress)})`,
+                    boxShadow: getHeatGlow(milestoneProgress),
                   }}
-                  initial={{ width: "60%" }}
                   animate={{
-                    width: `${milestoneProgress * 100}%`,
-                    ...(milestoneProgress > 0.9 ? { boxShadow: "0 0 8px hsla(45, 95%, 55%, 0.6)" } : {}),
+                    width: `${Math.max(milestoneProgress * 100, 2)}%`,
+                    ...(milestoneProgress >= 0.9 ? { scale: [1, 1.03, 1] } : {}),
                   }}
-                  transition={{ type: "spring", stiffness: 200, damping: 20 }}
+                  transition={{
+                    width: { type: "spring", stiffness: 200, damping: 20 },
+                    scale: { repeat: Infinity, duration: 0.8, ease: "easeInOut" },
+                  }}
                 />
                 {milestoneProgress > 0.85 && (
                   <motion.span
                     className="absolute -top-4 right-0 text-[9px] font-display font-bold whitespace-nowrap"
-                    style={{ color: "hsl(var(--pizza-yellow))" }}
+                    style={{ color: getHeatColor(milestoneProgress) }}
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: [0.6, 1, 0.6], y: 0 }}
-                    transition={{ opacity: { repeat: Infinity, duration: 1.2 }, y: { duration: 0.3 } }}
+                    transition={{ opacity: { repeat: Infinity, duration: 0.8 }, y: { duration: 0.3 } }}
                   >
-                    ✨ almost there...
+                    🔥 HEATING UP
                   </motion.span>
                 )}
+              </motion.div>
+            )}
+
+            {/* Bonus ready glow indicator */}
+            {bonusReady && state.phase === "active" && (
+              <motion.div
+                className="absolute -bottom-3 left-3 right-3 h-2 rounded-full overflow-hidden"
+                style={{ background: "hsl(var(--border) / 0.3)" }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+              >
+                <motion.div
+                  className="h-full rounded-full w-full"
+                  style={{
+                    background: "linear-gradient(90deg, hsl(45, 95%, 57%), hsl(0, 90%, 48%))",
+                    boxShadow: "0 0 12px hsla(0, 90%, 50%, 0.7)",
+                  }}
+                  animate={{ opacity: [0.8, 1, 0.8], scale: [1, 1.04, 1] }}
+                  transition={{ repeat: Infinity, duration: 0.6, ease: "easeInOut" }}
+                />
               </motion.div>
             )}
           </motion.div>
