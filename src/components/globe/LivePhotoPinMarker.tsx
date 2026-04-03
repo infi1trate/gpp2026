@@ -128,7 +128,9 @@ const SinglePin = ({
               boxShadow:
                 "0 12px 40px hsla(220, 30%, 10%, 0.15), 0 4px 14px hsla(220, 30%, 10%, 0.08)",
               width: isMobile ? 160 : 200,
-              animation: "photo-pin-entry 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards",
+              animation: exiting
+                ? "photo-pin-exit 0.5s ease-in forwards"
+                : "photo-pin-entry 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards, photo-pin-float 4s ease-in-out 0.5s infinite",
             }}
           >
             {/* Image — dominant */}
