@@ -65,6 +65,11 @@ const HeroSection = () => {
       audio.play().catch(() => {});
     } else {
       playSound();
+      // Spawn a speech bubble on the globe
+      const pos = SHOUT_POSITIONS[Math.floor(Math.random() * SHOUT_POSITIONS.length)];
+      const shout = { id: ++shoutIdCounter, ...pos };
+      setGlobeShouts(prev => [...prev.slice(-2), shout]);
+      setTimeout(() => setGlobeShouts(prev => prev.filter(s => s.id !== shout.id)), 2000);
     }
   }, [bonusReady, claimBonus, playSound]);
 
