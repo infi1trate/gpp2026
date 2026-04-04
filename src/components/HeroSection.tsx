@@ -310,72 +310,74 @@ const HeroSection = () => {
             transition: "all 0.7s cubic-bezier(0.16, 1, 0.3, 1)",
           }}
         >
-          <div
-            className={`relative aspect-square overflow-visible ${
-              isBonusStage
-                ? ""
-                : "w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
-            }`}
-            style={{
-              transformOrigin: "center center",
-              ...(isBonusStage
-                ? {
-                    width: "min(70vmin, 70vh, 70vw)",
-                    maxWidth: "44rem",
-                    transform: "scale(1.06)",
-                  }
-                : { transform: "scale(1)" }),
-              transition: "transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), width 0.7s cubic-bezier(0.16, 1, 0.3, 1), max-width 0.7s cubic-bezier(0.16, 1, 0.3, 1)",
-            }}
-          >
+          <div className="relative flex w-full flex-col items-center overflow-visible">
             <div
-              className="absolute inset-[-15%] pointer-events-none transition-all duration-700"
+              className={`relative aspect-square overflow-visible ${
+                isBonusStage
+                  ? ""
+                  : "w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
+              }`}
               style={{
-                background: bonusReady
-                  ? "radial-gradient(circle at 50% 50%, hsla(42,90%,65%,0.25) 0%, hsla(42,90%,58%,0.12) 30%, hsla(199,78%,92%,0.3) 50%, transparent 70%)"
-                  : "radial-gradient(circle at 50% 50%, hsla(199,78%,92%,0.5) 0%, hsla(199,78%,88%,0.15) 40%, transparent 70%)",
+                transformOrigin: "center center",
+                ...(isBonusStage
+                  ? {
+                      width: "min(70vmin, 70vh, 70vw)",
+                      maxWidth: "44rem",
+                      transform: "scale(1.06)",
+                    }
+                  : { transform: "scale(1)" }),
+                transition: "transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), width 0.7s cubic-bezier(0.16, 1, 0.3, 1), max-width 0.7s cubic-bezier(0.16, 1, 0.3, 1)",
               }}
-            />
-            {/* Bonus-ready globe halo */}
-            <AnimatePresence>
-              {bonusReady && (
-                <motion.div
-                  className="absolute inset-[-20%] pointer-events-none rounded-full"
-                  style={{
-                    background: "radial-gradient(circle at 50% 50%, hsla(42,90%,60%,0.15) 0%, hsla(42,90%,55%,0.06) 40%, transparent 65%)",
-                    boxShadow: "0 0 80px 20px hsla(42,90%,58%,0.08)",
-                  }}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{
-                    opacity: [0.5, 0.85, 0.5],
-                    scale: [0.97, 1.02, 0.97],
-                  }}
-                  transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
-                  exit={{ opacity: 0, transition: { duration: 0.3 } }}
-                />
-              )}
-            </AnimatePresence>
-            <div
-              className="absolute overflow-visible"
-              style={{ inset: isBonusStage ? "-8%" : "0" }}
             >
-              <GlobeCanvas
-                onSelectCity={handleSelectCity}
-                selectedSlug={cardCity?.slug ?? null}
-                photoPinSuppressed={blastRoundActive || cardOpen || pinActivityLevel !== "idle"}
-                isMobile={isMobile}
-                onPhotoPinClick={handleSelectCity}
-                pinActivityLevel={pinActivityLevel}
-                isBlastMode={isBonusStage}
+              <div
+                className="absolute inset-[-15%] pointer-events-none transition-all duration-700"
+                style={{
+                  background: bonusReady
+                    ? "radial-gradient(circle at 50% 50%, hsla(42,90%,65%,0.25) 0%, hsla(42,90%,58%,0.12) 30%, hsla(199,78%,92%,0.3) 50%, transparent 70%)"
+                    : "radial-gradient(circle at 50% 50%, hsla(199,78%,92%,0.5) 0%, hsla(199,78%,88%,0.15) 40%, transparent 70%)",
+                }}
               />
+              {/* Bonus-ready globe halo */}
+              <AnimatePresence>
+                {bonusReady && (
+                  <motion.div
+                    className="absolute inset-[-20%] pointer-events-none rounded-full"
+                    style={{
+                      background: "radial-gradient(circle at 50% 50%, hsla(42,90%,60%,0.15) 0%, hsla(42,90%,55%,0.06) 40%, transparent 65%)",
+                      boxShadow: "0 0 80px 20px hsla(42,90%,58%,0.08)",
+                    }}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{
+                      opacity: [0.5, 0.85, 0.5],
+                      scale: [0.97, 1.02, 0.97],
+                    }}
+                    transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+                    exit={{ opacity: 0, transition: { duration: 0.3 } }}
+                  />
+                )}
+              </AnimatePresence>
+              <div
+                className="absolute overflow-visible"
+                style={{ inset: isBonusStage ? "-8%" : "0" }}
+              >
+                <GlobeCanvas
+                  onSelectCity={handleSelectCity}
+                  selectedSlug={cardCity?.slug ?? null}
+                  photoPinSuppressed={blastRoundActive || cardOpen || pinActivityLevel !== "idle"}
+                  isMobile={isMobile}
+                  onPhotoPinClick={handleSelectCity}
+                  pinActivityLevel={pinActivityLevel}
+                  isBlastMode={isBonusStage}
+                />
+              </div>
             </div>
 
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 2.2 }}
-              className={`absolute left-0 right-0 text-center text-[9px] sm:text-[10.5px] font-display tracking-[0.15em] uppercase pointer-events-none ${isBonusStage ? "hidden" : ""}`}
-              style={{ color: "hsl(var(--foreground) / 0.3)", bottom: "-20px" }}
+              className={`mt-4 sm:mt-5 text-center text-[9px] sm:text-[10.5px] font-display tracking-[0.15em] uppercase pointer-events-none ${isBonusStage ? "hidden" : ""}`}
+              style={{ color: "hsl(var(--foreground) / 0.3)" }}
             >
               Drag to explore · Click a city
             </motion.p>
