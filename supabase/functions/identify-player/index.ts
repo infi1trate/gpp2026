@@ -6,20 +6,24 @@ const corsHeaders = {
 };
 
 const DESCRIPTORS = [
-  "Cheesy","Saucy","Crispy","Spicy","Extra","Turbo","Mega","Ultra","Supreme",
-  "Sneaky","Chaotic","Lucky","Greedy","Cosmic","Phantom","Mystic","Ancient",
-  "Based","Cursed","Glitched","Blazing","Frozen","Shadow","Neon","Hyper",
+  "Pizza","Saucy","Crispy","Turbo","Cosmic","Lucky","Phantom","Supreme",
+  "Chaotic","Cheesy","Mozzarella","Pepperoni","Dough","Baked","Glitched",
+  "Spicy","Mega","Ultra","Blazing","Frozen","Shadow","Neon","Mystic","Ancient",
 ];
 const NOUNS = [
-  "Slice","Crust","Dough","Oven","Cheese","Pepperoni","Wizard","Goblin",
-  "Pirate","Oracle","Beast","Alien","Droid","Signal","Entity","Bandit",
-  "Thief","Gremlin","Runner","Chef","Knight","Ninja","Hawk","Yeti",
+  "Alien","Goblin","Wizard","Pirate","Oracle","Gremlin","Bandit","Beast",
+  "Entity","Phantom","Droid","Thief","Runner","Captain","Mutant",
+  "Knight","Ninja","Hawk","Yeti","Chef","Signal",
 ];
 
-function generateName(hash: string): string {
-  const val = parseInt(hash.slice(0, 8), 16);
+function generateName(hash: string, attempt = 0): string {
+  const val = parseInt(hash.slice(attempt, attempt + 8), 16) || 0;
   const d = DESCRIPTORS[val % DESCRIPTORS.length];
   const n = NOUNS[Math.floor(val / DESCRIPTORS.length) % NOUNS.length];
+  if (attempt > 0) {
+    const suffix = (val % 99) + 1;
+    return `${d} ${n} ${suffix}`;
+  }
   return `${d} ${n}`;
 }
 
@@ -74,8 +78,21 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Create new player
-    const name = generateName(ipHash);
+    // Create new player with collision-safe name
+    let name = "";
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const candidate = generateName(ipHash, attempt);
+      const { count } = await supabase
+        .from("players")
+        .select("id", { count: "exact", head: true })
+        .eq("leaderboard_name", candidate);
+      if (!count) {
+        name = candidate;
+        break;
+      }
+    }
+    if (!name) name = generateName(ipHash) + " " + ipHash.slice(-3).toUpperCase();
+
     const { data: newPlayer, error } = await supabase
       .from("players")
       .insert({ ip_hash: ipHash, leaderboard_name: name, country_code: "XX" })
