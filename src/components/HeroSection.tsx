@@ -398,6 +398,36 @@ const HeroSection = () => {
                   isBlastMode={isBonusStage}
                 />
               </div>
+
+              {/* "Global Pizza Party!" shouts from the globe */}
+              <AnimatePresence>
+                {globeShouts.map(s => (
+                  <motion.div
+                    key={s.id}
+                    className="absolute pointer-events-none z-[5]"
+                    style={{ top: s.top, left: s.left }}
+                    initial={{ opacity: 0, scale: 0.5, y: 6 }}
+                    animate={{ opacity: 1, scale: 1, y: -8 }}
+                    exit={{ opacity: 0, y: -24, scale: 0.7 }}
+                    transition={{ duration: 0.35, ease: "easeOut" }}
+                  >
+                    <div
+                      className="relative px-3 py-1.5 rounded-xl font-display font-semibold text-[10px] sm:text-xs whitespace-nowrap"
+                      style={{
+                        background: "hsla(0, 0%, 100%, 0.92)",
+                        color: "hsl(var(--foreground))",
+                        boxShadow: "0 2px 10px hsla(220, 30%, 10%, 0.15)",
+                      }}
+                    >
+                      Global Pizza Party! 🍕
+                      <span
+                        className="absolute left-1/2 -translate-x-1/2 -bottom-1 w-2 h-2 rotate-45"
+                        style={{ background: "hsla(0, 0%, 100%, 0.92)" }}
+                      />
+                    </div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             </div>
 
             <p
