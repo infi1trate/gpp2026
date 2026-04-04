@@ -390,9 +390,12 @@ const MoltoBenny = () => {
               </motion.div>
 
               {/* ── CONVERSATION ZONE ── */}
-              <div
+              <motion.div
                 ref={scrollRef}
                 className="flex-1 overflow-y-auto px-7 py-6 space-y-5"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.1, duration: 0.3 }}
               >
                 {messages.map((m, i) => (
                   <motion.div
