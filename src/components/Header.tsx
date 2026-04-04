@@ -137,20 +137,38 @@ const Header = () => {
               }}
             >
               <div className="container mx-auto px-6 py-5 flex flex-col gap-1">
-                {navLinks.map((link, i) => (
-                  <motion.a
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setMobileOpen(false)}
-                    initial={{ opacity: 0, x: -12 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.05, duration: 0.2 }}
-                    className="font-body text-[15px] font-medium text-foreground/75 hover:text-foreground py-3.5 transition-colors duration-200 border-b last:border-b-0"
-                    style={{ borderColor: "hsl(var(--border) / 0.1)" }}
-                  >
-                    {link.label}
-                  </motion.a>
-                ))}
+                {navLinks.map((link, i) => {
+                  const cls = "font-body text-[15px] font-medium text-foreground/75 hover:text-foreground py-3.5 transition-colors duration-200 border-b last:border-b-0";
+                  const style = { borderColor: "hsl(var(--border) / 0.1)" };
+                  const motionProps = {
+                    initial: { opacity: 0, x: -12 } as const,
+                    animate: { opacity: 1, x: 0 } as const,
+                    transition: { delay: i * 0.05, duration: 0.2 },
+                  };
+                  return link.href.startsWith("/") ? (
+                    <motion.div key={link.href} {...motionProps}>
+                      <Link
+                        to={link.href}
+                        onClick={() => setMobileOpen(false)}
+                        className={cls}
+                        style={style}
+                      >
+                        {link.label}
+                      </Link>
+                    </motion.div>
+                  ) : (
+                    <motion.a
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={cls}
+                      style={style}
+                      {...motionProps}
+                    >
+                      {link.label}
+                    </motion.a>
+                  );
+                })}
 
                 {/* CTA in mobile menu (for phones where header CTA is hidden) */}
                 <motion.div
