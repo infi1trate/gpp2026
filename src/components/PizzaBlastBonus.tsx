@@ -5,7 +5,7 @@ import cannonDefault from "@/assets/cannon-default.png";
 import cannonOn from "@/assets/cannon-on.png";
 import { progression } from "@/lib/progression";
 
-const ROUND_DURATION = 15000;
+const BASE_ROUND_DURATION = 15000;
 const PIZZAS_PER_BLAST = 24;
 const MAX_VISIBLE_EMOJIS = 80;
 const MAX_EXIT_RAIN_EMOJIS = 600;
