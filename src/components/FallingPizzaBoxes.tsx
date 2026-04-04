@@ -80,8 +80,8 @@ let reactionIdCounter = 0;
 
 function createBurst(x: number, y: number, tier: string, isHeavy = false): Burst {
   const particles: BurstParticle[] = [];
-  const sliceCount = isHeavy ? 12 : tier === "low" ? 4 : tier === "mid" ? 6 : 8;
-  const confettiCount = isHeavy ? 24 : tier === "low" ? 6 : tier === "mid" ? 10 : 16;
+  const sliceCount = isHeavy ? 8 : tier === "low" ? 3 : tier === "mid" ? 5 : 6;
+  const confettiCount = isHeavy ? 16 : tier === "low" ? 4 : tier === "mid" ? 8 : 12;
 
   for (let i = 0; i < sliceCount; i++) {
     const angle = (i / sliceCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
