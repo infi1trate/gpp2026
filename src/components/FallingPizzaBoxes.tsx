@@ -2,6 +2,7 @@ import pizzabox from "@/assets/pizzabox.png";
 import { useState, useCallback, useRef, useMemo } from "react";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { addCityPizzas } from "@/lib/cityPizzas";
+import { playSound } from "@/lib/audioPreloader";
 import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance";
 import SpeechBubble, { getRandomCopy } from "./SpeechBubble";
 
@@ -131,9 +132,7 @@ const FallingPizzaBoxes = () => {
     increment(amount);
     if (selectedCitySlug) addCityPizzas(selectedCitySlug, amount);
 
-    const audio = new Audio("/sounds/pizza-explosion.mp3");
-    audio.volume = 0.25;
-    audio.play().catch(() => {});
+    playSound("/sounds/pizza-explosion.mp3", { volume: 0.25 });
 
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const cx = rect.left + rect.width / 2;

@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { addCityPizzas } from "@/lib/cityPizzas";
+import { playSound } from "@/lib/audioPreloader";
 import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance";
 
 interface BurstParticle {
@@ -111,9 +112,7 @@ const HeroBus = () => {
 
   const handleBusClick = useCallback((e: React.MouseEvent) => {
     if (blastActive) return;
-    const audio = new Audio("/sounds/moltobene.ogg");
-    audio.volume = 0.35;
-    audio.play().catch(() => {});
+    playSound("/sounds/moltobene.ogg", { volume: 0.35 });
 
     increment(40);
     if (selectedCitySlug) addCityPizzas(selectedCitySlug, 40);
