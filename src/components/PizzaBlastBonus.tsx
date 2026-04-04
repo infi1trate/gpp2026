@@ -465,7 +465,7 @@ const PizzaBlastBonus = () => {
         x: burst.x,
         y: burst.y,
         angle: (i / sparkCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.8,
-        distance: 30 + Math.random() * (isPayload ? 60 : 35),
+        distance: 30 + Math.random() * (isPayloadMoment ? 60 : 35),
         color: SPARK_COLORS[i % SPARK_COLORS.length],
       });
     }
@@ -475,8 +475,6 @@ const PizzaBlastBonus = () => {
       setSparks(prev => prev.filter(s => !ids.has(s.id)));
     }, 600);
 
-    // Payload moment — every 8-12 hits, a denser cluster with flash
-    const isPayloadMoment = hitCountRef.current > 0 && hitCountRef.current % (8 + Math.floor(Math.random() * 5)) === 0;
     if (isPayloadMoment) {
       const flash: PayloadFlash = { id: ++payloadFlashId, x: targetX, y: targetY };
       setPayloadFlashes(prev => [...prev.slice(-1), flash]);
