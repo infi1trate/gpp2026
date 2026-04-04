@@ -803,7 +803,7 @@ const PizzaBlastBonus = () => {
         <motion.div
           className="fixed pointer-events-none z-[155] rounded-full"
           style={{
-            left: "50%", top: "42%", transform: "translate(-50%, -50%)",
+            left: "50%", top: "50%", transform: "translate(-50%, -50%)",
             width: 280, height: 280,
             background: `radial-gradient(circle, hsla(45, 95%, 57%, ${Math.min(0.15, hitCountRef.current * 0.002)}) 0%, transparent 70%)`,
           }}
