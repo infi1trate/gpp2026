@@ -279,7 +279,7 @@ const StreakLeaderboard = () => {
 
                     {/* Pizza count */}
                     <motion.span
-                      className="font-display font-bold text-xs tabular-nums"
+                      className="font-display font-bold text-sm tabular-nums"
                       style={{ color: entry.isUser ? "hsla(45, 90%, 70%, 1)" : "hsla(0, 0%, 100%, 0.6)" }}
                       animate={{ opacity: [1, tick ? 0.7 : 1, 1] }}
                       transition={{ duration: 0.3 }}
