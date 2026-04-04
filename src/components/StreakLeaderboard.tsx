@@ -1,24 +1,18 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useState, useEffect, useRef, useCallback } from "react";
+import { submitScore, type LeaderboardPlayer, type SubmitScoreResult } from "@/lib/leaderboardApi";
 
-/* ── Name generation ── */
-const DESCRIPTORS = [
-  "Cheesy", "Saucy", "Crispy", "Spicy", "Extra",
-  "Turbo", "Mega", "Ultra", "Supreme",
-  "Sneaky", "Chaotic", "Lucky", "Greedy",
-  "Cosmic", "Phantom", "Mystic", "Ancient",
-  "Based", "Cursed", "Glitched",
-];
+const COUNTRY_FLAGS: Record<string, string> = {
+  US: "🇺🇸", GB: "🇬🇧", JP: "🇯🇵", DE: "🇩🇪", FR: "🇫🇷", BR: "🇧🇷",
+  IN: "🇮🇳", KR: "🇰🇷", MX: "🇲🇽", AU: "🇦🇺", CA: "🇨🇦", IT: "🇮🇹",
+  ES: "🇪🇸", NL: "🇳🇱", SE: "🇸🇪", NO: "🇳🇴", PL: "🇵🇱", TR: "🇹🇷",
+  AR: "🇦🇷", CO: "🇨🇴", XX: "🌍",
+};
 
-const NOUNS = [
-  "Slice", "Crust", "Dough", "Oven", "Cheese", "Pepperoni",
-  "Wizard", "Goblin", "Pirate", "Oracle", "Beast",
-  "Alien", "Droid", "Signal", "Entity",
-  "Bandit", "Thief", "Gremlin",
-];
-
-const FLAGS = ["🇺🇸", "🇬🇧", "🇯🇵", "🇩🇪", "🇫🇷", "🇧🇷", "🇮🇳", "🇰🇷", "🇲🇽", "🇦🇺", "🇨🇦", "🇮🇹", "🇪🇸", "🇳🇱", "🇸🇪", "🇳🇴", "🇵🇱", "🇹🇷", "🇦🇷", "🇨🇴"];
+function flagFor(code: string): string {
+  return COUNTRY_FLAGS[code] || "🌍";
+}
 
 const MICRO_COPY = ["stacking slices", "on a run", "going nuclear", "feeding the world", "no brakes", "in the oven", "full send"];
 
@@ -29,116 +23,122 @@ const HEADERS = [
   "🌎 Pizza Leaders Right Now",
 ];
 
-function seededRandom(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807 + 0) % 2147483647;
-    return s / 2147483647;
-  };
+function generateMaskedId(id: string): string {
+  return `…${id.slice(-3).toUpperCase()}`;
 }
 
-function generateMaskedId(rng: () => number): string {
-  const hex = Math.floor(rng() * 0xFFF).toString(16).toUpperCase().padStart(3, "0");
-  const formats = [`…${hex}`, `•••${hex.slice(-2)}`, `x${hex}`];
-  return formats[Math.floor(rng() * formats.length)];
-}
-
-interface LeaderEntry {
-  id: number;
+interface DisplayEntry {
+  id: string;
   name: string;
   maskedId: string;
   flag: string;
   pizzas: number;
   microCopy: string | null;
   isUser: boolean;
+  rank: number;
 }
 
-function generateLeaderboard(userPizzas: number, seed: number): { entries: LeaderEntry[]; userRank: number } {
-  const rng = seededRandom(seed);
-  const count = 6 + Math.floor(rng() * 3); // 6-8
+function buildDisplayEntries(
+  result: SubmitScoreResult
+): { entries: DisplayEntry[]; userRank: number } {
+  const seen = new Set<string>();
+  const entries: DisplayEntry[] = [];
 
-  // Generate fake scores distributed around user's score
-  const fakeScores: number[] = [];
-  for (let i = 0; i < count; i++) {
-    const base = userPizzas * (0.3 + rng() * 2.5);
-    fakeScores.push(Math.max(5, Math.round(base + rng() * 100)));
-  }
-  fakeScores.sort((a, b) => b - a);
+  // Add top leaderboard entries
+  result.leaderboard.forEach((p, i) => {
+    if (seen.has(p.id)) return;
+    seen.add(p.id);
+    entries.push({
+      id: p.id,
+      name: p.leaderboard_name,
+      maskedId: p.id === result.player.id ? "You" : generateMaskedId(p.id),
+      flag: flagFor(p.country_code),
+      pizzas: p.best_score,
+      microCopy: Math.random() < 0.25 ? MICRO_COPY[Math.floor(Math.random() * MICRO_COPY.length)] : null,
+      isUser: p.id === result.player.id,
+      rank: i + 1,
+    });
+  });
 
-  // Determine user rank
-  let userRank = fakeScores.findIndex(s => userPizzas >= s);
-  if (userRank === -1) userRank = fakeScores.length;
+  const userInTop = entries.some((e) => e.isUser);
 
-  // Build used-name tracker to avoid repeats
-  const usedNames = new Set<string>();
+  // If user not in top, add nearby + user
+  if (!userInTop) {
+    // Trim top list to 5 to leave room
+    while (entries.length > 5) entries.pop();
 
-  const generateUniqueName = (): string => {
-    for (let attempt = 0; attempt < 20; attempt++) {
-      const d = DESCRIPTORS[Math.floor(rng() * DESCRIPTORS.length)];
-      const n = NOUNS[Math.floor(rng() * NOUNS.length)];
-      const name = `${d} ${n}`;
-      if (!usedNames.has(name)) {
-        usedNames.add(name);
-        return name;
-      }
+    // Add nearby entries
+    result.nearby.forEach((p) => {
+      if (seen.has(p.id)) return;
+      seen.add(p.id);
+      const estimatedRank = result.rank + (p.best_score > result.player.best_score ? -1 : 1);
+      entries.push({
+        id: p.id,
+        name: p.leaderboard_name,
+        maskedId: generateMaskedId(p.id),
+        flag: flagFor(p.country_code),
+        pizzas: p.best_score,
+        microCopy: null,
+        isUser: false,
+        rank: Math.max(1, estimatedRank),
+      });
+    });
+
+    // Add user row
+    if (!seen.has(result.player.id)) {
+      entries.push({
+        id: result.player.id,
+        name: result.player.leaderboard_name,
+        maskedId: "You",
+        flag: flagFor(result.player.country_code),
+        pizzas: result.player.best_score,
+        microCopy: null,
+        isUser: true,
+        rank: result.rank,
+      });
     }
-    return `Pizza ${Math.floor(rng() * 999)}`;
-  };
-
-  const entries: LeaderEntry[] = fakeScores.map((score, i) => ({
-    id: i,
-    name: generateUniqueName(),
-    maskedId: generateMaskedId(rng),
-    flag: FLAGS[Math.floor(rng() * FLAGS.length)],
-    pizzas: score,
-    microCopy: rng() < 0.25 ? MICRO_COPY[Math.floor(rng() * MICRO_COPY.length)] : null,
-    isUser: false,
-  }));
-
-  // Insert user
-  const userName = generateUniqueName();
-  const userEntry: LeaderEntry = {
-    id: 99,
-    name: userName,
-    maskedId: "You",
-    flag: "🇺🇸",
-    pizzas: userPizzas,
-    microCopy: null,
-    isUser: true,
-  };
-
-  // If user is in top list, insert at rank
-  if (userRank < entries.length) {
-    entries.splice(userRank, 0, userEntry);
-    // Trim to 7
-    while (entries.length > 7) entries.pop();
   }
 
-  return { entries, userRank: userRank + 1 };
+  // Trim to max 8
+  while (entries.length > 8) entries.pop();
+
+  return { entries, userRank: result.rank };
 }
 
 const StreakLeaderboard = () => {
   const { state, streakSummary } = usePizzaCounter();
   const [visible, setVisible] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [data, setData] = useState<{ entries: LeaderEntry[]; userRank: number } | null>(null);
+  const [data, setData] = useState<{ entries: DisplayEntry[]; userRank: number } | null>(null);
   const dismissTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const seedRef = useRef(Date.now());
+  const submittingRef = useRef(false);
 
-  // Trigger on summary phase
   const shouldShow = state.phase === "summary" && streakSummary && streakSummary.pizzas >= 8;
 
   useEffect(() => {
-    if (shouldShow && streakSummary) {
+    if (shouldShow && streakSummary && !submittingRef.current) {
+      submittingRef.current = true;
       seedRef.current = Date.now();
-      setData(generateLeaderboard(streakSummary.pizzas, seedRef.current));
-      setVisible(true);
-      setCollapsed(false);
 
-      // Auto-collapse after 5s
-      dismissTimerRef.current = setTimeout(() => {
-        setCollapsed(true);
-      }, 10000);
+      submitScore(streakSummary.pizzas, "normal")
+        .then((result) => {
+          const display = buildDisplayEntries(result);
+          setData(display);
+          setVisible(true);
+          setCollapsed(false);
+
+          dismissTimerRef.current = setTimeout(() => {
+            setCollapsed(true);
+          }, 10000);
+        })
+        .catch((err) => {
+          console.error("Leaderboard submit failed:", err);
+          // Silently fail — don't block the experience
+        })
+        .finally(() => {
+          submittingRef.current = false;
+        });
 
       return () => {
         if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
@@ -155,7 +155,7 @@ const StreakLeaderboard = () => {
   useEffect(() => {
     if (!visible || collapsed) return;
     const interval = setInterval(() => {
-      setTickOffset(prev => prev + 1);
+      setTickOffset((prev) => prev + 1);
     }, 2000);
     return () => clearInterval(interval);
   }, [visible, collapsed]);
@@ -172,7 +172,7 @@ const StreakLeaderboard = () => {
 
   if (!data) return null;
 
-  const userInList = data.entries.some(e => e.isUser);
+  const userInList = data.entries.some((e) => e.isUser && e.rank <= data.entries.filter((x) => !x.isUser || x.rank <= 10).length);
 
   return (
     <AnimatePresence>
@@ -218,127 +218,98 @@ const StreakLeaderboard = () => {
             {/* Entries */}
             <div className="flex flex-col px-1.5 py-1.5 gap-0.5">
               {data.entries.map((entry, i) => {
-                const tick = entry.isUser ? 0 : ((tickOffset + i) % 3 === 0 ? (i % 2 === 0 ? 1 : -1) : 0);
+                const tick = entry.isUser ? 0 : (tickOffset + i) % 3 === 0 ? (i % 2 === 0 ? 1 : -1) : 0;
+                const showSeparator = i > 0 && entry.rank - data.entries[i - 1].rank > 1;
+
                 return (
-                  <motion.div
-                    key={entry.id}
-                    className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg"
-                    style={{
-                      background: entry.isUser
-                        ? "hsla(45, 90%, 55%, 0.12)"
-                        : "transparent",
-                      borderLeft: entry.isUser
-                        ? "2px solid hsla(45, 90%, 55%, 0.6)"
-                        : "2px solid transparent",
-                    }}
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.06 + 0.1, duration: 0.25 }}
-                  >
-                    {/* Rank */}
-                    <span
-                      className="font-display font-bold text-[11px] tabular-nums w-4 text-right"
-                      style={{ color: "hsla(0, 0%, 100%, 0.35)" }}
+                  <div key={entry.id}>
+                    {showSeparator && (
+                      <div
+                        className="mx-2.5 my-1"
+                        style={{ borderTop: "1px dashed hsla(0, 0%, 100%, 0.1)" }}
+                      />
+                    )}
+                    <motion.div
+                      className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg"
+                      style={{
+                        background: entry.isUser ? "hsla(45, 90%, 55%, 0.12)" : "transparent",
+                        borderLeft: entry.isUser
+                          ? "2px solid hsla(45, 90%, 55%, 0.6)"
+                          : "2px solid transparent",
+                      }}
+                      initial={{ opacity: 0, x: 10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.06 + 0.1, duration: 0.25 }}
                     >
-                      {i + 1}
-                    </span>
+                      {/* Rank */}
+                      <span
+                        className="font-display font-bold text-[11px] tabular-nums w-4 text-right"
+                        style={{ color: "hsla(0, 0%, 100%, 0.35)" }}
+                      >
+                        {entry.rank}
+                      </span>
 
-                    {/* Name + info */}
-                    <div className="flex flex-col flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        {entry.isUser && (
-                          <span className="text-[10px] font-bold px-1 py-px rounded" style={{ background: "hsla(45, 90%, 55%, 0.25)", color: "hsla(45, 90%, 65%, 1)" }}>
-                            YOU
-                          </span>
-                        )}
-                        <span
-                          className="font-display text-xs font-semibold truncate"
-                          style={{ color: entry.isUser ? "hsla(45, 90%, 75%, 1)" : "hsla(0, 0%, 100%, 0.75)" }}
-                        >
-                          {entry.name}
-                        </span>
-                        <span className="text-[11px]">{entry.flag}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className="text-[10px] font-body"
-                          style={{ color: "hsla(0, 0%, 100%, 0.3)" }}
-                        >
-                          {entry.maskedId}
-                        </span>
-                        {entry.microCopy && (
+                      {/* Name + info */}
+                      <div className="flex flex-col flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          {entry.isUser && (
+                            <span
+                              className="text-[10px] font-bold px-1 py-px rounded"
+                              style={{
+                                background: "hsla(45, 90%, 55%, 0.25)",
+                                color: "hsla(45, 90%, 65%, 1)",
+                              }}
+                            >
+                              YOU
+                            </span>
+                          )}
                           <span
-                            className="text-[10px] font-body italic"
-                            style={{ color: "hsla(0, 0%, 100%, 0.2)" }}
+                            className="font-display text-xs font-semibold truncate"
+                            style={{
+                              color: entry.isUser
+                                ? "hsla(45, 90%, 75%, 1)"
+                                : "hsla(0, 0%, 100%, 0.75)",
+                            }}
                           >
-                            {entry.microCopy}
+                            {entry.name}
                           </span>
-                        )}
+                          <span className="text-[11px]">{entry.flag}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className="text-[10px] font-body"
+                            style={{ color: "hsla(0, 0%, 100%, 0.3)" }}
+                          >
+                            {entry.maskedId}
+                          </span>
+                          {entry.microCopy && (
+                            <span
+                              className="text-[10px] font-body italic"
+                              style={{ color: "hsla(0, 0%, 100%, 0.2)" }}
+                            >
+                              {entry.microCopy}
+                            </span>
+                          )}
+                        </div>
                       </div>
-                    </div>
 
-                    {/* Pizza count */}
-                    <motion.span
-                      className="font-display font-bold text-sm tabular-nums"
-                      style={{ color: entry.isUser ? "hsla(45, 90%, 70%, 1)" : "hsla(0, 0%, 100%, 0.6)" }}
-                      animate={{ opacity: [1, tick ? 0.7 : 1, 1] }}
-                      transition={{ duration: 0.3 }}
-                    >
-                      {(entry.pizzas + tick).toLocaleString()}
-                    </motion.span>
-                  </motion.div>
+                      {/* Pizza count */}
+                      <motion.span
+                        className="font-display font-bold text-sm tabular-nums"
+                        style={{
+                          color: entry.isUser
+                            ? "hsla(45, 90%, 70%, 1)"
+                            : "hsla(0, 0%, 100%, 0.6)",
+                        }}
+                        animate={{ opacity: [1, tick ? 0.7 : 1, 1] }}
+                        transition={{ duration: 0.3 }}
+                      >
+                        {(entry.pizzas + tick).toLocaleString()}
+                      </motion.span>
+                    </motion.div>
+                  </div>
                 );
               })}
-
-              {/* User row if not in top list */}
-              {!userInList && (
-                <>
-                  <div
-                    className="mx-2.5 my-1"
-                    style={{ borderTop: "1px dashed hsla(0, 0%, 100%, 0.1)" }}
-                  />
-                  <motion.div
-                    className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg"
-                    style={{
-                      background: "hsla(45, 90%, 55%, 0.12)",
-                      borderLeft: "2px solid hsla(45, 90%, 55%, 0.6)",
-                    }}
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.5, duration: 0.25 }}
-                  >
-                    <span
-                      className="font-display font-bold text-[10px] tabular-nums w-4 text-right"
-                      style={{ color: "hsla(0, 0%, 100%, 0.35)" }}
-                    >
-                      {data.userRank}
-                    </span>
-                    <div className="flex items-center gap-1.5 flex-1">
-                      <span className="text-[9px] font-bold px-1 py-px rounded" style={{ background: "hsla(45, 90%, 55%, 0.25)", color: "hsla(45, 90%, 65%, 1)" }}>
-                        YOU
-                      </span>
-                      <span
-                        className="text-[10px]"
-                      >
-                        👉
-                      </span>
-                      <span
-                        className="font-display text-[11px] font-semibold"
-                        style={{ color: "hsla(45, 90%, 75%, 1)" }}
-                      >
-                        {data.entries.find(e => e.isUser)?.name ?? "Pizza Runner"}
-                      </span>
-                      <span className="text-[10px]">🇺🇸</span>
-                    </div>
-                    <span
-                      className="font-display font-bold text-xs tabular-nums"
-                      style={{ color: "hsla(45, 90%, 70%, 1)" }}
-                    >
-                      {streakSummary?.pizzas.toLocaleString()}
-                    </span>
-                  </motion.div>
-                </>
-              )}
             </div>
           </motion.div>
         </motion.div>
