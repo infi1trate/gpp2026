@@ -35,6 +35,9 @@ let puffId = 0;
 let impactId = 0;
 let scoreId = 0;
 let reactionId = 0;
+let sparkId = 0;
+let payloadFlashId = 0;
+
 
 // Pre-render pizza emoji for perf
 let emojiCanvas: HTMLCanvasElement | null = null;
