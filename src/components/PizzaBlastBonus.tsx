@@ -632,6 +632,9 @@ const PizzaBlastBonus = () => {
         )}
       </AnimatePresence>
 
+      {/* ── Target Zones — soft aiming hotspots ── */}
+      <TargetZones ref={targetZonesRef} active={isActive} />
+
       {/* ── Intro Card — proper container, not floating text ── */}
       <AnimatePresence>
         {(entryPhase === "intro" || (entryPhase === "ready" && !isActive)) && (
