@@ -36,6 +36,7 @@ interface SpawnedBox {
   mirrored: boolean;
   startAngle: number;
   spawnTime: number;
+  swayDuration: number; // sway animation duration seconds
 }
 
 interface BurstParticle {
@@ -73,15 +74,15 @@ const CONFETTI_COLORS = [
   "hsl(340, 75%, 55%)",
 ];
 
-const MAX_ACTIVE_BURSTS = 3;
+const MAX_ACTIVE_BURSTS = 2;
 let particleIdCounter = 0;
 let boxIdCounter = 0;
 let reactionIdCounter = 0;
 
 function createBurst(x: number, y: number, tier: string, isHeavy = false): Burst {
   const particles: BurstParticle[] = [];
-  const sliceCount = isHeavy ? 12 : tier === "low" ? 4 : tier === "mid" ? 6 : 8;
-  const confettiCount = isHeavy ? 24 : tier === "low" ? 6 : tier === "mid" ? 10 : 16;
+  const sliceCount = isHeavy ? 8 : tier === "low" ? 3 : tier === "mid" ? 5 : 6;
+  const confettiCount = isHeavy ? 16 : tier === "low" ? 4 : tier === "mid" ? 8 : 12;
 
   for (let i = 0; i < sliceCount; i++) {
     const angle = (i / sliceCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
@@ -136,7 +137,7 @@ const FallingPizzaBoxes = () => {
   const isMobile = useIsMobile();
   const spawnTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const hitCountRef = useRef(0);
-  const maxBoxes = isMobile ? 4 : 6;
+  const maxBoxes = isMobile ? 3 : 5;
   const tierConfig = useMemo(() => progression.getConfig(), []);
   const progTier = useMemo(() => progression.getTier(), []);
 
@@ -226,6 +227,7 @@ const FallingPizzaBoxes = () => {
             mirrored: Math.random() > 0.5,
             startAngle: randRange(-18, 18),
             spawnTime: Date.now(),
+            swayDuration: randRange(2, 4.5),
           };
 
           return [...prev, newBox];
@@ -345,7 +347,7 @@ const FallingPizzaBoxes = () => {
   return (
     <>
       {/* Dynamic falling boxes */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-[45]" aria-hidden="true">
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-[45]" aria-hidden="true" style={{ contain: "layout style" }}>
         {boxes.map(box => (
           <div
             key={box.id}
@@ -394,7 +396,7 @@ const FallingPizzaBoxes = () => {
                 style={{
                   width: `${box.size}px`,
                   transform: `${box.mirrored ? "scaleX(-1)" : ""} rotate(${box.startAngle}deg)`,
-                  animationDuration: `${randRange(2, 4.5)}s`,
+                  animationDuration: `${box.swayDuration}s`,
                 }}
               />
             </div>

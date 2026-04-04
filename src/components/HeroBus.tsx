@@ -34,8 +34,8 @@ let particleId = 0;
 
 function createBusBurst(x: number, y: number, tier: string): Burst {
   const particles: BurstParticle[] = [];
-  const sliceCount = tier === "low" ? 15 : tier === "mid" ? 25 : 40;
-  const confettiCount = tier === "low" ? 25 : tier === "mid" ? 50 : 80;
+  const sliceCount = tier === "low" ? 10 : tier === "mid" ? 18 : 28;
+  const confettiCount = tier === "low" ? 16 : tier === "mid" ? 30 : 50;
 
   for (let i = 0; i < sliceCount; i++) {
     const angle = (i / sliceCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.6;

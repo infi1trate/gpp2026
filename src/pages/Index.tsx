@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
 import FloatingClouds from "@/components/FloatingClouds";
@@ -7,11 +8,11 @@ import PizzaSharePrompt from "@/components/PizzaSharePrompt";
 import PizzaBlastBonus from "@/components/PizzaBlastBonus";
 import { PizzaCounterProvider } from "@/contexts/PizzaCounterContext";
 
-import StatsSection from "@/components/StatsSection";
-import StorySection from "@/components/StorySection";
-import CityFinder from "@/components/CityFinder";
-import PartnersSection from "@/components/PartnersSection";
-import Footer from "@/components/Footer";
+const StatsSection = lazy(() => import("@/components/StatsSection"));
+const StorySection = lazy(() => import("@/components/StorySection"));
+const CityFinder = lazy(() => import("@/components/CityFinder"));
+const PartnersSection = lazy(() => import("@/components/PartnersSection"));
+const Footer = lazy(() => import("@/components/Footer"));
 
 const Index = () => {
   return (
@@ -22,11 +23,13 @@ const Index = () => {
         <Header />
         <HeroSection />
         
-        <StatsSection />
-        <StorySection />
-        <CityFinder />
-        <PartnersSection />
-        <Footer />
+        <Suspense fallback={null}>
+          <StatsSection />
+          <StorySection />
+          <CityFinder />
+          <PartnersSection />
+          <Footer />
+        </Suspense>
         <PizzaCounterToast />
         <PizzaSharePrompt />
         <PizzaBlastBonus />

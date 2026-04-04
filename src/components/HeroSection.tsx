@@ -110,7 +110,7 @@ const HeroSection = () => {
   return (
     <section
       ref={heroRef}
-      className="relative w-full"
+      className="relative w-full overflow-x-hidden"
       style={{ minHeight: "100dvh", overflow: isBonusStage ? "visible" : "hidden" }}
     >
       {/* Soft vignette */}
@@ -245,7 +245,7 @@ const HeroSection = () => {
               <BonusReadyTag />
 
               <span
-                className="block text-[2.8rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5.2rem] 2xl:text-[5.8rem]"
+                className="block text-[2.6rem] xs:text-[2.8rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5.2rem] 2xl:text-[5.8rem]"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
@@ -256,7 +256,7 @@ const HeroSection = () => {
                 GLOBAL
               </span>
               <span
-                className="block text-[3.4rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
+                className="block text-[3.1rem] xs:text-[3.4rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
@@ -267,7 +267,7 @@ const HeroSection = () => {
                 PIZZA
               </span>
               <span
-                className="block text-[3.4rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
+                className="block text-[3.1rem] xs:text-[3.4rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
