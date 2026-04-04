@@ -36,10 +36,21 @@ const Countdown = () => {
       initial={{ opacity: 0, y: 3 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.75, duration: 0.4 }}
-      className="block font-display font-medium text-[0.8em] tracking-[0.08em] uppercase mt-1"
-      style={{ color: "hsl(var(--foreground) / 0.7)" }}
+      className="block font-display font-semibold text-[0.85em] tracking-[0.1em] uppercase mt-1.5"
+      style={{ color: "hsl(var(--foreground) / 0.82)" }}
     >
-      <span className="font-bold" style={{ fontSize: "1.1em" }}>{display}</span> days to go
+      <span
+        className="font-extrabold tabular-nums inline-block"
+        style={{
+          fontSize: "1.25em",
+          background: "linear-gradient(180deg, hsl(var(--foreground)) 30%, hsl(var(--foreground) / 0.6))",
+          WebkitBackgroundClip: "text",
+          WebkitTextFillColor: "transparent",
+        }}
+      >
+        {display}
+      </span>{" "}
+      days to go
     </motion.span>
   );
 };
