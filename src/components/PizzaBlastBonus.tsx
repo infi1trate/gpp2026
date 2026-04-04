@@ -12,31 +12,50 @@ const MAX_EXIT_RAIN_EMOJIS = 600;
 const EMOJI_COUNT_PER_BLAST = 10;
 
 /**
- * Generate a random point on the visible globe surface (screen-space).
- * Returns {x, y} in viewport pixels. Uses a center-biased distribution
- * so hits feel natural — more toward center, fewer at edges.
+ * Snap a click position onto the visible globe disk.
+ * If the click is inside the globe disk, use it directly.
+ * If outside, project toward the globe center and clamp to 85% radius.
+ * Returns screen-space {x, y} guaranteed on the globe surface.
  */
-function randomGlobeImpact(): { x: number; y: number } {
+function globeScreenRadius(): number {
+  const vw = document.documentElement.clientWidth;
+  const vh = window.innerHeight;
+  return Math.min(vw, vh) * 0.32;
+}
+
+function snapToGlobe(clickX: number, clickY: number): { x: number; y: number } {
   const vw = document.documentElement.clientWidth;
   const vh = window.innerHeight;
   const cx = vw / 2;
   const cy = vh / 2;
+  const maxR = globeScreenRadius() * 0.88; // keep within visible surface
 
-  // Estimate globe radius in screen pixels based on viewport
-  // The globe container is roughly 50-58% of viewport width, capped
-  const globeScreenR = Math.min(vw, vh) * 0.32;
+  const dx = clickX - cx;
+  const dy = clickY - cy;
+  const dist = Math.sqrt(dx * dx + dy * dy);
 
-  // Random point in disk with sqrt bias (uniform area distribution)
-  // Then apply slight center-pull for readability
+  if (dist <= maxR) {
+    return { x: clickX, y: clickY };
+  }
+
+  // Clamp to globe edge
+  const scale = maxR / Math.max(dist, 1);
+  return { x: cx + dx * scale, y: cy + dy * scale };
+}
+
+/**
+ * Generate a spread point around a target on the globe surface.
+ * Small radial offset for cone/spray effect.
+ */
+function spreadAroundTarget(target: { x: number; y: number }, spread: number = 35): { x: number; y: number } {
   const angle = Math.random() * Math.PI * 2;
-  const rawR = Math.sqrt(Math.random()); // uniform area distribution
-  const biasedR = rawR * 0.85; // keep within 85% of radius (avoid extreme edges)
-  const r = biasedR * globeScreenR;
-
-  return {
-    x: cx + Math.cos(angle) * r,
-    y: cy + Math.sin(angle) * r,
+  const r = Math.sqrt(Math.random()) * spread;
+  const raw = {
+    x: target.x + Math.cos(angle) * r,
+    y: target.y + Math.sin(angle) * r,
   };
+  // Re-snap to ensure it stays on globe
+  return snapToGlobe(raw.x, raw.y);
 }
 
 // Entry phase durations (ms) — strict sequencing
