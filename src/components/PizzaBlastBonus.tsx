@@ -544,6 +544,7 @@ const PizzaBlastBonus = () => {
     // Show combo state label on escalation — near impact point
     if (newComboState > comboStateRef.current && newComboState > 0) {
       comboStateRef.current = newComboState;
+      setComboLevel(newComboState);
       const COMBO_NAMES = ["", "SLICE MODE", "DOUBLE CHEESE", "OVEN BURST"];
       const label = {
         id: ++reactionId,
@@ -553,8 +554,17 @@ const PizzaBlastBonus = () => {
       };
       setComboLabels(prev => [...prev.slice(-2), label]);
       setTimeout(() => setComboLabels(prev => prev.filter(l => l.id !== label.id)), 1200);
+
+      // Trigger psychedelic phase at peak combo or after 5s of active blast
+      if (newComboState >= 3 || (sweepActive && Date.now() - sweepStartTimeRef.current > 3000)) {
+        if (!psychedelicActive) {
+          setPsychedelicActive(true);
+          setTimeout(() => setPsychedelicActive(false), 3000);
+        }
+      }
     } else if (newComboState < comboStateRef.current) {
       comboStateRef.current = newComboState;
+      setComboLevel(newComboState);
     }
 
     // Floating score near impact
