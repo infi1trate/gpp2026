@@ -207,10 +207,11 @@ const FallingPizzaBoxes = () => {
           if (comboCount >= 5 && Math.random() < luckyChance) {
             type = "lucky";
           }
-          // Speech bubble: base chance boosted by tier
+          // Speech bubble: ~20% base, scaling up near milestone, capped at 3 visible
           else {
-            const baseSpeech = isRecoveryBias ? 0.35 : milestoneProgress > 0.9 ? 0.33 : milestoneProgress > 0.5 ? 0.2 : 0.15;
-            if (Math.random() < baseSpeech * tierConfig.speechBubbleChanceBoost) {
+            const currentSpeechCount = prev.filter(b => b.type === "speech").length;
+            const baseSpeech = isRecoveryBias ? 0.35 : milestoneProgress > 0.9 ? 0.33 : milestoneProgress > 0.5 ? 0.25 : 0.2;
+            if (currentSpeechCount < 3 && Math.random() < baseSpeech * tierConfig.speechBubbleChanceBoost) {
               type = "speech";
             }
           }
