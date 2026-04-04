@@ -479,14 +479,13 @@ const PizzaBlastBonus = () => {
     const hps = hitTimestampsRef.current.length / 3;
     const newComboState = hps >= 6 ? 3 : hps >= 4 ? 2 : hps >= 2.5 ? 1 : 0;
 
-    // Impact at globe center area
+    // Impact at random globe surface point
     const vw = document.documentElement.clientWidth;
-    const targetX = vw / 2;
-    const targetY = window.innerHeight / 2;
+    const impact = randomGlobeImpact();
     const burst: ImpactBurst = {
       id: ++impactId,
-      x: targetX + (Math.random() - 0.5) * 100,
-      y: targetY + (Math.random() - 0.5) * 80,
+      x: impact.x,
+      y: impact.y,
       size: getImpactSize(),
     };
     setImpacts(prev => [...prev.slice(-4), burst]);
@@ -500,14 +499,14 @@ const PizzaBlastBonus = () => {
     const baseScore = PIZZAS_PER_BLAST + zoneBonus * 8;
     const finalScore = Math.round(baseScore * comboMultiplier);
 
-    // Show combo state label on escalation
+    // Show combo state label on escalation — near impact point
     if (newComboState > comboStateRef.current && newComboState > 0) {
       comboStateRef.current = newComboState;
       const COMBO_NAMES = ["", "SLICE MODE", "DOUBLE CHEESE", "OVEN BURST"];
       const label = {
         id: ++reactionId,
-        x: targetX + (Math.random() - 0.5) * 160,
-        y: targetY + (Math.random() - 0.5) * 100,
+        x: impact.x + (Math.random() - 0.5) * 80,
+        y: impact.y + (Math.random() - 0.5) * 60,
         text: COMBO_NAMES[newComboState],
       };
       setComboLabels(prev => [...prev.slice(-2), label]);
@@ -521,20 +520,20 @@ const PizzaBlastBonus = () => {
     const scoreValue = `+${finalScore}`;
     const score: FloatingScore = {
       id: ++scoreId,
-      x: burst.x + (Math.random() - 0.5) * 40,
-      y: burst.y + (Math.random() - 0.5) * 30,
+      x: burst.x + (Math.random() - 0.5) * 30,
+      y: burst.y + (Math.random() - 0.5) * 20,
       value: scoreValue,
       isLarge: isLargeScore,
     };
     setFloatingScores(prev => [...prev.slice(-6), score]);
     setTimeout(() => setFloatingScores(prev => prev.filter(s => s.id !== score.id)), 1000);
 
-    // Contextual reaction text
+    // Contextual reaction text — near impact
     if (hitCountRef.current % (3 + Math.floor(Math.random() * 3)) === 0) {
       const reaction: ReactionText = {
         id: ++reactionId,
-        x: targetX + (Math.random() - 0.5) * 220,
-        y: targetY + (Math.random() - 0.5) * 140,
+        x: impact.x + (Math.random() - 0.5) * 120,
+        y: impact.y + (Math.random() - 0.5) * 80,
         text: getRandomReaction(),
       };
       setReactions(prev => [...prev.slice(-3), reaction]);
@@ -549,14 +548,15 @@ const PizzaBlastBonus = () => {
     setPuffs(prev => [...prev.slice(-3), newPuff]);
     setTimeout(() => setPuffs(prev => prev.filter(p => p.id !== newPuff.id)), 600);
 
-    // Canvas emojis
+    // Canvas emojis — fly from cannon to random globe surface points
     const emojis = emojisRef.current;
     for (let i = 0; i < EMOJI_COUNT_PER_BLAST; i++) {
+      const emojiTarget = randomGlobeImpact();
       emojis.push({
         x: cx + (Math.random() - 0.5) * 30,
         y: tipY - 10 + (Math.random() - 0.5) * 20,
-        targetX: targetX + (Math.random() - 0.5) * 140,
-        targetY: targetY + (Math.random() - 0.5) * 100,
+        targetX: emojiTarget.x + (Math.random() - 0.5) * 30,
+        targetY: emojiTarget.y + (Math.random() - 0.5) * 30,
         progress: 0, speed: 6 + Math.random() * 8,
         rotation: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.1,
