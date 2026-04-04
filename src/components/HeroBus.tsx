@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { addCityPizzas } from "@/lib/cityPizzas";
 import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance";
+import { progression } from "@/lib/progression";
 
 interface BurstParticle {
   id: number;
