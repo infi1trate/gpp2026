@@ -68,6 +68,8 @@ const PHASE_INTRO_HOLD = 800; // intro card visible before gameplay
 interface BlastEmoji {
   x: number; y: number; targetX: number; targetY: number;
   progress: number; speed: number; rotation: number; spin: number; initialSize: number;
+  // Arc trajectory: midpoint offset for curved path
+  arcOffsetX: number; arcOffsetY: number;
 }
 
 interface ImpactBurst { id: number; x: number; y: number; size: "sm" | "md" | "lg"; }
