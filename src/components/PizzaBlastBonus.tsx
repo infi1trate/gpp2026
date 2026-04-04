@@ -622,25 +622,81 @@ const PizzaBlastBonus = () => {
     const newCount = bonusCountRef.current + finalScore;
     setBonusCount(newCount);
     checkMilestone(newCount);
-  }, [isActive, getImpactSize, checkMilestone]);
+  }, [isActive, getImpactSize, checkMilestone, sweepActive, psychedelicActive]);
 
-  // Tap anywhere to blast — pass click coordinates for directional targeting
+  // Drag-to-sweep: continuous fire while holding mouse/touch
   useEffect(() => {
     if (!isActive) return;
-    const mouseHandler = (e: MouseEvent) => {
-      e.preventDefault();
-      handleBlast(e.clientX, e.clientY);
+
+    const startDrag = (x: number, y: number) => {
+      isDraggingRef.current = true;
+      dragPosRef.current = { x, y };
+      handleBlast(x, y);
+      // Activate sweep after 400ms of holding
+      sweepStartTimeRef.current = Date.now();
+      const sweepTimer = setTimeout(() => {
+        if (isDraggingRef.current) setSweepActive(true);
+      }, 400);
+      // Continuous fire while dragging
+      dragIntervalRef.current = setInterval(() => {
+        if (isDraggingRef.current) {
+          handleBlast(dragPosRef.current.x, dragPosRef.current.y);
+        }
+      }, 120); // ~8 blasts/sec during drag
+      return sweepTimer;
     };
-    const touchHandler = (e: TouchEvent) => {
-      e.preventDefault();
-      const touch = e.touches[0] || e.changedTouches[0];
-      if (touch) handleBlast(touch.clientX, touch.clientY);
+
+    const moveDrag = (x: number, y: number) => {
+      if (isDraggingRef.current) {
+        dragPosRef.current = { x, y };
+      }
     };
-    window.addEventListener("click", mouseHandler);
-    window.addEventListener("touchstart", touchHandler, { passive: false });
+
+    const endDrag = () => {
+      isDraggingRef.current = false;
+      setSweepActive(false);
+      if (dragIntervalRef.current) {
+        clearInterval(dragIntervalRef.current);
+        dragIntervalRef.current = undefined;
+      }
+    };
+
+    let sweepTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const onMouseDown = (e: MouseEvent) => {
+      e.preventDefault();
+      sweepTimer = startDrag(e.clientX, e.clientY);
+    };
+    const onMouseMove = (e: MouseEvent) => moveDrag(e.clientX, e.clientY);
+    const onMouseUp = () => { endDrag(); if (sweepTimer) clearTimeout(sweepTimer); };
+
+    const onTouchStart = (e: TouchEvent) => {
+      e.preventDefault();
+      const t = e.touches[0];
+      if (t) sweepTimer = startDrag(t.clientX, t.clientY);
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t) moveDrag(t.clientX, t.clientY);
+    };
+    const onTouchEnd = () => { endDrag(); if (sweepTimer) clearTimeout(sweepTimer); };
+
+    window.addEventListener("mousedown", onMouseDown);
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", onMouseUp);
+    window.addEventListener("touchstart", onTouchStart, { passive: false });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("touchend", onTouchEnd);
+
     return () => {
-      window.removeEventListener("click", mouseHandler);
-      window.removeEventListener("touchstart", touchHandler);
+      endDrag();
+      if (sweepTimer) clearTimeout(sweepTimer);
+      window.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseup", onMouseUp);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
     };
   }, [isActive, handleBlast]);
 
