@@ -121,7 +121,8 @@ const PizzaBlastBonus = () => {
     };
     const touchHandler = (e: TouchEvent) => {
       if (e.touches.length > 0) {
-        cannonXRef.current = e.touches[0].clientX / window.innerWidth;
+        const vw = document.documentElement.clientWidth;
+        cannonXRef.current = e.touches[0].clientX / vw;
         setCannonX(cannonXRef.current);
       }
     };
