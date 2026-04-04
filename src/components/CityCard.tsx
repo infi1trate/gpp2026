@@ -54,6 +54,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   // Load photos when city changes
   useEffect(() => {
     if (!city || !open) return;
+    progression.trackCityCardOpened();
     setPhotoIndex(0);
     setDirection(0);
     const manifestUrls = city.photos.map((p) => p.src);
