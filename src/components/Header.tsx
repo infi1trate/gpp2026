@@ -7,6 +7,7 @@ import logo from "@/assets/pizzadao-logo.png";
 const navLinks = [
   { label: "About", href: "#about" },
   { label: "Find a Party", href: "#cities" },
+  { label: "Gallery", href: "/gallery" },
   { label: "Partners", href: "#partners" },
 ];
 
