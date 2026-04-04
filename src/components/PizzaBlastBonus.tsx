@@ -461,6 +461,8 @@ const PizzaBlastBonus = () => {
             rotation: Math.random() * Math.PI * 2,
             spin: (Math.random() - 0.5) * 0.08,
             initialSize: 24 + Math.random() * 44,
+            arcOffsetX: (Math.random() - 0.5) * 50,
+            arcOffsetY: -20 - Math.random() * 30,
           });
         }
       }, wave * 250);
