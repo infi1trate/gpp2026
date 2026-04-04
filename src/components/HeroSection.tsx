@@ -103,38 +103,103 @@ const HeroSection = () => {
             transition={{ duration: 0.6, delay: 0.25 }}
             className="text-center lg:text-left"
           >
+            {/* Bonus-ready radiance halo behind headline */}
+            <AnimatePresence>
+              {bonusReady && (
+                <motion.div
+                  className="absolute pointer-events-none"
+                  style={{
+                    inset: "-30% -20%",
+                    background: "radial-gradient(ellipse 70% 60% at 50% 50%, hsla(42, 90%, 58%, 0.18) 0%, hsla(42, 90%, 58%, 0.06) 40%, transparent 70%)",
+                    zIndex: 0,
+                  }}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{
+                    opacity: [0.5, 0.8, 0.5],
+                    scale: [0.95, 1.02, 0.95],
+                  }}
+                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                  exit={{ opacity: 0, transition: { duration: 0.15 } }}
+                />
+              )}
+            </AnimatePresence>
+
+            {/* Bonus-ready pulse ripple */}
+            <AnimatePresence>
+              {bonusReady && (
+                <motion.div
+                  className="absolute pointer-events-none rounded-2xl"
+                  style={{
+                    inset: "-10%",
+                    border: "2px solid hsla(42, 90%, 60%, 0.25)",
+                    zIndex: 0,
+                  }}
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{
+                    opacity: [0, 0.5, 0],
+                    scale: [0.98, 1.08, 1.15],
+                  }}
+                  transition={{ duration: 2.5, repeat: Infinity, ease: "easeOut", repeatDelay: 0.5 }}
+                />
+              )}
+            </AnimatePresence>
+
             <motion.h1
-              className={`font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em] cursor-pointer select-none relative`}
-              whileHover={{ rotate: [0, -2, 2, -1, 1, 0], transition: { duration: 0.5 } }}
+              className="font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em] select-none relative z-[1]"
+              style={{
+                cursor: bonusReady ? "pointer" : "pointer",
+              }}
+              whileHover={
+                bonusReady
+                  ? { scale: 1.03, y: -2, transition: { duration: 0.2, ease: "easeOut" } }
+                  : { rotate: [0, -2, 2, -1, 1, 0], transition: { duration: 0.5 } }
+              }
               whileTap={{ scale: 0.97 }}
               onClick={handleTitleClick}
               animate={
                 bonusReady
-                  ? { scale: [1, 1.08, 0.97, 1.03, 1], transition: { duration: 0.6, ease: "easeOut" } }
+                  ? {
+                      scale: [1, 1.06, 0.98, 1.02, 1],
+                      transition: { duration: 0.7, ease: "easeOut" },
+                    }
                   : { scale: 1 }
               }
             >
-              {/* Shimmer sweep when bonus ready */}
+              {/* Shimmer sweep — plays every 4s when bonus ready */}
               {bonusReady && (
                 <span
                   className="absolute inset-0 pointer-events-none overflow-hidden rounded-lg"
-                  style={{ zIndex: 1 }}
+                  style={{ zIndex: 2 }}
                 >
                   <span
                     className="absolute inset-0"
                     style={{
-                      background: "linear-gradient(105deg, transparent 40%, hsla(45, 95%, 75%, 0.4) 48%, hsla(45, 95%, 85%, 0.6) 50%, hsla(45, 95%, 75%, 0.4) 52%, transparent 60%)",
-                      animation: "shimmer-sweep 2s ease-in-out infinite",
+                      background: "linear-gradient(105deg, transparent 35%, hsla(45, 95%, 75%, 0.35) 45%, hsla(45, 95%, 90%, 0.55) 50%, hsla(45, 95%, 75%, 0.35) 55%, transparent 65%)",
+                      animation: "shimmer-sweep 4s ease-in-out infinite",
                     }}
                   />
                 </span>
               )}
+
+              {/* Gold text glow overlay when bonus ready */}
+              {bonusReady && (
+                <motion.span
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background: "radial-gradient(ellipse 80% 80% at 50% 50%, hsla(42, 95%, 60%, 0.12) 0%, transparent 60%)",
+                    zIndex: 1,
+                  }}
+                  animate={{ opacity: [0.4, 0.7, 0.4] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                />
+              )}
+
               <span
                 className="block text-[2.8rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5.2rem] 2xl:text-[5.8rem]"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
-                    ? "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(45,95%,55%,0.5)"
+                    ? "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 30px hsla(42,95%,55%,0.5), 0 0 60px hsla(42,90%,55%,0.2)"
                     : "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
                 }}
               >
@@ -145,7 +210,7 @@ const HeroSection = () => {
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
-                    ? "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(45,95%,55%,0.5)"
+                    ? "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 30px hsla(42,95%,55%,0.5), 0 0 60px hsla(42,90%,55%,0.2)"
                     : "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
                 }}
               >
@@ -156,13 +221,13 @@ const HeroSection = () => {
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
-                    ? "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(45,95%,55%,0.5)"
+                    ? "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 30px hsla(42,95%,55%,0.5), 0 0 60px hsla(42,90%,55%,0.2)"
                     : "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
                 }}
               >
                 PARTY
               </span>
-              {/* Bonus Ready Tag — pinned to headline top-right */}
+              {/* Sound trigger only */}
               <BonusReadyTag />
             </motion.h1>
 
