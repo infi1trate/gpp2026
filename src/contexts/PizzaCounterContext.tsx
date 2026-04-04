@@ -1,4 +1,6 @@
 import { createContext, useContext, useCallback, useRef, useState, useEffect, type ReactNode } from "react";
+import { usePlayerIdentity } from "@/hooks/usePlayerIdentity";
+import type { PlayerIdentity } from "@/lib/playerIdentity";
 
 type Phase = "idle" | "active" | "celebrating" | "summary" | "share" | "blast-announce" | "blast-active" | "blast-summary";
 
