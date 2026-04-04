@@ -325,17 +325,21 @@ const HeroSection = () => {
           <div className="relative overflow-visible flex w-full flex-col items-center">
             <div
               ref={globeWrapperRef}
-              className="relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
-              style={{
-                transformOrigin: "center center",
-                transform: isBonusStage
-                  ? `translate3d(${globeTransform.tx}px, ${globeTransform.ty}px, 0) scale(${globeTransform.scale})`
-                  : "translate3d(0, 0, 0) scale(1)",
-                zIndex: isBonusStage ? 11 : undefined,
-                pointerEvents: isBonusStage ? "none" : undefined,
-                transition: "transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), z-index 0s",
-                willChange: isBonusStage ? "transform" : undefined,
-              }}
+              className={isBonusStage
+                ? "overflow-visible"
+                : "relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
+              }
+              style={isBonusStage ? {
+                position: "fixed" as const,
+                left: "50%",
+                top: "50%",
+                transform: "translate(-50%, -50%)",
+                width: blastGlobeSize || "80vmin",
+                height: blastGlobeSize || "80vmin",
+                zIndex: 11,
+                pointerEvents: "none" as const,
+                transition: "width 0.8s cubic-bezier(0.16, 1, 0.3, 1), height 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
+              } : {}}
             >
               <div
                 className="absolute inset-[-15%] pointer-events-none transition-all duration-700"
