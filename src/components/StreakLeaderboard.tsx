@@ -261,7 +261,7 @@ const StreakLeaderboard = () => {
                       </div>
                       <div className="flex items-center gap-1.5">
                         <span
-                          className="text-[9px] font-body"
+                          className="text-[10px] font-body"
                           style={{ color: "hsla(0, 0%, 100%, 0.3)" }}
                         >
                           {entry.maskedId}
