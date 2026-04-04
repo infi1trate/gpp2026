@@ -1,4 +1,6 @@
 import { createContext, useContext, useCallback, useRef, useState, useEffect, type ReactNode } from "react";
+import { usePlayerIdentity } from "@/hooks/usePlayerIdentity";
+import type { PlayerIdentity } from "@/lib/playerIdentity";
 
 type Phase = "idle" | "active" | "celebrating" | "summary" | "share" | "blast-announce" | "blast-active" | "blast-summary";
 
@@ -33,6 +35,8 @@ interface PizzaCounterContextValue {
   pinActivityLevel: "idle" | "active" | "burst";
   blastState: BlastState;
   frozenComboCount: number;
+  playerIdentity: PlayerIdentity | null;
+  identifyPlayer: () => Promise<void>;
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
@@ -81,6 +85,7 @@ function saveUserTotal(total: number) {
 }
 
 export function PizzaCounterProvider({ children }: { children: ReactNode }) {
+  const { player: playerIdentity, identify } = usePlayerIdentity();
   const [state, setState] = useState<PizzaCounterState>({ count: 0, phase: "idle" });
   const countRef = useRef(0);
   const [hasParticipated, setHasParticipated] = useState(false);
@@ -177,6 +182,9 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     clearAllTimeouts();
     setHasParticipated(true);
+
+    // Trigger player identity resolution on first interaction
+    if (!playerIdentity) identify();
 
     // Signal active engagement to photo pin system
     setPinActivityLevel("active");
@@ -316,7 +324,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <PizzaCounterContext.Provider value={{ state, increment, bonusReady, claimBonus, hasParticipated, globalCount, streakSummary, dismissShare, milestoneProgress, isMilestoneStreak, selectedCitySlug, setSelectedCitySlug, blastRoundActive, endBlastRound, pinActivityLevel, blastState, frozenComboCount }}>
+    <PizzaCounterContext.Provider value={{ state, increment, bonusReady, claimBonus, hasParticipated, globalCount, streakSummary, dismissShare, milestoneProgress, isMilestoneStreak, selectedCitySlug, setSelectedCitySlug, blastRoundActive, endBlastRound, pinActivityLevel, blastState, frozenComboCount, playerIdentity, identifyPlayer: identify }}>
       {children}
     </PizzaCounterContext.Provider>
   );
