@@ -991,19 +991,19 @@ const PizzaBlastBonus = () => {
         style={{ contain: "strict" }}
       />
 
-      {/* Puff effects */}
+      {/* Dispatch puffs — soft release indicator */}
       <AnimatePresence>
         {puffs.map(p => (
           <motion.div
             key={p.id}
-            className="fixed pointer-events-none z-[175] text-4xl"
-            style={{ left: p.x - 20, top: p.y - 20 }}
-            initial={{ scale: 0.3, opacity: 1 }}
-            animate={{ scale: 2.5, opacity: 0 }}
+            className="fixed pointer-events-none z-[175] text-3xl"
+            style={{ left: p.x - 16, top: p.y - 16 }}
+            initial={{ scale: 0.4, opacity: 0.7 }}
+            animate={{ scale: 1.8, opacity: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
           >
-            💨
+            🍕
           </motion.div>
         ))}
       </AnimatePresence>
