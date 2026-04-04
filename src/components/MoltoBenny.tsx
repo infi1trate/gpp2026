@@ -531,38 +531,50 @@ const MoltoBenny = () => {
               {/* ── INPUT ZONE ── */}
               <form
                 onSubmit={handleSubmit}
-                className="shrink-0 flex items-center gap-3 px-6 pb-6 pt-3"
+                className="shrink-0 flex items-center gap-3.5 px-7 pb-7 pt-3"
               >
-                <input
-                  ref={inputRef}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask Benny anything pizza…"
-                  disabled={isStreaming}
-                  className="flex-1 px-5 py-3.5 text-sm outline-none disabled:opacity-60"
-                  style={{
-                    borderRadius: 100,
-                    background: dough.bubbleBg,
-                    color: dough.textPrimary,
-                    border: `1.5px solid ${dough.bubbleBorder}`,
-                    boxShadow: dough.insetShadow,
-                  }}
-                />
+                <div className="relative flex-1">
+                  {/* subtle glow pulse */}
+                  <motion.div
+                    className="absolute inset-0 rounded-full pointer-events-none"
+                    style={{
+                      background: "radial-gradient(ellipse, hsla(5, 85%, 50%, 0.06) 0%, transparent 70%)",
+                    }}
+                    animate={{ opacity: [0, 0.6, 0] }}
+                    transition={{ duration: 2, repeat: Infinity, repeatDelay: 12, ease: "easeInOut" }}
+                  />
+                  <input
+                    ref={inputRef}
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    placeholder="Ask Benny about pizza, parties, or lore…"
+                    disabled={isStreaming}
+                    className="w-full px-6 py-4 text-[15px] outline-none disabled:opacity-60"
+                    style={{
+                      borderRadius: 100,
+                      background: "hsla(36, 30%, 98%, 0.9)",
+                      color: dough.textPrimary,
+                      boxShadow: "inset 0 2px 6px hsla(36, 30%, 70%, 0.18), 0 1px 3px hsla(0, 0%, 0%, 0.04)",
+                    }}
+                  />
+                </div>
                 <motion.button
                   type="submit"
                   disabled={!input.trim() || isStreaming}
-                  className="shrink-0 p-3.5 disabled:opacity-40 cursor-pointer"
+                  className="shrink-0 disabled:opacity-40 cursor-pointer flex items-center justify-center"
                   style={{
+                    width: 52,
+                    height: 52,
                     borderRadius: 100,
                     background: dough.accent,
                     color: "hsl(0, 0%, 100%)",
-                    boxShadow: "0 4px 14px hsla(5, 85%, 40%, 0.3)",
+                    boxShadow: "0 5px 18px hsla(5, 85%, 40%, 0.3), inset 0 1px 2px hsla(0, 0%, 100%, 0.15)",
                   }}
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
+                  whileHover={{ scale: 1.1, y: -2 }}
+                  whileTap={{ scale: 0.88 }}
                   aria-label="Send message"
                 >
-                  <Send size={18} />
+                  <Send size={20} />
                 </motion.button>
               </form>
             </div>
