@@ -257,7 +257,7 @@ const StreakLeaderboard = () => {
                         >
                           {entry.name}
                         </span>
-                        <span className="text-[10px]">{entry.flag}</span>
+                        <span className="text-[11px]">{entry.flag}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <span
