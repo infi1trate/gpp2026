@@ -330,7 +330,17 @@ const MoltoBenny = () => {
 
               {/* ── CONTENT ZONE ── */}
               <div className="flex-1 overflow-hidden relative">
-                <AnimatePresence mode="wait">
+                {showPizzaFlow ? (
+                  <SendPizzaFlow
+                    onBack={() => setShowPizzaFlow(false)}
+                    onInjectMessage={(text) => {
+                      setMessages((prev) => [
+                        ...prev,
+                        { id: nextId(), role: "assistant", content: text },
+                      ]);
+                    }}
+                  />
+                ) : (
                   {activeTab === "ask" ? (
                     <motion.div
                       key="ask"
