@@ -115,12 +115,14 @@ const PizzaBlastBonus = () => {
   useEffect(() => {
     if (!isActive && !isAnnounce && !isTransitioningIn) return;
     const handler = (e: MouseEvent) => {
-      cannonXRef.current = e.clientX / window.innerWidth;
+      const vw = document.documentElement.clientWidth;
+      cannonXRef.current = e.clientX / vw;
       setCannonX(cannonXRef.current);
     };
     const touchHandler = (e: TouchEvent) => {
       if (e.touches.length > 0) {
-        cannonXRef.current = e.touches[0].clientX / window.innerWidth;
+        const vw = document.documentElement.clientWidth;
+        cannonXRef.current = e.touches[0].clientX / vw;
         setCannonX(cannonXRef.current);
       }
     };
@@ -406,9 +408,10 @@ const PizzaBlastBonus = () => {
     }
     lastHitTimeRef.current = now;
 
-    // Impact at globe center area
-    const targetX = window.innerWidth / 2;
-    const targetY = window.innerHeight * 0.42;
+    // Impact at globe center area — use clientWidth to exclude scrollbar
+    const vw = document.documentElement.clientWidth;
+    const targetX = vw / 2;
+    const targetY = window.innerHeight / 2;
     const burst: ImpactBurst = {
       id: ++impactId,
       x: targetX + (Math.random() - 0.5) * 100,
@@ -444,8 +447,8 @@ const PizzaBlastBonus = () => {
     }
 
     // Cannon tip puff
-    const cannonPxW = window.innerWidth >= 768 ? 400 : window.innerWidth >= 640 ? 320 : 240;
-    const cx = cannonXRef.current * window.innerWidth;
+    const cannonPxW = vw >= 768 ? 400 : vw >= 640 ? 320 : 240;
+    const cx = cannonXRef.current * vw;
     const tipY = window.innerHeight - cannonPxW * 0.92;
     const newPuff = { id: ++puffId, x: cx, y: tipY };
     setPuffs(prev => [...prev.slice(-3), newPuff]);
@@ -491,8 +494,9 @@ const PizzaBlastBonus = () => {
 
   if (!isAnnounce && !isActive && !showEntryRings && !isTransitioningIn && !isTransitioningOut && !showExitRain && !showExitSummary) return null;
 
-  const cannonPxWidth = typeof window !== "undefined" ? (window.innerWidth >= 768 ? 400 : window.innerWidth >= 640 ? 320 : 240) : 300;
-  const cannonPixelLeft = cannonX * (typeof window !== "undefined" ? window.innerWidth : 1000) - cannonPxWidth / 2;
+  const vwWidth = typeof window !== "undefined" ? document.documentElement.clientWidth : 1000;
+  const cannonPxWidth = vwWidth >= 768 ? 400 : vwWidth >= 640 ? 320 : 240;
+  const cannonPixelLeft = cannonX * vwWidth - cannonPxWidth / 2;
   const timerProgress = 1 - timeLeft / ROUND_DURATION;
   const showCannon = entryPhase === "cannon" || entryPhase === "intro" || entryPhase === "ready" || isActive;
 
@@ -802,7 +806,7 @@ const PizzaBlastBonus = () => {
         <motion.div
           className="fixed pointer-events-none z-[155] rounded-full"
           style={{
-            left: "50%", top: "42%", transform: "translate(-50%, -50%)",
+            left: "50%", top: "50%", transform: "translate(-50%, -50%)",
             width: 280, height: 280,
             background: `radial-gradient(circle, hsla(45, 95%, 57%, ${Math.min(0.15, hitCountRef.current * 0.002)}) 0%, transparent 70%)`,
           }}
