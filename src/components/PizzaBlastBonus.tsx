@@ -349,7 +349,7 @@ const PizzaBlastBonus = () => {
     if (!showExitRain) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const TOTAL = 500;
+    const TOTAL = EXIT_RAIN_COUNT;
     const WAVES = 5;
     const PER_WAVE = Math.ceil(TOTAL / WAVES);
     const timers: ReturnType<typeof setTimeout>[] = [];
