@@ -559,7 +559,7 @@ const PizzaBlastBonus = () => {
     if (newComboState > comboStateRef.current && newComboState > 0) {
       comboStateRef.current = newComboState;
       setComboLevel(newComboState);
-      const COMBO_NAMES = ["", "SLICE MODE", "DOUBLE CHEESE", "OVEN BURST"];
+      const COMBO_NAMES = ["", "DELIVERY MODE", "DOUBLE SERVING", "FULL FEAST"];
       const label = {
         id: ++reactionId,
         x: impact.x + (Math.random() - 0.5) * 80,
