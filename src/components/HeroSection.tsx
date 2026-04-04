@@ -14,6 +14,13 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useInViewport } from "@/hooks/use-performance";
 
+const SHOUT_POSITIONS = [
+  { top: "18%", left: "30%" }, { top: "35%", left: "72%" }, { top: "55%", left: "22%" },
+  { top: "42%", left: "55%" }, { top: "25%", left: "60%" }, { top: "60%", left: "65%" },
+  { top: "48%", left: "35%" }, { top: "30%", left: "45%" },
+];
+let shoutIdCounter = 0;
+
 const HeroSection = () => {
   const isMobile = useIsMobile();
   const [cardCity, setCardCity] = useState<GlobeCity | null>(null);
@@ -22,6 +29,7 @@ const HeroSection = () => {
   const heroInView = useInViewport(heroRef);
   const globeWrapperRef = useRef<HTMLDivElement>(null);
   const [blastGlobeSize, setBlastGlobeSize] = useState(0);
+  const [globeShouts, setGlobeShouts] = useState<{id: number; top: string; left: string}[]>([]);
 
   const [rainTrigger] = useState(0);
   const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState } = usePizzaCounter();
