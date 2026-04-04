@@ -315,7 +315,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         }, 10000);
       }, 6000);
     }, 600);
-  }, [clearAllTimeouts]);
+  }, [clearAllTimeouts, finishStreak]);
 
   useEffect(() => {
     const id = setInterval(() => {
