@@ -75,9 +75,9 @@ const GlobeDeliveryBubbles = forwardRef<GlobeDeliveryBubblesRef, { active: boole
         if (Math.random() > 0.20) return;
 
         const { text, isRare } = pickPhrase();
-        // Small random offset so bubble sits near but not exactly at impact
-        const offsetX = (Math.random() - 0.5) * 60;
-        const offsetY = -20 - Math.random() * 30;
+        // Wider spread from impact point
+        const offsetX = (Math.random() - 0.5) * 180;
+        const offsetY = -40 - Math.random() * 80;
 
         const bubble: Bubble = {
           id: ++bubbleIdCounter,
