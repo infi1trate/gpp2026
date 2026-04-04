@@ -230,6 +230,31 @@ const PizzaBlastBonus = () => {
         bgMusicRef.current.volume = 0.22 + progress * 0.13;
       }
 
+      // Explosion ramp at 300ms remaining
+      if (remaining <= 300 && remaining > 0 && !explosionTriggeredRef.current) {
+        explosionTriggeredRef.current = true;
+        const emojis = emojisRef.current;
+        const ew = window.innerWidth;
+        const eh = window.innerHeight;
+        for (let i = 0; i < 80; i++) {
+          const sx = Math.random() * ew;
+          emojis.push({
+            x: sx, y: -20 - Math.random() * 150,
+            targetX: sx + (Math.random() - 0.5) * 200,
+            targetY: eh + 50 + Math.random() * 100,
+            progress: 0, speed: 2 + Math.random() * 5,
+            rotation: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 0.1,
+            initialSize: 28 + Math.random() * 48,
+          });
+        }
+        const burstBonus = PIZZAS_PER_BLAST * 3;
+        bonusCountRef.current += burstBonus;
+        setBonusCount(bonusCountRef.current);
+        setShowExplosionFlash(true);
+        setTimeout(() => setShowExplosionFlash(false), 150);
+      }
+
       if (remaining <= 0) {
         clearInterval(timer);
         const blastScore = bonusCountRef.current;
