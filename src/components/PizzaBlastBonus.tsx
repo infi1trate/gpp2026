@@ -1166,10 +1166,10 @@ const PizzaBlastBonus = () => {
           >
             <motion.img
               src={firing ? cannonOn : cannonDefault}
-              alt="Pizza Cannon"
+              alt="Pizza Dispatcher"
               className="w-[240px] sm:w-[320px] md:w-[400px]"
-              animate={firing ? { y: [0, 8, -4, 0], rotate: [0, -2, 1, 0] } : { y: 0 }}
-              transition={{ duration: 0.2 }}
+              animate={firing ? { y: [0, 3, -1, 0], rotate: [0, -0.5, 0.3, 0] } : { y: 0 }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
             />
           </motion.div>
         )}
