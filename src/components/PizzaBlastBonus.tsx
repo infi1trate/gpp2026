@@ -454,8 +454,8 @@ const PizzaBlastBonus = () => {
       y: targetY + (Math.random() - 0.5) * 80,
       size: getImpactSize(),
     };
-    setImpacts(prev => [...prev.slice(-4), burst]);
-    setTimeout(() => setImpacts(prev => prev.filter(b => b.id !== burst.id)), 700);
+    setImpacts(prev => [...prev.slice(-3), burst]);
+    setTimeout(() => setImpacts(prev => prev.filter(b => b.id !== burst.id)), 600);
 
     // Payload moment — every 8-12 hits, a denser cluster with flash
     const isPayloadMoment = hitCountRef.current > 0 && hitCountRef.current % (8 + Math.floor(Math.random() * 5)) === 0;
@@ -477,7 +477,7 @@ const PizzaBlastBonus = () => {
         color: SPARK_COLORS[i % SPARK_COLORS.length],
       });
     }
-    setSparks(prev => [...prev.slice(-8), ...newSparks]);
+    setSparks(prev => [...prev.slice(-6), ...newSparks]);
     setTimeout(() => {
       const ids = new Set(newSparks.map(s => s.id));
       setSparks(prev => prev.filter(s => !ids.has(s.id)));
@@ -508,19 +508,19 @@ const PizzaBlastBonus = () => {
       value: scoreValue,
       isLarge: isLargeScore,
     };
-    setFloatingScores(prev => [...prev.slice(-6), score]);
-    setTimeout(() => setFloatingScores(prev => prev.filter(s => s.id !== score.id)), 1000);
+    setFloatingScores(prev => [...prev.slice(-4), score]);
+    setTimeout(() => setFloatingScores(prev => prev.filter(s => s.id !== score.id)), 800);
 
-    // Contextual reaction text — near impact, not fixed position
-    if (hitCountRef.current % (3 + Math.floor(Math.random() * 3)) === 0) {
+    // Contextual reaction text — near impact, not fixed position, less frequent
+    if (hitCountRef.current % (4 + Math.floor(Math.random() * 4)) === 0) {
       const reaction: ReactionText = {
         id: ++reactionId,
-        x: targetX + (Math.random() - 0.5) * 220,
-        y: targetY + (Math.random() - 0.5) * 140,
+        x: targetX + (Math.random() - 0.5) * 180,
+        y: targetY + (Math.random() - 0.5) * 120,
         text: getRandomReaction(),
       };
-      setReactions(prev => [...prev.slice(-3), reaction]);
-      setTimeout(() => setReactions(prev => prev.filter(r => r.id !== reaction.id)), 1200);
+      setReactions(prev => [...prev.slice(-2), reaction]);
+      setTimeout(() => setReactions(prev => prev.filter(r => r.id !== reaction.id)), 1000);
     }
 
     // Cannon tip puff
