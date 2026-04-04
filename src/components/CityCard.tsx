@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, MapPin, Users, ExternalLink, Loader2, Calend
 import { type CityEntry } from "@/data/cityManifest";
 import { getCityPizzas } from "@/lib/cityPizzas";
 import { useIsMobile } from "@/hooks/use-mobile";
+import PhotoSlideshow from "./PhotoSlideshow";
 
 interface CityCardProps {
   city: CityEntry | null;
