@@ -162,15 +162,14 @@ const HeroSection = () => {
               >
                 PARTY
               </span>
+              {/* Bonus Ready Tag — pinned to headline top-right */}
+              <BonusReadyTag />
             </motion.h1>
 
             {/* Orbiting pizzas */}
             <div className="relative flex justify-center lg:justify-start mt-3">
               <OrbitingPizzas />
             </div>
-
-              {/* Bonus Ready Tag — pinned to headline top-right */}
-              <BonusReadyTag />
 
             {/* Date + Countdown */}
             <motion.div
