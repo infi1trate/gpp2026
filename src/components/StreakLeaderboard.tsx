@@ -126,10 +126,12 @@ const StreakLeaderboard = () => {
       return () => {
         if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
       };
-    } else if (state.phase === "idle") {
-      setVisible(false);
-      setCollapsed(false);
-      setDisplayData(null);
+    } else if (state.phase === "idle" || state.phase === "active") {
+      if (state.phase === "idle") {
+        setVisible(false);
+        setCollapsed(false);
+        setDisplayData(null);
+      }
       submittedRef.current = false;
     }
   }, [shouldShow, streakSummary, state.phase]);
