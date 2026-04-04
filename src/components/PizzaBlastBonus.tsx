@@ -600,18 +600,23 @@ const PizzaBlastBonus = () => {
     checkMilestone(newCount);
   }, [isActive, getImpactSize, checkMilestone]);
 
-  // Tap anywhere to blast — only when active
+  // Tap anywhere to blast — pass click coordinates for directional targeting
   useEffect(() => {
     if (!isActive) return;
-    const handler = (e: MouseEvent | TouchEvent) => {
+    const mouseHandler = (e: MouseEvent) => {
       e.preventDefault();
-      handleBlast();
+      handleBlast(e.clientX, e.clientY);
     };
-    window.addEventListener("click", handler);
-    window.addEventListener("touchstart", handler, { passive: false });
+    const touchHandler = (e: TouchEvent) => {
+      e.preventDefault();
+      const touch = e.touches[0] || e.changedTouches[0];
+      if (touch) handleBlast(touch.clientX, touch.clientY);
+    };
+    window.addEventListener("click", mouseHandler);
+    window.addEventListener("touchstart", touchHandler, { passive: false });
     return () => {
-      window.removeEventListener("click", handler);
-      window.removeEventListener("touchstart", handler);
+      window.removeEventListener("click", mouseHandler);
+      window.removeEventListener("touchstart", touchHandler);
     };
   }, [isActive, handleBlast]);
 
