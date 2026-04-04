@@ -73,8 +73,8 @@ const HeroSection = () => {
         const scale = naturalSize > 0 ? targetSize / naturalSize : 1;
 
         return {
-          tx: targetCx - naturalCx,
-          ty: targetCy - naturalCy,
+          tx: vw / 2 - naturalCx,
+          ty: vh / 2 - naturalCy,
           scale,
         };
       });
