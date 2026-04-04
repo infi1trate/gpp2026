@@ -109,6 +109,12 @@ const PizzaBlastBonus = () => {
   const lastMilestoneRef = useRef(0);
   const consecutiveHitsRef = useRef(0);
   const lastHitTimeRef = useRef(0);
+  const targetZonesRef = useRef<TargetZonesRef>(null);
+  const hitTimestampsRef = useRef<number[]>([]);
+  const comboStateRef = useRef(0);
+  const [comboLabels, setComboLabels] = useState<{id: number; x: number; y: number; text: string}[]>([]);
+  const explosionTriggeredRef = useRef(false);
+  const [showExplosionFlash, setShowExplosionFlash] = useState(false);
 
   useEffect(() => { bonusCountRef.current = bonusCount; }, [bonusCount]);
   useEffect(() => { cannonXRef.current = cannonX; }, [cannonX]);
