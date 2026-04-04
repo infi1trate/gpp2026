@@ -308,6 +308,8 @@ const PizzaBlastBonus = () => {
             rotation: Math.random() * Math.PI * 2,
             spin: (Math.random() - 0.5) * 0.1,
             initialSize: 28 + Math.random() * 48,
+            arcOffsetX: (Math.random() - 0.5) * 60,
+            arcOffsetY: -30 - Math.random() * 40,
           });
         }
         const burstBonus = PIZZAS_PER_BLAST * 3;
