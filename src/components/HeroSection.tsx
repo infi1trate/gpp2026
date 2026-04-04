@@ -135,14 +135,17 @@ const HeroSection = () => {
       {heroInView && !isBlastTransition && !blastRoundActive && <HeroBus />}
 
       <div
-        className={`w-full flex flex-col lg:flex-row transition-all duration-500 ${
-          isBonusStage
-            ? "fixed inset-0 z-[10] min-h-screen items-center justify-center overflow-visible pointer-events-none"
-            : "relative z-[10] min-h-[100dvh] items-stretch overflow-hidden"
-        }`}
+        className={`w-full flex flex-col lg:flex-row relative z-[10] min-h-[100dvh] items-stretch overflow-visible`}
       >
         {/* Left / Top column: text + CTAs — hide during blast */}
-        <div className={`flex flex-col justify-center items-center lg:items-start lg:w-[45%] xl:w-[42%] 2xl:w-[40%] px-5 sm:px-10 lg:px-16 xl:px-24 2xl:px-28 pt-20 sm:pt-24 lg:pt-0 pb-2 sm:pb-6 lg:pb-0 shrink-0 transition-all duration-300 ${isBonusStage ? "opacity-0 pointer-events-none absolute" : "opacity-100"}`}>
+        <div
+          className={`flex flex-col justify-center items-center lg:items-start lg:w-[45%] xl:w-[42%] 2xl:w-[40%] px-5 sm:px-10 lg:px-16 xl:px-24 2xl:px-28 pt-20 sm:pt-24 lg:pt-0 pb-2 sm:pb-6 lg:pb-0 shrink-0`}
+          style={{
+            opacity: isBonusStage ? 0 : 1,
+            pointerEvents: isBonusStage ? "none" : "auto",
+            transition: "opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
+          }}
+        >
           {/* Eyebrow */}
           <motion.div
             initial={{ opacity: 0, y: -6 }}
