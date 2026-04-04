@@ -186,7 +186,7 @@ const HeroSection = () => {
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
-                    ? "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 30px hsla(42,95%,55%,0.5), 0 0 60px hsla(42,90%,55%,0.2)"
+                    ? "0 1px 0 hsla(0,0%,100%,0.9), 0 0 8px hsla(35,90%,52%,0.6), 0 0 20px hsla(30,85%,48%,0.25)"
                     : "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
                 }}
               >
@@ -197,7 +197,7 @@ const HeroSection = () => {
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
-                    ? "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 30px hsla(42,95%,55%,0.5), 0 0 60px hsla(42,90%,55%,0.2)"
+                    ? "0 1px 0 hsla(0,0%,100%,0.9), 0 0 8px hsla(35,90%,52%,0.6), 0 0 20px hsla(30,85%,48%,0.25)"
                     : "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
                 }}
               >
@@ -208,7 +208,7 @@ const HeroSection = () => {
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
-                    ? "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 30px hsla(42,95%,55%,0.5), 0 0 60px hsla(42,90%,55%,0.2)"
+                    ? "0 1px 0 hsla(0,0%,100%,0.9), 0 0 8px hsla(35,90%,52%,0.6), 0 0 20px hsla(30,85%,48%,0.25)"
                     : "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
                 }}
               >
