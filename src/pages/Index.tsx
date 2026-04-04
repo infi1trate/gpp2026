@@ -27,6 +27,7 @@ const Index = () => {
         <StatsSection />
         <StorySection />
         <CityFinder />
+        <GalleryPreviewSection />
         <PartnersSection />
         <Footer />
         <PizzaCounterToast />
