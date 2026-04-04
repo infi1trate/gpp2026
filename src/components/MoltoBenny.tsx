@@ -294,10 +294,15 @@ const MoltoBenny = () => {
                 ? { inset: 0 }
                 : { bottom: 24, right: 28, width: 420, height: "min(680px, calc(100vh - 48px))" }
             }
-            initial={isMobile ? { y: "100%" } : { opacity: 0, scale: 0.85, y: 50 }}
+            initial={isMobile ? { y: "100%" } : { opacity: 0, scale: 0.92, y: 30 }}
             animate={isMobile ? { y: 0 } : { opacity: 1, scale: 1, y: 0 }}
-            exit={isMobile ? { y: "100%" } : { opacity: 0, scale: 0.85, y: 50 }}
-            transition={{ type: "spring", stiffness: 260, damping: 24 }}
+            exit={isMobile ? { y: "100%" } : { opacity: 0, scale: 0.94, y: 20 }}
+            transition={{
+              type: "spring",
+              stiffness: 320,
+              damping: 22,
+              mass: 0.8,
+            }}
           >
             <div
               className="flex flex-col w-full h-full overflow-hidden"
@@ -309,8 +314,11 @@ const MoltoBenny = () => {
               }}
             >
               {/* ── HEADER ZONE ── */}
-              <div
+              <motion.div
                 className="relative flex flex-col items-center pt-8 pb-2 px-8 shrink-0 overflow-visible"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.04, duration: 0.25, ease: "easeOut" }}
               >
                 {/* warm glow behind avatar */}
                 <motion.div
