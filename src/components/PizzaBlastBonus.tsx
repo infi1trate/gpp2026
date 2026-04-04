@@ -79,6 +79,12 @@ const PizzaBlastBonus = () => {
   const isTransitioningIn = blastState === "transitioningToBonus";
   const isTransitioningOut = blastState === "transitioningOut";
 
+  // Tier-based config
+  const tierConfig = progression.getConfig();
+  const progTier = progression.getTier();
+  const ROUND_DURATION = tierConfig.bonusDurationMs;
+  const EXIT_RAIN_COUNT = tierConfig.exitRainCount;
+
   const [firing, setFiring] = useState(false);
   const [puffs, setPuffs] = useState<Puff[]>([]);
   const [impacts, setImpacts] = useState<ImpactBurst[]>([]);
@@ -94,7 +100,6 @@ const PizzaBlastBonus = () => {
   const [showExitSummary, setShowExitSummary] = useState(false);
   const [exitPhase, setExitPhase] = useState<"blast" | "rain" | "total">("blast");
   const [rainBonusCount, setRainBonusCount] = useState(0);
-  const RAIN_BONUS = 500;
 
   const roundStartRef = useRef(0);
   const frameRef = useRef<number>();
