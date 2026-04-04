@@ -18,7 +18,7 @@ const howWeSupport = [
 const floatVariants = {
   animate: (i: number) => ({
     y: [0, -8, 0],
-    transition: { duration: 3 + i * 0.4, repeat: Infinity, ease: "easeInOut" },
+    transition: { duration: 3 + i * 0.4, repeat: Infinity, ease: "easeInOut" as const },
   }),
 };
 
