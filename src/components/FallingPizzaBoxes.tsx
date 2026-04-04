@@ -281,25 +281,29 @@ const FallingPizzaBoxes = () => {
     if (selectedCitySlug) addCityPizzas(selectedCitySlug, reward);
     hitCountRef.current += 1;
 
-    // Audio — heavier hits get louder
-    const isPayload = hitCountRef.current % (15 + Math.floor(Math.random() * 16)) === 0;
+    // Track in progression system
+    progression.trackBoxClick(box.type);
+    progression.trackPizzas(reward);
+    progression.trackCombo(comboCount);
+
+    // Audio — heavier hits get louder (payload interval from tier)
+    const [payMin, payMax] = tierConfig.payloadInterval;
+    const payloadMod = payMin + Math.floor(Math.random() * (payMax - payMin));
+    const isPayload = hitCountRef.current > 0 && hitCountRef.current % payloadMod === 0;
     const audio = new Audio("/sounds/pizza-explosion.mp3");
     audio.volume = isPayload ? 0.45 : box.type === "lucky" ? 0.4 : 0.25;
-    if (isPayload) audio.playbackRate = 0.85;
+    if (isPayload) audio.playbackRate = progTier >= 3 ? 0.75 : 0.85;
     audio.play().catch(() => {});
 
-    // Reaction phrases
+    // Reaction phrases (using tier-enriched pools)
     const hits = hitCountRef.current;
     if (isPayload) {
-      // Every 20-30 hits: heavy payload
-      showReaction(e, PHRASES_HEAVY[Math.floor(Math.random() * PHRASES_HEAVY.length)], "lg");
+      showReaction(e, phrasesHeavy[Math.floor(Math.random() * phrasesHeavy.length)], "lg");
     } else if (hits % (3 + Math.floor(Math.random() * 3)) === 0) {
-      // Every 3-5 hits: light phrase
       if (hits % (8 + Math.floor(Math.random() * 5)) === 0) {
-        // Every 8-12 hits: medium
-        showReaction(e, PHRASES_MEDIUM[Math.floor(Math.random() * PHRASES_MEDIUM.length)], "md");
+        showReaction(e, phrasesMedium[Math.floor(Math.random() * phrasesMedium.length)], "md");
       } else {
-        showReaction(e, PHRASES_LIGHT[Math.floor(Math.random() * PHRASES_LIGHT.length)], "sm");
+        showReaction(e, phrasesLight[Math.floor(Math.random() * phrasesLight.length)], "sm");
       }
     }
 
@@ -320,7 +324,7 @@ const FallingPizzaBoxes = () => {
 
     // Remove clicked box immediately
     setBoxes(prev => prev.filter(b => b.id !== box.id));
-  }, [blastActive, increment, selectedCitySlug, tier, reduced, isHotHand]);
+  }, [blastActive, increment, selectedCitySlug, tier, reduced, isHotHand, tierConfig, progTier, phrasesLight, phrasesMedium, phrasesHeavy, comboCount]);
 
   const showReaction = useCallback((e: React.MouseEvent, text: string, size: "sm" | "md" | "lg") => {
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
