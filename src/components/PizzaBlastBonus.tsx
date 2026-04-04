@@ -295,6 +295,15 @@ const PizzaBlastBonus = () => {
     return () => clearInterval(timer);
   }, [isActive, showExitRain]);
 
+  // Globe heat decay
+  useEffect(() => {
+    if (!isActive) { setGlobeHeatLevel(0); return; }
+    const decay = setInterval(() => {
+      setGlobeHeatLevel(prev => Math.max(0, prev - 0.03));
+    }, 200);
+    return () => clearInterval(decay);
+  }, [isActive]);
+
   // Scroll to top
   useEffect(() => {
     if (isAnnounce || isActive || isTransitioningIn) {
