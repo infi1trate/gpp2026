@@ -428,18 +428,19 @@ const HeroSection = () => {
                   </motion.div>
                 ))}
               </AnimatePresence>
-            </div>
 
-            <p
-              className="mt-4 sm:mt-5 text-center text-[9px] sm:text-[10.5px] font-display tracking-[0.15em] uppercase pointer-events-none"
-              style={{
-                color: "hsl(var(--foreground) / 0.3)",
-                opacity: isBonusStage ? 0 : 1,
-                transition: "opacity 0.4s ease",
-              }}
-            >
-              Drag to explore · Click a city
-            </p>
+              <p
+                className="absolute left-1/2 -translate-x-1/2 whitespace-nowrap text-center text-[9px] sm:text-[10.5px] font-display tracking-[0.15em] uppercase pointer-events-none"
+                style={{
+                  top: "calc(88% + clamp(16px, 1.8vw, 24px))",
+                  color: "hsl(var(--foreground) / 0.3)",
+                  opacity: isBonusStage ? 0 : 1,
+                  transition: "opacity 0.4s ease",
+                }}
+              >
+                Drag to explore · Click a city
+              </p>
+            </div>
           </div>
         </motion.div>
       </div>
