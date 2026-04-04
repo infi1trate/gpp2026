@@ -547,22 +547,24 @@ const PizzaBlastBonus = () => {
               </defs>
               <g mask="url(#globe-cutout)">
                 {[
-                  { r: 900, color: "hsl(220, 35%, 8%)" },
-                  { r: 780, color: "hsl(215, 40%, 14%)" },
-                  { r: 670, color: "hsl(210, 42%, 20%)" },
-                  { r: 570, color: "hsl(205, 45%, 26%)" },
-                  { r: 480, color: "hsl(200, 48%, 32%)" },
-                  { r: 400, color: "hsl(198, 50%, 38%)" },
-                  { r: 330, color: "hsl(195, 52%, 44%)" },
-                  { r: 270, color: "hsl(200, 48%, 36%)" },
-                  { r: 220, color: "hsl(205, 45%, 30%)" },
-                  { r: 175, color: "hsl(210, 42%, 24%)" },
+                  { r: 900, color: "hsl(220, 30%, 6%)" },
+                  { r: 780, color: "hsl(210, 35%, 12%)" },
+                  { r: 670, color: "hsl(205, 40%, 18%)" },
+                  { r: 570, color: "hsl(200, 50%, 28%)" },
+                  { r: 480, color: "hsl(195, 55%, 36%)" },
+                  { r: 400, color: "hsl(192, 58%, 42%)" },
+                  { r: 330, color: "hsl(195, 55%, 36%)" },
+                  { r: 270, color: "hsl(200, 50%, 28%)" },
+                  { r: 220, color: "hsl(205, 40%, 18%)" },
+                  { r: 175, color: "hsl(210, 35%, 12%)" },
                 ].map((ring, i) => (
                   <motion.circle
                     key={`lt-ring-${i}`}
                     cx="500" cy="500"
                     r={ring.r}
-                    fill={ring.color}
+                    fill="none"
+                    stroke={ring.color}
+                    strokeWidth={ring.r > 400 ? 130 : ring.r > 300 ? 100 : 70}
                     initial={{ r: 0, opacity: 0 }}
                     animate={{
                       r: exiting ? 0 : (entryPhase === "rings" || entryPhase === "cannon" || entryPhase === "intro" || entryPhase === "ready" || isActive) ? ring.r : 0,
