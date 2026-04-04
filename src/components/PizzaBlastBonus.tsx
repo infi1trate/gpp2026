@@ -10,9 +10,10 @@ const MAX_VISIBLE_EMOJIS = 80;
 const MAX_EXIT_RAIN_EMOJIS = 600;
 const EMOJI_COUNT_PER_BLAST = 10;
 
-// Entry phase durations (ms) — strict sequencing, no overlap
-const PHASE_FOCUS_DUR = 250;
-const PHASE_RINGS_DUR = 250;
+// Entry phase durations (ms) — strict sequencing
+// Globe arrives at center during focus phase (~800ms transition), then rings bloom
+const PHASE_FOCUS_DUR = 600; // let globe settle at center before rings
+const PHASE_RINGS_DUR = 300;
 const PHASE_CANNON_DUR = 300;
 const PHASE_INTRO_HOLD = 800; // intro card visible before gameplay
 
