@@ -252,7 +252,7 @@ const StreakLeaderboard = () => {
                           </span>
                         )}
                         <span
-                          className="font-display text-[11px] font-semibold truncate"
+                          className="font-display text-xs font-semibold truncate"
                           style={{ color: entry.isUser ? "hsla(45, 90%, 75%, 1)" : "hsla(0, 0%, 100%, 0.75)" }}
                         >
                           {entry.name}
