@@ -11,6 +11,34 @@ const MAX_VISIBLE_EMOJIS = 80;
 const MAX_EXIT_RAIN_EMOJIS = 600;
 const EMOJI_COUNT_PER_BLAST = 10;
 
+/**
+ * Generate a random point on the visible globe surface (screen-space).
+ * Returns {x, y} in viewport pixels. Uses a center-biased distribution
+ * so hits feel natural — more toward center, fewer at edges.
+ */
+function randomGlobeImpact(): { x: number; y: number } {
+  const vw = document.documentElement.clientWidth;
+  const vh = window.innerHeight;
+  const cx = vw / 2;
+  const cy = vh / 2;
+
+  // Estimate globe radius in screen pixels based on viewport
+  // The globe container is roughly 50-58% of viewport width, capped
+  const globeScreenR = Math.min(vw, vh) * 0.32;
+
+  // Random point in disk with sqrt bias (uniform area distribution)
+  // Then apply slight center-pull for readability
+  const angle = Math.random() * Math.PI * 2;
+  const rawR = Math.sqrt(Math.random()); // uniform area distribution
+  const biasedR = rawR * 0.85; // keep within 85% of radius (avoid extreme edges)
+  const r = biasedR * globeScreenR;
+
+  return {
+    x: cx + Math.cos(angle) * r,
+    y: cy + Math.sin(angle) * r,
+  };
+}
+
 // Entry phase durations (ms) — strict sequencing
 // Globe arrives at center during focus phase (~800ms transition), then rings bloom
 const PHASE_FOCUS_DUR = 600; // let globe settle at center before rings
