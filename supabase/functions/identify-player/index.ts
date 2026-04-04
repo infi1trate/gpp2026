@@ -78,8 +78,21 @@ Deno.serve(async (req) => {
       });
     }
 
-    // Create new player
-    const name = generateName(ipHash);
+    // Create new player with collision-safe name
+    let name = "";
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const candidate = generateName(ipHash, attempt);
+      const { count } = await supabase
+        .from("players")
+        .select("id", { count: "exact", head: true })
+        .eq("leaderboard_name", candidate);
+      if (!count) {
+        name = candidate;
+        break;
+      }
+    }
+    if (!name) name = generateName(ipHash) + " " + ipHash.slice(-3).toUpperCase();
+
     const { data: newPlayer, error } = await supabase
       .from("players")
       .insert({ ip_hash: ipHash, leaderboard_name: name, country_code: "XX" })
