@@ -41,15 +41,19 @@ const HeroSection = () => {
       // Current center of globe in viewport
       const currentCx = rect.left + rect.width / 2;
       const currentCy = rect.top + rect.height / 2;
-      // Target size: min(70vmin, 44rem) — compute the scale
-      const targetSize = Math.min(vw * 0.7, vh * 0.7, 704); // 44rem = 704px
+      // Target size: fit within ring porthole (r=160 in 1000-unit viewBox over 200vmax)
+      // Porthole diameter in px = (320/1000) * 2 * max(vw, vh)
+      // Use 78% of porthole to leave breathing room inside the ring
+      const vmax = Math.max(vw, vh);
+      const portholeDiameter = (320 / 1000) * 2 * vmax;
+      const targetSize = Math.min(portholeDiameter * 0.78, vw * 0.85, vh * 0.85);
       const currentSize = rect.width;
       const scale = currentSize > 0 ? targetSize / currentSize : 1;
 
       setGlobeTransform({
         tx: targetCx - currentCx,
         ty: targetCy - currentCy,
-        scale: Math.min(scale, 1.06), // cap scale to avoid over-enlargement
+        scale,
       });
     } else {
       setGlobeTransform({ tx: 0, ty: 0, scale: 1 });
@@ -72,13 +76,15 @@ const HeroSection = () => {
         // natural center = visual center - prev transform
         const naturalCx = (rect.left + rect.width / 2) - prev.tx;
         const naturalCy = (rect.top + rect.height / 2) - prev.ty;
-        const targetSize = Math.min(vw * 0.7, vh * 0.7, 704);
+        const vmax = Math.max(vw, vh);
+        const portholeDiameter = (320 / 1000) * 2 * vmax;
+        const targetSize = Math.min(portholeDiameter * 0.78, vw * 0.85, vh * 0.85);
         const naturalSize = rect.width / prev.scale;
         const scale = naturalSize > 0 ? targetSize / naturalSize : 1;
         return {
           tx: vw / 2 - naturalCx,
           ty: vh / 2 - naturalCy,
-          scale: Math.min(scale, 1.06),
+          scale,
         };
       });
     };
