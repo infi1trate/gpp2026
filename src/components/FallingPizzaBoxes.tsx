@@ -202,15 +202,15 @@ const FallingPizzaBoxes = () => {
           // Determine box type
           let type: "normal" | "speech" | "lucky" = "normal";
 
-          // Lucky box: only during active combo, small chance
-          const luckyChance = isHotHand ? 0.08 : 0.04;
+          // Lucky box: only during active combo, small chance (boosted by tier)
+          const luckyChance = (isHotHand ? 0.08 : 0.04) * tierConfig.luckyBoxChanceBoost;
           if (comboCount >= 5 && Math.random() < luckyChance) {
             type = "lucky";
           }
-          // Speech bubble: ~20% base, higher during recovery
+          // Speech bubble: base chance boosted by tier
           else {
-            const speechChance = isRecoveryBias ? 0.35 : milestoneProgress > 0.9 ? 0.33 : milestoneProgress > 0.5 ? 0.2 : 0.15;
-            if (Math.random() < speechChance) {
+            const baseSpeech = isRecoveryBias ? 0.35 : milestoneProgress > 0.9 ? 0.33 : milestoneProgress > 0.5 ? 0.2 : 0.15;
+            if (Math.random() < baseSpeech * tierConfig.speechBubbleChanceBoost) {
               type = "speech";
             }
           }
