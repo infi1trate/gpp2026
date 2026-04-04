@@ -85,6 +85,7 @@ function saveUserTotal(total: number) {
 }
 
 export function PizzaCounterProvider({ children }: { children: ReactNode }) {
+  const { player: playerIdentity, identify } = usePlayerIdentity();
   const [state, setState] = useState<PizzaCounterState>({ count: 0, phase: "idle" });
   const countRef = useRef(0);
   const [hasParticipated, setHasParticipated] = useState(false);
