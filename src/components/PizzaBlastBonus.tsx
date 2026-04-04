@@ -5,7 +5,7 @@ import cannonDefault from "@/assets/cannon-default.png";
 import cannonOn from "@/assets/cannon-on.png";
 import { progression } from "@/lib/progression";
 
-const BASE_ROUND_DURATION = 15000;
+// Round duration and rain count are now tier-based (see progression.ts)
 const PIZZAS_PER_BLAST = 24;
 const MAX_VISIBLE_EMOJIS = 80;
 const MAX_EXIT_RAIN_EMOJIS = 600;
