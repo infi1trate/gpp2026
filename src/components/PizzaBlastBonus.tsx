@@ -163,6 +163,17 @@ const PizzaBlastBonus = () => {
   const explosionTriggeredRef = useRef(false);
   const [showExplosionFlash, setShowExplosionFlash] = useState(false);
 
+  // Drag-to-sweep state
+  const isDraggingRef = useRef(false);
+  const dragIntervalRef = useRef<ReturnType<typeof setInterval>>();
+  const dragPosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [sweepActive, setSweepActive] = useState(false);
+  const sweepStartTimeRef = useRef(0);
+
+  // Psychedelic ring phase
+  const [psychedelicActive, setPsychedelicActive] = useState(false);
+  const [comboLevel, setComboLevel] = useState(0);
+
   useEffect(() => { bonusCountRef.current = bonusCount; }, [bonusCount]);
   useEffect(() => { cannonXRef.current = cannonX; }, [cannonX]);
 
