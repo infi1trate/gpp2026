@@ -449,8 +449,11 @@ const PizzaBlastBonus = () => {
     setImpacts(prev => [...prev.slice(-4), burst]);
     setTimeout(() => setImpacts(prev => prev.filter(b => b.id !== burst.id)), 700);
 
+    // Payload moment — every 8-12 hits, a denser cluster with flash
+    const isPayloadMoment = hitCountRef.current > 0 && hitCountRef.current % (8 + Math.floor(Math.random() * 5)) === 0;
+
     // Radial sparks from impact point — 3-5 tiny sparks
-    const sparkCount = isPayload ? 6 : 3 + Math.floor(Math.random() * 3);
+    const sparkCount = isPayloadMoment ? 6 : 3 + Math.floor(Math.random() * 3);
     const SPARK_COLORS = [
       "hsl(45, 95%, 65%)", "hsl(30, 90%, 55%)", "hsl(5, 85%, 55%)",
       "hsl(50, 90%, 70%)", "hsl(0, 0%, 95%)",
