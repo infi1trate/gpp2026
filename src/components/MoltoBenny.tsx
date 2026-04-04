@@ -7,11 +7,12 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 /* ─── typing indicator phrases ─── */
 const TYPING_PHRASES = [
-  "Benny is kneading an answer…",
-  "Consulting the pizza archives…",
-  "Adding extra mozzarella…",
-  "Warming up the oven…",
-  "Tossing the dough of knowledge…",
+  "kneading an answer…",
+  "checking the pizza archives…",
+  "adding extra cheese…",
+  "thinking with my third eye…",
+  "warming up the oven…",
+  "tossing the dough of knowledge…",
 ];
 
 /* ─── preset chips ─── */
@@ -383,20 +384,25 @@ const MoltoBenny = () => {
               {/* ── CONVERSATION ZONE ── */}
               <div
                 ref={scrollRef}
-                className="flex-1 overflow-y-auto px-6 py-5 space-y-4"
+                className="flex-1 overflow-y-auto px-7 py-6 space-y-5"
               >
                 {messages.map((m, i) => (
                   <motion.div
                     key={m.id}
                     className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
-                    initial={{ opacity: 0, y: 10, scale: 0.96 }}
+                    initial={{ opacity: 0, y: 14, scale: 0.93 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ type: "spring", stiffness: 450, damping: 28, delay: i === 0 ? 0.25 : 0 }}
+                    transition={{
+                      type: "spring",
+                      stiffness: 340,
+                      damping: 20,
+                      delay: i === 0 ? 0.3 : 0,
+                    }}
                   >
-                    <div className="flex items-end gap-2 max-w-[82%]">
+                    <div className="flex items-end gap-2 max-w-[85%]">
                       {m.role === "assistant" && m.offTopic && (
                         <motion.span
-                          className="text-base shrink-0 mb-1"
+                          className="text-lg shrink-0 mb-1"
                           animate={{ rotate: [0, -8, 8, -6, 4, 0] }}
                           transition={{ duration: 0.6, ease: "easeInOut" }}
                         >
@@ -404,21 +410,27 @@ const MoltoBenny = () => {
                         </motion.span>
                       )}
                       <div
-                        className="px-5 py-3 text-sm leading-relaxed whitespace-pre-wrap"
+                        className="whitespace-pre-wrap"
                         style={
                           m.role === "assistant"
                             ? {
-                                borderRadius: "24px 24px 24px 8px",
+                                padding: "14px 20px 16px 18px",
+                                borderRadius: "26px 26px 26px 10px",
                                 background: dough.bubbleBg,
                                 color: dough.textPrimary,
                                 border: `1px solid ${dough.bubbleBorder}`,
                                 boxShadow: dough.insetShadow,
+                                fontSize: "0.938rem",
+                                lineHeight: 1.7,
                               }
                             : {
-                                borderRadius: "24px 24px 8px 24px",
-                                background: dough.accent,
+                                padding: "12px 20px 14px 18px",
+                                borderRadius: "26px 26px 10px 26px",
+                                background: "hsl(5, 75%, 52%)",
                                 color: "hsl(0, 0%, 100%)",
-                                boxShadow: "0 3px 12px hsla(5, 85%, 40%, 0.25)",
+                                boxShadow: "0 4px 14px hsla(5, 85%, 40%, 0.2)",
+                                fontSize: "0.938rem",
+                                lineHeight: 1.7,
                               }
                         }
                       >
@@ -433,19 +445,22 @@ const MoltoBenny = () => {
                   {showTyping && (
                     <motion.div
                       className="flex justify-start"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -4 }}
-                      transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                      initial={{ opacity: 0, y: 12, scale: 0.94 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ type: "spring", stiffness: 350, damping: 22 }}
                     >
                       <div
-                        className="flex items-center gap-2.5 px-5 py-3 text-sm italic"
+                        className="flex items-center gap-3 italic"
                         style={{
-                          borderRadius: "24px 24px 24px 8px",
+                          padding: "14px 20px 14px 18px",
+                          borderRadius: "26px 26px 26px 10px",
                           background: dough.bubbleBg,
                           color: dough.textSecondary,
                           border: `1px solid ${dough.bubbleBorder}`,
                           boxShadow: dough.insetShadow,
+                          fontSize: "0.875rem",
+                          lineHeight: 1.6,
                         }}
                       >
                         <span className="flex gap-1">
@@ -461,9 +476,9 @@ const MoltoBenny = () => {
                         </span>
                         <motion.span
                           key={typingPhrase}
-                          initial={{ opacity: 0, x: 6 }}
+                          initial={{ opacity: 0, x: 8 }}
                           animate={{ opacity: 1, x: 0 }}
-                          transition={{ duration: 0.25 }}
+                          transition={{ duration: 0.3 }}
                         >
                           {typingPhrase}
                         </motion.span>
