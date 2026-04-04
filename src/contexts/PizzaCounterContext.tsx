@@ -226,11 +226,11 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         setState({ count: streakCount, phase: "share" });
         shareTimeoutRef.current = setTimeout(() => {
           resetToIdle();
-        }, wasMilestone ? 12000 : 8000);
+        }, wasMilestone ? 10000 : 7000);
       } else {
         resetToIdle();
       }
-    }, wasMilestone ? 4500 : 3500);
+    }, wasMilestone ? 3500 : 2500);
   }, [resetToIdle, updateEngagement]);
 
   const increment = useCallback((amount = 1) => {
