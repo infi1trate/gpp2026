@@ -256,7 +256,7 @@ const HeroSection = () => {
                 GLOBAL
               </span>
               <span
-                className="block text-[3.4rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
+                className="block text-[3.1rem] xs:text-[3.4rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
