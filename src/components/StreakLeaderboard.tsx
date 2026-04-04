@@ -1,26 +1,13 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useState, useEffect, useRef, useCallback } from "react";
+import { submitScore, type ScoreSubmissionResult, type LeaderboardEntry } from "@/lib/leaderboardApi";
 
-/* ── Name generation ── */
-const DESCRIPTORS = [
-  "Cheesy", "Saucy", "Crispy", "Spicy", "Extra",
-  "Turbo", "Mega", "Ultra", "Supreme",
-  "Sneaky", "Chaotic", "Lucky", "Greedy",
-  "Cosmic", "Phantom", "Mystic", "Ancient",
-  "Based", "Cursed", "Glitched",
-];
-
-const NOUNS = [
-  "Slice", "Crust", "Dough", "Oven", "Cheese", "Pepperoni",
-  "Wizard", "Goblin", "Pirate", "Oracle", "Beast",
-  "Alien", "Droid", "Signal", "Entity",
-  "Bandit", "Thief", "Gremlin",
-];
-
-const FLAGS = ["🇺🇸", "🇬🇧", "🇯🇵", "🇩🇪", "🇫🇷", "🇧🇷", "🇮🇳", "🇰🇷", "🇲🇽", "🇦🇺", "🇨🇦", "🇮🇹", "🇪🇸", "🇳🇱", "🇸🇪", "🇳🇴", "🇵🇱", "🇹🇷", "🇦🇷", "🇨🇴"];
-
-const MICRO_COPY = ["stacking slices", "on a run", "going nuclear", "feeding the world", "no brakes", "in the oven", "full send"];
+const FLAGS: Record<string, string> = {
+  US: "🇺🇸", GB: "🇬🇧", JP: "🇯🇵", DE: "🇩🇪", FR: "🇫🇷", BR: "🇧🇷", IN: "🇮🇳",
+  KR: "🇰🇷", MX: "🇲🇽", AU: "🇦🇺", CA: "🇨🇦", IT: "🇮🇹", ES: "🇪🇸", NL: "🇳🇱",
+  SE: "🇸🇪", NO: "🇳🇴", PL: "🇵🇱", TR: "🇹🇷", AR: "🇦🇷", CO: "🇨🇴", XX: "🌍",
+};
 
 const HEADERS = [
   "🌍 Live Pizza Board",
@@ -29,116 +16,125 @@ const HEADERS = [
   "🌎 Pizza Leaders Right Now",
 ];
 
-function seededRandom(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807 + 0) % 2147483647;
-    return s / 2147483647;
-  };
-}
-
-function generateMaskedId(rng: () => number): string {
-  const hex = Math.floor(rng() * 0xFFF).toString(16).toUpperCase().padStart(3, "0");
-  const formats = [`…${hex}`, `•••${hex.slice(-2)}`, `x${hex}`];
-  return formats[Math.floor(rng() * formats.length)];
-}
-
-interface LeaderEntry {
-  id: number;
+interface DisplayEntry {
+  id: string;
   name: string;
-  maskedId: string;
   flag: string;
-  pizzas: number;
-  microCopy: string | null;
+  score: number;
+  rank: number;
   isUser: boolean;
+  isSeparator?: boolean;
 }
 
-function generateLeaderboard(userPizzas: number, seed: number): { entries: LeaderEntry[]; userRank: number } {
-  const rng = seededRandom(seed);
-  const count = 6 + Math.floor(rng() * 3); // 6-8
+function buildDisplayEntries(
+  result: ScoreSubmissionResult
+): { entries: DisplayEntry[]; userRank: number } {
+  const playerId = result.player.id;
+  const entries: DisplayEntry[] = [];
 
-  // Generate fake scores distributed around user's score
-  const fakeScores: number[] = [];
-  for (let i = 0; i < count; i++) {
-    const base = userPizzas * (0.3 + rng() * 2.5);
-    fakeScores.push(Math.max(5, Math.round(base + rng() * 100)));
-  }
-  fakeScores.sort((a, b) => b - a);
+  // Top entries
+  result.top.forEach((e, i) => {
+    entries.push({
+      id: e.id,
+      name: e.leaderboard_name,
+      flag: FLAGS[e.country_code || "XX"] || "🌍",
+      score: e.best_score,
+      rank: i + 1,
+      isUser: e.id === playerId,
+    });
+  });
 
-  // Determine user rank
-  let userRank = fakeScores.findIndex(s => userPizzas >= s);
-  if (userRank === -1) userRank = fakeScores.length;
+  const userInTop = entries.some(e => e.isUser);
 
-  // Build used-name tracker to avoid repeats
-  const usedNames = new Set<string>();
+  // If user not in top, add separator + nearby + user
+  if (!userInTop && result.nearby.length > 0) {
+    const nearbyWithUser = [
+      ...result.nearby.filter(e => e.id !== playerId),
+    ];
 
-  const generateUniqueName = (): string => {
-    for (let attempt = 0; attempt < 20; attempt++) {
-      const d = DESCRIPTORS[Math.floor(rng() * DESCRIPTORS.length)];
-      const n = NOUNS[Math.floor(rng() * NOUNS.length)];
-      const name = `${d} ${n}`;
-      if (!usedNames.has(name)) {
-        usedNames.add(name);
-        return name;
-      }
+    // Sort by best_score desc
+    nearbyWithUser.sort((a, b) => b.best_score - a.best_score);
+
+    // Insert separator
+    entries.push({
+      id: "__sep__",
+      name: "",
+      flag: "",
+      score: 0,
+      rank: 0,
+      isUser: false,
+      isSeparator: true,
+    });
+
+    // Compute approximate ranks for nearby
+    nearbyWithUser.forEach(e => {
+      entries.push({
+        id: e.id,
+        name: e.leaderboard_name,
+        flag: FLAGS[e.country_code || "XX"] || "🌍",
+        score: e.best_score,
+        rank: 0, // will be overridden
+        isUser: false,
+      });
+    });
+
+    // Add user
+    entries.push({
+      id: playerId,
+      name: result.player.leaderboard_name,
+      flag: FLAGS[result.player.country_code || "XX"] || "🌍",
+      score: result.player.best_score,
+      rank: result.rank,
+      isUser: true,
+    });
+
+    // Re-sort non-separator nearby portion by score desc
+    const sepIdx = entries.findIndex(e => e.isSeparator);
+    if (sepIdx !== -1) {
+      const tail = entries.splice(sepIdx + 1);
+      tail.sort((a, b) => b.score - a.score);
+      // Assign approximate ranks
+      tail.forEach((e, i) => {
+        if (!e.isUser) e.rank = result.rank - (tail.length - i - tail.findIndex(t => t.isUser));
+      });
+      entries.push(...tail);
     }
-    return `Pizza ${Math.floor(rng() * 999)}`;
-  };
-
-  const entries: LeaderEntry[] = fakeScores.map((score, i) => ({
-    id: i,
-    name: generateUniqueName(),
-    maskedId: generateMaskedId(rng),
-    flag: FLAGS[Math.floor(rng() * FLAGS.length)],
-    pizzas: score,
-    microCopy: rng() < 0.25 ? MICRO_COPY[Math.floor(rng() * MICRO_COPY.length)] : null,
-    isUser: false,
-  }));
-
-  // Insert user
-  const userName = generateUniqueName();
-  const userEntry: LeaderEntry = {
-    id: 99,
-    name: userName,
-    maskedId: "You",
-    flag: "🇺🇸",
-    pizzas: userPizzas,
-    microCopy: null,
-    isUser: true,
-  };
-
-  // If user is in top list, insert at rank
-  if (userRank < entries.length) {
-    entries.splice(userRank, 0, userEntry);
-    // Trim to 7
-    while (entries.length > 7) entries.pop();
   }
 
-  return { entries, userRank: userRank + 1 };
+  return { entries, userRank: result.rank };
 }
 
 const StreakLeaderboard = () => {
   const { state, streakSummary } = usePizzaCounter();
   const [visible, setVisible] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [data, setData] = useState<{ entries: LeaderEntry[]; userRank: number } | null>(null);
+  const [displayData, setDisplayData] = useState<{ entries: DisplayEntry[]; userRank: number } | null>(null);
   const dismissTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const seedRef = useRef(Date.now());
+  const submittedRef = useRef(false);
 
-  // Trigger on summary phase
   const shouldShow = state.phase === "summary" && streakSummary && streakSummary.pizzas >= 8;
 
   useEffect(() => {
-    if (shouldShow && streakSummary) {
+    if (shouldShow && streakSummary && !submittedRef.current) {
+      submittedRef.current = true;
       seedRef.current = Date.now();
-      setData(generateLeaderboard(streakSummary.pizzas, seedRef.current));
-      setVisible(true);
-      setCollapsed(false);
 
-      // Auto-collapse after 5s
-      dismissTimerRef.current = setTimeout(() => {
-        setCollapsed(true);
-      }, 10000);
+      // Submit score and get real leaderboard
+      submitScore(streakSummary.pizzas)
+        .then((result) => {
+          setDisplayData(buildDisplayEntries(result));
+          setVisible(true);
+          setCollapsed(false);
+
+          dismissTimerRef.current = setTimeout(() => {
+            setCollapsed(true);
+          }, 12000);
+        })
+        .catch((err) => {
+          console.error("Leaderboard submit failed:", err);
+          // Don't show leaderboard on error
+        });
 
       return () => {
         if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
@@ -146,7 +142,8 @@ const StreakLeaderboard = () => {
     } else if (state.phase === "idle") {
       setVisible(false);
       setCollapsed(false);
-      setData(null);
+      setDisplayData(null);
+      submittedRef.current = false;
     }
   }, [shouldShow, streakSummary, state.phase]);
 
@@ -166,13 +163,11 @@ const StreakLeaderboard = () => {
     if (collapsed) {
       setCollapsed(false);
       if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
-      dismissTimerRef.current = setTimeout(() => setCollapsed(true), 4000);
+      dismissTimerRef.current = setTimeout(() => setCollapsed(true), 6000);
     }
   }, [collapsed]);
 
-  if (!data) return null;
-
-  const userInList = data.entries.some(e => e.isUser);
+  if (!displayData) return null;
 
   return (
     <AnimatePresence>
@@ -217,16 +212,25 @@ const StreakLeaderboard = () => {
 
             {/* Entries */}
             <div className="flex flex-col px-1.5 py-1.5 gap-0.5">
-              {data.entries.map((entry, i) => {
+              {displayData.entries.map((entry, i) => {
+                if (entry.isSeparator) {
+                  return (
+                    <div
+                      key="sep"
+                      className="mx-2.5 my-1"
+                      style={{ borderTop: "1px dashed hsla(0, 0%, 100%, 0.1)" }}
+                    />
+                  );
+                }
+
                 const tick = entry.isUser ? 0 : ((tickOffset + i) % 3 === 0 ? (i % 2 === 0 ? 1 : -1) : 0);
+
                 return (
                   <motion.div
                     key={entry.id}
                     className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg"
                     style={{
-                      background: entry.isUser
-                        ? "hsla(45, 90%, 55%, 0.12)"
-                        : "transparent",
+                      background: entry.isUser ? "hsla(45, 90%, 55%, 0.12)" : "transparent",
                       borderLeft: entry.isUser
                         ? "2px solid hsla(45, 90%, 55%, 0.6)"
                         : "2px solid transparent",
@@ -240,10 +244,10 @@ const StreakLeaderboard = () => {
                       className="font-display font-bold text-[11px] tabular-nums w-4 text-right"
                       style={{ color: "hsla(0, 0%, 100%, 0.35)" }}
                     >
-                      {i + 1}
+                      {entry.rank || i + 1}
                     </span>
 
-                    {/* Name + info */}
+                    {/* Name */}
                     <div className="flex flex-col flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
                         {entry.isUser && (
@@ -259,86 +263,20 @@ const StreakLeaderboard = () => {
                         </span>
                         <span className="text-[11px]">{entry.flag}</span>
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <span
-                          className="text-[10px] font-body"
-                          style={{ color: "hsla(0, 0%, 100%, 0.3)" }}
-                        >
-                          {entry.maskedId}
-                        </span>
-                        {entry.microCopy && (
-                          <span
-                            className="text-[10px] font-body italic"
-                            style={{ color: "hsla(0, 0%, 100%, 0.2)" }}
-                          >
-                            {entry.microCopy}
-                          </span>
-                        )}
-                      </div>
                     </div>
 
-                    {/* Pizza count */}
+                    {/* Score */}
                     <motion.span
                       className="font-display font-bold text-sm tabular-nums"
                       style={{ color: entry.isUser ? "hsla(45, 90%, 70%, 1)" : "hsla(0, 0%, 100%, 0.6)" }}
                       animate={{ opacity: [1, tick ? 0.7 : 1, 1] }}
                       transition={{ duration: 0.3 }}
                     >
-                      {(entry.pizzas + tick).toLocaleString()}
+                      {(entry.score + tick).toLocaleString()}
                     </motion.span>
                   </motion.div>
                 );
               })}
-
-              {/* User row if not in top list */}
-              {!userInList && (
-                <>
-                  <div
-                    className="mx-2.5 my-1"
-                    style={{ borderTop: "1px dashed hsla(0, 0%, 100%, 0.1)" }}
-                  />
-                  <motion.div
-                    className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg"
-                    style={{
-                      background: "hsla(45, 90%, 55%, 0.12)",
-                      borderLeft: "2px solid hsla(45, 90%, 55%, 0.6)",
-                    }}
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.5, duration: 0.25 }}
-                  >
-                    <span
-                      className="font-display font-bold text-[10px] tabular-nums w-4 text-right"
-                      style={{ color: "hsla(0, 0%, 100%, 0.35)" }}
-                    >
-                      {data.userRank}
-                    </span>
-                    <div className="flex items-center gap-1.5 flex-1">
-                      <span className="text-[9px] font-bold px-1 py-px rounded" style={{ background: "hsla(45, 90%, 55%, 0.25)", color: "hsla(45, 90%, 65%, 1)" }}>
-                        YOU
-                      </span>
-                      <span
-                        className="text-[10px]"
-                      >
-                        👉
-                      </span>
-                      <span
-                        className="font-display text-[11px] font-semibold"
-                        style={{ color: "hsla(45, 90%, 75%, 1)" }}
-                      >
-                        {data.entries.find(e => e.isUser)?.name ?? "Pizza Runner"}
-                      </span>
-                      <span className="text-[10px]">🇺🇸</span>
-                    </div>
-                    <span
-                      className="font-display font-bold text-xs tabular-nums"
-                      style={{ color: "hsla(45, 90%, 70%, 1)" }}
-                    >
-                      {streakSummary?.pizzas.toLocaleString()}
-                    </span>
-                  </motion.div>
-                </>
-              )}
             </div>
           </motion.div>
         </motion.div>
@@ -366,7 +304,7 @@ const StreakLeaderboard = () => {
             className="font-display font-bold text-xs"
             style={{ color: "hsla(0, 0%, 100%, 0.7)" }}
           >
-            You're #{data.userRank} 🌍
+            You're #{displayData.userRank} 🌍
           </span>
         </motion.button>
       )}
