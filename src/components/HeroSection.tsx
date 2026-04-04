@@ -110,7 +110,7 @@ const HeroSection = () => {
   return (
     <section
       ref={heroRef}
-      className="relative w-full"
+      className="relative w-full overflow-x-hidden"
       style={{ minHeight: "100dvh", overflow: isBonusStage ? "visible" : "hidden" }}
     >
       {/* Soft vignette */}
