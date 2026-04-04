@@ -300,17 +300,21 @@ const HeroSection = () => {
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className={`relative flex items-center justify-center overflow-visible ${
+          className={`relative overflow-visible ${
             isBonusStage
-              ? "fixed inset-0 z-[11] h-screen w-screen"
-              : "min-h-0 w-full flex-1 lg:w-auto px-2 sm:px-4 pb-6 sm:pb-8 lg:px-8 lg:py-8"
+              ? "fixed inset-0 z-[11] h-screen w-screen pointer-events-none"
+              : "flex min-h-0 w-full flex-1 items-center justify-center px-2 pb-6 sm:px-4 sm:pb-8 lg:w-auto lg:px-8 lg:py-8"
           }`}
           style={{
             transformOrigin: "center center",
             transition: "all 0.7s cubic-bezier(0.16, 1, 0.3, 1)",
           }}
         >
-          <div className="relative flex w-full flex-col items-center overflow-visible">
+          <div
+            className={`relative overflow-visible ${
+              isBonusStage ? "h-full w-full" : "flex w-full flex-col items-center"
+            }`}
+          >
             <div
               className={`relative aspect-square overflow-visible ${
                 isBonusStage
@@ -321,9 +325,12 @@ const HeroSection = () => {
                 transformOrigin: "center center",
                 ...(isBonusStage
                   ? {
+                      position: "absolute",
+                      left: "50%",
+                      top: "50%",
                       width: "min(70vmin, 70vh, 70vw)",
                       maxWidth: "44rem",
-                      transform: "scale(1.06)",
+                      transform: "translate(-50%, -50%) scale(1.06)",
                     }
                   : { transform: "scale(1)" }),
                 transition: "transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), width 0.7s cubic-bezier(0.16, 1, 0.3, 1), max-width 0.7s cubic-bezier(0.16, 1, 0.3, 1)",
@@ -372,15 +379,17 @@ const HeroSection = () => {
               </div>
             </div>
 
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 2.2 }}
-              className={`mt-4 sm:mt-5 text-center text-[9px] sm:text-[10.5px] font-display tracking-[0.15em] uppercase pointer-events-none ${isBonusStage ? "hidden" : ""}`}
-              style={{ color: "hsl(var(--foreground) / 0.3)" }}
-            >
-              Drag to explore · Click a city
-            </motion.p>
+            {!isBonusStage && (
+              <motion.p
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 2.2 }}
+                className="mt-4 sm:mt-5 text-center text-[9px] sm:text-[10.5px] font-display tracking-[0.15em] uppercase pointer-events-none"
+                style={{ color: "hsl(var(--foreground) / 0.3)" }}
+              >
+                Drag to explore · Click a city
+              </motion.p>
+            )}
           </div>
         </motion.div>
       </div>
