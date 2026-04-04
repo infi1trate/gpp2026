@@ -487,29 +487,43 @@ const MoltoBenny = () => {
                   )}
                 </AnimatePresence>
 
-                {/* preset chips — loose, pill-shaped, breathing */}
+                {/* floating suggestion pills */}
                 {showChips && (
-                  <div className="flex flex-wrap gap-2.5 pt-3">
-                    {PRESET_CHIPS.map((chip, i) => (
-                      <motion.button
-                        key={chip}
-                        onClick={() => send(chip)}
-                        className="px-4 py-2 text-xs font-medium cursor-pointer"
-                        style={{
-                          borderRadius: 100,
-                          background: dough.accentSoft,
-                          color: dough.accentText,
-                          border: `1px solid ${dough.accentBorder}`,
-                        }}
-                        initial={{ opacity: 0, y: 12, scale: 0.9 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        transition={{ type: "spring", stiffness: 350, damping: 20, delay: 0.4 + i * 0.06 }}
-                        whileHover={{ scale: 1.07 }}
-                        whileTap={{ scale: 0.93 }}
-                      >
-                        {chip}
-                      </motion.button>
-                    ))}
+                  <div className="flex flex-wrap gap-3 pt-4 pb-1 justify-center">
+                    {PRESET_CHIPS.map((chip, i) => {
+                      const rotation = [1.2, -0.8, 1.5, -1.1, 0.7, -1.4, 0.9, -0.6][i] || 0;
+                      return (
+                        <motion.button
+                          key={chip}
+                          onClick={() => send(chip)}
+                          className="px-5 py-2.5 text-[13px] font-medium cursor-pointer"
+                          style={{
+                            borderRadius: 100,
+                            background: "hsla(30, 50%, 94%, 0.85)",
+                            color: dough.accentText,
+                            border: "1px solid hsla(30, 35%, 88%, 0.6)",
+                            boxShadow: "0 2px 8px hsla(30, 30%, 70%, 0.12)",
+                          }}
+                          initial={{ opacity: 0, y: 18, scale: 0.88, rotate: rotation * 2 }}
+                          animate={{
+                            opacity: 1,
+                            y: [0, -2, 0],
+                            scale: 1,
+                            rotate: rotation,
+                          }}
+                          transition={{
+                            opacity: { duration: 0.3, delay: 0.35 + i * 0.07 },
+                            y: { duration: 3 + i * 0.4, repeat: Infinity, repeatDelay: 1 + i * 0.3, ease: "easeInOut", delay: 0.5 + i * 0.07 },
+                            scale: { type: "spring", stiffness: 320, damping: 18, delay: 0.35 + i * 0.07 },
+                            rotate: { type: "spring", stiffness: 200, damping: 14, delay: 0.35 + i * 0.07 },
+                          }}
+                          whileHover={{ scale: 1.05, y: -3, boxShadow: "0 4px 14px hsla(30, 30%, 60%, 0.2)" }}
+                          whileTap={{ scale: 0.92 }}
+                        >
+                          {chip}
+                        </motion.button>
+                      );
+                    })}
                   </div>
                 )}
               </div>
