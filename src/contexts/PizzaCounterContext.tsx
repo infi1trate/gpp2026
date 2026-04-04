@@ -301,10 +301,16 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         comboRecoveryTimeoutRef.current = setTimeout(() => {
           if (comboRecoveryRef.current) {
             comboRecoveryRef.current = false;
-            countRef.current = 0;
+            const finalCount = countRef.current;
             preBlastCountRef.current = 0;
-            setIsMilestoneStreak(false);
-            setState({ count: 0, phase: "idle" });
+            // Submit the accumulated score instead of silently discarding it
+            if (finalCount >= 8) {
+              finishStreak(finalCount, false);
+            } else {
+              countRef.current = 0;
+              setIsMilestoneStreak(false);
+              setState({ count: 0, phase: "idle" });
+            }
           }
         }, 10000);
       }, 6000);
