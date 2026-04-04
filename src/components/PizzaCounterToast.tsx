@@ -124,8 +124,8 @@ const PizzaCounterToast = () => {
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          className="fixed z-[100] flex items-center justify-center"
-          style={{ bottom: "2rem", left: "50%", x: "-50%" }}
+          className="fixed z-[100] flex items-center justify-center max-w-[calc(100vw-2rem)]"
+          style={{ bottom: "max(2rem, env(safe-area-inset-bottom, 0px) + 1rem)", left: "50%", x: "-50%" }}
           initial={{ y: 80, opacity: 0, scale: 0.7 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
           exit={{ y: 40, opacity: 0, scale: 0.8 }}
