@@ -494,8 +494,9 @@ const PizzaBlastBonus = () => {
 
   if (!isAnnounce && !isActive && !showEntryRings && !isTransitioningIn && !isTransitioningOut && !showExitRain && !showExitSummary) return null;
 
-  const cannonPxWidth = typeof window !== "undefined" ? (window.innerWidth >= 768 ? 400 : window.innerWidth >= 640 ? 320 : 240) : 300;
-  const cannonPixelLeft = cannonX * (typeof window !== "undefined" ? window.innerWidth : 1000) - cannonPxWidth / 2;
+  const vwWidth = typeof window !== "undefined" ? document.documentElement.clientWidth : 1000;
+  const cannonPxWidth = vwWidth >= 768 ? 400 : vwWidth >= 640 ? 320 : 240;
+  const cannonPixelLeft = cannonX * vwWidth - cannonPxWidth / 2;
   const timerProgress = 1 - timeLeft / ROUND_DURATION;
   const showCannon = entryPhase === "cannon" || entryPhase === "intro" || entryPhase === "ready" || isActive;
 
