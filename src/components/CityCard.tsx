@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, MapPin, Users, ExternalLink, Loader2, Calend
 import { type CityEntry } from "@/data/cityManifest";
 import { getCityPizzas } from "@/lib/cityPizzas";
 import { useIsMobile } from "@/hooks/use-mobile";
+import PhotoSlideshow from "./PhotoSlideshow";
 
 interface CityCardProps {
   city: CityEntry | null;
@@ -43,6 +44,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   const [direction, setDirection] = useState(0);
   const [loading, setLoading] = useState(false);
   const [pizzaCount, setPizzaCount] = useState(0);
+  const [slideshowOpen, setSlideshowOpen] = useState(false);
   const isMobile = useIsMobile();
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
@@ -192,7 +194,8 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
                       transition={{ type: "spring", damping: 30, stiffness: 300 }}
                       src={photos[safeIndex]}
                       alt={`${city.name} photo ${safeIndex + 1}`}
-                      className="absolute inset-0 w-full h-full object-cover"
+                      className="absolute inset-0 w-full h-full object-cover cursor-pointer"
+                      onClick={(e) => { e.stopPropagation(); setSlideshowOpen(true); }}
                     />
                   </AnimatePresence>
                 )}
@@ -353,6 +356,14 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
           </div>
         </motion.div>
       )}
+
+      <PhotoSlideshow
+        photos={photos}
+        initialIndex={safeIndex}
+        cityName={city.name}
+        open={slideshowOpen}
+        onClose={() => setSlideshowOpen(false)}
+      />
     </AnimatePresence>
   );
 };
