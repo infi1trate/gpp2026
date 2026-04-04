@@ -92,7 +92,7 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppres
 
     if (isBlastMode) {
       // Faster rotation in blast mode
-      const blastSpeed = 0.18;
+      const blastSpeed = 0.35;
       rotationSpeed.current += (blastSpeed - rotationSpeed.current) * 0.04;
       groupRef.current.rotation.y += delta * rotationSpeed.current;
       // Subtle diagonal tilt — ease toward target
