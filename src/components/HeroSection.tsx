@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, useLayoutEffect } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
 import GlobeCanvas from "./globe/GlobeCanvas";
@@ -21,66 +21,26 @@ const HeroSection = () => {
   const heroRef = useRef<HTMLElement>(null);
   const heroInView = useInViewport(heroRef);
   const globeWrapperRef = useRef<HTMLDivElement>(null);
-  const [globeTransform, setGlobeTransform] = useState({ tx: 0, ty: 0, scale: 1 });
+  const [blastGlobeSize, setBlastGlobeSize] = useState(0);
 
   const [rainTrigger] = useState(0);
   const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState } = usePizzaCounter();
   const isBlastTransition = blastState === "transitioningToBonus" || blastState === "bonus" || blastState === "transitioningOut";
   const isBonusStage = isBlastTransition || blastRoundActive;
 
-  // FLIP: compute transform from the actual globe stage to the viewport center
-  useLayoutEffect(() => {
-    if (!globeWrapperRef.current) return;
-    if (isBonusStage) {
-      const rect = globeWrapperRef.current.getBoundingClientRect();
+  // Compute blast globe size to fit inside the ring porthole
+  useEffect(() => {
+    if (!isBonusStage) { setBlastGlobeSize(0); return; }
+    const update = () => {
       const vw = document.documentElement.clientWidth;
       const vh = window.innerHeight;
-      const targetCx = vw / 2;
-      const targetCy = vh / 2;
-      const currentCx = rect.left + rect.width / 2;
-      const currentCy = rect.top + rect.height / 2;
       const vmax = Math.max(vw, vh);
       const portholeDiameter = (320 / 1000) * 2 * vmax;
-      const targetSize = Math.min(portholeDiameter * 0.88, vw * 0.9, vh * 0.9);
-      const currentSize = rect.width;
-      const scale = currentSize > 0 ? targetSize / currentSize : 1;
-
-      setGlobeTransform({
-        tx: targetCx - currentCx,
-        ty: targetCy - currentCy,
-        scale,
-      });
-    } else {
-      setGlobeTransform({ tx: 0, ty: 0, scale: 1 });
-    }
-  }, [isBonusStage]);
-
-  // Recalc on resize while in blast mode
-  useEffect(() => {
-    if (!isBonusStage) return;
-    const onResize = () => {
-      if (!globeWrapperRef.current) return;
-      const rect = globeWrapperRef.current.getBoundingClientRect();
-      const vw = document.documentElement.clientWidth;
-      const vh = window.innerHeight;
-      setGlobeTransform(prev => {
-        const naturalCx = (rect.left + rect.width / 2) - prev.tx;
-        const naturalCy = (rect.top + rect.height / 2) - prev.ty;
-        const vmax = Math.max(vw, vh);
-        const portholeDiameter = (320 / 1000) * 2 * vmax;
-        const targetSize = Math.min(portholeDiameter * 0.88, vw * 0.9, vh * 0.9);
-        const naturalSize = rect.width / prev.scale;
-        const scale = naturalSize > 0 ? targetSize / naturalSize : 1;
-
-        return {
-          tx: vw / 2 - naturalCx,
-          ty: vh / 2 - naturalCy,
-          scale,
-        };
-      });
+      setBlastGlobeSize(Math.min(portholeDiameter * 0.82, vw * 0.85, vh * 0.85));
     };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
   }, [isBonusStage]);
 
   const playSound = useCallback(() => {
@@ -365,17 +325,21 @@ const HeroSection = () => {
           <div className="relative overflow-visible flex w-full flex-col items-center">
             <div
               ref={globeWrapperRef}
-              className="relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
-              style={{
-                transformOrigin: "center center",
-                transform: isBonusStage
-                  ? `translate3d(${globeTransform.tx}px, ${globeTransform.ty}px, 0) scale(${globeTransform.scale})`
-                  : "translate3d(0, 0, 0) scale(1)",
-                zIndex: isBonusStage ? 11 : undefined,
-                pointerEvents: isBonusStage ? "none" : undefined,
-                transition: "transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), z-index 0s",
-                willChange: isBonusStage ? "transform" : undefined,
-              }}
+              className={isBonusStage
+                ? "overflow-visible"
+                : "relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
+              }
+              style={isBonusStage ? {
+                position: "fixed" as const,
+                left: "50%",
+                top: "50%",
+                transform: "translate(-50%, -50%)",
+                width: blastGlobeSize || "80vmin",
+                height: blastGlobeSize || "80vmin",
+                zIndex: 11,
+                pointerEvents: "none" as const,
+                transition: "width 0.8s cubic-bezier(0.16, 1, 0.3, 1), height 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
+              } : {}}
             >
               <div
                 className="absolute inset-[-15%] pointer-events-none transition-all duration-700"
