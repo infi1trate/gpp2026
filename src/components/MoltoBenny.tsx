@@ -540,9 +540,12 @@ const MoltoBenny = () => {
               </motion.div>
 
               {/* ── INPUT ZONE ── */}
-              <form
+              <motion.form
                 onSubmit={handleSubmit}
                 className="shrink-0 flex items-center gap-3.5 px-7 pb-7 pt-3"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.18, duration: 0.3, ease: "easeOut" }}
               >
                 <div className="relative flex-1">
                   {/* subtle glow pulse */}
