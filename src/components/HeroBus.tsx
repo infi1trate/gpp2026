@@ -110,8 +110,10 @@ const HeroBus = () => {
     };
   }, []);
 
-  const handleBusClick = useCallback((e: React.MouseEvent) => {
+  const handleBusTap = useCallback((e: React.PointerEvent) => {
     if (blastActive) return;
+    e.preventDefault();
+    e.stopPropagation();
     playSound("/sounds/moltobene.ogg", { volume: 0.35 });
 
     increment(40);
@@ -151,31 +153,58 @@ const HeroBus = () => {
         }}
         onAnimationComplete={handleAnimationComplete}
       >
-        <motion.img
-          alt="Pizza balloon bus"
-          src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
-          className={
-            inFront
-              ? "w-[15.5rem] sm:w-[18.5rem] md:w-[23.5rem] lg:w-[26.5rem] drop-shadow-lg cursor-pointer"
-              : "w-[9rem] sm:w-[11rem] md:w-[14rem] lg:w-[16rem] drop-shadow-lg"
-          }
-          style={{ pointerEvents: inFront ? "auto" : "none" }}
-          animate={{
-            y: [0, -14, -6, -18, -4, -12, 0],
-            rotate: [0, 0.4, -0.3, 0.2, -0.4, 0.3, 0],
+        {/* Enlarged invisible hit area for easier mobile tapping */}
+        <div
+          className="relative"
+          style={{
+            pointerEvents: inFront ? "auto" : "none",
+            touchAction: "manipulation",
+            WebkitTapHighlightColor: "transparent",
+            userSelect: "none",
+            WebkitUserSelect: "none",
           }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-          whileHover={inFront ? {
-            rotate: [0, -6, 5, -4, 3, -1, 0],
-            transition: { duration: 0.5 },
-          } : undefined}
-          whileTap={inFront ? { scale: 0.95 } : undefined}
-          onClick={inFront ? handleBusClick : undefined}
-        />
+          onPointerDown={inFront ? handleBusTap : undefined}
+        >
+          {/* Invisible expanded tap target */}
+          {inFront && (
+            <div
+              className="absolute"
+              style={{
+                inset: "-20px",
+                zIndex: 1,
+              }}
+              aria-hidden="true"
+            />
+          )}
+          <motion.img
+            alt="Pizza balloon bus"
+            src="/lovable-uploads/751b8828-a968-4c48-bc19-de5d45f37b76.png"
+            className={
+              inFront
+                ? "w-[15.5rem] sm:w-[18.5rem] md:w-[23.5rem] lg:w-[26.5rem] drop-shadow-lg cursor-pointer select-none"
+                : "w-[9rem] sm:w-[11rem] md:w-[14rem] lg:w-[16rem] drop-shadow-lg"
+            }
+            style={{
+              pointerEvents: "none",
+              touchAction: "manipulation",
+            }}
+            draggable={false}
+            animate={{
+              y: [0, -14, -6, -18, -4, -12, 0],
+              rotate: [0, 0.4, -0.3, 0.2, -0.4, 0.3, 0],
+            }}
+            transition={{
+              duration: 8,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            whileHover={inFront ? {
+              rotate: [0, -6, 5, -4, 3, -1, 0],
+              transition: { duration: 0.5 },
+            } : undefined}
+            whileTap={inFront ? { scale: 0.95 } : undefined}
+          />
+        </div>
       </motion.div>
 
       {/* Bus burst effects */}
