@@ -363,7 +363,7 @@ const StreakLeaderboard = () => {
           onClick={handlePillClick}
         >
           <span
-            className="font-display font-bold text-[11px]"
+            className="font-display font-bold text-xs"
             style={{ color: "hsla(0, 0%, 100%, 0.7)" }}
           >
             You're #{data.userRank} 🌍
