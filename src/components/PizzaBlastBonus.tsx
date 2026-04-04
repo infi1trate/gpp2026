@@ -1008,25 +1008,24 @@ const PizzaBlastBonus = () => {
         ))}
       </AnimatePresence>
 
-      {/* Impact bursts — contextual, near hits */}
+      {/* Arrival ripples — soft absorption near delivery point */}
       <AnimatePresence>
         {impacts.map(b => (
           <motion.div
             key={b.id}
             className="fixed pointer-events-none z-[168]"
             style={{ left: b.x, top: b.y, transform: "translate(-50%, -50%)" }}
-            initial={{ scale: 0.2, opacity: 1 }}
-            animate={{ scale: b.size === "lg" ? 3.5 : b.size === "md" ? 2.5 : 1.8, opacity: 0 }}
+            initial={{ scale: 0.5, opacity: 0.7 }}
+            animate={{ scale: b.size === "lg" ? 2.5 : b.size === "md" ? 2.0 : 1.5, opacity: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
           >
             <div
               className="rounded-full"
               style={{
-                width: b.size === "lg" ? 40 : b.size === "md" ? 28 : 18,
-                height: b.size === "lg" ? 40 : b.size === "md" ? 28 : 18,
-                background: `radial-gradient(circle, hsla(45, 95%, 60%, 0.7) 0%, hsla(5, 85%, 50%, 0.3) 60%, transparent 100%)`,
-                boxShadow: `0 0 ${b.size === "lg" ? 24 : 12}px hsla(45, 95%, 57%, 0.5)`,
+                width: b.size === "lg" ? 36 : b.size === "md" ? 24 : 16,
+                height: b.size === "lg" ? 36 : b.size === "md" ? 24 : 16,
+                background: `radial-gradient(circle, hsla(45, 85%, 60%, 0.4) 0%, hsla(25, 75%, 55%, 0.15) 60%, transparent 100%)`,
               }}
             />
           </motion.div>
