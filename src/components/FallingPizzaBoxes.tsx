@@ -345,7 +345,7 @@ const FallingPizzaBoxes = () => {
   return (
     <>
       {/* Dynamic falling boxes */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-[45]" aria-hidden="true">
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-[45]" aria-hidden="true" style={{ contain: "layout style" }}>
         {boxes.map(box => (
           <div
             key={box.id}
