@@ -43,15 +43,25 @@ const Header = () => {
 
           {/* Desktop nav — centered */}
           <nav className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="font-body text-[13px] font-medium text-foreground/60 hover:text-foreground transition-colors duration-200"
-              >
-                {link.label}
-              </a>
-            ))}
+            {navLinks.map((link) =>
+              link.href.startsWith("/") ? (
+                <Link
+                  key={link.href}
+                  to={link.href}
+                  className="font-body text-[13px] font-medium text-foreground/60 hover:text-foreground transition-colors duration-200"
+                >
+                  {link.label}
+                </Link>
+              ) : (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className="font-body text-[13px] font-medium text-foreground/60 hover:text-foreground transition-colors duration-200"
+                >
+                  {link.label}
+                </a>
+              )
+            )}
           </nav>
 
           {/* Right side */}
