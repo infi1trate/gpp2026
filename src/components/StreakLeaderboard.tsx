@@ -237,7 +237,7 @@ const StreakLeaderboard = () => {
                   >
                     {/* Rank */}
                     <span
-                      className="font-display font-bold text-[10px] tabular-nums w-4 text-right"
+                      className="font-display font-bold text-[11px] tabular-nums w-4 text-right"
                       style={{ color: "hsla(0, 0%, 100%, 0.35)" }}
                     >
                       {i + 1}
