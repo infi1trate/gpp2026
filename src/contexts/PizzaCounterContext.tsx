@@ -52,7 +52,7 @@ export function usePizzaCounter() {
 
 const MILESTONE_INTERVAL = 1000;
 const BONUS_AMOUNT = 1000;
-const SHARE_THRESHOLD = 40;
+const SHARE_THRESHOLD = 80;
 const COMBO_TIMEOUT = 3000;
 const COMBO_WARNING_DELAY = 1750; // 3000 - 1250
 
