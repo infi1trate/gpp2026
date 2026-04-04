@@ -155,6 +155,7 @@ const MoltoBenny = () => {
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [showTyping, setShowTyping] = useState(false);
+  const [launcherHovered, setLauncherHovered] = useState(false);
   const typingPhrase = useRotatingPhrase(showTyping);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
