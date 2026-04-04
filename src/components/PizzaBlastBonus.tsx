@@ -28,11 +28,16 @@ interface ImpactBurst { id: number; x: number; y: number; size: "sm" | "md" | "l
 interface FloatingScore { id: number; x: number; y: number; value: string; isLarge: boolean; }
 interface ReactionText { id: number; x: number; y: number; text: string; }
 interface Puff { id: number; x: number; y: number; }
+interface ImpactSpark { id: number; x: number; y: number; angle: number; distance: number; color: string; }
+interface PayloadFlash { id: number; x: number; y: number; }
 
 let puffId = 0;
 let impactId = 0;
 let scoreId = 0;
 let reactionId = 0;
+let sparkId = 0;
+let payloadFlashId = 0;
+
 
 // Pre-render pizza emoji for perf
 let emojiCanvas: HTMLCanvasElement | null = null;
@@ -90,6 +95,9 @@ const PizzaBlastBonus = () => {
   const [impacts, setImpacts] = useState<ImpactBurst[]>([]);
   const [floatingScores, setFloatingScores] = useState<FloatingScore[]>([]);
   const [reactions, setReactions] = useState<ReactionText[]>([]);
+  const [sparks, setSparks] = useState<ImpactSpark[]>([]);
+  const [payloadFlashes, setPayloadFlashes] = useState<PayloadFlash[]>([]);
+  const [globeHeatLevel, setGlobeHeatLevel] = useState(0);
   const [bonusCount, setBonusCount] = useState(0);
   const [timeLeft, setTimeLeft] = useState(ROUND_DURATION);
   const [cannonX, setCannonX] = useState(0.5);
@@ -286,6 +294,15 @@ const PizzaBlastBonus = () => {
     return () => clearInterval(timer);
   }, [isActive, showExitRain]);
 
+  // Globe heat decay
+  useEffect(() => {
+    if (!isActive) { setGlobeHeatLevel(0); return; }
+    const decay = setInterval(() => {
+      setGlobeHeatLevel(prev => Math.max(0, prev - 0.03));
+    }, 200);
+    return () => clearInterval(decay);
+  }, [isActive]);
+
   // Scroll to top
   useEffect(() => {
     if (isAnnounce || isActive || isTransitioningIn) {
@@ -440,8 +457,49 @@ const PizzaBlastBonus = () => {
     setImpacts(prev => [...prev.slice(-4), burst]);
     setTimeout(() => setImpacts(prev => prev.filter(b => b.id !== burst.id)), 700);
 
+    // Payload moment — every 8-12 hits, a denser cluster with flash
+    const isPayloadMoment = hitCountRef.current > 0 && hitCountRef.current % (8 + Math.floor(Math.random() * 5)) === 0;
+
+    // Radial sparks from impact point — 3-5 tiny sparks
+    const sparkCount = isPayloadMoment ? 6 : 3 + Math.floor(Math.random() * 3);
+    const SPARK_COLORS = [
+      "hsl(45, 95%, 65%)", "hsl(30, 90%, 55%)", "hsl(5, 85%, 55%)",
+      "hsl(50, 90%, 70%)", "hsl(0, 0%, 95%)",
+    ];
+    const newSparks: ImpactSpark[] = [];
+    for (let i = 0; i < sparkCount; i++) {
+      newSparks.push({
+        id: ++sparkId,
+        x: burst.x,
+        y: burst.y,
+        angle: (i / sparkCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.8,
+        distance: 30 + Math.random() * (isPayloadMoment ? 60 : 35),
+        color: SPARK_COLORS[i % SPARK_COLORS.length],
+      });
+    }
+    setSparks(prev => [...prev.slice(-8), ...newSparks]);
+    setTimeout(() => {
+      const ids = new Set(newSparks.map(s => s.id));
+      setSparks(prev => prev.filter(s => !ids.has(s.id)));
+    }, 600);
+
+    if (isPayloadMoment) {
+      const flash: PayloadFlash = { id: ++payloadFlashId, x: targetX, y: targetY };
+      setPayloadFlashes(prev => [...prev.slice(-1), flash]);
+      setTimeout(() => setPayloadFlashes(prev => prev.filter(f => f.id !== flash.id)), 500);
+
+      // Extra deeper audio thud
+      const thud = new Audio("/sounds/pizza-explosion.mp3");
+      thud.volume = 0.3;
+      thud.playbackRate = 0.6;
+      thud.play().catch(() => {});
+    }
+
+    // Globe heat — builds with consecutive hits, decays
+    setGlobeHeatLevel(prev => Math.min(1, prev + (consecutiveHitsRef.current >= 5 ? 0.12 : 0.06)));
+
     // Floating score near impact — contextual position
-    const isLargeScore = consecutiveHitsRef.current >= 8 || hitCountRef.current % 25 === 0;
+    const isLargeScore = consecutiveHitsRef.current >= 8 || hitCountRef.current % 25 === 0 || isPayloadMoment;
     const scoreValue = isLargeScore ? `+${PIZZAS_PER_BLAST * 3}` : `+${PIZZAS_PER_BLAST}`;
     const score: FloatingScore = {
       id: ++scoreId,
@@ -473,18 +531,19 @@ const PizzaBlastBonus = () => {
     setPuffs(prev => [...prev.slice(-3), newPuff]);
     setTimeout(() => setPuffs(prev => prev.filter(p => p.id !== newPuff.id)), 600);
 
-    // Canvas emojis
+    // Canvas emojis — more for payload moments
+    const emojiCount = isPayloadMoment ? EMOJI_COUNT_PER_BLAST * 2 : EMOJI_COUNT_PER_BLAST;
     const emojis = emojisRef.current;
-    for (let i = 0; i < EMOJI_COUNT_PER_BLAST; i++) {
+    for (let i = 0; i < emojiCount; i++) {
       emojis.push({
         x: cx + (Math.random() - 0.5) * 30,
         y: tipY - 10 + (Math.random() - 0.5) * 20,
-        targetX: targetX + (Math.random() - 0.5) * 140,
-        targetY: targetY + (Math.random() - 0.5) * 100,
+        targetX: targetX + (Math.random() - 0.5) * (isPayloadMoment ? 180 : 140),
+        targetY: targetY + (Math.random() - 0.5) * (isPayloadMoment ? 130 : 100),
         progress: 0, speed: 6 + Math.random() * 8,
         rotation: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.1,
-        initialSize: 40 + Math.random() * 30,
+        initialSize: isPayloadMoment ? 50 + Math.random() * 35 : 40 + Math.random() * 30,
       });
     }
     if (emojis.length > MAX_VISIBLE_EMOJIS) {
@@ -809,18 +868,85 @@ const PizzaBlastBonus = () => {
         ))}
       </AnimatePresence>
 
-      {/* Globe glow on sustained hits */}
-      {isActive && hitCountRef.current >= 10 && (
+      {/* Radial impact sparks */}
+      <AnimatePresence>
+        {sparks.map(s => (
+          <motion.div
+            key={s.id}
+            className="fixed pointer-events-none z-[169]"
+            style={{ left: s.x, top: s.y, transform: "translate(-50%, -50%)" }}
+            initial={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+            animate={{
+              opacity: 0,
+              x: Math.cos(s.angle) * s.distance,
+              y: Math.sin(s.angle) * s.distance,
+              scale: 0.3,
+            }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+          >
+            <div
+              className="rounded-full"
+              style={{
+                width: 5,
+                height: 5,
+                backgroundColor: s.color,
+                boxShadow: `0 0 6px ${s.color}`,
+              }}
+            />
+          </motion.div>
+        ))}
+      </AnimatePresence>
+
+      {/* Payload flash — brief bright pulse on big hits */}
+      <AnimatePresence>
+        {payloadFlashes.map(f => (
+          <motion.div
+            key={f.id}
+            className="fixed pointer-events-none z-[156] rounded-full"
+            style={{ left: f.x, top: f.y, transform: "translate(-50%, -50%)" }}
+            initial={{ scale: 0.3, opacity: 0.9 }}
+            animate={{ scale: 3, opacity: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45, ease: "easeOut" }}
+          >
+            <div
+              className="rounded-full"
+              style={{
+                width: 60,
+                height: 60,
+                background: "radial-gradient(circle, hsla(45, 95%, 70%, 0.6) 0%, hsla(30, 90%, 55%, 0.25) 40%, transparent 80%)",
+                boxShadow: "0 0 30px hsla(45, 95%, 60%, 0.4)",
+              }}
+            />
+          </motion.div>
+        ))}
+      </AnimatePresence>
+
+      {/* Globe warm glow — builds with sustained hits */}
+      {isActive && (
         <motion.div
           className="fixed pointer-events-none z-[155] rounded-full"
           style={{
             left: "50%", top: "50%", transform: "translate(-50%, -50%)",
-            width: 280, height: 280,
-            background: `radial-gradient(circle, hsla(45, 95%, 57%, ${Math.min(0.15, hitCountRef.current * 0.002)}) 0%, transparent 70%)`,
+            width: 300, height: 300,
           }}
-          animate={{ scale: [1, 1.05, 1], opacity: [0.5, 0.8, 0.5] }}
-          transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-        />
+          animate={{
+            scale: [1, 1.04, 1],
+            opacity: globeHeatLevel > 0.1 ? [0.4 + globeHeatLevel * 0.3, 0.6 + globeHeatLevel * 0.3, 0.4 + globeHeatLevel * 0.3] : 0,
+          }}
+          transition={{ repeat: Infinity, duration: 1.2, ease: "easeInOut" }}
+        >
+          <div
+            className="w-full h-full rounded-full"
+            style={{
+              background: `radial-gradient(circle, hsla(45, 95%, 60%, ${0.08 + globeHeatLevel * 0.15}) 0%, hsla(30, 90%, 50%, ${0.04 + globeHeatLevel * 0.08}) 40%, transparent 70%)`,
+              boxShadow: globeHeatLevel > 0.3
+                ? `0 0 ${20 + globeHeatLevel * 30}px hsla(45, 95%, 57%, ${globeHeatLevel * 0.25})`
+                : "none",
+            }}
+          />
+        </motion.div>
       )}
 
       {/* ── Cannon — rises from bottom only ── */}
