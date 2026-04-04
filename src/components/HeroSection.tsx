@@ -136,46 +136,6 @@ const HeroSection = () => {
             transition={{ duration: 0.6, delay: 0.25 }}
             className="text-center lg:text-left"
           >
-            {/* Bonus-ready radiance — tight warm gradient, not blurry */}
-            <AnimatePresence>
-              {bonusReady && (
-                <motion.div
-                  className="absolute pointer-events-none"
-                  style={{
-                    inset: "-18% -12%",
-                    background: "conic-gradient(from 200deg at 50% 55%, hsla(35, 95%, 55%, 0.14) 0deg, hsla(25, 90%, 50%, 0.08) 90deg, hsla(42, 90%, 58%, 0.14) 180deg, hsla(25, 90%, 50%, 0.08) 270deg, hsla(35, 95%, 55%, 0.14) 360deg)",
-                    zIndex: 0,
-                  }}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{
-                    opacity: [0.6, 1, 0.6],
-                    rotate: [0, 8, 0],
-                  }}
-                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                  exit={{ opacity: 0, transition: { duration: 0.15 } }}
-                />
-              )}
-            </AnimatePresence>
-
-            {/* Bonus-ready pulse ring — sharp edge */}
-            <AnimatePresence>
-              {bonusReady && (
-                <motion.div
-                  className="absolute pointer-events-none rounded-xl"
-                  style={{
-                    inset: "-6%",
-                    border: "1.5px solid hsla(35, 90%, 55%, 0.35)",
-                    zIndex: 0,
-                  }}
-                  initial={{ opacity: 0, scale: 0.96 }}
-                  animate={{
-                    opacity: [0, 0.6, 0],
-                    scale: [0.98, 1.06, 1.12],
-                  }}
-                  transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut", repeatDelay: 0.8 }}
-                />
-              )}
-            </AnimatePresence>
 
             <motion.h1
               className="font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em] select-none relative z-[1]"
