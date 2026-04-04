@@ -402,12 +402,18 @@ const PizzaBlastBonus = () => {
 
       for (let i = 0; i < emojis.length; i++) {
         const e = emojis[i];
-        e.progress += 0.008 + e.speed * 0.0008;
+        e.progress += 0.006 + e.speed * 0.0006;
         if (e.progress >= 1) continue;
 
-        const eased = 1 - (1 - e.progress) * (1 - e.progress);
-        const currentX = e.x + (e.targetX - e.x) * eased;
-        const currentY = e.y + (e.targetY - e.y) * eased;
+        // Smooth ease-out for gentle arrival
+        const t = e.progress;
+        const eased = 1 - (1 - t) * (1 - t) * (1 - t);
+        // Quadratic bezier arc: P0 → P1(arc midpoint) → P2(target)
+        const midX = (e.x + e.targetX) / 2 + e.arcOffsetX;
+        const midY = (e.y + e.targetY) / 2 + e.arcOffsetY;
+        const oneMinusT = 1 - eased;
+        const currentX = oneMinusT * oneMinusT * e.x + 2 * oneMinusT * eased * midX + eased * eased * e.targetX;
+        const currentY = oneMinusT * oneMinusT * e.y + 2 * oneMinusT * eased * midY + eased * eased * e.targetY;
         const scale = Math.max(0.05, 1 - e.progress * 0.9);
         const drawSize = e.initialSize * scale;
         if (drawSize < 3) continue;
