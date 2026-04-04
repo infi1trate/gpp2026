@@ -247,7 +247,7 @@ const StreakLeaderboard = () => {
                     <div className="flex flex-col flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
                         {entry.isUser && (
-                          <span className="text-[9px] font-bold px-1 py-px rounded" style={{ background: "hsla(45, 90%, 55%, 0.25)", color: "hsla(45, 90%, 65%, 1)" }}>
+                          <span className="text-[10px] font-bold px-1 py-px rounded" style={{ background: "hsla(45, 90%, 55%, 0.25)", color: "hsla(45, 90%, 65%, 1)" }}>
                             YOU
                           </span>
                         )}
