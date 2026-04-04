@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect, useLayoutEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
 import GlobeCanvas from "./globe/GlobeCanvas";
@@ -20,11 +20,71 @@ const HeroSection = () => {
   const [cardOpen, setCardOpen] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const heroInView = useInViewport(heroRef);
+  const globeWrapperRef = useRef<HTMLDivElement>(null);
+  const [globeTransform, setGlobeTransform] = useState({ tx: 0, ty: 0, scale: 1 });
 
   const [rainTrigger] = useState(0);
   const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState } = usePizzaCounter();
   const isBlastTransition = blastState === "transitioningToBonus" || blastState === "bonus" || blastState === "transitioningOut";
   const isBonusStage = isBlastTransition || blastRoundActive;
+
+  // FLIP: compute transform to move globe from its flow position to viewport center
+  useLayoutEffect(() => {
+    if (!globeWrapperRef.current) return;
+    if (isBonusStage) {
+      const rect = globeWrapperRef.current.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      // Target: center of viewport
+      const targetCx = vw / 2;
+      const targetCy = vh / 2;
+      // Current center of globe in viewport
+      const currentCx = rect.left + rect.width / 2;
+      const currentCy = rect.top + rect.height / 2;
+      // Target size: min(70vmin, 44rem) — compute the scale
+      const targetSize = Math.min(vw * 0.7, vh * 0.7, 704); // 44rem = 704px
+      const currentSize = rect.width;
+      const scale = currentSize > 0 ? targetSize / currentSize : 1;
+
+      setGlobeTransform({
+        tx: targetCx - currentCx,
+        ty: targetCy - currentCy,
+        scale: Math.min(scale, 1.06), // cap scale to avoid over-enlargement
+      });
+    } else {
+      setGlobeTransform({ tx: 0, ty: 0, scale: 1 });
+    }
+  }, [isBonusStage]);
+
+  // Recalc on resize while in blast mode
+  useEffect(() => {
+    if (!isBonusStage) return;
+    const onResize = () => {
+      if (!globeWrapperRef.current) return;
+      const rect = globeWrapperRef.current.getBoundingClientRect();
+      // During blast the transform is applied, so we need the "natural" position
+      // We can't easily get it, so recalc from current + inverse of current transform
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      // Use viewport center as target
+      setGlobeTransform(prev => {
+        // Current visual center = natural center + prev transform
+        // natural center = visual center - prev transform
+        const naturalCx = (rect.left + rect.width / 2) - prev.tx;
+        const naturalCy = (rect.top + rect.height / 2) - prev.ty;
+        const targetSize = Math.min(vw * 0.7, vh * 0.7, 704);
+        const naturalSize = rect.width / prev.scale;
+        const scale = naturalSize > 0 ? targetSize / naturalSize : 1;
+        return {
+          tx: vw / 2 - naturalCx,
+          ty: vh / 2 - naturalCy,
+          scale: Math.min(scale, 1.06),
+        };
+      });
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [isBonusStage]);
 
   const playSound = useCallback(() => {
     const audio = new Audio("/sounds/globalpizzaparty.ogg");
