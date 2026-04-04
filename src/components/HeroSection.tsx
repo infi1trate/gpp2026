@@ -104,7 +104,7 @@ const HeroSection = () => {
             className="text-center lg:text-left"
           >
             <motion.h1
-              className={`font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em] cursor-pointer select-none relative ${bonusReady ? "animate-[milestone-pulse_1.5s_ease-in-out_infinite]" : ""}`}
+              className={`font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em] cursor-pointer select-none relative`}
               whileHover={{ rotate: [0, -2, 2, -1, 1, 0], transition: { duration: 0.5 } }}
               whileTap={{ scale: 0.97 }}
               onClick={handleTitleClick}
