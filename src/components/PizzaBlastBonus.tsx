@@ -173,6 +173,8 @@ const PizzaBlastBonus = () => {
       setShowExitRain(false);
       setShowExitSummary(false);
       hitCountRef.current = 0;
+      // Track bonus round in progression
+      progression.trackBonusRound();
       lastMilestoneRef.current = 0;
       consecutiveHitsRef.current = 0;
 
