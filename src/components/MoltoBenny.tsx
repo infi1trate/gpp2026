@@ -155,7 +155,6 @@ const MoltoBenny = () => {
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [showTyping, setShowTyping] = useState(false);
-  const [launcherHovered, setLauncherHovered] = useState(false);
   const typingPhrase = useRotatingPhrase(showTyping);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -248,9 +247,7 @@ const MoltoBenny = () => {
           <motion.button
             key="launcher"
             onClick={() => setOpen(true)}
-            onMouseEnter={() => setLauncherHovered(true)}
-            onMouseLeave={() => setLauncherHovered(false)}
-            className="fixed z-[9998] cursor-pointer overflow-visible"
+            className="fixed z-[9998] cursor-pointer"
             style={{
               bottom: isMobile ? 24 : 28,
               right: isMobile ? 18 : 28,
@@ -274,24 +271,14 @@ const MoltoBenny = () => {
               animate={{ opacity: [0.4, 0.8, 0.4], scale: [1, 1.08, 1] }}
               transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
             />
-            <AnimatePresence mode="wait">
-              <motion.img
-                key={launcherHovered ? "chat" : "default"}
-                src={launcherHovered ? bennyChat : bennyDefault}
-                alt="Molto Benny"
-                className={`relative ${launcherHovered ? "object-contain" : "rounded-full object-cover"}`}
-                style={{
-                  width: launcherHovered ? "140%" : "100%",
-                  height: launcherHovered ? "140%" : "100%",
-                  margin: launcherHovered ? "-20%" : 0,
-                  boxShadow: launcherHovered ? "none" : "0 6px 24px hsla(5, 85%, 30%, 0.35), 0 2px 8px hsla(0, 0%, 0%, 0.12)",
-                }}
-                initial={{ opacity: 0, scale: 0.85 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.85 }}
-                transition={{ duration: 0.2 }}
-              />
-            </AnimatePresence>
+            <img
+              src={bennyDefault}
+              alt="Molto Benny"
+              className="w-full h-full rounded-full object-cover relative"
+              style={{
+                boxShadow: "0 6px 24px hsla(5, 85%, 30%, 0.35), 0 2px 8px hsla(0, 0%, 0%, 0.12)",
+              }}
+            />
           </motion.button>
         )}
       </AnimatePresence>
