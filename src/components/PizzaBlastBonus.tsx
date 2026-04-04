@@ -535,9 +535,9 @@ const PizzaBlastBonus = () => {
     setTimeout(() => setImpacts(prev => prev.filter(b => b.id !== burst.id)), 700);
 
     // Target zone bonus + notify for visual reaction
-    const zoneBonus = targetZonesRef.current?.checkHit(burst.x, burst.y) ?? 0;
+    const zoneBonus = deliveryRegionsRef.current?.checkHit(burst.x, burst.y) ?? 0;
     if (zoneBonus > 0) {
-      targetZonesRef.current?.notifyHit(burst.x, burst.y);
+      deliveryRegionsRef.current?.notifyHit(burst.x, burst.y);
     }
 
     // Combo multiplier
