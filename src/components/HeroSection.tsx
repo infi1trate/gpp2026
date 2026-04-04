@@ -363,37 +363,22 @@ const HeroSection = () => {
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className={`relative overflow-visible ${
-            isBonusStage
-              ? "fixed inset-0 z-[11] h-screen w-screen flex items-center justify-center pointer-events-none"
-              : "flex min-h-0 w-full flex-1 items-center justify-center px-2 pb-6 sm:px-4 sm:pb-8 lg:w-auto lg:px-8 lg:py-8"
-          }`}
+          className="relative overflow-visible flex min-h-0 w-full flex-1 items-center justify-center px-2 pb-6 sm:px-4 sm:pb-8 lg:w-auto lg:px-8 lg:py-8"
+          ref={globeWrapperRef}
           style={{
             transformOrigin: "center center",
-            transition: "all 0.7s cubic-bezier(0.16, 1, 0.3, 1)",
+            transform: isBonusStage
+              ? `translate3d(${globeTransform.tx}px, ${globeTransform.ty}px, 0) scale(${globeTransform.scale})`
+              : "translate3d(0, 0, 0) scale(1)",
+            zIndex: isBonusStage ? 11 : undefined,
+            pointerEvents: isBonusStage ? "none" : undefined,
+            transition: "transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), z-index 0s",
+            willChange: isBonusStage ? "transform" : undefined,
           }}
         >
-          <div
-            className={`relative overflow-visible ${
-              isBonusStage ? "" : "flex w-full flex-col items-center"
-            }`}
-          >
+          <div className="relative overflow-visible flex w-full flex-col items-center">
             <div
-              className={`relative aspect-square overflow-visible ${
-                isBonusStage
-                  ? ""
-                  : "w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
-              }`}
-              style={{
-                transformOrigin: "center center",
-                ...(isBonusStage
-                  ? {
-                      width: "min(70vmin, 70vh, 70vw)",
-                      maxWidth: "44rem",
-                    }
-                  : {}),
-                transition: "transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), width 0.7s cubic-bezier(0.16, 1, 0.3, 1), max-width 0.7s cubic-bezier(0.16, 1, 0.3, 1)",
-              }}
+              className="relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
             >
               <div
                 className="absolute inset-[-15%] pointer-events-none transition-all duration-700"
@@ -424,7 +409,10 @@ const HeroSection = () => {
               </AnimatePresence>
               <div
                 className="absolute overflow-visible"
-                style={{ inset: isBonusStage ? "-8%" : "0" }}
+                style={{
+                  inset: isBonusStage ? "-8%" : "0",
+                  transition: "inset 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
+                }}
               >
                 <GlobeCanvas
                   onSelectCity={handleSelectCity}
@@ -438,17 +426,16 @@ const HeroSection = () => {
               </div>
             </div>
 
-            {!isBonusStage && (
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 2.2 }}
-                className="mt-4 sm:mt-5 text-center text-[9px] sm:text-[10.5px] font-display tracking-[0.15em] uppercase pointer-events-none"
-                style={{ color: "hsl(var(--foreground) / 0.3)" }}
-              >
-                Drag to explore · Click a city
-              </motion.p>
-            )}
+            <p
+              className="mt-4 sm:mt-5 text-center text-[9px] sm:text-[10.5px] font-display tracking-[0.15em] uppercase pointer-events-none"
+              style={{
+                color: "hsl(var(--foreground) / 0.3)",
+                opacity: isBonusStage ? 0 : 1,
+                transition: "opacity 0.4s ease",
+              }}
+            >
+              Drag to explore · Click a city
+            </p>
           </div>
         </motion.div>
       </div>
