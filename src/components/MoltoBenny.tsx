@@ -309,37 +309,70 @@ const MoltoBenny = () => {
             >
               {/* ── HEADER ZONE ── */}
               <div
-                className="relative flex flex-col items-center pt-7 pb-5 px-8 shrink-0"
-                style={{ boxShadow: dough.insetShadow }}
+                className="relative flex flex-col items-center pt-8 pb-2 px-8 shrink-0 overflow-visible"
               >
+                {/* warm glow behind avatar */}
+                <motion.div
+                  className="absolute rounded-full"
+                  style={{
+                    width: 160,
+                    height: 160,
+                    top: 12,
+                    background: "radial-gradient(circle, hsla(36, 60%, 80%, 0.45) 0%, hsla(5, 85%, 50%, 0.08) 50%, transparent 75%)",
+                    filter: "blur(6px)",
+                  }}
+                  animate={{ scale: [1, 1.06, 1], opacity: [0.6, 0.85, 0.6] }}
+                  transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                />
+
+                {/* avatar — oversized, overlapping into chat body */}
                 <motion.img
                   src={bennyChat}
                   alt="Molto Benny"
-                  className="object-contain"
-                  style={{ width: 88, height: 88 }}
-                  animate={{ y: [0, -3, 0] }}
-                  transition={{ duration: 3.5, repeat: Infinity, repeatDelay: 4, ease: "easeInOut" }}
+                  className="object-contain relative"
+                  style={{
+                    width: 140,
+                    height: 140,
+                    marginBottom: -18,
+                    zIndex: 2,
+                    filter: "drop-shadow(0 8px 20px hsla(5, 85%, 30%, 0.18))",
+                  }}
+                  initial={{ scale: 0.7, y: 20 }}
+                  animate={{ scale: 1, y: [0, -4, 0] }}
+                  transition={{
+                    scale: { type: "spring", stiffness: 300, damping: 18 },
+                    y: { duration: 4, repeat: Infinity, repeatDelay: 3, ease: "easeInOut" },
+                  }}
+                  whileHover={{ scale: 1.06, rotate: [0, -2, 2, 0] }}
                 />
+
                 <h3
-                  className="font-display text-xl font-bold mt-3 leading-tight"
-                  style={{ color: dough.textPrimary }}
+                  className="font-display text-2xl font-bold mt-5 leading-tight tracking-wide relative"
+                  style={{ color: dough.textPrimary, zIndex: 1 }}
                 >
                   Molto Benny
                 </h3>
                 <p
-                  className="text-xs font-medium mt-1"
-                  style={{ color: dough.accent }}
+                  className="text-sm font-semibold mt-1.5 tracking-wide relative"
+                  style={{ color: dough.accent, zIndex: 1 }}
                 >
-                  PizzaDAO's pizza-powered guide
+                  Pizza-powered guide
+                </p>
+                <p
+                  className="text-xs mt-2 mb-1 tracking-wide relative"
+                  style={{ color: dough.textSecondary, zIndex: 1 }}
+                >
+                  Ask me about pizza, parties, or lore
                 </p>
 
                 {/* close button */}
                 <button
                   onClick={() => setOpen(false)}
-                  className="absolute top-4 right-4 p-2 rounded-full transition-colors hover:bg-black/10 cursor-pointer"
+                  className="absolute top-4 right-4 p-2.5 rounded-full transition-colors hover:bg-black/10 cursor-pointer"
                   style={{
                     background: dough.surface,
                     boxShadow: dough.insetShadow,
+                    zIndex: 3,
                   }}
                   aria-label="Close"
                 >
