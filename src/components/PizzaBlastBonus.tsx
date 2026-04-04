@@ -159,6 +159,7 @@ const PizzaBlastBonus = () => {
   const consecutiveHitsRef = useRef(0);
   const lastHitTimeRef = useRef(0);
   const deliveryRegionsRef = useRef<DeliveryRegionsRef>(null);
+  const deliveryBubblesRef = useRef<GlobeDeliveryBubblesRef>(null);
   const hitTimestampsRef = useRef<number[]>([]);
   const comboStateRef = useRef(0);
   const [comboLabels, setComboLabels] = useState<{id: number; x: number; y: number; text: string}[]>([]);
