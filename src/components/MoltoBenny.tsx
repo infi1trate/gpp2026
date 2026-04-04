@@ -387,7 +387,7 @@ const MoltoBenny = () => {
                 >
                   <X size={16} style={{ color: dough.textSecondary }} />
                 </button>
-              </div>
+              </motion.div>
 
               {/* ── CONVERSATION ZONE ── */}
               <div
