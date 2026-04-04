@@ -11,12 +11,13 @@ const MAX_VISIBLE_EMOJIS = 80;
 const MAX_EXIT_RAIN_EMOJIS = 600;
 const EMOJI_COUNT_PER_BLAST = 10;
 
-// Entry phase durations (ms) — strict sequencing
-// Globe arrives at center during focus phase (~800ms transition), then rings bloom
-const PHASE_FOCUS_DUR = 600; // let globe settle at center before rings
-const PHASE_RINGS_DUR = 300;
-const PHASE_CANNON_DUR = 300;
-const PHASE_INTRO_HOLD = 800; // intro card visible before gameplay
+// Entry phase durations (ms) — strict sequencing, total ~950ms
+// Flash(50) → Focus(350, globe moves) → Rings(200) → Cannon(200) → Intro(200) → Ready
+const PHASE_FLASH_DUR = 50;
+const PHASE_FOCUS_DUR = 350;
+const PHASE_RINGS_DUR = 200;
+const PHASE_CANNON_DUR = 200;
+const PHASE_INTRO_HOLD = 200;
 
 interface BlastEmoji {
   x: number; y: number; targetX: number; targetY: number;
@@ -70,7 +71,7 @@ function getRandomReaction(): string {
   return REACTION_PHRASES[idx];
 }
 
-type EntryPhase = "idle" | "focus" | "rings" | "cannon" | "intro" | "ready";
+type EntryPhase = "idle" | "flash" | "focus" | "rings" | "cannon" | "intro" | "ready";
 
 const PizzaBlastBonus = () => {
   const { state, endBlastRound, blastState } = usePizzaCounter();
@@ -167,30 +168,39 @@ const PizzaBlastBonus = () => {
   // ── PHASED ENTRY SEQUENCE ──
   useEffect(() => {
     if (isAnnounce || isTransitioningIn) {
-      setEntryPhase("focus");
+      // 1. Flash — title flash cue
+      setEntryPhase("flash");
       setShowEntryRings(true);
       setExiting(false);
       setShowExitRain(false);
       setShowExitSummary(false);
       hitCountRef.current = 0;
-      // Track bonus round in progression
       progression.trackBonusRound();
       lastMilestoneRef.current = 0;
       consecutiveHitsRef.current = 0;
 
+      // 2. Focus — globe centers
+      const t0 = setTimeout(() => setEntryPhase("focus"), PHASE_FLASH_DUR);
+
+      // 3. Rings radiate
       const t1 = setTimeout(() => {
         setEntryPhase("rings");
         const whoomp = new Audio("/sounds/pizza-explosion.mp3");
         whoomp.volume = 0.12;
         whoomp.playbackRate = 0.6;
         whoomp.play().catch(() => {});
-      }, PHASE_FOCUS_DUR);
+      }, PHASE_FLASH_DUR + PHASE_FOCUS_DUR);
 
-      const t2 = setTimeout(() => setEntryPhase("cannon"), PHASE_FOCUS_DUR + PHASE_RINGS_DUR);
-      const t3 = setTimeout(() => setEntryPhase("intro"), PHASE_FOCUS_DUR + PHASE_RINGS_DUR + PHASE_CANNON_DUR);
-      const t4 = setTimeout(() => setEntryPhase("ready"), PHASE_FOCUS_DUR + PHASE_RINGS_DUR + PHASE_CANNON_DUR + PHASE_INTRO_HOLD);
+      // 4. Cannon rises
+      const t2 = setTimeout(() => setEntryPhase("cannon"), PHASE_FLASH_DUR + PHASE_FOCUS_DUR + PHASE_RINGS_DUR);
 
-      return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
+      // 5. Intro card
+      const t3 = setTimeout(() => setEntryPhase("intro"), PHASE_FLASH_DUR + PHASE_FOCUS_DUR + PHASE_RINGS_DUR + PHASE_CANNON_DUR);
+
+      // 6. Ready — gameplay active
+      const t4 = setTimeout(() => setEntryPhase("ready"), PHASE_FLASH_DUR + PHASE_FOCUS_DUR + PHASE_RINGS_DUR + PHASE_CANNON_DUR + PHASE_INTRO_HOLD);
+
+      return () => { clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
     } else if (isTransitioningOut) {
       setExiting(true);
       setEntryPhase("idle");
@@ -227,54 +237,55 @@ const PizzaBlastBonus = () => {
         bgMusicRef.current.volume = 0.22 + progress * 0.13;
       }
 
+      // Start pizza rain at final 100ms of the round (before round officially ends)
+      if (remaining <= 100 && remaining > 0 && !showExitRain) {
+        setShowExitRain(true);
+      }
+
       if (remaining <= 0) {
         clearInterval(timer);
         const blastScore = bonusCountRef.current;
 
-        // Phase 1: Show blast score summary
-        setExitPhase("blast");
+        // Phase 1: Show blast score + rain continues
+        setExitPhase("rain");
         setShowExitSummary(true);
+        setRainBonusCount(0);
 
-        // Phase 2: Rain bonus at 800ms
-        setTimeout(() => {
-          setShowExitRain(true);
-          setExitPhase("rain");
-          setRainBonusCount(0);
-          // Animate rain bonus count up
-          let frame = 0;
-          const totalFrames = 30;
-          const step = () => {
-            frame++;
-            const progress = Math.min(frame / totalFrames, 1);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            setRainBonusCount(Math.round(EXIT_RAIN_COUNT * eased));
-            if (frame < totalFrames) requestAnimationFrame(step);
-          };
-          requestAnimationFrame(step);
-        }, 800);
+        // Animate rain bonus count up
+        let frame = 0;
+        const totalFrames = 30;
+        const step = () => {
+          frame++;
+          const progress = Math.min(frame / totalFrames, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          setRainBonusCount(Math.round(EXIT_RAIN_COUNT * eased));
+          if (frame < totalFrames) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
 
-        // Phase 3: Show total at 2200ms
+        // Phase 2: Show total at 1200ms — immediately begin earth transition back
         setTimeout(() => {
           setExitPhase("total");
           setBonusCount(blastScore + EXIT_RAIN_COUNT);
-        }, 2200);
-
-        // Phase 4: End blast round at 3200ms — pass total including rain
-        setTimeout(() => {
+          // Begin transitioning earth back NOW (under the reward card)
           endBlastRoundRef.current(blastScore + EXIT_RAIN_COUNT);
-          setShowExitRain(false);
-        }, 3200);
+        }, 1200);
 
-        // Phase 5: Hide summary at 4200ms
+        // Phase 3: Stop rain at 1800ms
+        setTimeout(() => {
+          setShowExitRain(false);
+        }, 1800);
+
+        // Phase 4: Hide summary at 2800ms — user can resume naturally
         setTimeout(() => {
           setShowExitSummary(false);
           setExitPhase("blast");
-        }, 4200);
+        }, 2800);
       }
     }, 100);
 
     return () => clearInterval(timer);
-  }, [isActive]);
+  }, [isActive, showExitRain]);
 
   // Scroll to top
   useEffect(() => {

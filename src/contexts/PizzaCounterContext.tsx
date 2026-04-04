@@ -234,7 +234,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   }, [resetToIdle, updateEngagement]);
 
   const increment = useCallback((amount = 1) => {
-    if (blastState === "transitioningToBonus" || blastState === "transitioningOut") return;
+    if (blastState !== "normal") return;
 
     clearAllTimeouts();
     setHasParticipated(true);
@@ -328,16 +328,18 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setComboWarning(false);
     updateEngagement();
 
+    // Quick transition — match intro sequence timing (~1s total)
     blastStartTimeoutRef.current = setTimeout(() => {
       countRef.current = 0;
       setState({ count: 0, phase: "blast-active" });
       setBlastState("bonus");
-    }, 500);
+    }, 1050); // PHASE_FLASH(50) + PHASE_FOCUS(350) + PHASE_RINGS(200) + PHASE_CANNON(200) + PHASE_INTRO(200) + buffer(50)
   }, [bonusReady, clearAllTimeouts, updateEngagement]);
 
   const endBlastRound = useCallback((blastPizzas: number) => {
     clearAllTimeouts();
 
+    // Begin earth transition back IMMEDIATELY
     setBlastState("transitioningOut");
 
     userTotalRef.current += blastPizzas;
@@ -357,10 +359,12 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     setBlastRoundActive(false);
 
+    // Globe returns immediately (transitioningOut → normal after transition completes)
     setTimeout(() => {
       setBlastState("normal");
       setState({ count: restoredCount, phase: "summary" });
 
+      // Resume streak quickly — 3s instead of 6s
       summaryTimeoutRef.current = setTimeout(() => {
         comboRecoveryRef.current = true;
         setState({ count: restoredCount, phase: "active" });
@@ -375,8 +379,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
             setState({ count: 0, phase: "idle" });
           }
         }, 10000);
-      }, 6000);
-    }, 600);
+      }, 3000);
+    }, 400);
   }, [clearAllTimeouts]);
 
   useEffect(() => {

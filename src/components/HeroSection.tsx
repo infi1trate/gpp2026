@@ -373,7 +373,9 @@ const HeroSection = () => {
                   : "translate3d(0, 0, 0) scale(1)",
                 zIndex: isBonusStage ? 11 : undefined,
                 pointerEvents: isBonusStage ? "none" : undefined,
-                transition: "transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), z-index 0s",
+                transition: isBonusStage
+                  ? "transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), z-index 0s"
+                  : "transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), z-index 0s",
                 willChange: isBonusStage ? "transform" : undefined,
               }}
             >
