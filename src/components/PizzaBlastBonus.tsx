@@ -96,6 +96,9 @@ const PizzaBlastBonus = () => {
   const [impacts, setImpacts] = useState<ImpactBurst[]>([]);
   const [floatingScores, setFloatingScores] = useState<FloatingScore[]>([]);
   const [reactions, setReactions] = useState<ReactionText[]>([]);
+  const [sparks, setSparks] = useState<ImpactSpark[]>([]);
+  const [payloadFlashes, setPayloadFlashes] = useState<PayloadFlash[]>([]);
+  const [globeHeatLevel, setGlobeHeatLevel] = useState(0);
   const [bonusCount, setBonusCount] = useState(0);
   const [timeLeft, setTimeLeft] = useState(ROUND_DURATION);
   const [cannonX, setCannonX] = useState(0.5);
