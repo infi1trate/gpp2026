@@ -73,7 +73,7 @@ const CONFETTI_COLORS = [
   "hsl(340, 75%, 55%)",
 ];
 
-const MAX_ACTIVE_BURSTS = 3;
+const MAX_ACTIVE_BURSTS = 2;
 let particleIdCounter = 0;
 let boxIdCounter = 0;
 let reactionIdCounter = 0;
