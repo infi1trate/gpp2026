@@ -72,11 +72,20 @@ const MoltoBenny = () => {
   const send = useCallback((text: string) => {
     if (!text.trim() || isStreaming) return;
     const trimmed = text.trim();
+
+    // Intercept pizza flow trigger
+    if (isPizzaTrigger(trimmed)) {
+      setShowPizzaFlow(true);
+      setInput("");
+      return;
+    }
+
     const userMsg: ChatMessage = { id: nextId(), role: "user", content: trimmed };
     const assistantId = nextId();
 
     // Switch to Ask Benny tab when sending
     setActiveTab("ask");
+    setShowPizzaFlow(false);
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setIsStreaming(true);
