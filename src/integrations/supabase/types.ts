@@ -14,10 +14,104 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      players: {
+        Row: {
+          best_score: number
+          country_code: string | null
+          created_at: string
+          id: string
+          ip_address: string | null
+          ip_hash: string
+          last_score: number
+          last_seen_at: string
+          leaderboard_name: string
+          runs_count: number
+          total_score: number
+          updated_at: string
+        }
+        Insert: {
+          best_score?: number
+          country_code?: string | null
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          ip_hash: string
+          last_score?: number
+          last_seen_at?: string
+          leaderboard_name: string
+          runs_count?: number
+          total_score?: number
+          updated_at?: string
+        }
+        Update: {
+          best_score?: number
+          country_code?: string | null
+          created_at?: string
+          id?: string
+          ip_address?: string | null
+          ip_hash?: string
+          last_score?: number
+          last_seen_at?: string
+          leaderboard_name?: string
+          runs_count?: number
+          total_score?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      runs: {
+        Row: {
+          created_at: string
+          id: string
+          player_id: string
+          score: number
+          streak_type: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          player_id: string
+          score?: number
+          streak_type?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          player_id?: string
+          score?: number
+          streak_type?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "runs_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "leaderboard_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "runs_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
-      [_ in never]: never
+      leaderboard_view: {
+        Row: {
+          best_score: number | null
+          country_code: string | null
+          id: string | null
+          last_seen_at: string | null
+          leaderboard_name: string | null
+          runs_count: number | null
+          total_score: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never
