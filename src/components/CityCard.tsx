@@ -44,6 +44,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   const [direction, setDirection] = useState(0);
   const [loading, setLoading] = useState(false);
   const [pizzaCount, setPizzaCount] = useState(0);
+  const [slideshowOpen, setSlideshowOpen] = useState(false);
   const isMobile = useIsMobile();
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
