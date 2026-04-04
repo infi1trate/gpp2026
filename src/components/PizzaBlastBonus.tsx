@@ -3,8 +3,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import cannonDefault from "@/assets/cannon-default.png";
 import cannonOn from "@/assets/cannon-on.png";
+import { progression } from "@/lib/progression";
 
-const ROUND_DURATION = 15000;
+// Round duration and rain count are now tier-based (see progression.ts)
 const PIZZAS_PER_BLAST = 24;
 const MAX_VISIBLE_EMOJIS = 80;
 const MAX_EXIT_RAIN_EMOJIS = 600;
@@ -78,6 +79,12 @@ const PizzaBlastBonus = () => {
   const isTransitioningIn = blastState === "transitioningToBonus";
   const isTransitioningOut = blastState === "transitioningOut";
 
+  // Tier-based config
+  const tierConfig = progression.getConfig();
+  const progTier = progression.getTier();
+  const ROUND_DURATION = tierConfig.bonusDurationMs;
+  const EXIT_RAIN_COUNT = tierConfig.exitRainCount;
+
   const [firing, setFiring] = useState(false);
   const [puffs, setPuffs] = useState<Puff[]>([]);
   const [impacts, setImpacts] = useState<ImpactBurst[]>([]);
@@ -93,7 +100,6 @@ const PizzaBlastBonus = () => {
   const [showExitSummary, setShowExitSummary] = useState(false);
   const [exitPhase, setExitPhase] = useState<"blast" | "rain" | "total">("blast");
   const [rainBonusCount, setRainBonusCount] = useState(0);
-  const RAIN_BONUS = 500;
 
   const roundStartRef = useRef(0);
   const frameRef = useRef<number>();
@@ -167,6 +173,8 @@ const PizzaBlastBonus = () => {
       setShowExitRain(false);
       setShowExitSummary(false);
       hitCountRef.current = 0;
+      // Track bonus round in progression
+      progression.trackBonusRound();
       lastMilestoneRef.current = 0;
       consecutiveHitsRef.current = 0;
 
@@ -239,7 +247,7 @@ const PizzaBlastBonus = () => {
             frame++;
             const progress = Math.min(frame / totalFrames, 1);
             const eased = 1 - Math.pow(1 - progress, 3);
-            setRainBonusCount(Math.round(500 * eased));
+            setRainBonusCount(Math.round(EXIT_RAIN_COUNT * eased));
             if (frame < totalFrames) requestAnimationFrame(step);
           };
           requestAnimationFrame(step);
@@ -248,12 +256,12 @@ const PizzaBlastBonus = () => {
         // Phase 3: Show total at 2200ms
         setTimeout(() => {
           setExitPhase("total");
-          setBonusCount(blastScore + 500);
+          setBonusCount(blastScore + EXIT_RAIN_COUNT);
         }, 2200);
 
         // Phase 4: End blast round at 3200ms — pass total including rain
         setTimeout(() => {
-          endBlastRoundRef.current(blastScore + 500);
+          endBlastRoundRef.current(blastScore + EXIT_RAIN_COUNT);
           setShowExitRain(false);
         }, 3200);
 
@@ -341,7 +349,7 @@ const PizzaBlastBonus = () => {
     if (!showExitRain) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const TOTAL = 500;
+    const TOTAL = EXIT_RAIN_COUNT;
     const WAVES = 5;
     const PER_WAVE = Math.ceil(TOTAL / WAVES);
     const timers: ReturnType<typeof setTimeout>[] = [];

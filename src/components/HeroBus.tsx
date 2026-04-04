@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { addCityPizzas } from "@/lib/cityPizzas";
 import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance";
+import { progression } from "@/lib/progression";
 
 interface BurstParticle {
   id: number;
@@ -127,6 +128,8 @@ const HeroBus = () => {
 
     increment(40);
     if (selectedCitySlug) addCityPizzas(selectedCitySlug, 40);
+    progression.trackBusClick();
+    progression.trackPizzas(40);
 
     if (!reduced) {
       const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();

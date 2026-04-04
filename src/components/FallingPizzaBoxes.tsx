@@ -1,10 +1,11 @@
 import pizzabox from "@/assets/pizzabox.png";
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { addCityPizzas } from "@/lib/cityPizzas";
 import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance";
 import SpeechBubble, { getRandomCopy } from "./SpeechBubble";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { progression, PHRASES_TIER1, PHRASES_TIER2, PHRASES_TIER3 } from "@/lib/progression";
 
 // ── Cadence ranges (ms) per engagement level ──
 const CADENCE: Record<string, [number, number]> = {
@@ -19,9 +20,8 @@ const BOX_REWARD = 8;
 const SPEECH_REWARD_MIN = 10;
 const SPEECH_REWARD_MAX = 12;
 const LUCKY_REWARD = 20;
-const COMBO_PROTECTION_MS = 500;
 
-// ── Reaction phrases ──
+// ── Reaction phrases (base) ──
 const PHRASES_LIGHT = ["nice!", "yum!", "keep going!", "hot!", "🍕!", "tasty!", "more!", "go go go!"];
 const PHRASES_MEDIUM = ["SLICE MODE!", "ON FIRE!", "PIZZA STORM!", "FULL SEND!", "DELICIOUS!!", "FEEDING THE WORLD!"];
 const PHRASES_HEAVY = ["🔥 ABSOLUTE HEAT!", "🌍 WORLDWIDE DELIVERY!", "💥 PIZZA NUKE!", "🏆 LEGENDARY!", "⚡ UNSTOPPABLE!"];
@@ -137,6 +137,25 @@ const FallingPizzaBoxes = () => {
   const spawnTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const hitCountRef = useRef(0);
   const maxBoxes = isMobile ? 4 : 6;
+  const tierConfig = useMemo(() => progression.getConfig(), []);
+  const progTier = useMemo(() => progression.getTier(), []);
+
+  // Build enriched phrase pools based on tier
+  const phrasesLight = useMemo(() => {
+    const pool = [...PHRASES_LIGHT];
+    if (progTier >= 1) pool.push(...PHRASES_TIER1);
+    return pool;
+  }, [progTier]);
+  const phrasesMedium = useMemo(() => {
+    const pool = [...PHRASES_MEDIUM];
+    if (progTier >= 2) pool.push(...PHRASES_TIER2);
+    return pool;
+  }, [progTier]);
+  const phrasesHeavy = useMemo(() => {
+    const pool = [...PHRASES_HEAVY];
+    if (progTier >= 3) pool.push(...PHRASES_TIER3);
+    return pool;
+  }, [progTier]);
 
   // ── Dynamic box spawning ──
   useEffect(() => {
@@ -183,15 +202,15 @@ const FallingPizzaBoxes = () => {
           // Determine box type
           let type: "normal" | "speech" | "lucky" = "normal";
 
-          // Lucky box: only during active combo, small chance
-          const luckyChance = isHotHand ? 0.08 : 0.04;
+          // Lucky box: only during active combo, small chance (boosted by tier)
+          const luckyChance = (isHotHand ? 0.08 : 0.04) * tierConfig.luckyBoxChanceBoost;
           if (comboCount >= 5 && Math.random() < luckyChance) {
             type = "lucky";
           }
-          // Speech bubble: ~20% base, higher during recovery
+          // Speech bubble: base chance boosted by tier
           else {
-            const speechChance = isRecoveryBias ? 0.35 : milestoneProgress > 0.9 ? 0.33 : milestoneProgress > 0.5 ? 0.2 : 0.15;
-            if (Math.random() < speechChance) {
+            const baseSpeech = isRecoveryBias ? 0.35 : milestoneProgress > 0.9 ? 0.33 : milestoneProgress > 0.5 ? 0.2 : 0.15;
+            if (Math.random() < baseSpeech * tierConfig.speechBubbleChanceBoost) {
               type = "speech";
             }
           }
@@ -262,25 +281,29 @@ const FallingPizzaBoxes = () => {
     if (selectedCitySlug) addCityPizzas(selectedCitySlug, reward);
     hitCountRef.current += 1;
 
-    // Audio — heavier hits get louder
-    const isPayload = hitCountRef.current % (15 + Math.floor(Math.random() * 16)) === 0;
+    // Track in progression system
+    progression.trackBoxClick(box.type);
+    progression.trackPizzas(reward);
+    progression.trackCombo(comboCount);
+
+    // Audio — heavier hits get louder (payload interval from tier)
+    const [payMin, payMax] = tierConfig.payloadInterval;
+    const payloadMod = payMin + Math.floor(Math.random() * (payMax - payMin));
+    const isPayload = hitCountRef.current > 0 && hitCountRef.current % payloadMod === 0;
     const audio = new Audio("/sounds/pizza-explosion.mp3");
     audio.volume = isPayload ? 0.45 : box.type === "lucky" ? 0.4 : 0.25;
-    if (isPayload) audio.playbackRate = 0.85;
+    if (isPayload) audio.playbackRate = progTier >= 3 ? 0.75 : 0.85;
     audio.play().catch(() => {});
 
-    // Reaction phrases
+    // Reaction phrases (using tier-enriched pools)
     const hits = hitCountRef.current;
     if (isPayload) {
-      // Every 20-30 hits: heavy payload
-      showReaction(e, PHRASES_HEAVY[Math.floor(Math.random() * PHRASES_HEAVY.length)], "lg");
+      showReaction(e, phrasesHeavy[Math.floor(Math.random() * phrasesHeavy.length)], "lg");
     } else if (hits % (3 + Math.floor(Math.random() * 3)) === 0) {
-      // Every 3-5 hits: light phrase
       if (hits % (8 + Math.floor(Math.random() * 5)) === 0) {
-        // Every 8-12 hits: medium
-        showReaction(e, PHRASES_MEDIUM[Math.floor(Math.random() * PHRASES_MEDIUM.length)], "md");
+        showReaction(e, phrasesMedium[Math.floor(Math.random() * phrasesMedium.length)], "md");
       } else {
-        showReaction(e, PHRASES_LIGHT[Math.floor(Math.random() * PHRASES_LIGHT.length)], "sm");
+        showReaction(e, phrasesLight[Math.floor(Math.random() * phrasesLight.length)], "sm");
       }
     }
 
@@ -301,7 +324,7 @@ const FallingPizzaBoxes = () => {
 
     // Remove clicked box immediately
     setBoxes(prev => prev.filter(b => b.id !== box.id));
-  }, [blastActive, increment, selectedCitySlug, tier, reduced, isHotHand]);
+  }, [blastActive, increment, selectedCitySlug, tier, reduced, isHotHand, tierConfig, progTier, phrasesLight, phrasesMedium, phrasesHeavy, comboCount]);
 
   const showReaction = useCallback((e: React.MouseEvent, text: string, size: "sm" | "md" | "lg") => {
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
