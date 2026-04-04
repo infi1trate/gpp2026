@@ -795,9 +795,9 @@ const PizzaBlastBonus = () => {
           <motion.div
             className="fixed inset-0 z-[151] pointer-events-none"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 0.6 }}
+            animate={{ opacity: 0.35 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
+            transition={{ duration: 0.5 }}
           >
             <svg
               className="absolute"
