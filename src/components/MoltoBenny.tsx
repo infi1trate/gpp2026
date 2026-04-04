@@ -341,6 +341,7 @@ const MoltoBenny = () => {
                     }}
                   />
                 ) : (
+                  <AnimatePresence mode="wait">
                   {activeTab === "ask" ? (
                     <motion.div
                       key="ask"
