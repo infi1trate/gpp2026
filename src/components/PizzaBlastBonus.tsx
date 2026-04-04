@@ -11,12 +11,13 @@ const MAX_VISIBLE_EMOJIS = 80;
 const MAX_EXIT_RAIN_EMOJIS = 600;
 const EMOJI_COUNT_PER_BLAST = 10;
 
-// Entry phase durations (ms) — strict sequencing
-// Globe arrives at center during focus phase (~800ms transition), then rings bloom
-const PHASE_FOCUS_DUR = 600; // let globe settle at center before rings
-const PHASE_RINGS_DUR = 300;
-const PHASE_CANNON_DUR = 300;
-const PHASE_INTRO_HOLD = 800; // intro card visible before gameplay
+// Entry phase durations (ms) — strict sequencing, total ~950ms
+// Flash(50) → Focus(350, globe moves) → Rings(200) → Cannon(200) → Intro(200) → Ready
+const PHASE_FLASH_DUR = 50;
+const PHASE_FOCUS_DUR = 350;
+const PHASE_RINGS_DUR = 200;
+const PHASE_CANNON_DUR = 200;
+const PHASE_INTRO_HOLD = 200;
 
 interface BlastEmoji {
   x: number; y: number; targetX: number; targetY: number;
