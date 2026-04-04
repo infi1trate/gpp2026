@@ -508,8 +508,8 @@ const PizzaBlastBonus = () => {
       value: scoreValue,
       isLarge: isLargeScore,
     };
-    setFloatingScores(prev => [...prev.slice(-6), score]);
-    setTimeout(() => setFloatingScores(prev => prev.filter(s => s.id !== score.id)), 1000);
+    setFloatingScores(prev => [...prev.slice(-4), score]);
+    setTimeout(() => setFloatingScores(prev => prev.filter(s => s.id !== score.id)), 800);
 
     // Contextual reaction text — near impact, not fixed position
     if (hitCountRef.current % (3 + Math.floor(Math.random() * 3)) === 0) {
