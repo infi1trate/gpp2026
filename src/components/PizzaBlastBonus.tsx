@@ -71,7 +71,7 @@ function getRandomReaction(): string {
   return REACTION_PHRASES[idx];
 }
 
-type EntryPhase = "idle" | "focus" | "rings" | "cannon" | "intro" | "ready";
+type EntryPhase = "idle" | "flash" | "focus" | "rings" | "cannon" | "intro" | "ready";
 
 const PizzaBlastBonus = () => {
   const { state, endBlastRound, blastState } = usePizzaCounter();
