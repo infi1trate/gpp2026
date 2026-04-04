@@ -183,6 +183,9 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     clearAllTimeouts();
     setHasParticipated(true);
 
+    // Trigger player identity resolution on first interaction
+    if (!playerIdentity) identify();
+
     // Signal active engagement to photo pin system
     setPinActivityLevel("active");
     if (activityTimeoutRef.current) clearTimeout(activityTimeoutRef.current);
