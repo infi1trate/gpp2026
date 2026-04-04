@@ -597,11 +597,12 @@ const PizzaBlastBonus = () => {
             transition={{ duration: 0.3 }}
           >
             <motion.div
-              className="flex flex-col items-center gap-2 px-10 sm:px-14 py-7 sm:py-9 rounded-3xl"
+              className="flex flex-col items-center gap-1.5 px-10 sm:px-16 py-6 sm:py-8 rounded-2xl"
               style={{
-                background: "hsla(220, 30%, 6%, 0.88)",
-                backdropFilter: "blur(20px)",
-                boxShadow: "0 8px 48px hsla(0, 0%, 0%, 0.5), 0 0 0 1px hsla(0, 0%, 100%, 0.06)",
+                background: "linear-gradient(170deg, hsla(220, 28%, 10%, 0.92) 0%, hsla(220, 30%, 6%, 0.95) 100%)",
+                backdropFilter: "blur(24px)",
+                boxShadow: "0 12px 48px hsla(0, 0%, 0%, 0.5), 0 0 0 1px hsla(0, 0%, 100%, 0.08), inset 0 1px 0 hsla(0, 0%, 100%, 0.06)",
+                border: "1px solid hsla(200, 50%, 40%, 0.15)",
               }}
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -611,17 +612,17 @@ const PizzaBlastBonus = () => {
               <div
                 className="font-hub-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-wide text-center"
                 style={{
-                  color: "hsl(var(--primary))",
-                  textShadow: "0 4px 20px hsla(5, 85%, 50%, 0.45), 0 2px 6px hsla(0, 0%, 0%, 0.5)",
+                  color: "hsla(0, 0%, 100%, 0.95)",
+                  textShadow: "0 2px 12px hsla(0, 0%, 0%, 0.5)",
                 }}
               >
                 PIZZA BLAST BONUS
               </div>
               <div
-                className="font-display text-base sm:text-lg font-medium tracking-wider text-center"
+                className="font-display text-sm sm:text-base font-medium tracking-[0.2em] uppercase text-center"
                 style={{
-                  color: "hsla(0, 0%, 95%, 0.85)",
-                  textShadow: "0 1px 8px hsla(0, 0%, 0%, 0.4)",
+                  color: "hsla(195, 50%, 70%, 0.8)",
+                  letterSpacing: "0.15em",
                 }}
               >
                 Pizza the planet
