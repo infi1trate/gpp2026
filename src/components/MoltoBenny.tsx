@@ -250,7 +250,7 @@ const MoltoBenny = () => {
             onClick={() => setOpen(true)}
             onMouseEnter={() => setLauncherHovered(true)}
             onMouseLeave={() => setLauncherHovered(false)}
-            className="fixed z-[9998] cursor-pointer"
+            className="fixed z-[9998] cursor-pointer overflow-visible"
             style={{
               bottom: isMobile ? 24 : 28,
               right: isMobile ? 18 : 28,
