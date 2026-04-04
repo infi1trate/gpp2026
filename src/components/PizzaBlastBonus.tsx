@@ -52,15 +52,14 @@ function getEmojiCanvas(size: number): HTMLCanvasElement {
 const BONUS_MILESTONES = [50, 100, 250, 500];
 
 const REACTION_PHRASES = [
-  "SLICE MODE!", "WORLD FED!", "TOO CLEAN!", "ABSOLUTE HEAT!", "CHEESE RAIN!",
-  "FEED THE PLANET!", "SAUCED!", "PIPING HOT!", "DOUBLE PEPPERONI!", "FULL DELIVERY!",
-  "EXTRA CHEESE!", "GOING CRAZY!", "THIS IS CHAOS!", "CARBS ACTIVATED!", "WORLDWIDE!",
-  "STACKED!", "OVERKILL!", "SUPREME MOVE!", "UNSTOPPABLE!", "THE OVEN IS HOT!",
-  "DELIVERED!", "EVERYONE EATS!", "PLANET SERVED!", "FRESH OUT THE OVEN!", "BOOM!",
-  "PERFECT!", "SEND IT!", "TOO EASY!", "HEAT CHECK!", "BIG SLICE ENERGY!",
-  "FREE PIZZA FOREVER!", "ONE MORE PIE!", "SLICE STORM!", "DOUGH DOMINANCE!",
-  "CHEESE CASCADE!", "ABSOLUTE CINEMA!", "WORLD CLASS DELIVERY!", "MOLTISSIMO!",
-  "HOT DROP!", "SAUCE BOSS!", "FULL SEND!", "PARTY FED!", "OVEN STATUS: NUCLEAR!",
+  "Nice!", "Clean!", "Tasty!", "Hot slice!", "Big hit!", "Nailed it!", "Delicious!",
+  "Crushed it!", "Sharp shot!", "Clean launch!", "Party fuel!", "That landed!",
+  "Slice secured!", "Golden hit!", "Pizza power!", "World fed!", "Oven fresh!",
+  "Huge bite!", "Incredible!", "Legendary!", "Saucy!", "Slice mode!", "Extra cheesy!",
+  "Party starter!", "Molto bene!", "Crowd pleaser!", "Pizza storm!", "Triple cheese!",
+  "Oven burst!", "Total mayhem!", "Hero slice!", "This is chaos!",
+  "Certified pizza behavior", "Crust economy booming", "Tactical pizza deployment",
+  "Mission delicious", "Feed the globe!", "Humanity wins",
 ];
 
 let lastReactionIdx = -1;
