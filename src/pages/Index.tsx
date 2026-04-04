@@ -13,6 +13,7 @@ import StorySection from "@/components/StorySection";
 import CityFinder from "@/components/CityFinder";
 import GalleryPreviewSection from "@/components/GalleryPreviewSection";
 import PartnersSection from "@/components/PartnersSection";
+import HostSection from "@/components/HostSection";
 import Footer from "@/components/Footer";
 
 const Index = () => {
@@ -28,6 +29,7 @@ const Index = () => {
         <StorySection />
         <CityFinder />
         <GalleryPreviewSection />
+        <HostSection />
         <PartnersSection />
         <Footer />
         <PizzaCounterToast />
