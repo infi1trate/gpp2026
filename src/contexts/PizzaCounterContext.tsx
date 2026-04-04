@@ -328,11 +328,12 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setComboWarning(false);
     updateEngagement();
 
+    // Quick transition — match intro sequence timing (~1s total)
     blastStartTimeoutRef.current = setTimeout(() => {
       countRef.current = 0;
       setState({ count: 0, phase: "blast-active" });
       setBlastState("bonus");
-    }, 500);
+    }, 1050); // PHASE_FLASH(50) + PHASE_FOCUS(350) + PHASE_RINGS(200) + PHASE_CANNON(200) + PHASE_INTRO(200) + buffer(50)
   }, [bonusReady, clearAllTimeouts, updateEngagement]);
 
   const endBlastRound = useCallback((blastPizzas: number) => {
