@@ -76,13 +76,15 @@ const HeroSection = () => {
         // natural center = visual center - prev transform
         const naturalCx = (rect.left + rect.width / 2) - prev.tx;
         const naturalCy = (rect.top + rect.height / 2) - prev.ty;
-        const targetSize = Math.min(vw * 0.7, vh * 0.7, 704);
+        const vmax = Math.max(vw, vh);
+        const portholeDiameter = (320 / 1000) * 2 * vmax;
+        const targetSize = Math.min(portholeDiameter * 0.78, vw * 0.85, vh * 0.85);
         const naturalSize = rect.width / prev.scale;
         const scale = naturalSize > 0 ? targetSize / naturalSize : 1;
         return {
           tx: vw / 2 - naturalCx,
           ty: vh / 2 - naturalCy,
-          scale: Math.min(scale, 1.06),
+          scale,
         };
       });
     };
