@@ -263,16 +263,7 @@ const FallingPizzaBoxes = () => {
     if (box.type === "lucky") {
       reward = LUCKY_REWARD;
     } else if (box.type === "speech") {
-      // 50% chance of combo protection vs extra reward
-      if (Math.random() < 0.5) {
-        reward = Math.round(randRange(SPEECH_REWARD_MIN, SPEECH_REWARD_MAX));
-      } else {
-        reward = BOX_REWARD; // normal reward but extends combo timeout by 0.5s
-        // Combo protection is handled by the increment resetting the timer
-        // We just give the normal reward here — the 0.5s protection is implicit
-        // since clicking extends the 3s window
-        reward = Math.round(randRange(SPEECH_REWARD_MIN, SPEECH_REWARD_MAX));
-      }
+      reward = Math.round(randRange(SPEECH_REWARD_MIN, SPEECH_REWARD_MAX));
     }
 
     // Hot hand reward boost
