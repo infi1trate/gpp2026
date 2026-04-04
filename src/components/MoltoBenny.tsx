@@ -590,7 +590,7 @@ const MoltoBenny = () => {
                 >
                   <Send size={20} />
                 </motion.button>
-              </form>
+              </motion.form>
             </div>
           </motion.div>
         )}
