@@ -5,6 +5,7 @@ import FallingPizzaBoxes from "@/components/FallingPizzaBoxes";
 import PizzaCounterToast from "@/components/PizzaCounterToast";
 import PizzaSharePrompt from "@/components/PizzaSharePrompt";
 import PizzaBlastBonus from "@/components/PizzaBlastBonus";
+import StreakLeaderboard from "@/components/StreakLeaderboard";
 import { PizzaCounterProvider } from "@/contexts/PizzaCounterContext";
 
 import StatsSection from "@/components/StatsSection";
