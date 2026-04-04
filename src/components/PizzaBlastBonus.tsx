@@ -454,8 +454,8 @@ const PizzaBlastBonus = () => {
       y: targetY + (Math.random() - 0.5) * 80,
       size: getImpactSize(),
     };
-    setImpacts(prev => [...prev.slice(-4), burst]);
-    setTimeout(() => setImpacts(prev => prev.filter(b => b.id !== burst.id)), 700);
+    setImpacts(prev => [...prev.slice(-3), burst]);
+    setTimeout(() => setImpacts(prev => prev.filter(b => b.id !== burst.id)), 600);
 
     // Payload moment — every 8-12 hits, a denser cluster with flash
     const isPayloadMoment = hitCountRef.current > 0 && hitCountRef.current % (8 + Math.floor(Math.random() * 5)) === 0;
