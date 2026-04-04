@@ -114,7 +114,7 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      prune_leaderboard: { Args: never; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

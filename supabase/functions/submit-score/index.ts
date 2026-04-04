@@ -1,43 +1,37 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
 const DESCRIPTORS = [
-  "Cheesy", "Saucy", "Crispy", "Spicy", "Extra",
-  "Turbo", "Mega", "Ultra", "Supreme",
-  "Sneaky", "Chaotic", "Lucky", "Greedy",
-  "Cosmic", "Phantom", "Mystic", "Ancient",
-  "Based", "Cursed", "Glitched", "Blazing",
-  "Frozen", "Golden", "Shadow", "Rogue",
+  "Cheesy","Saucy","Crispy","Spicy","Extra","Turbo","Mega","Ultra","Supreme",
+  "Sneaky","Chaotic","Lucky","Greedy","Cosmic","Phantom","Mystic","Ancient",
+  "Based","Cursed","Glitched","Blazing","Frozen","Shadow","Neon","Hyper",
 ];
-
 const NOUNS = [
-  "Slice", "Crust", "Dough", "Oven", "Cheese", "Pepperoni",
-  "Wizard", "Goblin", "Pirate", "Oracle", "Beast",
-  "Alien", "Droid", "Signal", "Entity",
-  "Bandit", "Thief", "Gremlin", "Knight", "Nomad",
+  "Slice","Crust","Dough","Oven","Cheese","Pepperoni","Wizard","Goblin",
+  "Pirate","Oracle","Beast","Alien","Droid","Signal","Entity","Bandit",
+  "Thief","Gremlin","Runner","Chef","Knight","Ninja","Hawk","Yeti",
 ];
 
-function generateLeaderboardName(): string {
-  const d = DESCRIPTORS[Math.floor(Math.random() * DESCRIPTORS.length)];
-  const n = NOUNS[Math.floor(Math.random() * NOUNS.length)];
+function generateName(hash: string): string {
+  const val = parseInt(hash.slice(0, 8), 16);
+  const d = DESCRIPTORS[val % DESCRIPTORS.length];
+  const n = NOUNS[Math.floor(val / DESCRIPTORS.length) % NOUNS.length];
   return `${d} ${n}`;
 }
 
 async function hashIP(ip: string): Promise<string> {
   const encoder = new TextEncoder();
-  const data = encoder.encode(ip + "_gpp2026_salt");
-  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+  const data = encoder.encode(ip + "_gpp2026_salt_v1");
+  const buf = await crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
-function normalizeIP(ip: string): string {
-  return ip.trim().replace(/^::ffff:/, "");
+function normalizeIP(raw: string): string {
+  return raw.split(",")[0].trim().replace(/^::ffff:/, "");
 }
 
 Deno.serve(async (req) => {
@@ -46,173 +40,140 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // Parse body
-    let score = 0;
-    let streakType: string | null = null;
-    let countryCode = "XX";
+    const body = await req.json();
+    const score = Number(body.score);
+    const streakType = body.streak_type || null;
 
-    try {
-      const body = await req.json();
-      score = typeof body.score === "number" ? Math.max(0, Math.round(body.score)) : 0;
-      streakType = typeof body.streak_type === "string" ? body.streak_type.slice(0, 50) : null;
-      if (body.country_code && typeof body.country_code === "string" && body.country_code.length === 2) {
-        countryCode = body.country_code.toUpperCase();
-      }
-    } catch {
-      return new Response(
-        JSON.stringify({ error: "Invalid request body" }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 }
-      );
+    if (!score || score < 1 || score > 100000) {
+      return new Response(JSON.stringify({ error: "Invalid score" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
-    if (score <= 0) {
-      return new Response(
-        JSON.stringify({ error: "Score must be positive" }),
-        { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400 }
-      );
-    }
-
-    // Get IP
-    const forwarded = req.headers.get("x-forwarded-for");
-    const realIp = req.headers.get("x-real-ip");
-    const rawIp = forwarded?.split(",")[0] || realIp || "unknown";
-    const ip = normalizeIP(rawIp);
+    const ip = normalizeIP(
+      req.headers.get("x-forwarded-for") ||
+      req.headers.get("cf-connecting-ip") ||
+      req.headers.get("x-real-ip") ||
+      "0.0.0.0"
+    );
     const ipHash = await hashIP(ip);
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const supabase = createClient(supabaseUrl, serviceKey);
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
 
     // Find or create player
-    const { data: existing } = await supabase
+    let { data: player } = await supabase
       .from("players")
-      .select("id, leaderboard_name, country_code, best_score, total_score, last_score, runs_count")
+      .select("*")
       .eq("ip_hash", ipHash)
       .maybeSingle();
 
-    let playerId: string;
-    let playerName: string;
-    let playerCountry: string;
-    let newBest: number;
-    let newTotal: number;
-    let newRunsCount: number;
+    const now = new Date().toISOString();
 
-    if (existing) {
-      playerId = existing.id;
-      playerName = existing.leaderboard_name;
-      playerCountry = countryCode !== "XX" ? countryCode : existing.country_code;
-      newBest = Math.max(existing.best_score, score);
-      newTotal = (existing.total_score || 0) + score;
-      newRunsCount = (existing.runs_count || 0) + 1;
-
-      await supabase
+    if (player) {
+      // Update existing player
+      const newBest = Math.max(player.best_score, score);
+      const newTotal = Number(player.total_score) + score;
+      const { data: updated, error } = await supabase
         .from("players")
         .update({
           best_score: newBest,
           total_score: newTotal,
           last_score: score,
-          runs_count: newRunsCount,
-          country_code: playerCountry,
-          last_seen_at: new Date().toISOString(),
+          runs_count: player.runs_count + 1,
+          last_seen_at: now,
+          updated_at: now,
         })
-        .eq("id", playerId);
+        .eq("id", player.id)
+        .select("*")
+        .single();
+      if (error) throw error;
+      player = updated;
     } else {
-      playerName = generateLeaderboardName();
-      playerCountry = countryCode;
-      newBest = score;
-      newTotal = score;
-      newRunsCount = 1;
-
-      const { data: newPlayer, error: insertError } = await supabase
+      // Create new player
+      const name = generateName(ipHash);
+      const { data: created, error } = await supabase
         .from("players")
         .insert({
           ip_hash: ipHash,
-          ip_address: ip,
-          leaderboard_name: playerName,
-          country_code: playerCountry,
+          leaderboard_name: name,
+          country_code: "XX",
           best_score: score,
           total_score: score,
           last_score: score,
           runs_count: 1,
+          last_seen_at: now,
         })
-        .select("id")
+        .select("*")
         .single();
-
-      if (insertError) throw new Error(`Player insert failed: ${insertError.message}`);
-      playerId = newPlayer.id;
+      if (error) throw error;
+      player = created;
     }
 
     // Log run
     await supabase.from("runs").insert({
-      player_id: playerId,
+      player_id: player!.id,
       score,
       streak_type: streakType,
     });
 
-    // Compute rank (count players with higher best_score + 1)
-    const { count: aboveCount } = await supabase
+    // Get player's rank
+    const { count: rankCount } = await supabase
       .from("players")
       .select("id", { count: "exact", head: true })
-      .gt("best_score", newBest);
+      .gt("best_score", player!.best_score);
+    const rank = (rankCount ?? 0) + 1;
 
-    const rank = (aboveCount ?? 0) + 1;
-
-    // Fetch top 10 for leaderboard display
-    const { data: topPlayers } = await supabase
-      .from("players")
-      .select("id, leaderboard_name, country_code, best_score, total_score, runs_count")
+    // Top 10 entries
+    const { data: topEntries } = await supabase
+      .from("leaderboard_view")
+      .select("*")
       .order("best_score", { ascending: false })
       .limit(10);
 
-    // Fetch nearby players (2 above and 2 below the player's rank)
-    let nearbyPlayers: typeof topPlayers = [];
+    // Nearby entries if player outside top 10
+    let nearby: typeof topEntries = [];
     if (rank > 10) {
-      // Get players just above
       const { data: above } = await supabase
-        .from("players")
-        .select("id, leaderboard_name, country_code, best_score, total_score, runs_count")
-        .gt("best_score", newBest)
+        .from("leaderboard_view")
+        .select("*")
+        .gt("best_score", player!.best_score)
         .order("best_score", { ascending: true })
         .limit(2);
-
-      // Get players just below
       const { data: below } = await supabase
-        .from("players")
-        .select("id, leaderboard_name, country_code, best_score, total_score, runs_count")
-        .lt("best_score", newBest)
+        .from("leaderboard_view")
+        .select("*")
+        .lt("best_score", player!.best_score)
         .order("best_score", { ascending: false })
         .limit(2);
-
-      nearbyPlayers = [
-        ...(above?.reverse() || []),
-        ...(below || []),
-      ];
+      nearby = [...(above?.reverse() || []), ...(below || [])];
     }
 
-    const playerRow = {
-      id: playerId,
-      leaderboard_name: playerName,
-      country_code: playerCountry,
-      best_score: newBest,
-      total_score: newTotal,
-      runs_count: newRunsCount,
-      last_score: score,
-    };
+    // Async pruning — fire and forget
+    supabase.rpc("prune_leaderboard").then(() => {}).catch(() => {});
 
-    return new Response(
-      JSON.stringify({
-        player: playerRow,
-        rank,
-        leaderboard: topPlayers || [],
-        nearby: nearbyPlayers || [],
-      }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 }
-    );
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Unknown error";
-    return new Response(
-      JSON.stringify({ error: message }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 500 }
-    );
+    return new Response(JSON.stringify({
+      player: {
+        id: player!.id,
+        leaderboard_name: player!.leaderboard_name,
+        country_code: player!.country_code,
+        best_score: player!.best_score,
+        total_score: player!.total_score,
+        runs_count: player!.runs_count,
+      },
+      rank,
+      top: topEntries || [],
+      nearby,
+    }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: e.message }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 });
