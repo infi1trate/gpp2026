@@ -138,7 +138,7 @@ const StreakLeaderboard = () => {
       // Auto-collapse after 5s
       dismissTimerRef.current = setTimeout(() => {
         setCollapsed(true);
-      }, 5000);
+      }, 10000);
 
       return () => {
         if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
