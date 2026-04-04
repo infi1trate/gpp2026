@@ -217,8 +217,6 @@ const HeroSection = () => {
               >
                 PARTY
               </span>
-              {/* Sound trigger only */}
-              <BonusReadyTag />
             </motion.h1>
 
             {/* Orbiting pizzas */}
