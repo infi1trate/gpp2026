@@ -238,6 +238,9 @@ const PizzaBlastBonus = () => {
       comboStateRef.current = 0;
       explosionTriggeredRef.current = false;
       setComboLabels([]);
+      setSweepActive(false);
+      setPsychedelicActive(false);
+      setComboLevel(0);
 
       const t1 = setTimeout(() => {
         setEntryPhase("rings");
