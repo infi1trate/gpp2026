@@ -43,7 +43,7 @@ const PartnerLogoStrip = () => {
     <div className="flex flex-col gap-2 mt-8 w-full max-w-[560px]">
       <span
         className="text-[9px] font-hub tracking-[0.2em] uppercase"
-        style={{ color: "hsl(var(--foreground) / 0.2)" }}
+        style={{ color: "hsl(var(--foreground) / 0.4)" }}
       >
         In collaboration with
       </span>
