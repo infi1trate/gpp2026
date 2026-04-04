@@ -234,7 +234,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   }, [resetToIdle, updateEngagement]);
 
   const increment = useCallback((amount = 1) => {
-    if (blastState === "transitioningToBonus" || blastState === "transitioningOut") return;
+    if (blastState !== "normal") return;
 
     clearAllTimeouts();
     setHasParticipated(true);
