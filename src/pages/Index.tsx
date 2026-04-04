@@ -31,6 +31,7 @@ const Index = () => {
         <PizzaCounterToast />
         <PizzaSharePrompt />
         <PizzaBlastBonus />
+        <StreakLeaderboard />
       </div>
     </PizzaCounterProvider>
   );
