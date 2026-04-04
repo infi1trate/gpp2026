@@ -115,7 +115,8 @@ const PizzaBlastBonus = () => {
   useEffect(() => {
     if (!isActive && !isAnnounce && !isTransitioningIn) return;
     const handler = (e: MouseEvent) => {
-      cannonXRef.current = e.clientX / window.innerWidth;
+      const vw = document.documentElement.clientWidth;
+      cannonXRef.current = e.clientX / vw;
       setCannonX(cannonXRef.current);
     };
     const touchHandler = (e: TouchEvent) => {
