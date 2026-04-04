@@ -537,7 +537,7 @@ const MoltoBenny = () => {
                     })}
                   </div>
                 )}
-              </div>
+              </motion.div>
 
               {/* ── INPUT ZONE ── */}
               <form
