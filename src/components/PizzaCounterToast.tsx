@@ -171,24 +171,31 @@ const PizzaCounterToast = () => {
                   : "0 4px 16px hsla(0, 0%, 0%, 0.1)",
             }}
             animate={
-              showBonusFlash
+              comboWarning && state.phase === "active"
                 ? {
-                    scale: [1, 1.12, 0.97, 1.04, 1],
-                    rotate: [0, -1.5, 1.5, -0.5, 0],
+                    scale: [1, 1.04, 0.98, 1.02, 1],
+                    borderColor: ["hsla(5, 85%, 50%, 0.4)", "hsla(5, 85%, 50%, 0.7)", "hsla(5, 85%, 50%, 0.4)"],
                   }
-                : isCelebrating
+                : showBonusFlash
                   ? {
-                      scale: [1, 1.08, 1.02, 1.06, 1],
-                      rotate: [0, -2, 2, -1, 0],
+                      scale: [1, 1.12, 0.97, 1.04, 1],
+                      rotate: [0, -1.5, 1.5, -0.5, 0],
                     }
-                  : { scale: 1, rotate: 0 }
+                  : isCelebrating
+                    ? {
+                        scale: [1, 1.08, 1.02, 1.06, 1],
+                        rotate: [0, -2, 2, -1, 0],
+                      }
+                    : { scale: 1, rotate: 0 }
             }
             transition={
-              showBonusFlash
-                ? { duration: 0.5, ease: "easeOut" }
-                : isCelebrating
-                  ? { duration: 0.6, ease: "easeInOut" }
-                  : { type: "spring", stiffness: 300, damping: 20 }
+              comboWarning && state.phase === "active"
+                ? { duration: 0.6, repeat: Infinity, ease: "easeInOut" }
+                : showBonusFlash
+                  ? { duration: 0.5, ease: "easeOut" }
+                  : isCelebrating
+                    ? { duration: 0.6, ease: "easeInOut" }
+                    : { type: "spring", stiffness: 300, damping: 20 }
             }
             layout
           >
