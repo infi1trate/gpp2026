@@ -511,16 +511,16 @@ const PizzaBlastBonus = () => {
     setFloatingScores(prev => [...prev.slice(-4), score]);
     setTimeout(() => setFloatingScores(prev => prev.filter(s => s.id !== score.id)), 800);
 
-    // Contextual reaction text — near impact, not fixed position
-    if (hitCountRef.current % (3 + Math.floor(Math.random() * 3)) === 0) {
+    // Contextual reaction text — near impact, not fixed position, less frequent
+    if (hitCountRef.current % (4 + Math.floor(Math.random() * 4)) === 0) {
       const reaction: ReactionText = {
         id: ++reactionId,
-        x: targetX + (Math.random() - 0.5) * 220,
-        y: targetY + (Math.random() - 0.5) * 140,
+        x: targetX + (Math.random() - 0.5) * 180,
+        y: targetY + (Math.random() - 0.5) * 120,
         text: getRandomReaction(),
       };
-      setReactions(prev => [...prev.slice(-3), reaction]);
-      setTimeout(() => setReactions(prev => prev.filter(r => r.id !== reaction.id)), 1200);
+      setReactions(prev => [...prev.slice(-2), reaction]);
+      setTimeout(() => setReactions(prev => prev.filter(r => r.id !== reaction.id)), 1000);
     }
 
     // Cannon tip puff

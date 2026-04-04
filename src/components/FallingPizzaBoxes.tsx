@@ -313,7 +313,7 @@ const FallingPizzaBoxes = () => {
       setTimeout(() => {
         setBursts(prev => prev.filter(b => b.id !== burst.id));
         burstCount.current--;
-      }, 2000);
+      }, 1600);
     }
 
     // Remove clicked box immediately
