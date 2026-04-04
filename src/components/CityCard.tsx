@@ -194,7 +194,8 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
                       transition={{ type: "spring", damping: 30, stiffness: 300 }}
                       src={photos[safeIndex]}
                       alt={`${city.name} photo ${safeIndex + 1}`}
-                      className="absolute inset-0 w-full h-full object-cover"
+                      className="absolute inset-0 w-full h-full object-cover cursor-pointer"
+                      onClick={(e) => { e.stopPropagation(); setSlideshowOpen(true); }}
                     />
                   </AnimatePresence>
                 )}
