@@ -856,6 +856,7 @@ const PizzaBlastBonus = () => {
 
       {/* ── Delivery Regions — soft geographic hotspots ── */}
       <DeliveryRegions ref={deliveryRegionsRef} active={isActive} />
+      <GlobeDeliveryBubbles ref={deliveryBubblesRef} active={isActive} />
 
       {/* ── Intro Card — proper container, not floating text ── */}
       <AnimatePresence>
