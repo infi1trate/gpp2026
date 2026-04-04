@@ -325,13 +325,10 @@ const FallingPizzaBoxes = () => {
         {boxes.map(box => (
           <div
             key={box.id}
-            className="absolute will-change-transform animate-pizzabox-fall"
+            className="absolute will-change-transform"
             style={{
               left: `${box.left}%`,
-              animationDuration: `${box.duration}s`,
-              animationTimingFunction: "linear",
-              animationIterationCount: 1,
-              animationFillMode: "forwards",
+              animation: `pizzabox-fall ${box.duration}s linear 1 forwards`,
               pointerEvents: "auto",
               cursor: "pointer",
               padding: "24px",
