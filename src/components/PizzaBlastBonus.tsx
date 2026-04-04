@@ -406,9 +406,10 @@ const PizzaBlastBonus = () => {
     }
     lastHitTimeRef.current = now;
 
-    // Impact at globe center area
-    const targetX = window.innerWidth / 2;
-    const targetY = window.innerHeight * 0.42;
+    // Impact at globe center area — use clientWidth to exclude scrollbar
+    const vw = document.documentElement.clientWidth;
+    const targetX = vw / 2;
+    const targetY = window.innerHeight / 2;
     const burst: ImpactBurst = {
       id: ++impactId,
       x: targetX + (Math.random() - 0.5) * 100,
