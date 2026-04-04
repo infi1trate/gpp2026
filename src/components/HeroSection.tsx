@@ -103,43 +103,43 @@ const HeroSection = () => {
             transition={{ duration: 0.6, delay: 0.25 }}
             className="text-center lg:text-left"
           >
-            {/* Bonus-ready radiance halo behind headline */}
+            {/* Bonus-ready radiance — tight warm gradient, not blurry */}
             <AnimatePresence>
               {bonusReady && (
                 <motion.div
                   className="absolute pointer-events-none"
                   style={{
-                    inset: "-30% -20%",
-                    background: "radial-gradient(ellipse 70% 60% at 50% 50%, hsla(42, 90%, 58%, 0.18) 0%, hsla(42, 90%, 58%, 0.06) 40%, transparent 70%)",
+                    inset: "-18% -12%",
+                    background: "conic-gradient(from 200deg at 50% 55%, hsla(35, 95%, 55%, 0.14) 0deg, hsla(25, 90%, 50%, 0.08) 90deg, hsla(42, 90%, 58%, 0.14) 180deg, hsla(25, 90%, 50%, 0.08) 270deg, hsla(35, 95%, 55%, 0.14) 360deg)",
                     zIndex: 0,
                   }}
-                  initial={{ opacity: 0, scale: 0.8 }}
+                  initial={{ opacity: 0, scale: 0.9 }}
                   animate={{
-                    opacity: [0.5, 0.8, 0.5],
-                    scale: [0.95, 1.02, 0.95],
+                    opacity: [0.6, 1, 0.6],
+                    rotate: [0, 8, 0],
                   }}
-                  transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+                  transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
                   exit={{ opacity: 0, transition: { duration: 0.15 } }}
                 />
               )}
             </AnimatePresence>
 
-            {/* Bonus-ready pulse ripple */}
+            {/* Bonus-ready pulse ring — sharp edge */}
             <AnimatePresence>
               {bonusReady && (
                 <motion.div
-                  className="absolute pointer-events-none rounded-2xl"
+                  className="absolute pointer-events-none rounded-xl"
                   style={{
-                    inset: "-10%",
-                    border: "2px solid hsla(42, 90%, 60%, 0.25)",
+                    inset: "-6%",
+                    border: "1.5px solid hsla(35, 90%, 55%, 0.35)",
                     zIndex: 0,
                   }}
-                  initial={{ opacity: 0, scale: 0.95 }}
+                  initial={{ opacity: 0, scale: 0.96 }}
                   animate={{
-                    opacity: [0, 0.5, 0],
-                    scale: [0.98, 1.08, 1.15],
+                    opacity: [0, 0.6, 0],
+                    scale: [0.98, 1.06, 1.12],
                   }}
-                  transition={{ duration: 2.5, repeat: Infinity, ease: "easeOut", repeatDelay: 0.5 }}
+                  transition={{ duration: 2.2, repeat: Infinity, ease: "easeOut", repeatDelay: 0.8 }}
                 />
               )}
             </AnimatePresence>
@@ -165,7 +165,7 @@ const HeroSection = () => {
                   : { scale: 1 }
               }
             >
-              {/* Shimmer sweep — plays every 4s when bonus ready */}
+              {/* Shimmer sweep — crisp highlight band */}
               {bonusReady && (
                 <span
                   className="absolute inset-0 pointer-events-none overflow-hidden rounded-lg"
@@ -174,24 +174,11 @@ const HeroSection = () => {
                   <span
                     className="absolute inset-0"
                     style={{
-                      background: "linear-gradient(105deg, transparent 35%, hsla(45, 95%, 75%, 0.35) 45%, hsla(45, 95%, 90%, 0.55) 50%, hsla(45, 95%, 75%, 0.35) 55%, transparent 65%)",
-                      animation: "shimmer-sweep 4s ease-in-out infinite",
+                      background: "linear-gradient(105deg, transparent 38%, hsla(38, 95%, 68%, 0.3) 46%, hsla(0, 0%, 100%, 0.5) 50%, hsla(38, 95%, 68%, 0.3) 54%, transparent 62%)",
+                      animation: "shimmer-sweep 3.5s ease-in-out infinite",
                     }}
                   />
                 </span>
-              )}
-
-              {/* Gold text glow overlay when bonus ready */}
-              {bonusReady && (
-                <motion.span
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background: "radial-gradient(ellipse 80% 80% at 50% 50%, hsla(42, 95%, 60%, 0.12) 0%, transparent 60%)",
-                    zIndex: 1,
-                  }}
-                  animate={{ opacity: [0.4, 0.7, 0.4] }}
-                  transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                />
               )}
 
               <span
