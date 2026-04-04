@@ -192,8 +192,8 @@ const StreakLeaderboard = () => {
               borderColor: "hsla(0, 0%, 100%, 0.08)",
               backdropFilter: "blur(20px)",
               boxShadow: "0 8px 32px hsla(0, 0%, 0%, 0.4), 0 2px 8px hsla(0, 0%, 0%, 0.2)",
-              minWidth: "240px",
-              maxWidth: "280px",
+              minWidth: "270px",
+              maxWidth: "310px",
             }}
           >
             {/* Header */}
