@@ -53,7 +53,7 @@ const HeroSection = () => {
       setGlobeTransform({
         tx: targetCx - currentCx,
         ty: targetCy - currentCy,
-        scale: Math.min(scale, 1.06), // cap scale to avoid over-enlargement
+        scale,
       });
     } else {
       setGlobeTransform({ tx: 0, ty: 0, scale: 1 });
