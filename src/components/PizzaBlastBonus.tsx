@@ -445,7 +445,13 @@ const PizzaBlastBonus = () => {
     }
     lastHitTimeRef.current = now;
 
-    // Impact at globe center area — use clientWidth to exclude scrollbar
+    // Combo frequency tracking (rolling 3s window)
+    hitTimestampsRef.current.push(now);
+    hitTimestampsRef.current = hitTimestampsRef.current.filter(t => now - t < 3000);
+    const hps = hitTimestampsRef.current.length / 3;
+    const newComboState = hps >= 6 ? 3 : hps >= 4 ? 2 : hps >= 2.5 ? 1 : 0;
+
+    // Impact at globe center area
     const vw = document.documentElement.clientWidth;
     const targetX = vw / 2;
     const targetY = window.innerHeight / 2;
@@ -458,9 +464,33 @@ const PizzaBlastBonus = () => {
     setImpacts(prev => [...prev.slice(-4), burst]);
     setTimeout(() => setImpacts(prev => prev.filter(b => b.id !== burst.id)), 700);
 
-    // Floating score near impact — contextual position
-    const isLargeScore = consecutiveHitsRef.current >= 8 || hitCountRef.current % 25 === 0;
-    const scoreValue = isLargeScore ? `+${PIZZAS_PER_BLAST * 3}` : `+${PIZZAS_PER_BLAST}`;
+    // Target zone bonus
+    const zoneBonus = targetZonesRef.current?.checkHit(burst.x, burst.y) ?? 0;
+
+    // Combo multiplier
+    const comboMultiplier = [1, 1.25, 1.5, 2][comboStateRef.current];
+    const baseScore = PIZZAS_PER_BLAST + zoneBonus * 8;
+    const finalScore = Math.round(baseScore * comboMultiplier);
+
+    // Show combo state label on escalation
+    if (newComboState > comboStateRef.current && newComboState > 0) {
+      comboStateRef.current = newComboState;
+      const COMBO_NAMES = ["", "SLICE MODE", "DOUBLE CHEESE", "OVEN BURST"];
+      const label = {
+        id: ++reactionId,
+        x: targetX + (Math.random() - 0.5) * 160,
+        y: targetY + (Math.random() - 0.5) * 100,
+        text: COMBO_NAMES[newComboState],
+      };
+      setComboLabels(prev => [...prev.slice(-2), label]);
+      setTimeout(() => setComboLabels(prev => prev.filter(l => l.id !== label.id)), 1200);
+    } else if (newComboState < comboStateRef.current) {
+      comboStateRef.current = newComboState;
+    }
+
+    // Floating score near impact
+    const isLargeScore = zoneBonus > 0 || consecutiveHitsRef.current >= 8 || hitCountRef.current % 25 === 0;
+    const scoreValue = `+${finalScore}`;
     const score: FloatingScore = {
       id: ++scoreId,
       x: burst.x + (Math.random() - 0.5) * 40,
@@ -471,7 +501,7 @@ const PizzaBlastBonus = () => {
     setFloatingScores(prev => [...prev.slice(-6), score]);
     setTimeout(() => setFloatingScores(prev => prev.filter(s => s.id !== score.id)), 1000);
 
-    // Contextual reaction text — near impact, not fixed position
+    // Contextual reaction text
     if (hitCountRef.current % (3 + Math.floor(Math.random() * 3)) === 0) {
       const reaction: ReactionText = {
         id: ++reactionId,
@@ -509,7 +539,7 @@ const PizzaBlastBonus = () => {
       emojisRef.current = emojis.slice(-MAX_VISIBLE_EMOJIS);
     }
 
-    const newCount = bonusCountRef.current + PIZZAS_PER_BLAST;
+    const newCount = bonusCountRef.current + finalScore;
     setBonusCount(newCount);
     checkMilestone(newCount);
   }, [isActive, getImpactSize, checkMilestone]);
