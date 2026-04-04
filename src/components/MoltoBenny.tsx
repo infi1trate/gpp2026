@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Send } from "lucide-react";
+import { X, Send, MessageCircle, CalendarDays, Rocket } from "lucide-react";
 import bennyDefault from "@/assets/benny-default.png";
 import bennyChat from "@/assets/benny-chat.png";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -14,7 +14,39 @@ const TYPING_PHRASES = [
   "Tossing the dough of knowledge…",
 ];
 
-/* ─── preset chips ─── */
+/* ─── tab types ─── */
+type TabId = "ask" | "event" | "involve";
+
+const TABS: { id: TabId; label: string; icon: typeof MessageCircle }[] = [
+  { id: "ask", label: "Ask Benny", icon: MessageCircle },
+  { id: "event", label: "Event Help", icon: CalendarDays },
+  { id: "involve", label: "Get Involved", icon: Rocket },
+];
+
+/* ─── structured content for tabs ─── */
+interface ActionCard {
+  emoji: string;
+  title: string;
+  description: string;
+  action: string; // sent to Benny as a question
+}
+
+const EVENT_HELP_CARDS: ActionCard[] = [
+  { emoji: "📅", title: "When is the event?", description: "Date, time, and what to expect", action: "When is the Global Pizza Party and what should I expect?" },
+  { emoji: "🌍", title: "What is the Global Pizza Party?", description: "The world's biggest pizza celebration", action: "What is the Global Pizza Party?" },
+  { emoji: "📍", title: "How do I find a city?", description: "Find a party near you", action: "How do I find a Global Pizza Party in my city?" },
+  { emoji: "🍕", title: "What happens at a party?", description: "What the experience is like", action: "What happens at a Global Pizza Party?" },
+  { emoji: "✋", title: "Can I still participate?", description: "It's not too late to join", action: "Can I still participate in the Global Pizza Party this year?" },
+];
+
+const GET_INVOLVED_CARDS: ActionCard[] = [
+  { emoji: "🏠", title: "Host a party", description: "Bring pizza to your city", action: "How do I host a Global Pizza Party in my city?" },
+  { emoji: "🤝", title: "Partner with PizzaDAO", description: "Support the mission at scale", action: "How can I or my company partner with PizzaDAO?" },
+  { emoji: "💬", title: "Join the community", description: "Connect with pizza people worldwide", action: "How do I join the PizzaDAO community?" },
+  { emoji: "🎨", title: "Learn about Rare Pizzas", description: "Collectible art meets community", action: "What are Rare Pizzas and how do I get one?" },
+];
+
+/* ─── preset chips for Ask tab ─── */
 const PRESET_CHIPS = [
   "What is PizzaDAO?",
   "When is the Global Pizza Party?",
@@ -31,7 +63,7 @@ const WELCOME_MESSAGE =
 
 const BENNY_CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/benny-chat`;
 
-/* ─── off-topic detection keywords ─── */
+/* ─── off-topic detection ─── */
 const OFF_TOPIC_HINTS = [
   "outside my pizza jurisdiction",
   "only licensed in pizza",
@@ -39,7 +71,6 @@ const OFF_TOPIC_HINTS = [
   "not in my pizza wheelhouse",
   "beyond my pizza expertise",
 ];
-
 function looksOffTopic(text: string): boolean {
   const lower = text.toLowerCase();
   return OFF_TOPIC_HINTS.some((h) => lower.includes(h));
@@ -58,10 +89,7 @@ const nextId = () => `msg-${++msgId}`;
 
 /* ─── streaming helper ─── */
 async function streamBennyChat({
-  messages,
-  onDelta,
-  onDone,
-  onError,
+  messages, onDelta, onDone, onError,
 }: {
   messages: { role: string; content: string }[];
   onDelta: (text: string) => void;
@@ -77,7 +105,6 @@ async function streamBennyChat({
       },
       body: JSON.stringify({ messages }),
     });
-
     if (!resp.ok) {
       const body = await resp.json().catch(() => ({}));
       onError(body.error || "Benny's having a moment. Try again!");
@@ -93,7 +120,6 @@ async function streamBennyChat({
       const { done, value } = await reader.read();
       if (done) break;
       buffer += decoder.decode(value, { stream: true });
-
       let idx: number;
       while ((idx = buffer.indexOf("\n")) !== -1) {
         let line = buffer.slice(0, idx);
@@ -113,8 +139,6 @@ async function streamBennyChat({
         }
       }
     }
-
-    // flush
     for (let raw of buffer.split("\n")) {
       if (!raw) continue;
       if (raw.endsWith("\r")) raw = raw.slice(0, -1);
@@ -156,6 +180,7 @@ function useRotatingPhrase(active: boolean) {
    ═══════════════════════════════════════ */
 const MoltoBenny = () => {
   const [open, setOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<TabId>("ask");
   const [messages, setMessages] = useState<ChatMessage[]>([
     { id: nextId(), role: "assistant", content: WELCOME_MESSAGE },
   ]);
@@ -167,19 +192,18 @@ const MoltoBenny = () => {
   const inputRef = useRef<HTMLInputElement>(null);
   const isMobile = useIsMobile();
 
-  /* auto-scroll */
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
   }, [messages, showTyping]);
 
-  /* focus on open */
   useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 400);
-  }, [open]);
+    if (open && activeTab === "ask") setTimeout(() => inputRef.current?.focus(), 400);
+  }, [open, activeTab]);
 
-  /* send */
   const send = useCallback((text: string) => {
     if (!text.trim() || isStreaming) return;
+    // Switch to Ask tab when sending
+    setActiveTab("ask");
     const trimmed = text.trim();
     const userMsg: ChatMessage = { id: nextId(), role: "user", content: trimmed };
     const assistantId = nextId();
@@ -213,7 +237,6 @@ const MoltoBenny = () => {
       onDone: () => {
         setIsStreaming(false);
         setShowTyping(false);
-        // check off-topic after done
         if (looksOffTopic(full)) {
           setMessages((prev) =>
             prev.map((m) => (m.id === assistantId ? { ...m, offTopic: true } : m)),
@@ -233,6 +256,90 @@ const MoltoBenny = () => {
 
   const handleSubmit = (e: React.FormEvent) => { e.preventDefault(); send(input); };
   const showChips = messages.length <= 1 && !isStreaming;
+
+  /* ─── Tab segment control ─── */
+  const TabBar = () => (
+    <div
+      className="flex gap-1 mx-4 mt-3 mb-1 p-1 rounded-2xl shrink-0"
+      style={{ background: "hsla(40, 25%, 90%, 0.7)" }}
+    >
+      {TABS.map((tab) => {
+        const active = activeTab === tab.id;
+        const Icon = tab.icon;
+        return (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className="relative flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer"
+            style={{ color: active ? "hsl(220, 30%, 15%)" : "hsl(220, 15%, 50%)" }}
+          >
+            {active && (
+              <motion.div
+                layoutId="benny-tab-bg"
+                className="absolute inset-0 rounded-xl"
+                style={{
+                  background: "hsla(0, 0%, 100%, 0.85)",
+                  boxShadow: "0 1px 4px hsla(0, 0%, 0%, 0.08)",
+                }}
+                transition={{ type: "spring", stiffness: 400, damping: 28 }}
+              />
+            )}
+            <span className="relative flex items-center gap-1">
+              <Icon size={13} />
+              {tab.label}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  /* ─── Action card component ─── */
+  const ActionCardItem = ({ card, index }: { card: ActionCard; index: number }) => (
+    <motion.button
+      onClick={() => send(card.action)}
+      className="flex items-start gap-3 w-full text-left px-4 py-3 rounded-2xl cursor-pointer transition-colors"
+      style={{
+        background: "hsla(0, 0%, 100%, 0.6)",
+        border: "1px solid hsla(40, 20%, 85%, 0.5)",
+      }}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ type: "spring", stiffness: 400, damping: 24, delay: 0.1 + index * 0.05 }}
+      whileHover={{ scale: 1.02, backgroundColor: "hsla(0, 0%, 100%, 0.85)" }}
+      whileTap={{ scale: 0.98 }}
+    >
+      <span className="text-lg shrink-0 mt-0.5">{card.emoji}</span>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold leading-tight" style={{ color: "hsl(220, 30%, 15%)" }}>
+          {card.title}
+        </p>
+        <p className="text-xs mt-0.5 leading-snug" style={{ color: "hsl(220, 15%, 50%)" }}>
+          {card.description}
+        </p>
+      </div>
+    </motion.button>
+  );
+
+  /* ─── Structured tab content ─── */
+  const StructuredContent = ({ cards, heading }: { cards: ActionCard[]; heading: string }) => (
+    <div className="flex-1 overflow-y-auto px-4 py-4">
+      <motion.p
+        className="text-xs font-medium mb-3 px-1"
+        style={{ color: "hsl(220, 15%, 50%)" }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 0.05 }}
+      >
+        {heading}
+      </motion.p>
+      <div className="space-y-2">
+        {cards.map((card, i) => (
+          <ActionCardItem key={card.title} card={card} index={i} />
+        ))}
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -260,7 +367,6 @@ const MoltoBenny = () => {
             whileTap={{ scale: 0.95 }}
             aria-label="Open Molto Benny assistant"
           >
-            {/* glow pulse */}
             <motion.span
               className="absolute inset-[-6px] rounded-full"
               style={{ background: "radial-gradient(circle, hsla(5, 85%, 50%, 0.22) 0%, transparent 70%)" }}
@@ -289,7 +395,7 @@ const MoltoBenny = () => {
             style={
               isMobile
                 ? { inset: 0 }
-                : { bottom: 24, right: 28, width: 480, height: "min(680px, calc(100vh - 48px))" }
+                : { bottom: 24, right: 28, width: 480, height: "min(700px, calc(100vh - 48px))" }
             }
             initial={isMobile ? { y: "100%" } : { opacity: 0, scale: 0.88, y: 40 }}
             animate={isMobile ? { y: 0 } : { opacity: 1, scale: 1, y: 0 }}
@@ -313,7 +419,6 @@ const MoltoBenny = () => {
                   background: "linear-gradient(180deg, hsl(40, 35%, 97%) 0%, hsl(40, 30%, 96%) 100%)",
                 }}
               >
-                {/* header avatar with subtle idle bob */}
                 <motion.img
                   src={bennyChat}
                   alt="Molto Benny"
@@ -343,156 +448,200 @@ const MoltoBenny = () => {
                 </button>
               </div>
 
-              {/* ── MESSAGES ── */}
-              <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
-                {messages.map((m, i) => (
+              {/* ── TAB BAR ── */}
+              <TabBar />
+
+              {/* ── TAB CONTENT ── */}
+              <AnimatePresence mode="wait">
+                {activeTab === "ask" && (
                   <motion.div
-                    key={m.id}
-                    className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
-                    initial={{ opacity: 0, y: 8, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ type: "spring", stiffness: 500, damping: 30, delay: i === 0 ? 0.2 : 0 }}
+                    key="ask"
+                    className="flex flex-col flex-1 min-h-0"
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 8 }}
+                    transition={{ duration: 0.15 }}
                   >
-                    <div className="flex items-end gap-1.5 max-w-[82%]">
-                      {/* off-topic head-shake on Benny avatar */}
-                      {m.role === "assistant" && m.offTopic && (
-                        <motion.span
-                          className="text-base shrink-0 mb-1"
-                          animate={{ rotate: [0, -8, 8, -6, 4, 0] }}
-                          transition={{ duration: 0.6, ease: "easeInOut" }}
+                    {/* MESSAGES */}
+                    <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
+                      {messages.map((m, i) => (
+                        <motion.div
+                          key={m.id}
+                          className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+                          initial={{ opacity: 0, y: 8, scale: 0.97 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          transition={{ type: "spring", stiffness: 500, damping: 30, delay: i === 0 ? 0.2 : 0 }}
                         >
-                          🍕
-                        </motion.span>
-                      )}
-                      <div
-                        className="px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap"
-                        style={
-                          m.role === "assistant"
-                            ? {
+                          <div className="flex items-end gap-1.5 max-w-[82%]">
+                            {m.role === "assistant" && m.offTopic && (
+                              <motion.span
+                                className="text-base shrink-0 mb-1"
+                                animate={{ rotate: [0, -8, 8, -6, 4, 0] }}
+                                transition={{ duration: 0.6, ease: "easeInOut" }}
+                              >
+                                🍕
+                              </motion.span>
+                            )}
+                            <div
+                              className="px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap"
+                              style={
+                                m.role === "assistant"
+                                  ? {
+                                      borderRadius: "18px 18px 18px 6px",
+                                      background: "hsla(0, 0%, 100%, 0.75)",
+                                      color: "hsl(220, 30%, 15%)",
+                                      border: "1px solid hsla(40, 20%, 85%, 0.5)",
+                                    }
+                                  : {
+                                      borderRadius: "18px 18px 6px 18px",
+                                      background: "hsl(5, 85%, 50%)",
+                                      color: "hsl(0, 0%, 100%)",
+                                    }
+                              }
+                            >
+                              {m.content}
+                            </div>
+                          </div>
+                        </motion.div>
+                      ))}
+
+                      <AnimatePresence>
+                        {showTyping && (
+                          <motion.div
+                            className="flex justify-start"
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -4 }}
+                            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+                          >
+                            <div
+                              className="flex items-center gap-2 px-4 py-2.5 text-sm italic"
+                              style={{
                                 borderRadius: "18px 18px 18px 6px",
                                 background: "hsla(0, 0%, 100%, 0.75)",
-                                color: "hsl(220, 30%, 15%)",
+                                color: "hsl(220, 15%, 50%)",
                                 border: "1px solid hsla(40, 20%, 85%, 0.5)",
-                              }
-                            : {
-                                borderRadius: "18px 18px 6px 18px",
-                                background: "hsl(5, 85%, 50%)",
-                                color: "hsl(0, 0%, 100%)",
-                              }
-                        }
-                      >
-                        {m.content}
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
+                              }}
+                            >
+                              <span className="flex gap-0.5">
+                                {[0, 1, 2].map((i) => (
+                                  <motion.span
+                                    key={i}
+                                    className="inline-block w-1.5 h-1.5 rounded-full"
+                                    style={{ background: "hsl(5, 85%, 50%)" }}
+                                    animate={{ y: [0, -4, 0] }}
+                                    transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.15, ease: "easeInOut" }}
+                                  />
+                                ))}
+                              </span>
+                              <motion.span
+                                key={typingPhrase}
+                                initial={{ opacity: 0, x: 4 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ duration: 0.25 }}
+                              >
+                                {typingPhrase}
+                              </motion.span>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
 
-                {/* typing indicator with rotating phrases */}
-                <AnimatePresence>
-                  {showTyping && (
-                    <motion.div
-                      className="flex justify-start"
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -4 }}
-                      transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                    >
-                      <div
-                        className="flex items-center gap-2 px-4 py-2.5 text-sm italic"
-                        style={{
-                          borderRadius: "18px 18px 18px 6px",
-                          background: "hsla(0, 0%, 100%, 0.75)",
-                          color: "hsl(220, 15%, 50%)",
-                          border: "1px solid hsla(40, 20%, 85%, 0.5)",
-                        }}
-                      >
-                        {/* bouncing dots */}
-                        <span className="flex gap-0.5">
-                          {[0, 1, 2].map((i) => (
-                            <motion.span
-                              key={i}
-                              className="inline-block w-1.5 h-1.5 rounded-full"
-                              style={{ background: "hsl(5, 85%, 50%)" }}
-                              animate={{ y: [0, -4, 0] }}
-                              transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.15, ease: "easeInOut" }}
-                            />
+                      {showChips && (
+                        <div className="flex flex-wrap gap-2 pt-2">
+                          {PRESET_CHIPS.map((chip, i) => (
+                            <motion.button
+                              key={chip}
+                              onClick={() => send(chip)}
+                              className="px-3.5 py-1.5 text-xs font-medium rounded-full cursor-pointer"
+                              style={{
+                                background: "hsla(5, 85%, 50%, 0.08)",
+                                color: "hsl(5, 75%, 40%)",
+                                border: "1px solid hsla(5, 85%, 50%, 0.18)",
+                              }}
+                              initial={{ opacity: 0, y: 10, scale: 0.92 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              transition={{ type: "spring", stiffness: 400, damping: 22, delay: 0.35 + i * 0.06 }}
+                              whileHover={{ scale: 1.06 }}
+                              whileTap={{ scale: 0.94 }}
+                            >
+                              {chip}
+                            </motion.button>
                           ))}
-                        </span>
-                        <motion.span
-                          key={typingPhrase}
-                          initial={{ opacity: 0, x: 4 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.25 }}
-                        >
-                          {typingPhrase}
-                        </motion.span>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                        </div>
+                      )}
+                    </div>
 
-                {/* preset chips with staggered entrance */}
-                {showChips && (
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    {PRESET_CHIPS.map((chip, i) => (
-                      <motion.button
-                        key={chip}
-                        onClick={() => send(chip)}
-                        className="px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors cursor-pointer"
+                    {/* INPUT */}
+                    <form
+                      onSubmit={handleSubmit}
+                      className="shrink-0 flex items-center gap-2 px-4 pb-4 pt-2"
+                      style={{ borderTop: "1px solid hsla(40, 20%, 85%, 0.5)" }}
+                    >
+                      <input
+                        ref={inputRef}
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        placeholder="Ask Benny about pizza, parties, or lore…"
+                        disabled={isStreaming}
+                        className="flex-1 px-4 py-3 text-sm rounded-2xl outline-none disabled:opacity-60"
                         style={{
-                          background: "hsla(5, 85%, 50%, 0.08)",
-                          color: "hsl(5, 75%, 40%)",
-                          border: "1px solid hsla(5, 85%, 50%, 0.18)",
+                          background: "hsla(0, 0%, 100%, 0.7)",
+                          color: "hsl(220, 30%, 15%)",
+                          border: "1.5px solid hsla(40, 20%, 85%, 0.6)",
                         }}
-                        initial={{ opacity: 0, y: 10, scale: 0.92 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        transition={{ type: "spring", stiffness: 400, damping: 22, delay: 0.35 + i * 0.06 }}
-                        whileHover={{ scale: 1.06, backgroundColor: "hsla(5, 85%, 50%, 0.14)" }}
-                        whileTap={{ scale: 0.94 }}
+                      />
+                      <motion.button
+                        type="submit"
+                        disabled={!input.trim() || isStreaming}
+                        className="shrink-0 p-3 rounded-2xl disabled:opacity-40 cursor-pointer"
+                        style={{
+                          background: "hsl(5, 85%, 50%)",
+                          color: "hsl(0, 0%, 100%)",
+                          boxShadow: "0 3px 10px hsla(5, 85%, 40%, 0.3)",
+                        }}
+                        whileHover={{ scale: 1.08 }}
+                        whileTap={{ scale: 0.92 }}
+                        aria-label="Send message"
                       >
-                        {chip}
+                        <Send size={18} />
                       </motion.button>
-                    ))}
-                  </div>
+                    </form>
+                  </motion.div>
                 )}
-              </div>
 
-              {/* ── INPUT ── */}
-              <form
-                onSubmit={handleSubmit}
-                className="shrink-0 flex items-center gap-2 px-4 pb-4 pt-2"
-                style={{ borderTop: "1px solid hsla(40, 20%, 85%, 0.5)" }}
-              >
-                <input
-                  ref={inputRef}
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  placeholder="Ask Benny about pizza, parties, or lore…"
-                  disabled={isStreaming}
-                  className="flex-1 px-4 py-3 text-sm rounded-2xl outline-none disabled:opacity-60"
-                  style={{
-                    background: "hsla(0, 0%, 100%, 0.7)",
-                    color: "hsl(220, 30%, 15%)",
-                    border: "1.5px solid hsla(40, 20%, 85%, 0.6)",
-                  }}
-                />
-                <motion.button
-                  type="submit"
-                  disabled={!input.trim() || isStreaming}
-                  className="shrink-0 p-3 rounded-2xl disabled:opacity-40 cursor-pointer"
-                  style={{
-                    background: "hsl(5, 85%, 50%)",
-                    color: "hsl(0, 0%, 100%)",
-                    boxShadow: "0 3px 10px hsla(5, 85%, 40%, 0.3)",
-                  }}
-                  whileHover={{ scale: 1.08 }}
-                  whileTap={{ scale: 0.92 }}
-                  aria-label="Send message"
-                >
-                  <Send size={18} />
-                </motion.button>
-              </form>
+                {activeTab === "event" && (
+                  <motion.div
+                    key="event"
+                    className="flex flex-col flex-1 min-h-0"
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 8 }}
+                    transition={{ duration: 0.15 }}
+                  >
+                    <StructuredContent
+                      cards={EVENT_HELP_CARDS}
+                      heading="Quick answers about the event — tap any to ask Benny"
+                    />
+                  </motion.div>
+                )}
+
+                {activeTab === "involve" && (
+                  <motion.div
+                    key="involve"
+                    className="flex flex-col flex-1 min-h-0"
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 8 }}
+                    transition={{ duration: 0.15 }}
+                  >
+                    <StructuredContent
+                      cards={GET_INVOLVED_CARDS}
+                      heading="Ways to participate — tap any to learn more"
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </motion.div>
         )}
