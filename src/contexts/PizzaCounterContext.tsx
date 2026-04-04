@@ -35,6 +35,8 @@ interface PizzaCounterContextValue {
   pinActivityLevel: "idle" | "active" | "burst";
   blastState: BlastState;
   frozenComboCount: number;
+  playerIdentity: PlayerIdentity | null;
+  identifyPlayer: () => Promise<void>;
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
