@@ -129,8 +129,11 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
   const resetToIdle = useCallback(() => {
     countRef.current = 0;
+    milestoneAccum.current = 0;
     setBlastRoundActive(false);
     setBlastState("normal");
+    setBonusReady(false);
+    setMilestoneProgress(0);
     setIsMilestoneStreak(false);
     setState({ count: 0, phase: "idle" });
     setStreakSummary(null);
