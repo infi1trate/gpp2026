@@ -396,7 +396,7 @@ const FallingPizzaBoxes = () => {
                 style={{
                   width: `${box.size}px`,
                   transform: `${box.mirrored ? "scaleX(-1)" : ""} rotate(${box.startAngle}deg)`,
-                  animationDuration: `${randRange(2, 4.5)}s`,
+                  animationDuration: `${box.swayDuration}s`,
                 }}
               />
             </div>
