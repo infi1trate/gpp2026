@@ -132,9 +132,7 @@ const FallingPizzaBoxes = () => {
     increment(amount);
     if (selectedCitySlug) addCityPizzas(selectedCitySlug, amount);
 
-    const audio = new Audio("/sounds/pizza-explosion.mp3");
-    audio.volume = 0.25;
-    audio.play().catch(() => {});
+    playSound("/sounds/pizza-explosion.mp3", { volume: 0.25 });
 
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const cx = rect.left + rect.width / 2;

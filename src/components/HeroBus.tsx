@@ -112,9 +112,7 @@ const HeroBus = () => {
 
   const handleBusClick = useCallback((e: React.MouseEvent) => {
     if (blastActive) return;
-    const audio = new Audio("/sounds/moltobene.ogg");
-    audio.volume = 0.35;
-    audio.play().catch(() => {});
+    playSound("/sounds/moltobene.ogg", { volume: 0.35 });
 
     increment(40);
     if (selectedCitySlug) addCityPizzas(selectedCitySlug, 40);
