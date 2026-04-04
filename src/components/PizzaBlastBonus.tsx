@@ -617,10 +617,12 @@ const PizzaBlastBonus = () => {
         y: tipY - 10 + (Math.random() - 0.5) * 20,
         targetX: emojiTarget.x,
         targetY: emojiTarget.y,
-        progress: 0, speed: 6 + Math.random() * 8,
+        progress: 0, speed: 4 + Math.random() * 5,
         rotation: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 0.1,
+        spin: (Math.random() - 0.5) * 0.06,
         initialSize: 40 + Math.random() * 30,
+        arcOffsetX: (Math.random() - 0.5) * 80,
+        arcOffsetY: -60 - Math.random() * 80,
       });
     }
     if (emojis.length > MAX_VISIBLE_EMOJIS) {
