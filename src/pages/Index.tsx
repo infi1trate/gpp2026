@@ -11,6 +11,7 @@ import { PizzaCounterProvider } from "@/contexts/PizzaCounterContext";
 import StatsSection from "@/components/StatsSection";
 import StorySection from "@/components/StorySection";
 import CityFinder from "@/components/CityFinder";
+import GalleryPreviewSection from "@/components/GalleryPreviewSection";
 import PartnersSection from "@/components/PartnersSection";
 import Footer from "@/components/Footer";
 
