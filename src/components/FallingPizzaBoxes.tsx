@@ -137,6 +137,25 @@ const FallingPizzaBoxes = () => {
   const spawnTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const hitCountRef = useRef(0);
   const maxBoxes = isMobile ? 4 : 6;
+  const tierConfig = useMemo(() => progression.getConfig(), []);
+  const progTier = useMemo(() => progression.getTier(), []);
+
+  // Build enriched phrase pools based on tier
+  const phrasesLight = useMemo(() => {
+    const pool = [...PHRASES_LIGHT];
+    if (progTier >= 1) pool.push(...PHRASES_TIER1);
+    return pool;
+  }, [progTier]);
+  const phrasesMedium = useMemo(() => {
+    const pool = [...PHRASES_MEDIUM];
+    if (progTier >= 2) pool.push(...PHRASES_TIER2);
+    return pool;
+  }, [progTier]);
+  const phrasesHeavy = useMemo(() => {
+    const pool = [...PHRASES_HEAVY];
+    if (progTier >= 3) pool.push(...PHRASES_TIER3);
+    return pool;
+  }, [progTier]);
 
   // ── Dynamic box spawning ──
   useEffect(() => {
