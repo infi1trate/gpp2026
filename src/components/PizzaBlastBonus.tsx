@@ -470,7 +470,9 @@ const PizzaBlastBonus = () => {
     }
   }, []);
 
-  const handleBlast = useCallback(() => {
+  const lastClickPos = useRef<{ x: number; y: number } | null>(null);
+
+  const handleBlast = useCallback((clickX?: number, clickY?: number) => {
     if (!isActive) return;
     if (Date.now() - roundStartRef.current > ROUND_DURATION) return;
 
@@ -498,9 +500,16 @@ const PizzaBlastBonus = () => {
     const hps = hitTimestampsRef.current.length / 3;
     const newComboState = hps >= 6 ? 3 : hps >= 4 ? 2 : hps >= 2.5 ? 1 : 0;
 
-    // Impact at random globe surface point
+    // Resolve click to globe surface — snap if outside globe disk
     const vw = document.documentElement.clientWidth;
-    const impact = randomGlobeImpact();
+    const vh = window.innerHeight;
+    const rawX = clickX ?? vw / 2;
+    const rawY = clickY ?? vh / 2;
+    const target = snapToGlobe(rawX, rawY);
+    lastClickPos.current = target;
+
+    // Impact with slight spread around click target
+    const impact = spreadAroundTarget(target, 30);
     const burst: ImpactBurst = {
       id: ++impactId,
       x: impact.x,
@@ -567,15 +576,15 @@ const PizzaBlastBonus = () => {
     setPuffs(prev => [...prev.slice(-3), newPuff]);
     setTimeout(() => setPuffs(prev => prev.filter(p => p.id !== newPuff.id)), 600);
 
-    // Canvas emojis — fly from cannon to random globe surface points
+    // Canvas emojis — fly from cannon toward click target with spread
     const emojis = emojisRef.current;
     for (let i = 0; i < EMOJI_COUNT_PER_BLAST; i++) {
-      const emojiTarget = randomGlobeImpact();
+      const emojiTarget = spreadAroundTarget(target, 50);
       emojis.push({
         x: cx + (Math.random() - 0.5) * 30,
         y: tipY - 10 + (Math.random() - 0.5) * 20,
-        targetX: emojiTarget.x + (Math.random() - 0.5) * 30,
-        targetY: emojiTarget.y + (Math.random() - 0.5) * 30,
+        targetX: emojiTarget.x,
+        targetY: emojiTarget.y,
         progress: 0, speed: 6 + Math.random() * 8,
         rotation: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.1,
