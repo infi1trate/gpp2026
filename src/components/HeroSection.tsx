@@ -28,59 +28,19 @@ const HeroSection = () => {
   const isBlastTransition = blastState === "transitioningToBonus" || blastState === "bonus" || blastState === "transitioningOut";
   const isBonusStage = isBlastTransition || blastRoundActive;
 
-  // FLIP: compute transform from the actual globe stage to the viewport center
-  useLayoutEffect(() => {
-    if (!globeWrapperRef.current) return;
-    if (isBonusStage) {
-      const rect = globeWrapperRef.current.getBoundingClientRect();
+  // Compute blast globe size to fit inside the ring porthole
+  useEffect(() => {
+    if (!isBonusStage) { setBlastGlobeSize(0); return; }
+    const update = () => {
       const vw = document.documentElement.clientWidth;
       const vh = window.innerHeight;
-      const targetCx = vw / 2;
-      const targetCy = vh / 2;
-      const currentCx = rect.left + rect.width / 2;
-      const currentCy = rect.top + rect.height / 2;
       const vmax = Math.max(vw, vh);
       const portholeDiameter = (320 / 1000) * 2 * vmax;
-      const targetSize = Math.min(portholeDiameter * 0.88, vw * 0.9, vh * 0.9);
-      const currentSize = rect.width;
-      const scale = currentSize > 0 ? targetSize / currentSize : 1;
-
-      setGlobeTransform({
-        tx: targetCx - currentCx,
-        ty: targetCy - currentCy,
-        scale,
-      });
-    } else {
-      setGlobeTransform({ tx: 0, ty: 0, scale: 1 });
-    }
-  }, [isBonusStage]);
-
-  // Recalc on resize while in blast mode
-  useEffect(() => {
-    if (!isBonusStage) return;
-    const onResize = () => {
-      if (!globeWrapperRef.current) return;
-      const rect = globeWrapperRef.current.getBoundingClientRect();
-      const vw = document.documentElement.clientWidth;
-      const vh = window.innerHeight;
-      setGlobeTransform(prev => {
-        const naturalCx = (rect.left + rect.width / 2) - prev.tx;
-        const naturalCy = (rect.top + rect.height / 2) - prev.ty;
-        const vmax = Math.max(vw, vh);
-        const portholeDiameter = (320 / 1000) * 2 * vmax;
-        const targetSize = Math.min(portholeDiameter * 0.88, vw * 0.9, vh * 0.9);
-        const naturalSize = rect.width / prev.scale;
-        const scale = naturalSize > 0 ? targetSize / naturalSize : 1;
-
-        return {
-          tx: vw / 2 - naturalCx,
-          ty: vh / 2 - naturalCy,
-          scale,
-        };
-      });
+      setBlastGlobeSize(Math.min(portholeDiameter * 0.82, vw * 0.85, vh * 0.85));
     };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
   }, [isBonusStage]);
 
   const playSound = useCallback(() => {
