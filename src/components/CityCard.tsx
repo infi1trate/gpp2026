@@ -356,6 +356,14 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
           </div>
         </motion.div>
       )}
+
+      <PhotoSlideshow
+        photos={photos}
+        initialIndex={safeIndex}
+        cityName={city.name}
+        open={slideshowOpen}
+        onClose={() => setSlideshowOpen(false)}
+      />
     </AnimatePresence>
   );
 };
