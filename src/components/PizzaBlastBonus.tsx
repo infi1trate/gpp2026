@@ -12,31 +12,50 @@ const MAX_EXIT_RAIN_EMOJIS = 600;
 const EMOJI_COUNT_PER_BLAST = 10;
 
 /**
- * Generate a random point on the visible globe surface (screen-space).
- * Returns {x, y} in viewport pixels. Uses a center-biased distribution
- * so hits feel natural — more toward center, fewer at edges.
+ * Snap a click position onto the visible globe disk.
+ * If the click is inside the globe disk, use it directly.
+ * If outside, project toward the globe center and clamp to 85% radius.
+ * Returns screen-space {x, y} guaranteed on the globe surface.
  */
-function randomGlobeImpact(): { x: number; y: number } {
+function globeScreenRadius(): number {
+  const vw = document.documentElement.clientWidth;
+  const vh = window.innerHeight;
+  return Math.min(vw, vh) * 0.32;
+}
+
+function snapToGlobe(clickX: number, clickY: number): { x: number; y: number } {
   const vw = document.documentElement.clientWidth;
   const vh = window.innerHeight;
   const cx = vw / 2;
   const cy = vh / 2;
+  const maxR = globeScreenRadius() * 0.88; // keep within visible surface
 
-  // Estimate globe radius in screen pixels based on viewport
-  // The globe container is roughly 50-58% of viewport width, capped
-  const globeScreenR = Math.min(vw, vh) * 0.32;
+  const dx = clickX - cx;
+  const dy = clickY - cy;
+  const dist = Math.sqrt(dx * dx + dy * dy);
 
-  // Random point in disk with sqrt bias (uniform area distribution)
-  // Then apply slight center-pull for readability
+  if (dist <= maxR) {
+    return { x: clickX, y: clickY };
+  }
+
+  // Clamp to globe edge
+  const scale = maxR / Math.max(dist, 1);
+  return { x: cx + dx * scale, y: cy + dy * scale };
+}
+
+/**
+ * Generate a spread point around a target on the globe surface.
+ * Small radial offset for cone/spray effect.
+ */
+function spreadAroundTarget(target: { x: number; y: number }, spread: number = 35): { x: number; y: number } {
   const angle = Math.random() * Math.PI * 2;
-  const rawR = Math.sqrt(Math.random()); // uniform area distribution
-  const biasedR = rawR * 0.85; // keep within 85% of radius (avoid extreme edges)
-  const r = biasedR * globeScreenR;
-
-  return {
-    x: cx + Math.cos(angle) * r,
-    y: cy + Math.sin(angle) * r,
+  const r = Math.sqrt(Math.random()) * spread;
+  const raw = {
+    x: target.x + Math.cos(angle) * r,
+    y: target.y + Math.sin(angle) * r,
   };
+  // Re-snap to ensure it stays on globe
+  return snapToGlobe(raw.x, raw.y);
 }
 
 // Entry phase durations (ms) — strict sequencing
@@ -451,7 +470,9 @@ const PizzaBlastBonus = () => {
     }
   }, []);
 
-  const handleBlast = useCallback(() => {
+  const lastClickPos = useRef<{ x: number; y: number } | null>(null);
+
+  const handleBlast = useCallback((clickX?: number, clickY?: number) => {
     if (!isActive) return;
     if (Date.now() - roundStartRef.current > ROUND_DURATION) return;
 
@@ -479,9 +500,16 @@ const PizzaBlastBonus = () => {
     const hps = hitTimestampsRef.current.length / 3;
     const newComboState = hps >= 6 ? 3 : hps >= 4 ? 2 : hps >= 2.5 ? 1 : 0;
 
-    // Impact at random globe surface point
+    // Resolve click to globe surface — snap if outside globe disk
     const vw = document.documentElement.clientWidth;
-    const impact = randomGlobeImpact();
+    const vh = window.innerHeight;
+    const rawX = clickX ?? vw / 2;
+    const rawY = clickY ?? vh / 2;
+    const target = snapToGlobe(rawX, rawY);
+    lastClickPos.current = target;
+
+    // Impact with slight spread around click target
+    const impact = spreadAroundTarget(target, 30);
     const burst: ImpactBurst = {
       id: ++impactId,
       x: impact.x,
@@ -548,15 +576,15 @@ const PizzaBlastBonus = () => {
     setPuffs(prev => [...prev.slice(-3), newPuff]);
     setTimeout(() => setPuffs(prev => prev.filter(p => p.id !== newPuff.id)), 600);
 
-    // Canvas emojis — fly from cannon to random globe surface points
+    // Canvas emojis — fly from cannon toward click target with spread
     const emojis = emojisRef.current;
     for (let i = 0; i < EMOJI_COUNT_PER_BLAST; i++) {
-      const emojiTarget = randomGlobeImpact();
+      const emojiTarget = spreadAroundTarget(target, 50);
       emojis.push({
         x: cx + (Math.random() - 0.5) * 30,
         y: tipY - 10 + (Math.random() - 0.5) * 20,
-        targetX: emojiTarget.x + (Math.random() - 0.5) * 30,
-        targetY: emojiTarget.y + (Math.random() - 0.5) * 30,
+        targetX: emojiTarget.x,
+        targetY: emojiTarget.y,
         progress: 0, speed: 6 + Math.random() * 8,
         rotation: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.1,
@@ -572,18 +600,23 @@ const PizzaBlastBonus = () => {
     checkMilestone(newCount);
   }, [isActive, getImpactSize, checkMilestone]);
 
-  // Tap anywhere to blast — only when active
+  // Tap anywhere to blast — pass click coordinates for directional targeting
   useEffect(() => {
     if (!isActive) return;
-    const handler = (e: MouseEvent | TouchEvent) => {
+    const mouseHandler = (e: MouseEvent) => {
       e.preventDefault();
-      handleBlast();
+      handleBlast(e.clientX, e.clientY);
     };
-    window.addEventListener("click", handler);
-    window.addEventListener("touchstart", handler, { passive: false });
+    const touchHandler = (e: TouchEvent) => {
+      e.preventDefault();
+      const touch = e.touches[0] || e.changedTouches[0];
+      if (touch) handleBlast(touch.clientX, touch.clientY);
+    };
+    window.addEventListener("click", mouseHandler);
+    window.addEventListener("touchstart", touchHandler, { passive: false });
     return () => {
-      window.removeEventListener("click", handler);
-      window.removeEventListener("touchstart", handler);
+      window.removeEventListener("click", mouseHandler);
+      window.removeEventListener("touchstart", touchHandler);
     };
   }, [isActive, handleBlast]);
 
