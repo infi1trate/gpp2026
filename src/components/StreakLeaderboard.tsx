@@ -208,7 +208,7 @@ const StreakLeaderboard = () => {
                 transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
               />
               <span
-                className="font-display font-bold text-xs tracking-wide"
+                className="font-display font-bold text-sm tracking-wide"
                 style={{ color: "hsla(0, 0%, 100%, 0.85)" }}
               >
                 {header}
