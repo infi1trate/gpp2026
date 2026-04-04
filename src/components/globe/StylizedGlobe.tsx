@@ -87,12 +87,16 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppres
     [earthTexture]
   );
 
+  const blastElapsedRef = useRef(0);
+
   useFrame((_, delta) => {
     if (!groupRef.current) return;
 
     if (isBlastMode) {
-      // Faster rotation in blast mode
-      const blastSpeed = 0.35;
+      blastElapsedRef.current += delta;
+      // Ramp spin speed over time: 0.35 → 0.55 over 12s
+      const timeRamp = Math.min(1, blastElapsedRef.current / 12);
+      const blastSpeed = 0.35 + timeRamp * 0.2;
       rotationSpeed.current += (blastSpeed - rotationSpeed.current) * 0.04;
       groupRef.current.rotation.y += delta * rotationSpeed.current;
       // Subtle diagonal tilt — ease toward target
@@ -100,10 +104,11 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppres
       groupRef.current.rotation.z += (0.08 - groupRef.current.rotation.z) * 0.03;
       // Snap Y to show landmasses on first entry
       if (!blastTiltApplied.current) {
-        groupRef.current.rotation.y = -0.6; // faces Americas/Europe toward camera, adjusted left
+        groupRef.current.rotation.y = -0.6;
         blastTiltApplied.current = true;
       }
     } else {
+      blastElapsedRef.current = 0;
       const targetSpeed = isDragging ? 0 : 0.07;
       rotationSpeed.current += (targetSpeed - rotationSpeed.current) * 0.015;
       groupRef.current.rotation.y += delta * rotationSpeed.current;

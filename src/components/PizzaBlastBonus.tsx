@@ -163,6 +163,17 @@ const PizzaBlastBonus = () => {
   const explosionTriggeredRef = useRef(false);
   const [showExplosionFlash, setShowExplosionFlash] = useState(false);
 
+  // Drag-to-sweep state
+  const isDraggingRef = useRef(false);
+  const dragIntervalRef = useRef<ReturnType<typeof setInterval>>();
+  const dragPosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [sweepActive, setSweepActive] = useState(false);
+  const sweepStartTimeRef = useRef(0);
+
+  // Psychedelic ring phase
+  const [psychedelicActive, setPsychedelicActive] = useState(false);
+  const [comboLevel, setComboLevel] = useState(0);
+
   useEffect(() => { bonusCountRef.current = bonusCount; }, [bonusCount]);
   useEffect(() => { cannonXRef.current = cannonX; }, [cannonX]);
 
@@ -227,6 +238,9 @@ const PizzaBlastBonus = () => {
       comboStateRef.current = 0;
       explosionTriggeredRef.current = false;
       setComboLabels([]);
+      setSweepActive(false);
+      setPsychedelicActive(false);
+      setComboLevel(0);
 
       const t1 = setTimeout(() => {
         setEntryPhase("rings");
@@ -519,8 +533,11 @@ const PizzaBlastBonus = () => {
     setImpacts(prev => [...prev.slice(-4), burst]);
     setTimeout(() => setImpacts(prev => prev.filter(b => b.id !== burst.id)), 700);
 
-    // Target zone bonus
+    // Target zone bonus + notify for visual reaction
     const zoneBonus = targetZonesRef.current?.checkHit(burst.x, burst.y) ?? 0;
+    if (zoneBonus > 0) {
+      targetZonesRef.current?.notifyHit(burst.x, burst.y);
+    }
 
     // Combo multiplier
     const comboMultiplier = [1, 1.25, 1.5, 2][comboStateRef.current];
@@ -530,6 +547,7 @@ const PizzaBlastBonus = () => {
     // Show combo state label on escalation — near impact point
     if (newComboState > comboStateRef.current && newComboState > 0) {
       comboStateRef.current = newComboState;
+      setComboLevel(newComboState);
       const COMBO_NAMES = ["", "SLICE MODE", "DOUBLE CHEESE", "OVEN BURST"];
       const label = {
         id: ++reactionId,
@@ -539,8 +557,17 @@ const PizzaBlastBonus = () => {
       };
       setComboLabels(prev => [...prev.slice(-2), label]);
       setTimeout(() => setComboLabels(prev => prev.filter(l => l.id !== label.id)), 1200);
+
+      // Trigger psychedelic phase at peak combo or after 5s of active blast
+      if (newComboState >= 3 || (sweepActive && Date.now() - sweepStartTimeRef.current > 3000)) {
+        if (!psychedelicActive) {
+          setPsychedelicActive(true);
+          setTimeout(() => setPsychedelicActive(false), 3000);
+        }
+      }
     } else if (newComboState < comboStateRef.current) {
       comboStateRef.current = newComboState;
+      setComboLevel(newComboState);
     }
 
     // Floating score near impact
@@ -598,25 +625,81 @@ const PizzaBlastBonus = () => {
     const newCount = bonusCountRef.current + finalScore;
     setBonusCount(newCount);
     checkMilestone(newCount);
-  }, [isActive, getImpactSize, checkMilestone]);
+  }, [isActive, getImpactSize, checkMilestone, sweepActive, psychedelicActive]);
 
-  // Tap anywhere to blast — pass click coordinates for directional targeting
+  // Drag-to-sweep: continuous fire while holding mouse/touch
   useEffect(() => {
     if (!isActive) return;
-    const mouseHandler = (e: MouseEvent) => {
-      e.preventDefault();
-      handleBlast(e.clientX, e.clientY);
+
+    const startDrag = (x: number, y: number) => {
+      isDraggingRef.current = true;
+      dragPosRef.current = { x, y };
+      handleBlast(x, y);
+      // Activate sweep after 400ms of holding
+      sweepStartTimeRef.current = Date.now();
+      const sweepTimer = setTimeout(() => {
+        if (isDraggingRef.current) setSweepActive(true);
+      }, 400);
+      // Continuous fire while dragging
+      dragIntervalRef.current = setInterval(() => {
+        if (isDraggingRef.current) {
+          handleBlast(dragPosRef.current.x, dragPosRef.current.y);
+        }
+      }, 120); // ~8 blasts/sec during drag
+      return sweepTimer;
     };
-    const touchHandler = (e: TouchEvent) => {
-      e.preventDefault();
-      const touch = e.touches[0] || e.changedTouches[0];
-      if (touch) handleBlast(touch.clientX, touch.clientY);
+
+    const moveDrag = (x: number, y: number) => {
+      if (isDraggingRef.current) {
+        dragPosRef.current = { x, y };
+      }
     };
-    window.addEventListener("click", mouseHandler);
-    window.addEventListener("touchstart", touchHandler, { passive: false });
+
+    const endDrag = () => {
+      isDraggingRef.current = false;
+      setSweepActive(false);
+      if (dragIntervalRef.current) {
+        clearInterval(dragIntervalRef.current);
+        dragIntervalRef.current = undefined;
+      }
+    };
+
+    let sweepTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const onMouseDown = (e: MouseEvent) => {
+      e.preventDefault();
+      sweepTimer = startDrag(e.clientX, e.clientY);
+    };
+    const onMouseMove = (e: MouseEvent) => moveDrag(e.clientX, e.clientY);
+    const onMouseUp = () => { endDrag(); if (sweepTimer) clearTimeout(sweepTimer); };
+
+    const onTouchStart = (e: TouchEvent) => {
+      e.preventDefault();
+      const t = e.touches[0];
+      if (t) sweepTimer = startDrag(t.clientX, t.clientY);
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t) moveDrag(t.clientX, t.clientY);
+    };
+    const onTouchEnd = () => { endDrag(); if (sweepTimer) clearTimeout(sweepTimer); };
+
+    window.addEventListener("mousedown", onMouseDown);
+    window.addEventListener("mousemove", onMouseMove);
+    window.addEventListener("mouseup", onMouseUp);
+    window.addEventListener("touchstart", onTouchStart, { passive: false });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
+    window.addEventListener("touchend", onTouchEnd);
+
     return () => {
-      window.removeEventListener("click", mouseHandler);
-      window.removeEventListener("touchstart", touchHandler);
+      endDrag();
+      if (sweepTimer) clearTimeout(sweepTimer);
+      window.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("mouseup", onMouseUp);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("touchend", onTouchEnd);
     };
   }, [isActive, handleBlast]);
 
@@ -684,6 +767,66 @@ const PizzaBlastBonus = () => {
                         ease: exiting ? [0.55, 0, 1, 0.45] : [0.34, 1.56, 0.64, 1],
                       },
                       opacity: { duration: exiting ? 0.2 : 0.15, delay: exiting ? (9 - i) * 0.03 : i * 0.04 },
+                    }}
+                  />
+                ))}
+              </g>
+            </svg>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ── Psychedelic ring phase — rainbow hue-cycling flat bands ── */}
+      <AnimatePresence>
+        {psychedelicActive && showEntryRings && (
+          <motion.div
+            className="fixed inset-0 z-[151] pointer-events-none"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.6 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+          >
+            <svg
+              className="absolute"
+              style={{ left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: '200vmax', height: '200vmax' }}
+              viewBox="0 0 1000 1000"
+              preserveAspectRatio="xMidYMid slice"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <mask id="globe-cutout-psych">
+                  <rect width="1000" height="1000" fill="white" />
+                  <circle cx="500" cy="500" r="160" fill="black" />
+                </mask>
+              </defs>
+              <g mask="url(#globe-cutout-psych)">
+                {[
+                  { r: 900, hueOffset: 0 },
+                  { r: 780, hueOffset: 36 },
+                  { r: 670, hueOffset: 72 },
+                  { r: 570, hueOffset: 108 },
+                  { r: 480, hueOffset: 144 },
+                  { r: 400, hueOffset: 180 },
+                  { r: 330, hueOffset: 216 },
+                  { r: 270, hueOffset: 252 },
+                  { r: 220, hueOffset: 288 },
+                  { r: 175, hueOffset: 324 },
+                ].map((ring, i) => (
+                  <motion.circle
+                    key={`psych-ring-${i}`}
+                    cx="500" cy="500"
+                    r={ring.r}
+                    initial={{ fill: `hsl(${ring.hueOffset}, 70%, 45%)` }}
+                    animate={{
+                      fill: [
+                        `hsl(${ring.hueOffset}, 70%, 45%)`,
+                        `hsl(${ring.hueOffset + 120}, 70%, 45%)`,
+                        `hsl(${ring.hueOffset + 240}, 70%, 45%)`,
+                        `hsl(${ring.hueOffset + 360}, 70%, 45%)`,
+                      ],
+                    }}
+                    transition={{
+                      fill: { duration: 2.5, repeat: Infinity, ease: "linear" },
                     }}
                   />
                 ))}
