@@ -871,18 +871,85 @@ const PizzaBlastBonus = () => {
         ))}
       </AnimatePresence>
 
-      {/* Globe glow on sustained hits */}
-      {isActive && hitCountRef.current >= 10 && (
+      {/* Radial impact sparks */}
+      <AnimatePresence>
+        {sparks.map(s => (
+          <motion.div
+            key={s.id}
+            className="fixed pointer-events-none z-[169]"
+            style={{ left: s.x, top: s.y, transform: "translate(-50%, -50%)" }}
+            initial={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+            animate={{
+              opacity: 0,
+              x: Math.cos(s.angle) * s.distance,
+              y: Math.sin(s.angle) * s.distance,
+              scale: 0.3,
+            }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+          >
+            <div
+              className="rounded-full"
+              style={{
+                width: 5,
+                height: 5,
+                backgroundColor: s.color,
+                boxShadow: `0 0 6px ${s.color}`,
+              }}
+            />
+          </motion.div>
+        ))}
+      </AnimatePresence>
+
+      {/* Payload flash — brief bright pulse on big hits */}
+      <AnimatePresence>
+        {payloadFlashes.map(f => (
+          <motion.div
+            key={f.id}
+            className="fixed pointer-events-none z-[156] rounded-full"
+            style={{ left: f.x, top: f.y, transform: "translate(-50%, -50%)" }}
+            initial={{ scale: 0.3, opacity: 0.9 }}
+            animate={{ scale: 3, opacity: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.45, ease: "easeOut" }}
+          >
+            <div
+              className="rounded-full"
+              style={{
+                width: 60,
+                height: 60,
+                background: "radial-gradient(circle, hsla(45, 95%, 70%, 0.6) 0%, hsla(30, 90%, 55%, 0.25) 40%, transparent 80%)",
+                boxShadow: "0 0 30px hsla(45, 95%, 60%, 0.4)",
+              }}
+            />
+          </motion.div>
+        ))}
+      </AnimatePresence>
+
+      {/* Globe warm glow — builds with sustained hits */}
+      {isActive && (
         <motion.div
           className="fixed pointer-events-none z-[155] rounded-full"
           style={{
             left: "50%", top: "50%", transform: "translate(-50%, -50%)",
-            width: 280, height: 280,
-            background: `radial-gradient(circle, hsla(45, 95%, 57%, ${Math.min(0.15, hitCountRef.current * 0.002)}) 0%, transparent 70%)`,
+            width: 300, height: 300,
           }}
-          animate={{ scale: [1, 1.05, 1], opacity: [0.5, 0.8, 0.5] }}
-          transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
-        />
+          animate={{
+            scale: [1, 1.04, 1],
+            opacity: globeHeatLevel > 0.1 ? [0.4 + globeHeatLevel * 0.3, 0.6 + globeHeatLevel * 0.3, 0.4 + globeHeatLevel * 0.3] : 0,
+          }}
+          transition={{ repeat: Infinity, duration: 1.2, ease: "easeInOut" }}
+        >
+          <div
+            className="w-full h-full rounded-full"
+            style={{
+              background: `radial-gradient(circle, hsla(45, 95%, 60%, ${0.08 + globeHeatLevel * 0.15}) 0%, hsla(30, 90%, 50%, ${0.04 + globeHeatLevel * 0.08}) 40%, transparent 70%)`,
+              boxShadow: globeHeatLevel > 0.3
+                ? `0 0 ${20 + globeHeatLevel * 30}px hsla(45, 95%, 57%, ${globeHeatLevel * 0.25})`
+                : "none",
+            }}
+          />
+        </motion.div>
       )}
 
       {/* ── Cannon — rises from bottom only ── */}
