@@ -261,7 +261,7 @@ const PizzaBlastBonus = () => {
 
         // Phase 4: End blast round at 3200ms — pass total including rain
         setTimeout(() => {
-          endBlastRoundRef.current(blastScore + 500);
+          endBlastRoundRef.current(blastScore + EXIT_RAIN_COUNT);
           setShowExitRain(false);
         }, 3200);
 
