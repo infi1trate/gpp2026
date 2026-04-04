@@ -176,6 +176,10 @@ const PizzaBlastBonus = () => {
       hitCountRef.current = 0;
       lastMilestoneRef.current = 0;
       consecutiveHitsRef.current = 0;
+      hitTimestampsRef.current = [];
+      comboStateRef.current = 0;
+      explosionTriggeredRef.current = false;
+      setComboLabels([]);
 
       const t1 = setTimeout(() => {
         setEntryPhase("rings");
