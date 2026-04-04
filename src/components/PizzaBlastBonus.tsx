@@ -1114,16 +1114,16 @@ const PizzaBlastBonus = () => {
         ))}
       </AnimatePresence>
 
-      {/* Explosion flash */}
+      {/* Celebration flash — soft warm glow */}
       <AnimatePresence>
         {showExplosionFlash && (
           <motion.div
             className="fixed inset-0 pointer-events-none z-[195]"
-            style={{ background: "hsla(45, 95%, 90%, 0.35)" }}
+            style={{ background: "hsla(45, 85%, 80%, 0.2)" }}
             initial={{ opacity: 1 }}
             animate={{ opacity: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
+            transition={{ duration: 0.25 }}
           />
         )}
       </AnimatePresence>
