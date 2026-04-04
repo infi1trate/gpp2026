@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { submitScore, type ScoreSubmissionResult, type LeaderboardEntry } from "@/lib/leaderboardApi";
+import { submitScore, type ScoreSubmissionResult } from "@/lib/leaderboardApi";
 
 const FLAGS: Record<string, string> = {
   US: "🇺🇸", GB: "🇬🇧", JP: "🇯🇵", DE: "🇩🇪", FR: "🇫🇷", BR: "🇧🇷", IN: "🇮🇳",
@@ -16,9 +16,15 @@ const HEADERS = [
   "🌎 Pizza Leaders Right Now",
 ];
 
+function maskedSuffix(id: string): string {
+  const short = id.replace(/-/g, "").slice(-4).toUpperCase();
+  return `…${short}`;
+}
+
 interface DisplayEntry {
   id: string;
   name: string;
+  maskedId: string;
   flag: string;
   score: number;
   rank: number;
@@ -32,11 +38,11 @@ function buildDisplayEntries(
   const playerId = result.player.id;
   const entries: DisplayEntry[] = [];
 
-  // Top entries
   result.top.forEach((e, i) => {
     entries.push({
       id: e.id,
       name: e.leaderboard_name,
+      maskedId: e.id === playerId ? "You" : maskedSuffix(e.id),
       flag: FLAGS[e.country_code || "XX"] || "🌍",
       score: e.best_score,
       rank: i + 1,
@@ -46,59 +52,45 @@ function buildDisplayEntries(
 
   const userInTop = entries.some(e => e.isUser);
 
-  // If user not in top, add separator + nearby + user
-  if (!userInTop && result.nearby.length > 0) {
-    const nearbyWithUser = [
-      ...result.nearby.filter(e => e.id !== playerId),
-    ];
-
-    // Sort by best_score desc
-    nearbyWithUser.sort((a, b) => b.best_score - a.best_score);
-
-    // Insert separator
+  if (!userInTop) {
     entries.push({
-      id: "__sep__",
-      name: "",
-      flag: "",
-      score: 0,
-      rank: 0,
-      isUser: false,
-      isSeparator: true,
+      id: "__sep__", name: "", maskedId: "", flag: "", score: 0, rank: 0, isUser: false, isSeparator: true,
     });
 
-    // Compute approximate ranks for nearby
-    nearbyWithUser.forEach(e => {
-      entries.push({
+    // Collect nearby + user into one sorted block
+    const nearbyBlock = result.nearby
+      .filter(e => e.id !== playerId)
+      .map(e => ({
         id: e.id,
         name: e.leaderboard_name,
+        maskedId: maskedSuffix(e.id),
         flag: FLAGS[e.country_code || "XX"] || "🌍",
         score: e.best_score,
-        rank: 0, // will be overridden
+        rank: 0,
         isUser: false,
-      });
-    });
+      }));
 
-    // Add user
-    entries.push({
+    nearbyBlock.push({
       id: playerId,
       name: result.player.leaderboard_name,
+      maskedId: "You",
       flag: FLAGS[result.player.country_code || "XX"] || "🌍",
       score: result.player.best_score,
       rank: result.rank,
       isUser: true,
     });
 
-    // Re-sort non-separator nearby portion by score desc
-    const sepIdx = entries.findIndex(e => e.isSeparator);
-    if (sepIdx !== -1) {
-      const tail = entries.splice(sepIdx + 1);
-      tail.sort((a, b) => b.score - a.score);
-      // Assign approximate ranks
-      tail.forEach((e, i) => {
-        if (!e.isUser) e.rank = result.rank - (tail.length - i - tail.findIndex(t => t.isUser));
-      });
-      entries.push(...tail);
-    }
+    nearbyBlock.sort((a, b) => b.score - a.score);
+
+    // Assign approximate ranks relative to user's known rank
+    const userIdx = nearbyBlock.findIndex(e => e.isUser);
+    nearbyBlock.forEach((e, i) => {
+      if (!e.isUser) {
+        e.rank = result.rank - (userIdx - i);
+      }
+    });
+
+    entries.push(...nearbyBlock);
   }
 
   return { entries, userRank: result.rank };
@@ -120,20 +112,15 @@ const StreakLeaderboard = () => {
       submittedRef.current = true;
       seedRef.current = Date.now();
 
-      // Submit score and get real leaderboard
       submitScore(streakSummary.pizzas)
         .then((result) => {
           setDisplayData(buildDisplayEntries(result));
           setVisible(true);
           setCollapsed(false);
-
-          dismissTimerRef.current = setTimeout(() => {
-            setCollapsed(true);
-          }, 12000);
+          dismissTimerRef.current = setTimeout(() => setCollapsed(true), 12000);
         })
         .catch((err) => {
           console.error("Leaderboard submit failed:", err);
-          // Don't show leaderboard on error
         });
 
       return () => {
@@ -147,13 +134,10 @@ const StreakLeaderboard = () => {
     }
   }, [shouldShow, streakSummary, state.phase]);
 
-  // Ticking numbers effect
   const [tickOffset, setTickOffset] = useState(0);
   useEffect(() => {
     if (!visible || collapsed) return;
-    const interval = setInterval(() => {
-      setTickOffset(prev => prev + 1);
-    }, 2000);
+    const interval = setInterval(() => setTickOffset(prev => prev + 1), 2000);
     return () => clearInterval(interval);
   }, [visible, collapsed]);
 
@@ -244,10 +228,10 @@ const StreakLeaderboard = () => {
                       className="font-display font-bold text-[11px] tabular-nums w-4 text-right"
                       style={{ color: "hsla(0, 0%, 100%, 0.35)" }}
                     >
-                      {entry.rank || i + 1}
+                      {entry.rank}
                     </span>
 
-                    {/* Name */}
+                    {/* Name + masked ID */}
                     <div className="flex flex-col flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
                         {entry.isUser && (
@@ -263,6 +247,12 @@ const StreakLeaderboard = () => {
                         </span>
                         <span className="text-[11px]">{entry.flag}</span>
                       </div>
+                      <span
+                        className="text-[10px] font-body"
+                        style={{ color: "hsla(0, 0%, 100%, 0.3)" }}
+                      >
+                        {entry.maskedId}
+                      </span>
                     </div>
 
                     {/* Score */}
