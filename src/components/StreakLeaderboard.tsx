@@ -268,7 +268,7 @@ const StreakLeaderboard = () => {
                         </span>
                         {entry.microCopy && (
                           <span
-                            className="text-[9px] font-body italic"
+                            className="text-[10px] font-body italic"
                             style={{ color: "hsla(0, 0%, 100%, 0.2)" }}
                           >
                             {entry.microCopy}
