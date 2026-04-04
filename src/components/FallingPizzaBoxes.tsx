@@ -184,14 +184,15 @@ const FallingPizzaBoxes = () => {
               <SpeechBubble text={bubbleAssignments[i]} />
             )}
             <div className="relative">
-              {/* Gold highlight glow when bonus is ready */}
-              {bonusReady && !hiddenBoxes.has(i) && i in bubbleAssignments && (
+              {/* Gold edge glow on select boxes when bonus is ready */}
+              {bonusReady && !hiddenBoxes.has(i) && (i === 0 || i === 3) && (
                 <div
-                  className="absolute inset-[-6px] rounded-lg pointer-events-none"
+                  className="absolute inset-[-4px] rounded-lg pointer-events-none"
                   style={{
-                    boxShadow: "0 0 12px hsla(45, 95%, 57%, 0.5), 0 0 4px hsla(45, 95%, 57%, 0.3)",
-                    border: "1.5px solid hsla(45, 95%, 57%, 0.4)",
-                    transition: "opacity 0.3s",
+                    boxShadow: "0 0 10px hsla(42, 90%, 58%, 0.35), 0 0 3px hsla(42, 90%, 58%, 0.2)",
+                    border: "1px solid hsla(42, 90%, 58%, 0.3)",
+                    transition: "opacity 0.5s ease-in-out",
+                    animation: "bonus-box-glow 2.5s ease-in-out infinite",
                   }}
                 />
               )}

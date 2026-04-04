@@ -335,12 +335,32 @@ const HeroSection = () => {
             }}
           >
             <div
-              className="absolute inset-[-15%] pointer-events-none"
+              className="absolute inset-[-15%] pointer-events-none transition-all duration-700"
               style={{
-                background:
-                  "radial-gradient(circle at 50% 50%, hsla(199,78%,92%,0.5) 0%, hsla(199,78%,88%,0.15) 40%, transparent 70%)",
+                background: bonusReady
+                  ? "radial-gradient(circle at 50% 50%, hsla(42,90%,65%,0.25) 0%, hsla(42,90%,58%,0.12) 30%, hsla(199,78%,92%,0.3) 50%, transparent 70%)"
+                  : "radial-gradient(circle at 50% 50%, hsla(199,78%,92%,0.5) 0%, hsla(199,78%,88%,0.15) 40%, transparent 70%)",
               }}
             />
+            {/* Bonus-ready globe halo */}
+            <AnimatePresence>
+              {bonusReady && (
+                <motion.div
+                  className="absolute inset-[-20%] pointer-events-none rounded-full"
+                  style={{
+                    background: "radial-gradient(circle at 50% 50%, hsla(42,90%,60%,0.15) 0%, hsla(42,90%,55%,0.06) 40%, transparent 65%)",
+                    boxShadow: "0 0 80px 20px hsla(42,90%,58%,0.08)",
+                  }}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{
+                    opacity: [0.5, 0.85, 0.5],
+                    scale: [0.97, 1.02, 0.97],
+                  }}
+                  transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
+                  exit={{ opacity: 0, transition: { duration: 0.3 } }}
+                />
+              )}
+            </AnimatePresence>
             <div
               className="absolute overflow-visible"
               style={{ inset: isBonusStage ? "-8%" : "0" }}
