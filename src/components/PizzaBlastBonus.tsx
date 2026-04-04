@@ -4,6 +4,7 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import cannonDefault from "@/assets/cannon-default.png";
 import cannonOn from "@/assets/cannon-on.png";
 import DeliveryRegions, { type DeliveryRegionsRef } from "./blast/DeliveryRegions";
+import GlobeDeliveryBubbles, { type GlobeDeliveryBubblesRef } from "./blast/GlobeDeliveryBubbles";
 
 const ROUND_DURATION = 15000;
 const PIZZAS_PER_BLAST = 24;
@@ -158,6 +159,7 @@ const PizzaBlastBonus = () => {
   const consecutiveHitsRef = useRef(0);
   const lastHitTimeRef = useRef(0);
   const deliveryRegionsRef = useRef<DeliveryRegionsRef>(null);
+  const deliveryBubblesRef = useRef<GlobeDeliveryBubblesRef>(null);
   const hitTimestampsRef = useRef<number[]>([]);
   const comboStateRef = useRef(0);
   const [comboLabels, setComboLabels] = useState<{id: number; x: number; y: number; text: string}[]>([]);
@@ -550,6 +552,9 @@ const PizzaBlastBonus = () => {
       deliveryRegionsRef.current?.notifyHit(burst.x, burst.y);
     }
 
+    // Spawn delivery speech bubble near impact
+    deliveryBubblesRef.current?.trySpawn(burst.x, burst.y);
+
     // Combo multiplier
     const comboMultiplier = [1, 1.25, 1.5, 2][comboStateRef.current];
     const baseScore = PIZZAS_PER_BLAST + zoneBonus * 8;
@@ -851,6 +856,7 @@ const PizzaBlastBonus = () => {
 
       {/* ── Delivery Regions — soft geographic hotspots ── */}
       <DeliveryRegions ref={deliveryRegionsRef} active={isActive} />
+      <GlobeDeliveryBubbles ref={deliveryBubblesRef} active={isActive} />
 
       {/* ── Intro Card — proper container, not floating text ── */}
       <AnimatePresence>
