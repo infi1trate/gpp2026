@@ -100,7 +100,7 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppres
       groupRef.current.rotation.z += (0.08 - groupRef.current.rotation.z) * 0.03;
       // Snap Y to show landmasses on first entry
       if (!blastTiltApplied.current) {
-        groupRef.current.rotation.y = -0.4; // faces Americas/Europe toward camera
+        groupRef.current.rotation.y = -0.6; // faces Americas/Europe toward camera, adjusted left
         blastTiltApplied.current = true;
       }
     } else {
