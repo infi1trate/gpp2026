@@ -773,6 +773,66 @@ const PizzaBlastBonus = () => {
         )}
       </AnimatePresence>
 
+      {/* ── Psychedelic ring phase — rainbow hue-cycling flat bands ── */}
+      <AnimatePresence>
+        {psychedelicActive && showEntryRings && (
+          <motion.div
+            className="fixed inset-0 z-[151] pointer-events-none"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.6 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+          >
+            <svg
+              className="absolute"
+              style={{ left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: '200vmax', height: '200vmax' }}
+              viewBox="0 0 1000 1000"
+              preserveAspectRatio="xMidYMid slice"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <mask id="globe-cutout-psych">
+                  <rect width="1000" height="1000" fill="white" />
+                  <circle cx="500" cy="500" r="160" fill="black" />
+                </mask>
+              </defs>
+              <g mask="url(#globe-cutout-psych)">
+                {[
+                  { r: 900, hueOffset: 0 },
+                  { r: 780, hueOffset: 36 },
+                  { r: 670, hueOffset: 72 },
+                  { r: 570, hueOffset: 108 },
+                  { r: 480, hueOffset: 144 },
+                  { r: 400, hueOffset: 180 },
+                  { r: 330, hueOffset: 216 },
+                  { r: 270, hueOffset: 252 },
+                  { r: 220, hueOffset: 288 },
+                  { r: 175, hueOffset: 324 },
+                ].map((ring, i) => (
+                  <motion.circle
+                    key={`psych-ring-${i}`}
+                    cx="500" cy="500"
+                    r={ring.r}
+                    initial={{ fill: `hsl(${ring.hueOffset}, 70%, 45%)` }}
+                    animate={{
+                      fill: [
+                        `hsl(${ring.hueOffset}, 70%, 45%)`,
+                        `hsl(${ring.hueOffset + 120}, 70%, 45%)`,
+                        `hsl(${ring.hueOffset + 240}, 70%, 45%)`,
+                        `hsl(${ring.hueOffset + 360}, 70%, 45%)`,
+                      ],
+                    }}
+                    transition={{
+                      fill: { duration: 2.5, repeat: Infinity, ease: "linear" },
+                    }}
+                  />
+                ))}
+              </g>
+            </svg>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* ── Target Zones — soft aiming hotspots ── */}
       <TargetZones ref={targetZonesRef} active={isActive} />
 
