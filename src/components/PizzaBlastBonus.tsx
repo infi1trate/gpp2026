@@ -449,8 +449,48 @@ const PizzaBlastBonus = () => {
     setImpacts(prev => [...prev.slice(-4), burst]);
     setTimeout(() => setImpacts(prev => prev.filter(b => b.id !== burst.id)), 700);
 
+    // Radial sparks from impact point — 3-5 tiny sparks
+    const sparkCount = isPayload ? 6 : 3 + Math.floor(Math.random() * 3);
+    const SPARK_COLORS = [
+      "hsl(45, 95%, 65%)", "hsl(30, 90%, 55%)", "hsl(5, 85%, 55%)",
+      "hsl(50, 90%, 70%)", "hsl(0, 0%, 95%)",
+    ];
+    const newSparks: ImpactSpark[] = [];
+    for (let i = 0; i < sparkCount; i++) {
+      newSparks.push({
+        id: ++sparkId,
+        x: burst.x,
+        y: burst.y,
+        angle: (i / sparkCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.8,
+        distance: 30 + Math.random() * (isPayload ? 60 : 35),
+        color: SPARK_COLORS[i % SPARK_COLORS.length],
+      });
+    }
+    setSparks(prev => [...prev.slice(-8), ...newSparks]);
+    setTimeout(() => {
+      const ids = new Set(newSparks.map(s => s.id));
+      setSparks(prev => prev.filter(s => !ids.has(s.id)));
+    }, 600);
+
+    // Payload moment — every 8-12 hits, a denser cluster with flash
+    const isPayloadMoment = hitCountRef.current > 0 && hitCountRef.current % (8 + Math.floor(Math.random() * 5)) === 0;
+    if (isPayloadMoment) {
+      const flash: PayloadFlash = { id: ++payloadFlashId, x: targetX, y: targetY };
+      setPayloadFlashes(prev => [...prev.slice(-1), flash]);
+      setTimeout(() => setPayloadFlashes(prev => prev.filter(f => f.id !== flash.id)), 500);
+
+      // Extra deeper audio thud
+      const thud = new Audio("/sounds/pizza-explosion.mp3");
+      thud.volume = 0.3;
+      thud.playbackRate = 0.6;
+      thud.play().catch(() => {});
+    }
+
+    // Globe heat — builds with consecutive hits, decays
+    setGlobeHeatLevel(prev => Math.min(1, prev + (consecutiveHitsRef.current >= 5 ? 0.12 : 0.06)));
+
     // Floating score near impact — contextual position
-    const isLargeScore = consecutiveHitsRef.current >= 8 || hitCountRef.current % 25 === 0;
+    const isLargeScore = consecutiveHitsRef.current >= 8 || hitCountRef.current % 25 === 0 || isPayloadMoment;
     const scoreValue = isLargeScore ? `+${PIZZAS_PER_BLAST * 3}` : `+${PIZZAS_PER_BLAST}`;
     const score: FloatingScore = {
       id: ++scoreId,
@@ -482,18 +522,19 @@ const PizzaBlastBonus = () => {
     setPuffs(prev => [...prev.slice(-3), newPuff]);
     setTimeout(() => setPuffs(prev => prev.filter(p => p.id !== newPuff.id)), 600);
 
-    // Canvas emojis
+    // Canvas emojis — more for payload moments
+    const emojiCount = isPayloadMoment ? EMOJI_COUNT_PER_BLAST * 2 : EMOJI_COUNT_PER_BLAST;
     const emojis = emojisRef.current;
-    for (let i = 0; i < EMOJI_COUNT_PER_BLAST; i++) {
+    for (let i = 0; i < emojiCount; i++) {
       emojis.push({
         x: cx + (Math.random() - 0.5) * 30,
         y: tipY - 10 + (Math.random() - 0.5) * 20,
-        targetX: targetX + (Math.random() - 0.5) * 140,
-        targetY: targetY + (Math.random() - 0.5) * 100,
+        targetX: targetX + (Math.random() - 0.5) * (isPayloadMoment ? 180 : 140),
+        targetY: targetY + (Math.random() - 0.5) * (isPayloadMoment ? 130 : 100),
         progress: 0, speed: 6 + Math.random() * 8,
         rotation: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.1,
-        initialSize: 40 + Math.random() * 30,
+        initialSize: isPayloadMoment ? 50 + Math.random() * 35 : 40 + Math.random() * 30,
       });
     }
     if (emojis.length > MAX_VISIBLE_EMOJIS) {
