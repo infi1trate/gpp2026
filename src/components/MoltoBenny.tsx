@@ -60,7 +60,13 @@ const MoltoBenny = () => {
     setIsStreaming(false);
     setShowTyping(false);
     setActiveTab("ask");
+    setShowPizzaFlow(false);
   }, []);
+
+  /* ─── detect send-pizza intent ─── */
+  const PIZZA_TRIGGERS = ["send pizza", "send a pizza", "pizza to a friend", "__SEND_PIZZA__"];
+  const isPizzaTrigger = (text: string) =>
+    PIZZA_TRIGGERS.some((t) => text.toLowerCase().includes(t) || text === t);
 
   /* ─── send ─── */
   const send = useCallback((text: string) => {
