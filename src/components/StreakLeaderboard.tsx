@@ -138,7 +138,7 @@ const StreakLeaderboard = () => {
       // Auto-collapse after 5s
       dismissTimerRef.current = setTimeout(() => {
         setCollapsed(true);
-      }, 5000);
+      }, 10000);
 
       return () => {
         if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
@@ -192,8 +192,8 @@ const StreakLeaderboard = () => {
               borderColor: "hsla(0, 0%, 100%, 0.08)",
               backdropFilter: "blur(20px)",
               boxShadow: "0 8px 32px hsla(0, 0%, 0%, 0.4), 0 2px 8px hsla(0, 0%, 0%, 0.2)",
-              minWidth: "240px",
-              maxWidth: "280px",
+              minWidth: "270px",
+              maxWidth: "310px",
             }}
           >
             {/* Header */}
@@ -208,7 +208,7 @@ const StreakLeaderboard = () => {
                 transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
               />
               <span
-                className="font-display font-bold text-xs tracking-wide"
+                className="font-display font-bold text-sm tracking-wide"
                 style={{ color: "hsla(0, 0%, 100%, 0.85)" }}
               >
                 {header}
@@ -237,7 +237,7 @@ const StreakLeaderboard = () => {
                   >
                     {/* Rank */}
                     <span
-                      className="font-display font-bold text-[10px] tabular-nums w-4 text-right"
+                      className="font-display font-bold text-[11px] tabular-nums w-4 text-right"
                       style={{ color: "hsla(0, 0%, 100%, 0.35)" }}
                     >
                       {i + 1}
@@ -247,28 +247,28 @@ const StreakLeaderboard = () => {
                     <div className="flex flex-col flex-1 min-w-0">
                       <div className="flex items-center gap-1.5">
                         {entry.isUser && (
-                          <span className="text-[9px] font-bold px-1 py-px rounded" style={{ background: "hsla(45, 90%, 55%, 0.25)", color: "hsla(45, 90%, 65%, 1)" }}>
+                          <span className="text-[10px] font-bold px-1 py-px rounded" style={{ background: "hsla(45, 90%, 55%, 0.25)", color: "hsla(45, 90%, 65%, 1)" }}>
                             YOU
                           </span>
                         )}
                         <span
-                          className="font-display text-[11px] font-semibold truncate"
+                          className="font-display text-xs font-semibold truncate"
                           style={{ color: entry.isUser ? "hsla(45, 90%, 75%, 1)" : "hsla(0, 0%, 100%, 0.75)" }}
                         >
                           {entry.name}
                         </span>
-                        <span className="text-[10px]">{entry.flag}</span>
+                        <span className="text-[11px]">{entry.flag}</span>
                       </div>
                       <div className="flex items-center gap-1.5">
                         <span
-                          className="text-[9px] font-body"
+                          className="text-[10px] font-body"
                           style={{ color: "hsla(0, 0%, 100%, 0.3)" }}
                         >
                           {entry.maskedId}
                         </span>
                         {entry.microCopy && (
                           <span
-                            className="text-[9px] font-body italic"
+                            className="text-[10px] font-body italic"
                             style={{ color: "hsla(0, 0%, 100%, 0.2)" }}
                           >
                             {entry.microCopy}
@@ -279,7 +279,7 @@ const StreakLeaderboard = () => {
 
                     {/* Pizza count */}
                     <motion.span
-                      className="font-display font-bold text-xs tabular-nums"
+                      className="font-display font-bold text-sm tabular-nums"
                       style={{ color: entry.isUser ? "hsla(45, 90%, 70%, 1)" : "hsla(0, 0%, 100%, 0.6)" }}
                       animate={{ opacity: [1, tick ? 0.7 : 1, 1] }}
                       transition={{ duration: 0.3 }}
@@ -363,7 +363,7 @@ const StreakLeaderboard = () => {
           onClick={handlePillClick}
         >
           <span
-            className="font-display font-bold text-[11px]"
+            className="font-display font-bold text-xs"
             style={{ color: "hsla(0, 0%, 100%, 0.7)" }}
           >
             You're #{data.userRank} 🌍
