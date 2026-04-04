@@ -477,7 +477,7 @@ const PizzaBlastBonus = () => {
         color: SPARK_COLORS[i % SPARK_COLORS.length],
       });
     }
-    setSparks(prev => [...prev.slice(-8), ...newSparks]);
+    setSparks(prev => [...prev.slice(-6), ...newSparks]);
     setTimeout(() => {
       const ids = new Set(newSparks.map(s => s.id));
       setSparks(prev => prev.filter(s => !ids.has(s.id)));
