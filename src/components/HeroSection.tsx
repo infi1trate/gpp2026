@@ -165,7 +165,7 @@ const HeroSection = () => {
                   : { scale: 1 }
               }
             >
-              {/* Shimmer sweep — crisp highlight band */}
+              {/* Initial shimmer sweep — runs once on unlock, then ambient glow breathe */}
               {bonusReady && (
                 <span
                   className="absolute inset-0 pointer-events-none overflow-hidden rounded-lg"
@@ -180,6 +180,9 @@ const HeroSection = () => {
                   />
                 </span>
               )}
+
+              {/* Floating bonus tag — pinned to headline top-right */}
+              <BonusReadyTag />
 
               <span
                 className="block text-[2.8rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5.2rem] 2xl:text-[5.8rem]"
@@ -214,8 +217,6 @@ const HeroSection = () => {
               >
                 PARTY
               </span>
-              {/* Sound trigger only */}
-              <BonusReadyTag />
             </motion.h1>
 
             {/* Orbiting pizzas */}
