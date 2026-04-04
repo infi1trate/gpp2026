@@ -422,8 +422,8 @@ const MoltoBenny = () => {
                 <motion.img
                   src={bennyChat}
                   alt="Molto Benny"
-                  className="shrink-0 rounded-2xl object-cover"
-                  style={{ width: 64, height: 64, border: "2px solid hsla(0, 0%, 100%, 0.8)" }}
+                  className="shrink-0 object-contain"
+                  style={{ width: 72, height: 72 }}
                   animate={{ y: [0, -2, 0] }}
                   transition={{ duration: 3, repeat: Infinity, repeatDelay: 5, ease: "easeInOut" }}
                 />
