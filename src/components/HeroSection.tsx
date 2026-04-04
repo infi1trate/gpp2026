@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect, useLayoutEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
 import GlobeCanvas from "./globe/GlobeCanvas";
@@ -20,11 +20,71 @@ const HeroSection = () => {
   const [cardOpen, setCardOpen] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const heroInView = useInViewport(heroRef);
+  const globeWrapperRef = useRef<HTMLDivElement>(null);
+  const [globeTransform, setGlobeTransform] = useState({ tx: 0, ty: 0, scale: 1 });
 
   const [rainTrigger] = useState(0);
   const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState } = usePizzaCounter();
   const isBlastTransition = blastState === "transitioningToBonus" || blastState === "bonus" || blastState === "transitioningOut";
   const isBonusStage = isBlastTransition || blastRoundActive;
+
+  // FLIP: compute transform to move globe from its flow position to viewport center
+  useLayoutEffect(() => {
+    if (!globeWrapperRef.current) return;
+    if (isBonusStage) {
+      const rect = globeWrapperRef.current.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      // Target: center of viewport
+      const targetCx = vw / 2;
+      const targetCy = vh / 2;
+      // Current center of globe in viewport
+      const currentCx = rect.left + rect.width / 2;
+      const currentCy = rect.top + rect.height / 2;
+      // Target size: min(70vmin, 44rem) — compute the scale
+      const targetSize = Math.min(vw * 0.7, vh * 0.7, 704); // 44rem = 704px
+      const currentSize = rect.width;
+      const scale = currentSize > 0 ? targetSize / currentSize : 1;
+
+      setGlobeTransform({
+        tx: targetCx - currentCx,
+        ty: targetCy - currentCy,
+        scale: Math.min(scale, 1.06), // cap scale to avoid over-enlargement
+      });
+    } else {
+      setGlobeTransform({ tx: 0, ty: 0, scale: 1 });
+    }
+  }, [isBonusStage]);
+
+  // Recalc on resize while in blast mode
+  useEffect(() => {
+    if (!isBonusStage) return;
+    const onResize = () => {
+      if (!globeWrapperRef.current) return;
+      const rect = globeWrapperRef.current.getBoundingClientRect();
+      // During blast the transform is applied, so we need the "natural" position
+      // We can't easily get it, so recalc from current + inverse of current transform
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      // Use viewport center as target
+      setGlobeTransform(prev => {
+        // Current visual center = natural center + prev transform
+        // natural center = visual center - prev transform
+        const naturalCx = (rect.left + rect.width / 2) - prev.tx;
+        const naturalCy = (rect.top + rect.height / 2) - prev.ty;
+        const targetSize = Math.min(vw * 0.7, vh * 0.7, 704);
+        const naturalSize = rect.width / prev.scale;
+        const scale = naturalSize > 0 ? targetSize / naturalSize : 1;
+        return {
+          tx: vw / 2 - naturalCx,
+          ty: vh / 2 - naturalCy,
+          scale: Math.min(scale, 1.06),
+        };
+      });
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [isBonusStage]);
 
   const playSound = useCallback(() => {
     const audio = new Audio("/sounds/globalpizzaparty.ogg");
@@ -75,14 +135,17 @@ const HeroSection = () => {
       {heroInView && !isBlastTransition && !blastRoundActive && <HeroBus />}
 
       <div
-        className={`w-full flex flex-col lg:flex-row transition-all duration-500 ${
-          isBonusStage
-            ? "fixed inset-0 z-[10] min-h-screen items-center justify-center overflow-visible pointer-events-none"
-            : "relative z-[10] min-h-[100dvh] items-stretch overflow-hidden"
-        }`}
+        className={`w-full flex flex-col lg:flex-row relative z-[10] min-h-[100dvh] items-stretch overflow-visible`}
       >
         {/* Left / Top column: text + CTAs — hide during blast */}
-        <div className={`flex flex-col justify-center items-center lg:items-start lg:w-[45%] xl:w-[42%] 2xl:w-[40%] px-5 sm:px-10 lg:px-16 xl:px-24 2xl:px-28 pt-20 sm:pt-24 lg:pt-0 pb-2 sm:pb-6 lg:pb-0 shrink-0 transition-all duration-300 ${isBonusStage ? "opacity-0 pointer-events-none absolute" : "opacity-100"}`}>
+        <div
+          className={`flex flex-col justify-center items-center lg:items-start lg:w-[45%] xl:w-[42%] 2xl:w-[40%] px-5 sm:px-10 lg:px-16 xl:px-24 2xl:px-28 pt-20 sm:pt-24 lg:pt-0 pb-2 sm:pb-6 lg:pb-0 shrink-0`}
+          style={{
+            opacity: isBonusStage ? 0 : 1,
+            pointerEvents: isBonusStage ? "none" : "auto",
+            transition: "opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
+          }}
+        >
           {/* Eyebrow */}
           <motion.div
             initial={{ opacity: 0, y: -6 }}
@@ -300,37 +363,22 @@ const HeroSection = () => {
           initial={{ opacity: 0, scale: 0.94 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className={`relative overflow-visible ${
-            isBonusStage
-              ? "fixed inset-0 z-[11] h-screen w-screen flex items-center justify-center pointer-events-none"
-              : "flex min-h-0 w-full flex-1 items-center justify-center px-2 pb-6 sm:px-4 sm:pb-8 lg:w-auto lg:px-8 lg:py-8"
-          }`}
+          className="relative overflow-visible flex min-h-0 w-full flex-1 items-center justify-center px-2 pb-6 sm:px-4 sm:pb-8 lg:w-auto lg:px-8 lg:py-8"
+          ref={globeWrapperRef}
           style={{
             transformOrigin: "center center",
-            transition: "all 0.7s cubic-bezier(0.16, 1, 0.3, 1)",
+            transform: isBonusStage
+              ? `translate3d(${globeTransform.tx}px, ${globeTransform.ty}px, 0) scale(${globeTransform.scale})`
+              : "translate3d(0, 0, 0) scale(1)",
+            zIndex: isBonusStage ? 11 : undefined,
+            pointerEvents: isBonusStage ? "none" : undefined,
+            transition: "transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), z-index 0s",
+            willChange: isBonusStage ? "transform" : undefined,
           }}
         >
-          <div
-            className={`relative overflow-visible ${
-              isBonusStage ? "" : "flex w-full flex-col items-center"
-            }`}
-          >
+          <div className="relative overflow-visible flex w-full flex-col items-center">
             <div
-              className={`relative aspect-square overflow-visible ${
-                isBonusStage
-                  ? ""
-                  : "w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
-              }`}
-              style={{
-                transformOrigin: "center center",
-                ...(isBonusStage
-                  ? {
-                      width: "min(70vmin, 70vh, 70vw)",
-                      maxWidth: "44rem",
-                    }
-                  : {}),
-                transition: "transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), width 0.7s cubic-bezier(0.16, 1, 0.3, 1), max-width 0.7s cubic-bezier(0.16, 1, 0.3, 1)",
-              }}
+              className="relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
             >
               <div
                 className="absolute inset-[-15%] pointer-events-none transition-all duration-700"
@@ -361,7 +409,10 @@ const HeroSection = () => {
               </AnimatePresence>
               <div
                 className="absolute overflow-visible"
-                style={{ inset: isBonusStage ? "-8%" : "0" }}
+                style={{
+                  inset: isBonusStage ? "-8%" : "0",
+                  transition: "inset 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
+                }}
               >
                 <GlobeCanvas
                   onSelectCity={handleSelectCity}
@@ -375,17 +426,16 @@ const HeroSection = () => {
               </div>
             </div>
 
-            {!isBonusStage && (
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 2.2 }}
-                className="mt-4 sm:mt-5 text-center text-[9px] sm:text-[10.5px] font-display tracking-[0.15em] uppercase pointer-events-none"
-                style={{ color: "hsl(var(--foreground) / 0.3)" }}
-              >
-                Drag to explore · Click a city
-              </motion.p>
-            )}
+            <p
+              className="mt-4 sm:mt-5 text-center text-[9px] sm:text-[10.5px] font-display tracking-[0.15em] uppercase pointer-events-none"
+              style={{
+                color: "hsl(var(--foreground) / 0.3)",
+                opacity: isBonusStage ? 0 : 1,
+                transition: "opacity 0.4s ease",
+              }}
+            >
+              Drag to explore · Click a city
+            </p>
           </div>
         </motion.div>
       </div>
