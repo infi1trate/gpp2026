@@ -28,25 +28,20 @@ const HeroSection = () => {
   const isBlastTransition = blastState === "transitioningToBonus" || blastState === "bonus" || blastState === "transitioningOut";
   const isBonusStage = isBlastTransition || blastRoundActive;
 
-  // FLIP: compute transform to move globe from its flow position to viewport center
+  // FLIP: compute transform from the actual globe stage to the viewport center
   useLayoutEffect(() => {
     if (!globeWrapperRef.current) return;
     if (isBonusStage) {
       const rect = globeWrapperRef.current.getBoundingClientRect();
       const vw = document.documentElement.clientWidth;
       const vh = window.innerHeight;
-      // Target: center of viewport
       const targetCx = vw / 2;
       const targetCy = vh / 2;
-      // Current center of globe in viewport
       const currentCx = rect.left + rect.width / 2;
       const currentCy = rect.top + rect.height / 2;
-      // Target size: fit within ring porthole (r=160 in 1000-unit viewBox over 200vmax)
-      // Porthole diameter in px = (320/1000) * 2 * max(vw, vh)
-      // Use 78% of porthole to leave breathing room inside the ring
       const vmax = Math.max(vw, vh);
       const portholeDiameter = (320 / 1000) * 2 * vmax;
-      const targetSize = Math.min(portholeDiameter * 0.78, vw * 0.85, vh * 0.85);
+      const targetSize = Math.min(portholeDiameter * 0.88, vw * 0.9, vh * 0.9);
       const currentSize = rect.width;
       const scale = currentSize > 0 ? targetSize / currentSize : 1;
 
@@ -66,21 +61,17 @@ const HeroSection = () => {
     const onResize = () => {
       if (!globeWrapperRef.current) return;
       const rect = globeWrapperRef.current.getBoundingClientRect();
-      // During blast the transform is applied, so we need the "natural" position
-      // We can't easily get it, so recalc from current + inverse of current transform
       const vw = document.documentElement.clientWidth;
       const vh = window.innerHeight;
-      // Use viewport center as target
       setGlobeTransform(prev => {
-        // Current visual center = natural center + prev transform
-        // natural center = visual center - prev transform
         const naturalCx = (rect.left + rect.width / 2) - prev.tx;
         const naturalCy = (rect.top + rect.height / 2) - prev.ty;
         const vmax = Math.max(vw, vh);
         const portholeDiameter = (320 / 1000) * 2 * vmax;
-        const targetSize = Math.min(portholeDiameter * 0.78, vw * 0.85, vh * 0.85);
+        const targetSize = Math.min(portholeDiameter * 0.88, vw * 0.9, vh * 0.9);
         const naturalSize = rect.width / prev.scale;
         const scale = naturalSize > 0 ? targetSize / naturalSize : 1;
+
         return {
           tx: vw / 2 - naturalCx,
           ty: vh / 2 - naturalCy,
@@ -370,21 +361,21 @@ const HeroSection = () => {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
           className="relative overflow-visible flex min-h-0 w-full flex-1 items-center justify-center px-2 pb-6 sm:px-4 sm:pb-8 lg:w-auto lg:px-8 lg:py-8"
-          ref={globeWrapperRef}
-          style={{
-            transformOrigin: "center center",
-            transform: isBonusStage
-              ? `translate3d(${globeTransform.tx}px, ${globeTransform.ty}px, 0) scale(${globeTransform.scale})`
-              : "translate3d(0, 0, 0) scale(1)",
-            zIndex: isBonusStage ? 11 : undefined,
-            pointerEvents: isBonusStage ? "none" : undefined,
-            transition: "transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), z-index 0s",
-            willChange: isBonusStage ? "transform" : undefined,
-          }}
         >
           <div className="relative overflow-visible flex w-full flex-col items-center">
             <div
+              ref={globeWrapperRef}
               className="relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
+              style={{
+                transformOrigin: "center center",
+                transform: isBonusStage
+                  ? `translate3d(${globeTransform.tx}px, ${globeTransform.ty}px, 0) scale(${globeTransform.scale})`
+                  : "translate3d(0, 0, 0) scale(1)",
+                zIndex: isBonusStage ? 11 : undefined,
+                pointerEvents: isBonusStage ? "none" : undefined,
+                transition: "transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), z-index 0s",
+                willChange: isBonusStage ? "transform" : undefined,
+              }}
             >
               <div
                 className="absolute inset-[-15%] pointer-events-none transition-all duration-700"
