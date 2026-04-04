@@ -4,6 +4,7 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import cannonDefault from "@/assets/cannon-default.png";
 import cannonOn from "@/assets/cannon-on.png";
 import DeliveryRegions, { type DeliveryRegionsRef } from "./blast/DeliveryRegions";
+import GlobeDeliveryBubbles, { type GlobeDeliveryBubblesRef } from "./blast/GlobeDeliveryBubbles";
 
 const ROUND_DURATION = 15000;
 const PIZZAS_PER_BLAST = 24;
