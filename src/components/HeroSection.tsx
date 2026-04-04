@@ -104,7 +104,7 @@ const HeroSection = () => {
             className="text-center lg:text-left"
           >
             <motion.h1
-              className={`font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em] cursor-pointer select-none relative ${bonusReady ? "animate-[milestone-pulse_1.5s_ease-in-out_infinite]" : ""}`}
+              className={`font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em] cursor-pointer select-none relative`}
               whileHover={{ rotate: [0, -2, 2, -1, 1, 0], transition: { duration: 0.5 } }}
               whileTap={{ scale: 0.97 }}
               onClick={handleTitleClick}
@@ -162,11 +162,12 @@ const HeroSection = () => {
               >
                 PARTY
               </span>
+              {/* Bonus Ready Tag — pinned to headline top-right */}
+              <BonusReadyTag />
             </motion.h1>
 
-            {/* Bonus Ready CTA Tag */}
+            {/* Orbiting pizzas */}
             <div className="relative flex justify-center lg:justify-start mt-3">
-              <BonusReadyTag />
               <OrbitingPizzas />
             </div>
 

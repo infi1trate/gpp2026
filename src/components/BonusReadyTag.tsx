@@ -6,7 +6,6 @@ const BonusReadyTag = () => {
   const { bonusReady, claimBonus } = usePizzaCounter();
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Play power-up sound when bonus becomes ready
   useEffect(() => {
     if (bonusReady) {
       const audio = new Audio("/sounds/power-up.mp3");
@@ -20,28 +19,30 @@ const BonusReadyTag = () => {
     <AnimatePresence>
       {bonusReady && (
         <motion.button
-          className="relative z-10 flex flex-col items-center gap-0.5 px-5 py-2.5 rounded-full cursor-pointer select-none pointer-events-auto"
+          className="absolute -top-3 -right-3 sm:-top-4 sm:-right-4 z-20 flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full cursor-pointer select-none pointer-events-auto"
           style={{
-            background: "hsla(220, 30%, 12%, 0.92)",
-            border: "1.5px solid hsla(45, 95%, 57%, 0.6)",
+            background: "hsla(220, 35%, 13%, 0.94)",
+            border: "1px solid hsla(40, 90%, 55%, 0.45)",
             boxShadow:
-              "0 0 16px hsla(45, 95%, 57%, 0.25), inset 0 1px 2px hsla(0, 0%, 100%, 0.08), 0 4px 12px hsla(0, 0%, 0%, 0.3)",
-            backdropFilter: "blur(8px)",
+              "0 0 20px hsla(40, 90%, 55%, 0.15), 0 0 40px hsla(40, 90%, 55%, 0.06), 0 2px 8px hsla(0, 0%, 0%, 0.4)",
+            backdropFilter: "blur(12px)",
           }}
-          initial={{ opacity: 0, y: 8, scale: 0.9 }}
+          initial={{ opacity: 0, scale: 0.5, x: 10, y: -10 }}
           animate={{
             opacity: 1,
-            y: 0,
-            scale: [1, 1.03, 1],
+            scale: [1, 1.08, 0.97, 1],
+            x: 0,
+            y: [0, -2, 1, -1, 0],
             transition: {
-              opacity: { duration: 0.3, ease: "easeOut" },
-              y: { duration: 0.4, ease: "easeOut" },
-              scale: { duration: 2, repeat: Infinity, ease: "easeInOut" },
+              opacity: { duration: 0.2, ease: "easeOut" },
+              scale: { duration: 0.5, ease: [0.34, 1.56, 0.64, 1] },
+              x: { duration: 0.3, ease: "easeOut" },
+              y: { duration: 4, repeat: Infinity, ease: "easeInOut", repeatType: "reverse" },
             },
           }}
-          exit={{ opacity: 0, y: -6, scale: 0.9, transition: { duration: 0.15 } }}
-          whileHover={{ scale: 1.07 }}
-          whileTap={{ scale: 0.95 }}
+          exit={{ opacity: 0, scale: 0.7, transition: { duration: 0.12 } }}
+          whileHover={{ scale: 1.06 }}
+          whileTap={{ scale: 0.94 }}
           onClick={(e) => {
             e.stopPropagation();
             claimBonus();
@@ -50,17 +51,29 @@ const BonusReadyTag = () => {
             audio.play().catch(() => {});
           }}
         >
+          {/* Subtle glow breathe */}
+          <motion.span
+            className="absolute inset-0 rounded-full pointer-events-none"
+            style={{
+              border: "1px solid hsla(40, 90%, 55%, 0.3)",
+            }}
+            animate={{
+              opacity: [0.4, 0.8, 0.4],
+              scale: [1, 1.04, 1],
+            }}
+            transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+          />
           <span
-            className="font-display font-bold text-xs sm:text-sm tracking-wide"
-            style={{ color: "hsl(45, 95%, 65%)" }}
+            className="font-display font-bold text-[10px] sm:text-xs tracking-wide uppercase"
+            style={{ color: "hsl(40, 90%, 68%)" }}
           >
-            🎯 BONUS READY
+            BONUS READY ⚡
           </span>
           <span
-            className="font-body text-[9px] sm:text-[10px] tracking-wider uppercase"
-            style={{ color: "hsla(0, 0%, 100%, 0.55)" }}
+            className="font-body text-[8px] sm:text-[9px] tracking-wider uppercase"
+            style={{ color: "hsla(0, 0%, 100%, 0.45)" }}
           >
-            Tap to activate
+            tap
           </span>
         </motion.button>
       )}
