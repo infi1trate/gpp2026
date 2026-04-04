@@ -245,7 +245,7 @@ const HeroSection = () => {
               <BonusReadyTag />
 
               <span
-                className="block text-[2.8rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5.2rem] 2xl:text-[5.8rem]"
+                className="block text-[2.6rem] xs:text-[2.8rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5.2rem] 2xl:text-[5.8rem]"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
