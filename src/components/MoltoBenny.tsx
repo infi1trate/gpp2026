@@ -569,7 +569,8 @@ const MoltoBenny = () => {
                       </div>
                     </motion.div>
                   )}
-                </AnimatePresence>
+                  </AnimatePresence>
+                )}
               </div>
 
               {/* ── QUICK ACTIONS + INPUT ── */}
