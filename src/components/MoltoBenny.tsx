@@ -36,6 +36,7 @@ const MoltoBenny = () => {
     { id: nextId(), role: "assistant", content: freshGreeting() },
   ]);
   const [input, setInput] = useState("");
+  const [showPizzaFlow, setShowPizzaFlow] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [showTyping, setShowTyping] = useState(false);
   const typingPhrase = useRotatingPhrase(showTyping);
