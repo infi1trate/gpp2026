@@ -168,30 +168,39 @@ const PizzaBlastBonus = () => {
   // ── PHASED ENTRY SEQUENCE ──
   useEffect(() => {
     if (isAnnounce || isTransitioningIn) {
-      setEntryPhase("focus");
+      // 1. Flash — title flash cue
+      setEntryPhase("flash");
       setShowEntryRings(true);
       setExiting(false);
       setShowExitRain(false);
       setShowExitSummary(false);
       hitCountRef.current = 0;
-      // Track bonus round in progression
       progression.trackBonusRound();
       lastMilestoneRef.current = 0;
       consecutiveHitsRef.current = 0;
 
+      // 2. Focus — globe centers
+      const t0 = setTimeout(() => setEntryPhase("focus"), PHASE_FLASH_DUR);
+
+      // 3. Rings radiate
       const t1 = setTimeout(() => {
         setEntryPhase("rings");
         const whoomp = new Audio("/sounds/pizza-explosion.mp3");
         whoomp.volume = 0.12;
         whoomp.playbackRate = 0.6;
         whoomp.play().catch(() => {});
-      }, PHASE_FOCUS_DUR);
+      }, PHASE_FLASH_DUR + PHASE_FOCUS_DUR);
 
-      const t2 = setTimeout(() => setEntryPhase("cannon"), PHASE_FOCUS_DUR + PHASE_RINGS_DUR);
-      const t3 = setTimeout(() => setEntryPhase("intro"), PHASE_FOCUS_DUR + PHASE_RINGS_DUR + PHASE_CANNON_DUR);
-      const t4 = setTimeout(() => setEntryPhase("ready"), PHASE_FOCUS_DUR + PHASE_RINGS_DUR + PHASE_CANNON_DUR + PHASE_INTRO_HOLD);
+      // 4. Cannon rises
+      const t2 = setTimeout(() => setEntryPhase("cannon"), PHASE_FLASH_DUR + PHASE_FOCUS_DUR + PHASE_RINGS_DUR);
 
-      return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
+      // 5. Intro card
+      const t3 = setTimeout(() => setEntryPhase("intro"), PHASE_FLASH_DUR + PHASE_FOCUS_DUR + PHASE_RINGS_DUR + PHASE_CANNON_DUR);
+
+      // 6. Ready — gameplay active
+      const t4 = setTimeout(() => setEntryPhase("ready"), PHASE_FLASH_DUR + PHASE_FOCUS_DUR + PHASE_RINGS_DUR + PHASE_CANNON_DUR + PHASE_INTRO_HOLD);
+
+      return () => { clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
     } else if (isTransitioningOut) {
       setExiting(true);
       setEntryPhase("idle");
