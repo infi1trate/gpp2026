@@ -1,10 +1,11 @@
 import pizzabox from "@/assets/pizzabox.png";
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { addCityPizzas } from "@/lib/cityPizzas";
 import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance";
 import SpeechBubble, { getRandomCopy } from "./SpeechBubble";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { progression, PHRASES_TIER1, PHRASES_TIER2, PHRASES_TIER3 } from "@/lib/progression";
 
 // ── Cadence ranges (ms) per engagement level ──
 const CADENCE: Record<string, [number, number]> = {
@@ -19,9 +20,8 @@ const BOX_REWARD = 8;
 const SPEECH_REWARD_MIN = 10;
 const SPEECH_REWARD_MAX = 12;
 const LUCKY_REWARD = 20;
-const COMBO_PROTECTION_MS = 500;
 
-// ── Reaction phrases ──
+// ── Reaction phrases (base) ──
 const PHRASES_LIGHT = ["nice!", "yum!", "keep going!", "hot!", "🍕!", "tasty!", "more!", "go go go!"];
 const PHRASES_MEDIUM = ["SLICE MODE!", "ON FIRE!", "PIZZA STORM!", "FULL SEND!", "DELICIOUS!!", "FEEDING THE WORLD!"];
 const PHRASES_HEAVY = ["🔥 ABSOLUTE HEAT!", "🌍 WORLDWIDE DELIVERY!", "💥 PIZZA NUKE!", "🏆 LEGENDARY!", "⚡ UNSTOPPABLE!"];
