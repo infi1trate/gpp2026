@@ -21,7 +21,7 @@ const HeroSection = () => {
   const heroRef = useRef<HTMLElement>(null);
   const heroInView = useInViewport(heroRef);
   const globeWrapperRef = useRef<HTMLDivElement>(null);
-  const [globeTransform, setGlobeTransform] = useState({ tx: 0, ty: 0, scale: 1 });
+  const [blastGlobeSize, setBlastGlobeSize] = useState(0);
 
   const [rainTrigger] = useState(0);
   const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState } = usePizzaCounter();
