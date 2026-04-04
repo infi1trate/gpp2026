@@ -227,6 +227,7 @@ const FallingPizzaBoxes = () => {
             mirrored: Math.random() > 0.5,
             startAngle: randRange(-18, 18),
             spawnTime: Date.now(),
+            swayDuration: randRange(2, 4.5),
           };
 
           return [...prev, newBox];
