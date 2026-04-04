@@ -36,6 +36,7 @@ interface SpawnedBox {
   mirrored: boolean;
   startAngle: number;
   spawnTime: number;
+  swayDuration: number; // sway animation duration seconds
 }
 
 interface BurstParticle {
