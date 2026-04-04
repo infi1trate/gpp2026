@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import cannonDefault from "@/assets/cannon-default.png";
 import cannonOn from "@/assets/cannon-on.png";
+import TargetZones, { type TargetZonesRef } from "./blast/TargetZones";
 
 const ROUND_DURATION = 15000;
 const PIZZAS_PER_BLAST = 24;
