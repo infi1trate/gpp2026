@@ -136,7 +136,7 @@ const FallingPizzaBoxes = () => {
   const isMobile = useIsMobile();
   const spawnTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const hitCountRef = useRef(0);
-  const maxBoxes = isMobile ? 4 : 6;
+  const maxBoxes = isMobile ? 3 : 5;
   const tierConfig = useMemo(() => progression.getConfig(), []);
   const progTier = useMemo(() => progression.getTier(), []);
 
