@@ -29,6 +29,8 @@ const PRESET_CHIPS = [
 const WELCOME_MESSAGE =
   "Molto bene. I'm Benny. Ask me about PizzaDAO, Bitcoin Pizza Day, Rare Pizzas, the Global Pizza Party, or pizza culture.";
 
+const BENNY_CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/benny-chat`;
+
 /* ─── types ─── */
 interface ChatMessage {
   id: string;
@@ -39,6 +41,96 @@ interface ChatMessage {
 let msgId = 0;
 const nextId = () => `msg-${++msgId}`;
 
+/* ─── streaming helper ─── */
+async function streamBennyChat({
+  messages,
+  onDelta,
+  onDone,
+  onError,
+}: {
+  messages: { role: string; content: string }[];
+  onDelta: (text: string) => void;
+  onDone: () => void;
+  onError: (err: string) => void;
+}) {
+  try {
+    const resp = await fetch(BENNY_CHAT_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+      },
+      body: JSON.stringify({ messages }),
+    });
+
+    if (!resp.ok) {
+      const body = await resp.json().catch(() => ({}));
+      onError(body.error || "Benny's having a moment. Try again!");
+      return;
+    }
+
+    if (!resp.body) {
+      onError("No response stream received.");
+      return;
+    }
+
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      let newlineIdx: number;
+      while ((newlineIdx = buffer.indexOf("\n")) !== -1) {
+        let line = buffer.slice(0, newlineIdx);
+        buffer = buffer.slice(newlineIdx + 1);
+        if (line.endsWith("\r")) line = line.slice(0, -1);
+        if (line.startsWith(":") || line.trim() === "") continue;
+        if (!line.startsWith("data: ")) continue;
+
+        const jsonStr = line.slice(6).trim();
+        if (jsonStr === "[DONE]") {
+          onDone();
+          return;
+        }
+
+        try {
+          const parsed = JSON.parse(jsonStr);
+          const content = parsed.choices?.[0]?.delta?.content as string | undefined;
+          if (content) onDelta(content);
+        } catch {
+          buffer = line + "\n" + buffer;
+          break;
+        }
+      }
+    }
+
+    // flush remaining
+    if (buffer.trim()) {
+      for (let raw of buffer.split("\n")) {
+        if (!raw) continue;
+        if (raw.endsWith("\r")) raw = raw.slice(0, -1);
+        if (raw.startsWith(":") || raw.trim() === "") continue;
+        if (!raw.startsWith("data: ")) continue;
+        const jsonStr = raw.slice(6).trim();
+        if (jsonStr === "[DONE]") continue;
+        try {
+          const parsed = JSON.parse(jsonStr);
+          const content = parsed.choices?.[0]?.delta?.content as string | undefined;
+          if (content) onDelta(content);
+        } catch { /* ignore */ }
+      }
+    }
+
+    onDone();
+  } catch (e) {
+    onError(e instanceof Error ? e.message : "Connection failed.");
+  }
+}
+
 /* ─── component ─── */
 const MoltoBenny = () => {
   const [open, setOpen] = useState(false);
@@ -46,7 +138,7 @@ const MoltoBenny = () => {
     { id: nextId(), role: "assistant", content: WELCOME_MESSAGE },
   ]);
   const [input, setInput] = useState("");
-  const [typing, setTyping] = useState(false);
+  const [isStreaming, setIsStreaming] = useState(false);
   const [typingPhrase, setTypingPhrase] = useState(TYPING_PHRASES[0]);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -57,37 +149,64 @@ const MoltoBenny = () => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [messages, typing]);
+  }, [messages, isStreaming]);
 
   /* focus input on open */
   useEffect(() => {
     if (open) setTimeout(() => inputRef.current?.focus(), 400);
   }, [open]);
 
-  /* placeholder send */
+  /* send message */
   const send = useCallback(
     (text: string) => {
-      if (!text.trim()) return;
-      const userMsg: ChatMessage = { id: nextId(), role: "user", content: text.trim() };
+      if (!text.trim() || isStreaming) return;
+      const trimmed = text.trim();
+      const userMsg: ChatMessage = { id: nextId(), role: "user", content: trimmed };
+      const assistantId = nextId();
+
       setMessages((prev) => [...prev, userMsg]);
       setInput("");
-      setTyping(true);
+      setIsStreaming(true);
       setTypingPhrase(TYPING_PHRASES[Math.floor(Math.random() * TYPING_PHRASES.length)]);
 
-      // placeholder response
-      setTimeout(() => {
-        setTyping(false);
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: nextId(),
-            role: "assistant",
-            content: "Great question! I'm still warming up the oven — full answers coming soon. 🍕",
-          },
-        ]);
-      }, 1800 + Math.random() * 1200);
+      // Build history for the API (exclude IDs)
+      const apiMessages = [...messages, userMsg]
+        .filter((m) => m.content !== WELCOME_MESSAGE || m.role !== "assistant")
+        .map(({ role, content }) => ({ role, content }));
+
+      let assistantContent = "";
+      let assistantCreated = false;
+
+      streamBennyChat({
+        messages: apiMessages,
+        onDelta: (chunk) => {
+          assistantContent += chunk;
+          const snapshot = assistantContent;
+          setMessages((prev) => {
+            if (!assistantCreated) {
+              assistantCreated = true;
+              return [...prev, { id: assistantId, role: "assistant", content: snapshot }];
+            }
+            return prev.map((m) => (m.id === assistantId ? { ...m, content: snapshot } : m));
+          });
+        },
+        onDone: () => {
+          setIsStreaming(false);
+        },
+        onError: (err) => {
+          setIsStreaming(false);
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: assistantCreated ? assistantId : nextId(),
+              role: "assistant",
+              content: err || "Benny's oven malfunctioned. Give it another try! 🍕",
+            },
+          ]);
+        },
+      });
     },
-    [],
+    [messages, isStreaming],
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -95,7 +214,7 @@ const MoltoBenny = () => {
     send(input);
   };
 
-  const showChips = messages.length <= 1 && !typing;
+  const showChips = messages.length <= 1 && !isStreaming;
 
   return (
     <>
@@ -125,7 +244,6 @@ const MoltoBenny = () => {
             }}
             aria-label="Open Molto Benny assistant"
           >
-            {/* glow pulse */}
             <span
               className="absolute inset-0 rounded-full animate-pulse"
               style={{
@@ -138,8 +256,7 @@ const MoltoBenny = () => {
               alt="Molto Benny"
               className="w-full h-full rounded-full object-cover"
               style={{
-                boxShadow:
-                  "0 6px 24px hsla(5, 85%, 30%, 0.35), 0 2px 8px hsla(0, 0%, 0%, 0.12)",
+                boxShadow: "0 6px 24px hsla(5, 85%, 30%, 0.35), 0 2px 8px hsla(0, 0%, 0%, 0.12)",
                 border: "3px solid hsla(0, 0%, 100%, 0.9)",
               }}
             />
@@ -168,8 +285,7 @@ const MoltoBenny = () => {
               style={{
                 borderRadius: isMobile ? "20px 20px 0 0" : 28,
                 background: "hsl(40, 30%, 96%)",
-                boxShadow:
-                  "0 16px 64px hsla(0, 0%, 0%, 0.18), 0 4px 16px hsla(0, 0%, 0%, 0.08)",
+                boxShadow: "0 16px 64px hsla(0, 0%, 0%, 0.18), 0 4px 16px hsla(0, 0%, 0%, 0.08)",
                 border: "1px solid hsla(40, 30%, 88%, 0.7)",
               }}
             >
@@ -188,10 +304,7 @@ const MoltoBenny = () => {
                   style={{ width: 64, height: 64, border: "2px solid hsla(0, 0%, 100%, 0.8)" }}
                 />
                 <div className="flex-1 min-w-0">
-                  <h3
-                    className="font-display text-lg font-bold leading-tight"
-                    style={{ color: "hsl(220, 30%, 15%)" }}
-                  >
+                  <h3 className="font-display text-lg font-bold leading-tight" style={{ color: "hsl(220, 30%, 15%)" }}>
                     Molto Benny
                   </h3>
                   <p className="text-xs font-medium" style={{ color: "hsl(5, 85%, 50%)" }}>
@@ -216,7 +329,7 @@ const MoltoBenny = () => {
                 {messages.map((m) => (
                   <div key={m.id} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                     <div
-                      className="max-w-[82%] px-4 py-2.5 text-sm leading-relaxed"
+                      className="max-w-[82%] px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap"
                       style={
                         m.role === "assistant"
                           ? {
@@ -237,8 +350,8 @@ const MoltoBenny = () => {
                   </div>
                 ))}
 
-                {/* typing */}
-                {typing && (
+                {/* typing indicator — only show before first token arrives */}
+                {isStreaming && !messages.some((m) => m.role === "assistant" && m.id === `msg-${msgId}`) && (
                   <div className="flex justify-start">
                     <motion.div
                       className="px-4 py-2.5 text-sm italic"
@@ -293,7 +406,8 @@ const MoltoBenny = () => {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Ask Benny about pizza, parties, or lore…"
-                  className="flex-1 px-4 py-3 text-sm rounded-2xl outline-none"
+                  disabled={isStreaming}
+                  className="flex-1 px-4 py-3 text-sm rounded-2xl outline-none disabled:opacity-60"
                   style={{
                     background: "hsla(0, 0%, 100%, 0.7)",
                     color: "hsl(220, 30%, 15%)",
@@ -302,7 +416,7 @@ const MoltoBenny = () => {
                 />
                 <button
                   type="submit"
-                  disabled={!input.trim()}
+                  disabled={!input.trim() || isStreaming}
                   className="shrink-0 p-3 rounded-2xl transition-all hover:scale-105 active:scale-95 disabled:opacity-40 cursor-pointer"
                   style={{
                     background: "hsl(5, 85%, 50%)",
