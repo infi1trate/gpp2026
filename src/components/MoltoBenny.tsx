@@ -7,11 +7,12 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 /* ─── typing indicator phrases ─── */
 const TYPING_PHRASES = [
-  "Benny is kneading an answer…",
-  "Consulting the pizza archives…",
-  "Adding extra mozzarella…",
-  "Warming up the oven…",
-  "Tossing the dough of knowledge…",
+  "kneading an answer…",
+  "checking the pizza archives…",
+  "adding extra cheese…",
+  "thinking with my third eye…",
+  "warming up the oven…",
+  "tossing the dough of knowledge…",
 ];
 
 /* ─── preset chips ─── */
