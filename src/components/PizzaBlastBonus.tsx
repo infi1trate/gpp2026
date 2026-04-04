@@ -871,6 +871,47 @@ const PizzaBlastBonus = () => {
         ))}
       </AnimatePresence>
 
+      {/* Combo state labels — floating near impact */}
+      <AnimatePresence>
+        {comboLabels.map(cl => (
+          <motion.div
+            key={cl.id}
+            className="fixed pointer-events-none z-[178]"
+            style={{ left: cl.x, top: cl.y, transform: "translate(-50%, -50%)" }}
+            initial={{ opacity: 0, scale: 0.5, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: -15 }}
+            exit={{ opacity: 0, y: -50, scale: 0.7 }}
+            transition={{ duration: 1, ease: "easeOut" }}
+          >
+            <span
+              className="font-hub-display font-bold whitespace-nowrap"
+              style={{
+                fontSize: "1.4rem",
+                color: "hsl(45, 95%, 57%)",
+                textShadow: "0 2px 12px hsla(45, 95%, 55%, 0.6), 0 0 20px hsla(25, 90%, 55%, 0.3), 0 1px 4px hsla(0, 0%, 0%, 0.5)",
+                letterSpacing: "0.08em",
+              }}
+            >
+              {cl.text}
+            </span>
+          </motion.div>
+        ))}
+      </AnimatePresence>
+
+      {/* Explosion flash */}
+      <AnimatePresence>
+        {showExplosionFlash && (
+          <motion.div
+            className="fixed inset-0 pointer-events-none z-[195]"
+            style={{ background: "hsla(45, 95%, 90%, 0.35)" }}
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+          />
+        )}
+      </AnimatePresence>
+
       {/* Globe glow on sustained hits */}
       {isActive && hitCountRef.current >= 10 && (
         <motion.div
