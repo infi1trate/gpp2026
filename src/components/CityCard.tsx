@@ -5,7 +5,6 @@ import { type CityEntry } from "@/data/cityManifest";
 import { getCityPizzas } from "@/lib/cityPizzas";
 import { useIsMobile } from "@/hooks/use-mobile";
 import PhotoSlideshow from "./PhotoSlideshow";
-import { progression } from "@/lib/progression";
 
 interface CityCardProps {
   city: CityEntry | null;
@@ -54,7 +53,6 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   // Load photos when city changes
   useEffect(() => {
     if (!city || !open) return;
-    progression.trackCityCardOpened();
     setPhotoIndex(0);
     setDirection(0);
     const manifestUrls = city.photos.map((p) => p.src);

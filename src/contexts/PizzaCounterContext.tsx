@@ -1,8 +1,8 @@
 import { createContext, useContext, useCallback, useRef, useState, useEffect, type ReactNode } from "react";
 
 type Phase = "idle" | "active" | "celebrating" | "summary" | "share" | "blast-announce" | "blast-active" | "blast-summary";
+
 type BlastState = "normal" | "transitioningToBonus" | "bonus" | "transitioningOut";
-type EngagementLevel = "idle" | "light" | "active" | "nearBonus";
 
 interface PizzaCounterState {
   count: number;
@@ -33,13 +33,6 @@ interface PizzaCounterContextValue {
   pinActivityLevel: "idle" | "active" | "burst";
   blastState: BlastState;
   frozenComboCount: number;
-  // Gameplay timing
-  comboCount: number;
-  comboWarning: boolean;
-  engagementLevel: EngagementLevel;
-  isRecoveryBias: boolean;
-  isHotHand: boolean;
-  sessionAge: number; // ms since first interaction
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
@@ -52,9 +45,7 @@ export function usePizzaCounter() {
 
 const MILESTONE_INTERVAL = 1000;
 const BONUS_AMOUNT = 1000;
-const SHARE_THRESHOLD = 80;
-const COMBO_TIMEOUT = 3000;
-const COMBO_WARNING_DELAY = 1750; // 3000 - 1250
+const SHARE_THRESHOLD = 40;
 
 const SIMULATED_BASE = 847_293;
 const LAUNCH_DATE = new Date("2026-03-15").getTime();
@@ -110,20 +101,6 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const comboRecoveryTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const preBlastCountRef = useRef(0);
 
-  // Gameplay timing state
-  const [comboCount, setComboCount] = useState(0);
-  const comboCountRef = useRef(0);
-  const [comboWarning, setComboWarning] = useState(false);
-  const comboWarningTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
-  const [engagementLevel, setEngagementLevel] = useState<EngagementLevel>("idle");
-  const [isRecoveryBias, setIsRecoveryBias] = useState(false);
-  const recoveryBiasTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
-  const [isHotHand, setIsHotHand] = useState(false);
-  const sessionStartRef = useRef<number | null>(null);
-  const [sessionAge, setSessionAge] = useState(0);
-  const sessionIntervalRef = useRef<ReturnType<typeof setInterval>>();
-  const lastInactiveRef = useRef<number>(Date.now());
-
   // Activity tracking for photo pins
   const [pinActivityLevel, setPinActivityLevel] = useState<"idle" | "active" | "burst">("idle");
   const activityTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
@@ -139,23 +116,6 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     countRef.current = state.count;
   }, [state.count]);
 
-  // Compute engagement level
-  const updateEngagement = useCallback(() => {
-    const accum = milestoneAccum.current % MILESTONE_INTERVAL;
-    const combo = comboCountRef.current;
-    if (accum >= 900 && combo > 0) {
-      setEngagementLevel("nearBonus");
-    } else if (combo >= 5) {
-      setEngagementLevel("active");
-    } else if (combo > 0) {
-      setEngagementLevel("light");
-    } else {
-      setEngagementLevel("idle");
-    }
-    // Hot hand: combo > 15
-    setIsHotHand(combo > 15);
-  }, []);
-
   const clearAllTimeouts = useCallback(() => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     if (celebrateTimeoutRef.current) clearTimeout(celebrateTimeoutRef.current);
@@ -165,26 +125,18 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     if (blastStartTimeoutRef.current) clearTimeout(blastStartTimeoutRef.current);
     if (activityTimeoutRef.current) clearTimeout(activityTimeoutRef.current);
     if (comboRecoveryTimeoutRef.current) clearTimeout(comboRecoveryTimeoutRef.current);
-    if (comboWarningTimeoutRef.current) clearTimeout(comboWarningTimeoutRef.current);
   }, []);
 
   const resetToIdle = useCallback(() => {
     countRef.current = 0;
-    comboCountRef.current = 0;
-    setComboCount(0);
-    setComboWarning(false);
     setBlastRoundActive(false);
     setBlastState("normal");
     setIsMilestoneStreak(false);
     setState({ count: 0, phase: "idle" });
     setStreakSummary(null);
-    updateEngagement();
-  }, [updateEngagement]);
+  }, []);
 
-  useEffect(() => () => {
-    clearAllTimeouts();
-    if (sessionIntervalRef.current) clearInterval(sessionIntervalRef.current);
-  }, [clearAllTimeouts]);
+  useEffect(() => () => clearAllTimeouts(), [clearAllTimeouts]);
 
   const dismissShare = useCallback(() => {
     clearAllTimeouts();
@@ -192,20 +144,6 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   }, [clearAllTimeouts, resetToIdle]);
 
   const finishStreak = useCallback((streakCount: number, wasMilestone: boolean) => {
-    // Check recovery bias: if combo drops while milestone accum is 850-980
-    const accumMod = milestoneAccum.current % MILESTONE_INTERVAL;
-    if (accumMod >= 850 && accumMod < 980 && comboCountRef.current > 3) {
-      setIsRecoveryBias(true);
-      if (recoveryBiasTimeoutRef.current) clearTimeout(recoveryBiasTimeoutRef.current);
-      recoveryBiasTimeoutRef.current = setTimeout(() => setIsRecoveryBias(false), 20000);
-    }
-
-    // Reset combo
-    comboCountRef.current = 0;
-    setComboCount(0);
-    setComboWarning(false);
-    updateEngagement();
-
     userTotalRef.current += streakCount;
     saveUserTotal(userTotalRef.current);
     const newGlobal = getSimulatedGlobal(userTotalRef.current);
@@ -226,35 +164,19 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         setState({ count: streakCount, phase: "share" });
         shareTimeoutRef.current = setTimeout(() => {
           resetToIdle();
-        }, wasMilestone ? 10000 : 7000);
+        }, wasMilestone ? 12000 : 8000);
       } else {
         resetToIdle();
       }
-    }, wasMilestone ? 3500 : 2500);
-  }, [resetToIdle, updateEngagement]);
+    }, wasMilestone ? 4500 : 3500);
+  }, [resetToIdle]);
 
   const increment = useCallback((amount = 1) => {
-    if (blastState !== "normal") return;
+    // Block clicks during bonus transitions
+    if (blastState === "transitioningToBonus" || blastState === "transitioningOut") return;
 
     clearAllTimeouts();
     setHasParticipated(true);
-
-    // Session tracking
-    if (!sessionStartRef.current) {
-      sessionStartRef.current = Date.now();
-      sessionIntervalRef.current = setInterval(() => {
-        setSessionAge(Date.now() - (sessionStartRef.current || Date.now()));
-      }, 1000);
-    }
-    lastInactiveRef.current = Date.now();
-
-    // Combo tracking
-    comboCountRef.current += 1;
-    setComboCount(comboCountRef.current);
-    setComboWarning(false);
-    if (comboWarningTimeoutRef.current) clearTimeout(comboWarningTimeoutRef.current);
-    comboWarningTimeoutRef.current = setTimeout(() => setComboWarning(true), COMBO_WARNING_DELAY);
-    updateEngagement();
 
     // Signal active engagement to photo pin system
     setPinActivityLevel("active");
@@ -289,25 +211,30 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       celebrateTimeoutRef.current = setTimeout(() => {
         finishStreak(countRef.current, false);
       }, 1800);
-    }, COMBO_TIMEOUT);
-  }, [clearAllTimeouts, finishStreak, blastState, updateEngagement]);
+    }, 3000);
+  }, [clearAllTimeouts, finishStreak, blastState]);
 
   const claimBonus = useCallback(() => {
     if (!bonusReady) return;
 
+    // Immediately freeze everything — no interaction gap
     setBonusReady(false);
     setIsMilestoneStreak(true);
     clearAllTimeouts();
     milestoneClaimCount.current += 1;
 
+    // Freeze the combo count for display during transition
     const currentCombo = countRef.current;
     setFrozenComboCount(currentCombo);
 
+    // Enter transitioning state — blocks all normal clicks immediately
     setBlastState("transitioningToBonus");
 
+    // Add bonus amount
     const nextCount = currentCombo + BONUS_AMOUNT;
     countRef.current = nextCount;
 
+    // Save streak immediately
     userTotalRef.current += nextCount;
     saveUserTotal(userTotalRef.current);
     const newGlobal = getSimulatedGlobal(userTotalRef.current);
@@ -318,28 +245,22 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       globalTotal: newGlobal,
     });
 
+    // Fast transition: announce → active within 150ms
     preBlastCountRef.current = nextCount;
     setState({ count: nextCount, phase: "blast-announce" });
     setBlastRoundActive(true);
 
-    // Reset combo state for blast
-    comboCountRef.current = 0;
-    setComboCount(0);
-    setComboWarning(false);
-    updateEngagement();
-
-    // Quick transition — match intro sequence timing (~1s total)
     blastStartTimeoutRef.current = setTimeout(() => {
       countRef.current = 0;
       setState({ count: 0, phase: "blast-active" });
       setBlastState("bonus");
-    }, 1050); // PHASE_FLASH(50) + PHASE_FOCUS(350) + PHASE_RINGS(200) + PHASE_CANNON(200) + PHASE_INTRO(200) + buffer(50)
-  }, [bonusReady, clearAllTimeouts, updateEngagement]);
+    }, 500); // 500ms synchronized entry animation
+  }, [bonusReady, clearAllTimeouts]);
 
   const endBlastRound = useCallback((blastPizzas: number) => {
     clearAllTimeouts();
 
-    // Begin earth transition back IMMEDIATELY
+    // Enter exit transition state
     setBlastState("transitioningOut");
 
     userTotalRef.current += blastPizzas;
@@ -354,22 +275,26 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     };
     setStreakSummary(summary);
 
+    // Restore pre-blast combo count so user can continue
     const restoredCount = preBlastCountRef.current + blastPizzas;
     countRef.current = restoredCount;
 
+    // First: transition earth back smoothly (no toast yet)
     setBlastRoundActive(false);
 
-    // Globe returns immediately (transitioningOut → normal after transition completes)
+    // After 600ms (earth settles), show summary toast for 6s
     setTimeout(() => {
       setBlastState("normal");
       setState({ count: restoredCount, phase: "summary" });
 
-      // Resume streak quickly — 3s instead of 6s
+      // Keep streak toast visible for 6 seconds
       summaryTimeoutRef.current = setTimeout(() => {
+        // Enter combo recovery — user can keep clicking to continue streak
         comboRecoveryRef.current = true;
         setState({ count: restoredCount, phase: "active" });
         setStreakSummary(null);
 
+        // Combo recovery window: 10s to keep clicking
         comboRecoveryTimeoutRef.current = setTimeout(() => {
           if (comboRecoveryRef.current) {
             comboRecoveryRef.current = false;
@@ -379,8 +304,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
             setState({ count: 0, phase: "idle" });
           }
         }, 10000);
-      }, 3000);
-    }, 400);
+      }, 6000);
+    }, 600);
   }, [clearAllTimeouts]);
 
   useEffect(() => {
@@ -391,13 +316,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <PizzaCounterContext.Provider value={{
-      state, increment, bonusReady, claimBonus, hasParticipated, globalCount,
-      streakSummary, dismissShare, milestoneProgress, isMilestoneStreak,
-      selectedCitySlug, setSelectedCitySlug, blastRoundActive, endBlastRound,
-      pinActivityLevel, blastState, frozenComboCount,
-      comboCount, comboWarning, engagementLevel, isRecoveryBias, isHotHand, sessionAge,
-    }}>
+    <PizzaCounterContext.Provider value={{ state, increment, bonusReady, claimBonus, hasParticipated, globalCount, streakSummary, dismissShare, milestoneProgress, isMilestoneStreak, selectedCitySlug, setSelectedCitySlug, blastRoundActive, endBlastRound, pinActivityLevel, blastState, frozenComboCount }}>
       {children}
     </PizzaCounterContext.Provider>
   );

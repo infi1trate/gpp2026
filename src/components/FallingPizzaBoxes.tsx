@@ -1,42 +1,20 @@
 import pizzabox from "@/assets/pizzabox.png";
-import { useState, useCallback, useRef, useEffect, useMemo } from "react";
+import { useState, useCallback, useRef, useMemo } from "react";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { addCityPizzas } from "@/lib/cityPizzas";
 import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance";
 import SpeechBubble, { getRandomCopy } from "./SpeechBubble";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { progression, PHRASES_TIER1, PHRASES_TIER2, PHRASES_TIER3 } from "@/lib/progression";
 
-// ── Cadence ranges (ms) per engagement level ──
-const CADENCE: Record<string, [number, number]> = {
-  idle: [1600, 2100],
-  light: [1200, 1600],
-  active: [700, 1000],
-  nearBonus: [500, 800],
-};
-
-// ── Reward values ──
-const BOX_REWARD = 8;
-const SPEECH_REWARD_MIN = 10;
-const SPEECH_REWARD_MAX = 12;
-const LUCKY_REWARD = 20;
-
-// ── Reaction phrases (base) ──
-const PHRASES_LIGHT = ["nice!", "yum!", "keep going!", "hot!", "🍕!", "tasty!", "more!", "go go go!"];
-const PHRASES_MEDIUM = ["SLICE MODE!", "ON FIRE!", "PIZZA STORM!", "FULL SEND!", "DELICIOUS!!", "FEEDING THE WORLD!"];
-const PHRASES_HEAVY = ["🔥 ABSOLUTE HEAT!", "🌍 WORLDWIDE DELIVERY!", "💥 PIZZA NUKE!", "🏆 LEGENDARY!", "⚡ UNSTOPPABLE!"];
-
-interface SpawnedBox {
-  id: number;
-  left: number; // percentage
-  type: "normal" | "speech" | "lucky";
-  speechText?: string;
-  size: number; // px
-  duration: number; // fall duration seconds
+interface FallingBox {
+  left: string;
+  size: string;
+  mobileSize: string;
+  delay: string;
+  duration: string;
   mirrored: boolean;
+  swayDuration: string;
   startAngle: number;
-  spawnTime: number;
-  swayDuration: number; // sway animation duration seconds
+  hideOnMobile?: boolean;
 }
 
 interface BurstParticle {
@@ -58,14 +36,18 @@ interface Burst {
   particles: BurstParticle[];
 }
 
-interface FloatingReaction {
-  id: number;
-  x: number;
-  y: number;
-  text: string;
-  size: "sm" | "md" | "lg";
-}
+const boxes: FallingBox[] = [
+  { left: "1%",  size: "110px", mobileSize: "42px", delay: "0s",   duration: "20s", mirrored: true,  swayDuration: "2.5s", startAngle: -12 },
+  { left: "7%",  size: "55px",  mobileSize: "38px", delay: "-4s",  duration: "22s", mirrored: false, swayDuration: "3.8s", startAngle: 8,   hideOnMobile: true },
+  { left: "5%",  size: "72px",  mobileSize: "38px", delay: "-10s", duration: "20s", mirrored: true,  swayDuration: "2.2s", startAngle: -5,  hideOnMobile: true },
+  { left: "93%", size: "95px",  mobileSize: "36px", delay: "-14s", duration: "21s", mirrored: true,  swayDuration: "3.0s", startAngle: -18 },
+  { left: "90%", size: "48px",  mobileSize: "48px", delay: "-2s",  duration: "23s", mirrored: false, swayDuration: "3.5s", startAngle: 10,  hideOnMobile: true },
+  { left: "94%", size: "120px", mobileSize: "38px", delay: "-8s",  duration: "24s", mirrored: true,  swayDuration: "2.8s", startAngle: -8,  hideOnMobile: true },
+  { left: "3%",  size: "42px",  mobileSize: "32px", delay: "-19s", duration: "26s", mirrored: false, swayDuration: "3.3s", startAngle: 5,   hideOnMobile: true },
+  { left: "93%", size: "65px",  mobileSize: "38px", delay: "-12s", duration: "24s", mirrored: false, swayDuration: "4.5s", startAngle: 20,  hideOnMobile: true },
+];
 
+const SLICES = ["🍕"];
 const CONFETTI_COLORS = [
   "hsl(5, 85%, 50%)",
   "hsl(45, 95%, 55%)",
@@ -74,308 +56,142 @@ const CONFETTI_COLORS = [
   "hsl(340, 75%, 55%)",
 ];
 
-const MAX_ACTIVE_BURSTS = 2;
+const MAX_ACTIVE_BURSTS = 3;
 let particleIdCounter = 0;
-let boxIdCounter = 0;
-let reactionIdCounter = 0;
 
-function createBurst(x: number, y: number, tier: string, isHeavy = false): Burst {
+function createBurst(x: number, y: number, tier: string): Burst {
   const particles: BurstParticle[] = [];
-  const sliceCount = isHeavy ? 8 : tier === "low" ? 3 : tier === "mid" ? 5 : 6;
-  const confettiCount = isHeavy ? 16 : tier === "low" ? 4 : tier === "mid" ? 8 : 12;
+  const sliceCount = tier === "low" ? 4 : tier === "mid" ? 6 : 8;
+  const confettiCount = tier === "low" ? 6 : tier === "mid" ? 10 : 16;
 
   for (let i = 0; i < sliceCount; i++) {
     const angle = (i / sliceCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
-    const force = isHeavy ? 1.5 : 1;
     particles.push({
-      id: ++particleIdCounter, x: 0, y: 0, type: "slice", emoji: "🍕",
+      id: ++particleIdCounter, x: 0, y: 0, type: "slice", emoji: SLICES[0],
       rotation: Math.random() * 360,
-      dx: Math.cos(angle) * (60 + Math.random() * 100) * force,
-      dy: Math.sin(angle) * (60 + Math.random() * 80) * force - 40,
+      dx: Math.cos(angle) * (60 + Math.random() * 100),
+      dy: Math.sin(angle) * (60 + Math.random() * 80) - 40,
     });
   }
   for (let i = 0; i < confettiCount; i++) {
     const angle = (i / confettiCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.8;
-    const force = isHeavy ? 1.4 : 1;
     particles.push({
       id: ++particleIdCounter, x: 0, y: 0, type: "confetti",
       color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
       rotation: Math.random() * 360,
-      dx: Math.cos(angle) * (80 + Math.random() * 140) * force,
-      dy: Math.sin(angle) * (80 + Math.random() * 100) * force - 50,
+      dx: Math.cos(angle) * (80 + Math.random() * 140),
+      dy: Math.sin(angle) * (80 + Math.random() * 100) - 50,
     });
   }
   return { id: ++particleIdCounter, x, y, particles };
 }
 
-function randRange(min: number, max: number): number {
-  return min + Math.random() * (max - min);
-}
-
-// Safe spawn zones: avoid center 30-70% where globe/CTAs are
-function getSpawnLeft(isMobile: boolean): number {
-  if (isMobile) {
-    // On mobile, use full width but avoid exact center
-    return Math.random() < 0.5 ? randRange(2, 25) : randRange(75, 95);
-  }
-  // Desktop: use side lanes
-  return Math.random() < 0.5 ? randRange(1, 12) : randRange(88, 97);
+/** Determine bubble frequency based on progress */
+function getBubbleChance(progress: number): number {
+  if (progress >= 0.9) return 0.33;
+  if (progress >= 0.5) return 0.2;
+  return 0.1;
 }
 
 const FallingPizzaBoxes = () => {
-  const [boxes, setBoxes] = useState<SpawnedBox[]>([]);
+  const [hiddenBoxes, setHiddenBoxes] = useState<Set<number>>(new Set());
   const [bursts, setBursts] = useState<Burst[]>([]);
-  const [reactions, setReactions] = useState<FloatingReaction[]>([]);
   const burstCount = useRef(0);
-  const {
-    increment, selectedCitySlug, state, milestoneProgress, bonusReady,
-    engagementLevel, comboCount, isRecoveryBias, isHotHand, sessionAge,
-  } = usePizzaCounter();
+  const { increment, selectedCitySlug, state, milestoneProgress, bonusReady } = usePizzaCounter();
   const blastActive = state.phase === "blast-announce" || state.phase === "blast-active";
   const tier = useDeviceTier();
   const reduced = usePrefersReducedMotion();
-  const isMobile = useIsMobile();
-  const spawnTimerRef = useRef<ReturnType<typeof setTimeout>>();
-  const hitCountRef = useRef(0);
-  const maxBoxes = isMobile ? 3 : 5;
-  const tierConfig = useMemo(() => progression.getConfig(), []);
-  const progTier = useMemo(() => progression.getTier(), []);
 
-  // Build enriched phrase pools based on tier
-  const phrasesLight = useMemo(() => {
-    const pool = [...PHRASES_LIGHT];
-    if (progTier >= 1) pool.push(...PHRASES_TIER1);
-    return pool;
-  }, [progTier]);
-  const phrasesMedium = useMemo(() => {
-    const pool = [...PHRASES_MEDIUM];
-    if (progTier >= 2) pool.push(...PHRASES_TIER2);
-    return pool;
-  }, [progTier]);
-  const phrasesHeavy = useMemo(() => {
-    const pool = [...PHRASES_HEAVY];
-    if (progTier >= 3) pool.push(...PHRASES_TIER3);
-    return pool;
-  }, [progTier]);
-
-  // ── Dynamic box spawning ──
-  useEffect(() => {
-    if (reduced || blastActive) {
-      if (spawnTimerRef.current) clearTimeout(spawnTimerRef.current);
-      return;
+  // Generate speech bubble assignments (stable per render cycle, refreshed on progress changes)
+  const bubbleAssignments = useMemo(() => {
+    const chance = getBubbleChance(milestoneProgress);
+    const assignments: Record<number, string> = {};
+    let count = 0;
+    for (let i = 0; i < boxes.length; i++) {
+      if (count >= 3) break;
+      if (Math.random() < chance) {
+        assignments[i] = getRandomCopy();
+        count++;
+      }
     }
+    return assignments;
+    // Re-roll bubbles periodically based on milestone progress bracket
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [Math.floor(milestoneProgress * 10), bonusReady]);
 
-    const scheduleNext = () => {
-      const [min, max] = CADENCE[engagementLevel] || CADENCE.idle;
-
-      // Session generosity: first 30s, spawn faster
-      let adjustedMin = min;
-      let adjustedMax = max;
-      if (sessionAge < 30000 && sessionAge > 0) {
-        adjustedMin = min * 0.75;
-        adjustedMax = max * 0.8;
-      }
-
-      // Hot hand bias: slightly faster
-      if (isHotHand) {
-        adjustedMin *= 0.85;
-        adjustedMax *= 0.9;
-      }
-
-      // Recovery bias: more accessible
-      if (isRecoveryBias) {
-        adjustedMin *= 0.8;
-        adjustedMax *= 0.85;
-      }
-
-      // Near-bonus burst pattern: short burst then pause
-      if (engagementLevel === "nearBonus") {
-        // Random burst of 2-3 fast spawns, then a brief pause
-        adjustedMax = Math.min(adjustedMax, 900);
-      }
-
-      const delay = randRange(adjustedMin, adjustedMax);
-
-      spawnTimerRef.current = setTimeout(() => {
-        setBoxes(prev => {
-          if (prev.length >= maxBoxes) return prev;
-
-          // Determine box type
-          let type: "normal" | "speech" | "lucky" = "normal";
-
-          // Lucky box: only during active combo, small chance (boosted by tier)
-          const luckyChance = (isHotHand ? 0.08 : 0.04) * tierConfig.luckyBoxChanceBoost;
-          if (comboCount >= 5 && Math.random() < luckyChance) {
-            type = "lucky";
-          }
-          // Speech bubble: ~20% base, scaling up near milestone, capped at 3 visible
-          else {
-            const currentSpeechCount = prev.filter(b => b.type === "speech").length;
-            const baseSpeech = isRecoveryBias ? 0.35 : milestoneProgress > 0.9 ? 0.33 : milestoneProgress > 0.5 ? 0.25 : 0.2;
-            if (currentSpeechCount < 3 && Math.random() < baseSpeech * tierConfig.speechBubbleChanceBoost) {
-              type = "speech";
-            }
-          }
-
-          const newBox: SpawnedBox = {
-            id: ++boxIdCounter,
-            left: getSpawnLeft(!!isMobile),
-            type,
-            speechText: type === "speech" ? getRandomCopy() : undefined,
-            size: isMobile ? randRange(36, 48) : randRange(55, 120),
-            duration: randRange(16, 24),
-            mirrored: Math.random() > 0.5,
-            startAngle: randRange(-18, 18),
-            spawnTime: Date.now(),
-            swayDuration: randRange(2, 4.5),
-          };
-
-          return [...prev, newBox];
-        });
-
-        scheduleNext();
-      }, delay);
-    };
-
-    scheduleNext();
-
-    return () => {
-      if (spawnTimerRef.current) clearTimeout(spawnTimerRef.current);
-    };
-  }, [engagementLevel, reduced, blastActive, isMobile, maxBoxes, isHotHand, isRecoveryBias, sessionAge, comboCount, milestoneProgress]);
-
-  // ── Auto-cleanup expired boxes ──
-  useEffect(() => {
-    const cleanup = setInterval(() => {
-      const now = Date.now();
-      setBoxes(prev => prev.filter(b => now - b.spawnTime < b.duration * 1000));
-    }, 2000);
-    return () => clearInterval(cleanup);
-  }, []);
-
-  // ── Click handler with reward tiers ──
-  const handleClick = useCallback((e: React.MouseEvent, box: SpawnedBox) => {
+  const handleClick = useCallback((e: React.MouseEvent, index: number) => {
     if (burstCount.current >= MAX_ACTIVE_BURSTS) return;
+    if (hiddenBoxes.has(index)) return;
     if (blastActive) return;
 
-    // Compute reward
-    let reward = BOX_REWARD;
-    if (box.type === "lucky") {
-      reward = LUCKY_REWARD;
-    } else if (box.type === "speech") {
-      reward = Math.round(randRange(SPEECH_REWARD_MIN, SPEECH_REWARD_MAX));
-    }
+    // Bonus reward for speech-bubble boxes
+    const hasBubble = index in bubbleAssignments;
+    const amount = hasBubble ? 10 : 8;
 
-    // Hot hand reward boost
-    if (isHotHand && reward === BOX_REWARD) {
-      reward = Math.random() < 0.15 ? 10 : BOX_REWARD;
-    }
+    increment(amount);
+    if (selectedCitySlug) addCityPizzas(selectedCitySlug, amount);
 
-    increment(reward);
-    if (selectedCitySlug) addCityPizzas(selectedCitySlug, reward);
-    hitCountRef.current += 1;
-
-    // Track in progression system
-    progression.trackBoxClick(box.type);
-    progression.trackPizzas(reward);
-    progression.trackCombo(comboCount);
-
-    // Audio — heavier hits get louder (payload interval from tier)
-    const [payMin, payMax] = tierConfig.payloadInterval;
-    const payloadMod = payMin + Math.floor(Math.random() * (payMax - payMin));
-    const isPayload = hitCountRef.current > 0 && hitCountRef.current % payloadMod === 0;
     const audio = new Audio("/sounds/pizza-explosion.mp3");
-    audio.volume = isPayload ? 0.45 : box.type === "lucky" ? 0.4 : 0.25;
-    if (isPayload) audio.playbackRate = progTier >= 3 ? 0.75 : 0.85;
+    audio.volume = 0.25;
     audio.play().catch(() => {});
 
-    // Reaction phrases (using tier-enriched pools)
-    const hits = hitCountRef.current;
-    if (isPayload) {
-      showReaction(e, phrasesHeavy[Math.floor(Math.random() * phrasesHeavy.length)], "lg");
-    } else if (hits % (3 + Math.floor(Math.random() * 3)) === 0) {
-      if (hits % (8 + Math.floor(Math.random() * 5)) === 0) {
-        showReaction(e, phrasesMedium[Math.floor(Math.random() * phrasesMedium.length)], "md");
-      } else {
-        showReaction(e, phrasesLight[Math.floor(Math.random() * phrasesLight.length)], "sm");
-      }
-    }
-
-    // Burst effect
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
 
     if (!reduced) {
-      const burst = createBurst(cx, cy, tier, isPayload);
+      const burst = createBurst(cx, cy, tier);
       burstCount.current++;
       setBursts(prev => [...prev, burst]);
       setTimeout(() => {
         setBursts(prev => prev.filter(b => b.id !== burst.id));
         burstCount.current--;
-      }, 1600);
+      }, 2000);
     }
 
-    // Remove clicked box immediately
-    setBoxes(prev => prev.filter(b => b.id !== box.id));
-  }, [blastActive, increment, selectedCitySlug, tier, reduced, isHotHand, tierConfig, progTier, phrasesLight, phrasesMedium, phrasesHeavy, comboCount]);
-
-  const showReaction = useCallback((e: React.MouseEvent, text: string, size: "sm" | "md" | "lg") => {
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const reaction: FloatingReaction = {
-      id: ++reactionIdCounter,
-      x: rect.left + rect.width / 2,
-      y: rect.top - 10,
-      text,
-      size,
-    };
-    setReactions(prev => [...prev, reaction]);
+    setHiddenBoxes(prev => new Set(prev).add(index));
     setTimeout(() => {
-      setReactions(prev => prev.filter(r => r.id !== reaction.id));
-    }, 1400);
-  }, []);
+      setHiddenBoxes(prev => {
+        const next = new Set(prev);
+        next.delete(index);
+        return next;
+      });
+    }, 4000);
+  }, [hiddenBoxes, blastActive, increment, selectedCitySlug, tier, reduced, bubbleAssignments]);
 
   return (
     <>
-      {/* Dynamic falling boxes */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-[45]" aria-hidden="true" style={{ contain: "layout style" }}>
-        {boxes.map(box => (
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-[45]" aria-hidden="true">
+        {boxes.map((box, i) => (
           <div
-            key={box.id}
-            className="absolute will-change-transform"
+            key={i}
+            className={`absolute will-change-transform ${reduced ? "" : "animate-pizzabox-fall"} ${box.hideOnMobile ? 'hidden sm:block' : ''}`}
             style={{
-              left: `${box.left}%`,
-              animation: `pizzabox-fall ${box.duration}s linear 1 forwards`,
+              left: box.left,
+              animationDelay: box.delay,
+              animationDuration: box.duration,
+              opacity: hiddenBoxes.has(i) ? 0 : 1,
+              transition: "opacity 0.15s ease-out",
               pointerEvents: "auto",
               cursor: "pointer",
               padding: "24px",
               margin: "-24px",
             }}
-            onClick={(e) => handleClick(e, box)}
+            onClick={(e) => handleClick(e, i)}
           >
             {/* Speech bubble */}
-            {box.type === "speech" && box.speechText && state.phase === "active" && (
-              <SpeechBubble text={box.speechText} />
+            {!hiddenBoxes.has(i) && i in bubbleAssignments && state.phase === "active" && (
+              <SpeechBubble text={bubbleAssignments[i]} />
             )}
             <div className="relative">
-              {/* Lucky box gold glow */}
-              {box.type === "lucky" && (
-                <div
-                  className="absolute inset-[-6px] rounded-lg pointer-events-none"
-                  style={{
-                    boxShadow: "0 0 14px hsla(42, 90%, 58%, 0.6), 0 0 6px hsla(42, 90%, 58%, 0.35)",
-                    border: "1.5px solid hsla(42, 90%, 58%, 0.5)",
-                    animation: "bonus-box-glow 1.5s ease-in-out infinite",
-                  }}
-                />
-              )}
-              {/* Bonus-ready gold edge on some boxes */}
-              {bonusReady && box.type === "normal" && box.id % 4 === 0 && (
+              {/* Gold edge glow on select boxes when bonus is ready */}
+              {bonusReady && !hiddenBoxes.has(i) && (i === 0 || i === 3) && (
                 <div
                   className="absolute inset-[-4px] rounded-lg pointer-events-none"
                   style={{
                     boxShadow: "0 0 10px hsla(42, 90%, 58%, 0.35), 0 0 3px hsla(42, 90%, 58%, 0.2)",
                     border: "1px solid hsla(42, 90%, 58%, 0.3)",
+                    transition: "opacity 0.5s ease-in-out",
                     animation: "bonus-box-glow 2.5s ease-in-out infinite",
                   }}
                 />
@@ -383,11 +199,11 @@ const FallingPizzaBoxes = () => {
               <img
                 src={pizzabox}
                 alt=""
-                className="animate-pizzabox-sway transition-transform duration-200 hover:scale-110"
+                className={`${reduced ? "" : "animate-pizzabox-sway"} transition-transform duration-200 hover:scale-110`}
                 style={{
-                  width: `${box.size}px`,
+                  width: `min(${box.size}, 12vw)`,
                   transform: `${box.mirrored ? "scaleX(-1)" : ""} rotate(${box.startAngle}deg)`,
-                  animationDuration: `${box.swayDuration}s`,
+                  animationDuration: box.swayDuration,
                 }}
               />
             </div>
@@ -425,31 +241,6 @@ const FallingPizzaBoxes = () => {
                   )}
                 </span>
               ))}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Floating reaction phrases */}
-      {reactions.length > 0 && (
-        <div className="fixed inset-0 pointer-events-none overflow-hidden z-[65]" aria-hidden="true">
-          {reactions.map(r => (
-            <div
-              key={r.id}
-              className="absolute font-display font-bold whitespace-nowrap"
-              style={{
-                left: r.x,
-                top: r.y,
-                transform: "translate(-50%, 0)",
-                fontSize: r.size === "lg" ? "20px" : r.size === "md" ? "15px" : "12px",
-                color: r.size === "lg" ? "hsl(var(--primary))" : r.size === "md" ? "hsl(var(--pizza-yellow))" : "hsl(var(--foreground))",
-                textShadow: r.size === "lg"
-                  ? "0 2px 8px hsla(5, 85%, 50%, 0.5)"
-                  : "0 1px 4px hsla(0, 0%, 0%, 0.2)",
-                animation: "reaction-float 1.3s ease-out forwards",
-              }}
-            >
-              {r.text}
             </div>
           ))}
         </div>

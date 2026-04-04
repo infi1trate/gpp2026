@@ -110,7 +110,7 @@ const HeroSection = () => {
   return (
     <section
       ref={heroRef}
-      className="relative w-full overflow-x-hidden"
+      className="relative w-full"
       style={{ minHeight: "100dvh", overflow: isBonusStage ? "visible" : "hidden" }}
     >
       {/* Soft vignette */}
@@ -245,7 +245,7 @@ const HeroSection = () => {
               <BonusReadyTag />
 
               <span
-                className="block text-[2.6rem] xs:text-[2.8rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5.2rem] 2xl:text-[5.8rem]"
+                className="block text-[2.8rem] sm:text-[3.2rem] md:text-[3.8rem] lg:text-[4.2rem] xl:text-[5.2rem] 2xl:text-[5.8rem]"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
@@ -256,7 +256,7 @@ const HeroSection = () => {
                 GLOBAL
               </span>
               <span
-                className="block text-[3.1rem] xs:text-[3.4rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
+                className="block text-[3.4rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
@@ -267,7 +267,7 @@ const HeroSection = () => {
                 PIZZA
               </span>
               <span
-                className="block text-[3.1rem] xs:text-[3.4rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
+                className="block text-[3.4rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
@@ -373,9 +373,7 @@ const HeroSection = () => {
                   : "translate3d(0, 0, 0) scale(1)",
                 zIndex: isBonusStage ? 11 : undefined,
                 pointerEvents: isBonusStage ? "none" : undefined,
-                transition: isBonusStage
-                  ? "transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), z-index 0s"
-                  : "transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), z-index 0s",
+                transition: "transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), z-index 0s",
                 willChange: isBonusStage ? "transform" : undefined,
               }}
             >

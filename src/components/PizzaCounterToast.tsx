@@ -59,7 +59,7 @@ function getHeatGlow(progress: number): string {
 }
 
 const PizzaCounterToast = () => {
-  const { state, streakSummary, milestoneProgress, bonusReady, comboWarning } = usePizzaCounter();
+  const { state, streakSummary, milestoneProgress, bonusReady } = usePizzaCounter();
   const [displayCount, setDisplayCount] = useState(0);
   const [particles, setParticles] = useState<CelebrationParticle[]>([]);
   const [showBonusFlash, setShowBonusFlash] = useState(false);
@@ -124,8 +124,8 @@ const PizzaCounterToast = () => {
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          className="fixed z-[100] flex items-center justify-center max-w-[calc(100vw-2rem)]"
-          style={{ bottom: "max(2rem, env(safe-area-inset-bottom, 0px) + 1rem)", left: "50%", x: "-50%" }}
+          className="fixed z-[100] flex items-center justify-center"
+          style={{ bottom: "2rem", left: "50%", x: "-50%" }}
           initial={{ y: 80, opacity: 0, scale: 0.7 }}
           animate={{ y: 0, opacity: 1, scale: 1 }}
           exit={{ y: 40, opacity: 0, scale: 0.8 }}
@@ -171,31 +171,24 @@ const PizzaCounterToast = () => {
                   : "0 4px 16px hsla(0, 0%, 0%, 0.1)",
             }}
             animate={
-              comboWarning && state.phase === "active"
+              showBonusFlash
                 ? {
-                    scale: [1, 1.04, 0.98, 1.02, 1],
-                    borderColor: ["hsla(5, 85%, 50%, 0.4)", "hsla(5, 85%, 50%, 0.7)", "hsla(5, 85%, 50%, 0.4)"],
+                    scale: [1, 1.12, 0.97, 1.04, 1],
+                    rotate: [0, -1.5, 1.5, -0.5, 0],
                   }
-                : showBonusFlash
+                : isCelebrating
                   ? {
-                      scale: [1, 1.12, 0.97, 1.04, 1],
-                      rotate: [0, -1.5, 1.5, -0.5, 0],
+                      scale: [1, 1.08, 1.02, 1.06, 1],
+                      rotate: [0, -2, 2, -1, 0],
                     }
-                  : isCelebrating
-                    ? {
-                        scale: [1, 1.08, 1.02, 1.06, 1],
-                        rotate: [0, -2, 2, -1, 0],
-                      }
-                    : { scale: 1, rotate: 0 }
+                  : { scale: 1, rotate: 0 }
             }
             transition={
-              comboWarning && state.phase === "active"
-                ? { duration: 0.6, repeat: Infinity, ease: "easeInOut" }
-                : showBonusFlash
-                  ? { duration: 0.5, ease: "easeOut" }
-                  : isCelebrating
-                    ? { duration: 0.6, ease: "easeInOut" }
-                    : { type: "spring", stiffness: 300, damping: 20 }
+              showBonusFlash
+                ? { duration: 0.5, ease: "easeOut" }
+                : isCelebrating
+                  ? { duration: 0.6, ease: "easeInOut" }
+                  : { type: "spring", stiffness: 300, damping: 20 }
             }
             layout
           >

@@ -13,6 +13,7 @@ const BonusReadyTag = () => {
       audio.volume = 0.35;
       audio.play().catch(() => {});
       audioRef.current = audio;
+      // Reset shimmer for fresh unlock
       setShimmerDone(false);
       const timer = setTimeout(() => setShimmerDone(true), 900);
       return () => clearTimeout(timer);
@@ -27,57 +28,41 @@ const BonusReadyTag = () => {
         <motion.div
           className="absolute pointer-events-none"
           style={{
-            top: "-1.1rem",
-            right: "-0.8rem",
+            top: "-0.6rem",
+            right: "-0.5rem",
             zIndex: 10,
           }}
-          initial={{ opacity: 0, scale: 0.5, y: 8 }}
+          initial={{ opacity: 0, scale: 0.6, y: 6 }}
           animate={{
             opacity: 1,
-            scale: [0.5, 1.1, 0.96, 1],
-            y: [8, -3, 1, 0],
+            scale: [0.6, 1.12, 0.95, 1],
+            y: [6, -2, 1, 0],
           }}
-          exit={{ opacity: 0, scale: 0.7, transition: { duration: 0.08 } }}
-          transition={{ duration: 0.5, ease: "easeOut" }}
+          exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.1 } }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
         >
           <motion.div
-            className="flex flex-col items-center px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full"
             style={{
-              background: "linear-gradient(145deg, hsla(220, 28%, 12%, 0.96), hsla(220, 22%, 18%, 0.96))",
-              border: "1px solid hsla(38, 90%, 55%, 0.4)",
-              boxShadow:
-                "0 0 18px hsla(38, 90%, 52%, 0.2), 0 0 6px hsla(38, 90%, 52%, 0.12), 0 3px 12px hsla(0, 0%, 0%, 0.35)",
-              backdropFilter: "blur(10px)",
+              background: "linear-gradient(135deg, hsla(220, 25%, 14%, 0.95), hsla(220, 20%, 20%, 0.95))",
+              border: "1px solid hsla(35, 85%, 55%, 0.45)",
+              boxShadow: "0 0 10px hsla(35, 90%, 52%, 0.2), 0 2px 8px hsla(0, 0%, 0%, 0.3)",
+              backdropFilter: "blur(8px)",
             }}
             animate={{
-              y: [0, -1.8, 0, 1.2, 0],
+              y: [0, -1.5, 0, 1, 0],
             }}
             transition={{
-              duration: 3.5,
+              duration: 3,
               repeat: Infinity,
               ease: "easeInOut",
-              delay: 0.6,
+              delay: 0.5,
             }}
           >
-            {/* Subtle inner glow */}
-            <div
-              className="absolute inset-0 rounded-xl pointer-events-none"
-              style={{
-                background: "radial-gradient(ellipse 80% 60% at 50% 30%, hsla(38, 90%, 55%, 0.08) 0%, transparent 70%)",
-              }}
-            />
-            <span
-              className="text-[10px] sm:text-[11px] font-display font-bold tracking-[0.15em] leading-none"
-              style={{ color: "hsla(38, 95%, 65%, 1)" }}
-            >
-              BONUS READY ⚡
+            <span className="text-[10px] sm:text-xs font-display font-bold tracking-wider" style={{ color: "hsla(38, 95%, 65%, 1)" }}>
+              BONUS READY
             </span>
-            <span
-              className="text-[8px] sm:text-[9px] font-display font-medium tracking-wider leading-none mt-1"
-              style={{ color: "hsla(0, 0%, 100%, 0.5)" }}
-            >
-              tap the title
-            </span>
+            <span className="text-[10px] sm:text-xs">⚡</span>
           </motion.div>
         </motion.div>
       )}

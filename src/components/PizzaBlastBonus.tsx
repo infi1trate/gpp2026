@@ -3,21 +3,19 @@ import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import cannonDefault from "@/assets/cannon-default.png";
 import cannonOn from "@/assets/cannon-on.png";
-import { progression } from "@/lib/progression";
 
-// Round duration and rain count are now tier-based (see progression.ts)
+const ROUND_DURATION = 15000;
 const PIZZAS_PER_BLAST = 24;
 const MAX_VISIBLE_EMOJIS = 80;
 const MAX_EXIT_RAIN_EMOJIS = 600;
 const EMOJI_COUNT_PER_BLAST = 10;
 
-// Entry phase durations (ms) — strict sequencing, total ~950ms
-// Flash(50) → Focus(350, globe moves) → Rings(200) → Cannon(200) → Intro(200) → Ready
-const PHASE_FLASH_DUR = 50;
-const PHASE_FOCUS_DUR = 350;
-const PHASE_RINGS_DUR = 200;
-const PHASE_CANNON_DUR = 200;
-const PHASE_INTRO_HOLD = 200;
+// Entry phase durations (ms) — strict sequencing
+// Globe arrives at center during focus phase (~800ms transition), then rings bloom
+const PHASE_FOCUS_DUR = 600; // let globe settle at center before rings
+const PHASE_RINGS_DUR = 300;
+const PHASE_CANNON_DUR = 300;
+const PHASE_INTRO_HOLD = 800; // intro card visible before gameplay
 
 interface BlastEmoji {
   x: number; y: number; targetX: number; targetY: number;
@@ -28,16 +26,11 @@ interface ImpactBurst { id: number; x: number; y: number; size: "sm" | "md" | "l
 interface FloatingScore { id: number; x: number; y: number; value: string; isLarge: boolean; }
 interface ReactionText { id: number; x: number; y: number; text: string; }
 interface Puff { id: number; x: number; y: number; }
-interface ImpactSpark { id: number; x: number; y: number; angle: number; distance: number; color: string; }
-interface PayloadFlash { id: number; x: number; y: number; }
 
 let puffId = 0;
 let impactId = 0;
 let scoreId = 0;
 let reactionId = 0;
-let sparkId = 0;
-let payloadFlashId = 0;
-
 
 // Pre-render pizza emoji for perf
 let emojiCanvas: HTMLCanvasElement | null = null;
@@ -57,14 +50,15 @@ function getEmojiCanvas(size: number): HTMLCanvasElement {
 const BONUS_MILESTONES = [50, 100, 250, 500];
 
 const REACTION_PHRASES = [
-  "Nice!", "Clean!", "Tasty!", "Hot slice!", "Big hit!", "Nailed it!", "Delicious!",
-  "Crushed it!", "Sharp shot!", "Clean launch!", "Party fuel!", "That landed!",
-  "Slice secured!", "Golden hit!", "Pizza power!", "World fed!", "Oven fresh!",
-  "Huge bite!", "Incredible!", "Legendary!", "Saucy!", "Slice mode!", "Extra cheesy!",
-  "Party starter!", "Molto bene!", "Crowd pleaser!", "Pizza storm!", "Triple cheese!",
-  "Oven burst!", "Total mayhem!", "Hero slice!", "This is chaos!",
-  "Certified pizza behavior", "Crust economy booming", "Tactical pizza deployment",
-  "Mission delicious", "Feed the globe!", "Humanity wins",
+  "SLICE MODE!", "WORLD FED!", "TOO CLEAN!", "ABSOLUTE HEAT!", "CHEESE RAIN!",
+  "FEED THE PLANET!", "SAUCED!", "PIPING HOT!", "DOUBLE PEPPERONI!", "FULL DELIVERY!",
+  "EXTRA CHEESE!", "GOING CRAZY!", "THIS IS CHAOS!", "CARBS ACTIVATED!", "WORLDWIDE!",
+  "STACKED!", "OVERKILL!", "SUPREME MOVE!", "UNSTOPPABLE!", "THE OVEN IS HOT!",
+  "DELIVERED!", "EVERYONE EATS!", "PLANET SERVED!", "FRESH OUT THE OVEN!", "BOOM!",
+  "PERFECT!", "SEND IT!", "TOO EASY!", "HEAT CHECK!", "BIG SLICE ENERGY!",
+  "FREE PIZZA FOREVER!", "ONE MORE PIE!", "SLICE STORM!", "DOUGH DOMINANCE!",
+  "CHEESE CASCADE!", "ABSOLUTE CINEMA!", "WORLD CLASS DELIVERY!", "MOLTISSIMO!",
+  "HOT DROP!", "SAUCE BOSS!", "FULL SEND!", "PARTY FED!", "OVEN STATUS: NUCLEAR!",
 ];
 
 let lastReactionIdx = -1;
@@ -75,7 +69,7 @@ function getRandomReaction(): string {
   return REACTION_PHRASES[idx];
 }
 
-type EntryPhase = "idle" | "flash" | "focus" | "rings" | "cannon" | "intro" | "ready";
+type EntryPhase = "idle" | "focus" | "rings" | "cannon" | "intro" | "ready";
 
 const PizzaBlastBonus = () => {
   const { state, endBlastRound, blastState } = usePizzaCounter();
@@ -84,20 +78,11 @@ const PizzaBlastBonus = () => {
   const isTransitioningIn = blastState === "transitioningToBonus";
   const isTransitioningOut = blastState === "transitioningOut";
 
-  // Tier-based config
-  const tierConfig = progression.getConfig();
-  const progTier = progression.getTier();
-  const ROUND_DURATION = tierConfig.bonusDurationMs;
-  const EXIT_RAIN_COUNT = tierConfig.exitRainCount;
-
   const [firing, setFiring] = useState(false);
   const [puffs, setPuffs] = useState<Puff[]>([]);
   const [impacts, setImpacts] = useState<ImpactBurst[]>([]);
   const [floatingScores, setFloatingScores] = useState<FloatingScore[]>([]);
   const [reactions, setReactions] = useState<ReactionText[]>([]);
-  const [sparks, setSparks] = useState<ImpactSpark[]>([]);
-  const [payloadFlashes, setPayloadFlashes] = useState<PayloadFlash[]>([]);
-  const [globeHeatLevel, setGlobeHeatLevel] = useState(0);
   const [bonusCount, setBonusCount] = useState(0);
   const [timeLeft, setTimeLeft] = useState(ROUND_DURATION);
   const [cannonX, setCannonX] = useState(0.5);
@@ -108,6 +93,7 @@ const PizzaBlastBonus = () => {
   const [showExitSummary, setShowExitSummary] = useState(false);
   const [exitPhase, setExitPhase] = useState<"blast" | "rain" | "total">("blast");
   const [rainBonusCount, setRainBonusCount] = useState(0);
+  const RAIN_BONUS = 500;
 
   const roundStartRef = useRef(0);
   const frameRef = useRef<number>();
@@ -175,39 +161,28 @@ const PizzaBlastBonus = () => {
   // ── PHASED ENTRY SEQUENCE ──
   useEffect(() => {
     if (isAnnounce || isTransitioningIn) {
-      // 1. Flash — title flash cue
-      setEntryPhase("flash");
+      setEntryPhase("focus");
       setShowEntryRings(true);
       setExiting(false);
       setShowExitRain(false);
       setShowExitSummary(false);
       hitCountRef.current = 0;
-      progression.trackBonusRound();
       lastMilestoneRef.current = 0;
       consecutiveHitsRef.current = 0;
 
-      // 2. Focus — globe centers
-      const t0 = setTimeout(() => setEntryPhase("focus"), PHASE_FLASH_DUR);
-
-      // 3. Rings radiate
       const t1 = setTimeout(() => {
         setEntryPhase("rings");
         const whoomp = new Audio("/sounds/pizza-explosion.mp3");
         whoomp.volume = 0.12;
         whoomp.playbackRate = 0.6;
         whoomp.play().catch(() => {});
-      }, PHASE_FLASH_DUR + PHASE_FOCUS_DUR);
+      }, PHASE_FOCUS_DUR);
 
-      // 4. Cannon rises
-      const t2 = setTimeout(() => setEntryPhase("cannon"), PHASE_FLASH_DUR + PHASE_FOCUS_DUR + PHASE_RINGS_DUR);
+      const t2 = setTimeout(() => setEntryPhase("cannon"), PHASE_FOCUS_DUR + PHASE_RINGS_DUR);
+      const t3 = setTimeout(() => setEntryPhase("intro"), PHASE_FOCUS_DUR + PHASE_RINGS_DUR + PHASE_CANNON_DUR);
+      const t4 = setTimeout(() => setEntryPhase("ready"), PHASE_FOCUS_DUR + PHASE_RINGS_DUR + PHASE_CANNON_DUR + PHASE_INTRO_HOLD);
 
-      // 5. Intro card
-      const t3 = setTimeout(() => setEntryPhase("intro"), PHASE_FLASH_DUR + PHASE_FOCUS_DUR + PHASE_RINGS_DUR + PHASE_CANNON_DUR);
-
-      // 6. Ready — gameplay active
-      const t4 = setTimeout(() => setEntryPhase("ready"), PHASE_FLASH_DUR + PHASE_FOCUS_DUR + PHASE_RINGS_DUR + PHASE_CANNON_DUR + PHASE_INTRO_HOLD);
-
-      return () => { clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
+      return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); };
     } else if (isTransitioningOut) {
       setExiting(true);
       setEntryPhase("idle");
@@ -244,63 +219,53 @@ const PizzaBlastBonus = () => {
         bgMusicRef.current.volume = 0.22 + progress * 0.13;
       }
 
-      // Start pizza rain at final 100ms of the round (before round officially ends)
-      if (remaining <= 100 && remaining > 0 && !showExitRain) {
-        setShowExitRain(true);
-      }
-
       if (remaining <= 0) {
         clearInterval(timer);
         const blastScore = bonusCountRef.current;
 
-        // Phase 1: Show blast score + rain continues
-        setExitPhase("rain");
+        // Phase 1: Show blast score summary
+        setExitPhase("blast");
         setShowExitSummary(true);
-        setRainBonusCount(0);
 
-        // Animate rain bonus count up
-        let frame = 0;
-        const totalFrames = 30;
-        const step = () => {
-          frame++;
-          const progress = Math.min(frame / totalFrames, 1);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          setRainBonusCount(Math.round(EXIT_RAIN_COUNT * eased));
-          if (frame < totalFrames) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
+        // Phase 2: Rain bonus at 800ms
+        setTimeout(() => {
+          setShowExitRain(true);
+          setExitPhase("rain");
+          setRainBonusCount(0);
+          // Animate rain bonus count up
+          let frame = 0;
+          const totalFrames = 30;
+          const step = () => {
+            frame++;
+            const progress = Math.min(frame / totalFrames, 1);
+            const eased = 1 - Math.pow(1 - progress, 3);
+            setRainBonusCount(Math.round(500 * eased));
+            if (frame < totalFrames) requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        }, 800);
 
-        // Phase 2: Show total at 1200ms — immediately begin earth transition back
+        // Phase 3: Show total at 2200ms
         setTimeout(() => {
           setExitPhase("total");
-          setBonusCount(blastScore + EXIT_RAIN_COUNT);
-          // Begin transitioning earth back NOW (under the reward card)
-          endBlastRoundRef.current(blastScore + EXIT_RAIN_COUNT);
-        }, 1200);
+          setBonusCount(blastScore + 500);
+        }, 2200);
 
-        // Phase 3: Stop rain at 1800ms
+        // Phase 4: End blast round at 3200ms — pass total including rain
         setTimeout(() => {
+          endBlastRoundRef.current(blastScore + 500);
           setShowExitRain(false);
-        }, 1800);
+        }, 3200);
 
-        // Phase 4: Hide summary at 2800ms — user can resume naturally
+        // Phase 5: Hide summary at 4200ms
         setTimeout(() => {
           setShowExitSummary(false);
           setExitPhase("blast");
-        }, 2800);
+        }, 4200);
       }
     }, 100);
 
     return () => clearInterval(timer);
-  }, [isActive, showExitRain]);
-
-  // Globe heat decay
-  useEffect(() => {
-    if (!isActive) { setGlobeHeatLevel(0); return; }
-    const decay = setInterval(() => {
-      setGlobeHeatLevel(prev => Math.max(0, prev - 0.03));
-    }, 200);
-    return () => clearInterval(decay);
   }, [isActive]);
 
   // Scroll to top
@@ -376,7 +341,7 @@ const PizzaBlastBonus = () => {
     if (!showExitRain) return;
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const TOTAL = EXIT_RAIN_COUNT;
+    const TOTAL = 500;
     const WAVES = 5;
     const PER_WAVE = Math.ceil(TOTAL / WAVES);
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -454,52 +419,11 @@ const PizzaBlastBonus = () => {
       y: targetY + (Math.random() - 0.5) * 80,
       size: getImpactSize(),
     };
-    setImpacts(prev => [...prev.slice(-3), burst]);
-    setTimeout(() => setImpacts(prev => prev.filter(b => b.id !== burst.id)), 600);
-
-    // Payload moment — every 8-12 hits, a denser cluster with flash
-    const isPayloadMoment = hitCountRef.current > 0 && hitCountRef.current % (8 + Math.floor(Math.random() * 5)) === 0;
-
-    // Radial sparks from impact point — 3-5 tiny sparks
-    const sparkCount = isPayloadMoment ? 6 : 3 + Math.floor(Math.random() * 3);
-    const SPARK_COLORS = [
-      "hsl(45, 95%, 65%)", "hsl(30, 90%, 55%)", "hsl(5, 85%, 55%)",
-      "hsl(50, 90%, 70%)", "hsl(0, 0%, 95%)",
-    ];
-    const newSparks: ImpactSpark[] = [];
-    for (let i = 0; i < sparkCount; i++) {
-      newSparks.push({
-        id: ++sparkId,
-        x: burst.x,
-        y: burst.y,
-        angle: (i / sparkCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.8,
-        distance: 30 + Math.random() * (isPayloadMoment ? 60 : 35),
-        color: SPARK_COLORS[i % SPARK_COLORS.length],
-      });
-    }
-    setSparks(prev => [...prev.slice(-6), ...newSparks]);
-    setTimeout(() => {
-      const ids = new Set(newSparks.map(s => s.id));
-      setSparks(prev => prev.filter(s => !ids.has(s.id)));
-    }, 600);
-
-    if (isPayloadMoment) {
-      const flash: PayloadFlash = { id: ++payloadFlashId, x: targetX, y: targetY };
-      setPayloadFlashes(prev => [...prev.slice(-1), flash]);
-      setTimeout(() => setPayloadFlashes(prev => prev.filter(f => f.id !== flash.id)), 500);
-
-      // Extra deeper audio thud
-      const thud = new Audio("/sounds/pizza-explosion.mp3");
-      thud.volume = 0.3;
-      thud.playbackRate = 0.6;
-      thud.play().catch(() => {});
-    }
-
-    // Globe heat — builds with consecutive hits, decays
-    setGlobeHeatLevel(prev => Math.min(1, prev + (consecutiveHitsRef.current >= 5 ? 0.12 : 0.06)));
+    setImpacts(prev => [...prev.slice(-4), burst]);
+    setTimeout(() => setImpacts(prev => prev.filter(b => b.id !== burst.id)), 700);
 
     // Floating score near impact — contextual position
-    const isLargeScore = consecutiveHitsRef.current >= 8 || hitCountRef.current % 25 === 0 || isPayloadMoment;
+    const isLargeScore = consecutiveHitsRef.current >= 8 || hitCountRef.current % 25 === 0;
     const scoreValue = isLargeScore ? `+${PIZZAS_PER_BLAST * 3}` : `+${PIZZAS_PER_BLAST}`;
     const score: FloatingScore = {
       id: ++scoreId,
@@ -508,19 +432,19 @@ const PizzaBlastBonus = () => {
       value: scoreValue,
       isLarge: isLargeScore,
     };
-    setFloatingScores(prev => [...prev.slice(-4), score]);
-    setTimeout(() => setFloatingScores(prev => prev.filter(s => s.id !== score.id)), 800);
+    setFloatingScores(prev => [...prev.slice(-6), score]);
+    setTimeout(() => setFloatingScores(prev => prev.filter(s => s.id !== score.id)), 1000);
 
-    // Contextual reaction text — near impact, not fixed position, less frequent
-    if (hitCountRef.current % (4 + Math.floor(Math.random() * 4)) === 0) {
+    // Contextual reaction text — near impact, not fixed position
+    if (hitCountRef.current % (3 + Math.floor(Math.random() * 3)) === 0) {
       const reaction: ReactionText = {
         id: ++reactionId,
-        x: targetX + (Math.random() - 0.5) * 180,
-        y: targetY + (Math.random() - 0.5) * 120,
+        x: targetX + (Math.random() - 0.5) * 220,
+        y: targetY + (Math.random() - 0.5) * 140,
         text: getRandomReaction(),
       };
-      setReactions(prev => [...prev.slice(-2), reaction]);
-      setTimeout(() => setReactions(prev => prev.filter(r => r.id !== reaction.id)), 1000);
+      setReactions(prev => [...prev.slice(-3), reaction]);
+      setTimeout(() => setReactions(prev => prev.filter(r => r.id !== reaction.id)), 1200);
     }
 
     // Cannon tip puff
@@ -531,19 +455,18 @@ const PizzaBlastBonus = () => {
     setPuffs(prev => [...prev.slice(-3), newPuff]);
     setTimeout(() => setPuffs(prev => prev.filter(p => p.id !== newPuff.id)), 600);
 
-    // Canvas emojis — more for payload moments
-    const emojiCount = isPayloadMoment ? EMOJI_COUNT_PER_BLAST * 2 : EMOJI_COUNT_PER_BLAST;
+    // Canvas emojis
     const emojis = emojisRef.current;
-    for (let i = 0; i < emojiCount; i++) {
+    for (let i = 0; i < EMOJI_COUNT_PER_BLAST; i++) {
       emojis.push({
         x: cx + (Math.random() - 0.5) * 30,
         y: tipY - 10 + (Math.random() - 0.5) * 20,
-        targetX: targetX + (Math.random() - 0.5) * (isPayloadMoment ? 180 : 140),
-        targetY: targetY + (Math.random() - 0.5) * (isPayloadMoment ? 130 : 100),
+        targetX: targetX + (Math.random() - 0.5) * 140,
+        targetY: targetY + (Math.random() - 0.5) * 100,
         progress: 0, speed: 6 + Math.random() * 8,
         rotation: Math.random() * Math.PI * 2,
         spin: (Math.random() - 0.5) * 0.1,
-        initialSize: isPayloadMoment ? 50 + Math.random() * 35 : 40 + Math.random() * 30,
+        initialSize: 40 + Math.random() * 30,
       });
     }
     if (emojis.length > MAX_VISIBLE_EMOJIS) {
@@ -573,8 +496,8 @@ const PizzaBlastBonus = () => {
   if (!isAnnounce && !isActive && !showEntryRings && !isTransitioningIn && !isTransitioningOut && !showExitRain && !showExitSummary) return null;
 
   const vwWidth = typeof window !== "undefined" ? document.documentElement.clientWidth : 1000;
-  const cannonPxWidth = vwWidth >= 768 ? 400 : vwWidth >= 640 ? 320 : Math.min(240, vwWidth * 0.6);
-  const cannonPixelLeft = Math.max(0, Math.min(cannonX * vwWidth - cannonPxWidth / 2, vwWidth - cannonPxWidth));
+  const cannonPxWidth = vwWidth >= 768 ? 400 : vwWidth >= 640 ? 320 : 240;
+  const cannonPixelLeft = cannonX * vwWidth - cannonPxWidth / 2;
   const timerProgress = 1 - timeLeft / ROUND_DURATION;
   const showCannon = entryPhase === "cannon" || entryPhase === "intro" || entryPhase === "ready" || isActive;
 
@@ -606,24 +529,22 @@ const PizzaBlastBonus = () => {
               </defs>
               <g mask="url(#globe-cutout)">
                 {[
-                  { r: 900, color: "hsl(220, 30%, 6%)" },
-                  { r: 780, color: "hsl(210, 35%, 12%)" },
-                  { r: 670, color: "hsl(205, 40%, 18%)" },
-                  { r: 570, color: "hsl(200, 50%, 28%)" },
-                  { r: 480, color: "hsl(195, 55%, 36%)" },
-                  { r: 400, color: "hsl(192, 58%, 42%)" },
-                  { r: 330, color: "hsl(195, 55%, 36%)" },
-                  { r: 270, color: "hsl(200, 50%, 28%)" },
-                  { r: 220, color: "hsl(205, 40%, 18%)" },
-                  { r: 175, color: "hsl(210, 35%, 12%)" },
+                  { r: 900, color: "hsl(220, 35%, 8%)" },
+                  { r: 780, color: "hsl(215, 40%, 14%)" },
+                  { r: 670, color: "hsl(210, 42%, 20%)" },
+                  { r: 570, color: "hsl(205, 45%, 26%)" },
+                  { r: 480, color: "hsl(200, 48%, 32%)" },
+                  { r: 400, color: "hsl(198, 50%, 38%)" },
+                  { r: 330, color: "hsl(195, 52%, 44%)" },
+                  { r: 270, color: "hsl(200, 48%, 36%)" },
+                  { r: 220, color: "hsl(205, 45%, 30%)" },
+                  { r: 175, color: "hsl(210, 42%, 24%)" },
                 ].map((ring, i) => (
                   <motion.circle
                     key={`lt-ring-${i}`}
                     cx="500" cy="500"
                     r={ring.r}
-                    fill="none"
-                    stroke={ring.color}
-                    strokeWidth={ring.r > 400 ? 130 : ring.r > 300 ? 100 : 70}
+                    fill={ring.color}
                     initial={{ r: 0, opacity: 0 }}
                     animate={{
                       r: exiting ? 0 : (entryPhase === "rings" || entryPhase === "cannon" || entryPhase === "intro" || entryPhase === "ready" || isActive) ? ring.r : 0,
@@ -656,12 +577,11 @@ const PizzaBlastBonus = () => {
             transition={{ duration: 0.3 }}
           >
             <motion.div
-              className="flex flex-col items-center gap-1.5 px-10 sm:px-16 py-6 sm:py-8 rounded-2xl"
+              className="flex flex-col items-center gap-2 px-10 sm:px-14 py-7 sm:py-9 rounded-3xl"
               style={{
-                background: "linear-gradient(170deg, hsla(220, 28%, 10%, 0.92) 0%, hsla(220, 30%, 6%, 0.95) 100%)",
-                backdropFilter: "blur(24px)",
-                boxShadow: "0 12px 48px hsla(0, 0%, 0%, 0.5), 0 0 0 1px hsla(0, 0%, 100%, 0.08), inset 0 1px 0 hsla(0, 0%, 100%, 0.06)",
-                border: "1px solid hsla(200, 50%, 40%, 0.15)",
+                background: "hsla(220, 30%, 6%, 0.88)",
+                backdropFilter: "blur(20px)",
+                boxShadow: "0 8px 48px hsla(0, 0%, 0%, 0.5), 0 0 0 1px hsla(0, 0%, 100%, 0.06)",
               }}
               initial={{ scale: 0.5, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -671,17 +591,17 @@ const PizzaBlastBonus = () => {
               <div
                 className="font-hub-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-wide text-center"
                 style={{
-                  color: "hsla(0, 0%, 100%, 0.95)",
-                  textShadow: "0 2px 12px hsla(0, 0%, 0%, 0.5)",
+                  color: "hsl(var(--primary))",
+                  textShadow: "0 4px 20px hsla(5, 85%, 50%, 0.45), 0 2px 6px hsla(0, 0%, 0%, 0.5)",
                 }}
               >
                 PIZZA BLAST BONUS
               </div>
               <div
-                className="font-display text-sm sm:text-base font-medium tracking-[0.2em] uppercase text-center"
+                className="font-display text-base sm:text-lg font-medium tracking-wider text-center"
                 style={{
-                  color: "hsla(195, 50%, 70%, 0.8)",
-                  letterSpacing: "0.15em",
+                  color: "hsla(0, 0%, 95%, 0.85)",
+                  textShadow: "0 1px 8px hsla(0, 0%, 0%, 0.4)",
                 }}
               >
                 Pizza the planet
@@ -702,12 +622,11 @@ const PizzaBlastBonus = () => {
             transition={{ duration: 0.35 }}
           >
             <motion.div
-              className="flex flex-col items-center gap-3 px-10 sm:px-16 py-7 sm:py-9 rounded-2xl"
+              className="flex flex-col items-center gap-2 px-10 sm:px-14 py-7 sm:py-9 rounded-3xl"
               style={{
-                background: "linear-gradient(170deg, hsla(220, 28%, 10%, 0.92) 0%, hsla(220, 30%, 6%, 0.95) 100%)",
-                backdropFilter: "blur(24px)",
-                boxShadow: "0 12px 48px hsla(0, 0%, 0%, 0.5), 0 0 40px hsla(45, 95%, 57%, 0.15), 0 0 0 1px hsla(0, 0%, 100%, 0.08), inset 0 1px 0 hsla(0, 0%, 100%, 0.06)",
-                border: "1px solid hsla(45, 90%, 55%, 0.12)",
+                background: "hsla(220, 30%, 6%, 0.88)",
+                backdropFilter: "blur(20px)",
+                boxShadow: "0 8px 48px hsla(0, 0%, 0%, 0.5), 0 0 40px hsla(45, 95%, 57%, 0.2), 0 0 0 1px hsla(0, 0%, 100%, 0.06)",
               }}
               initial={{ scale: 0.6, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -715,44 +634,59 @@ const PizzaBlastBonus = () => {
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
             >
               <AnimatePresence mode="wait">
+                {exitPhase === "blast" && (
+                  <motion.div key="blast-phase" className="flex flex-col items-center gap-2"
+                    initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    <div className="font-hub-display text-2xl sm:text-3xl md:text-4xl font-bold"
+                      style={{ color: "hsl(var(--pizza-yellow))" }}>
+                      🍕 BONUS COMPLETE
+                    </div>
+                    <div className="font-display text-xl sm:text-2xl font-bold tabular-nums"
+                      style={{ color: "hsla(0, 0%, 100%, 0.95)" }}>
+                      +{bonusCount.toLocaleString()} pizzas
+                    </div>
+                  </motion.div>
+                )}
                 {exitPhase === "rain" && (
                   <motion.div key="rain-phase" className="flex flex-col items-center gap-2"
                     initial={{ opacity: 0, y: 10, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -10 }}
                     transition={{ type: "spring", stiffness: 350, damping: 22 }}
                   >
-                    <div className="font-hub-display text-2xl sm:text-3xl md:text-4xl font-bold text-center"
-                      style={{ color: "hsla(0, 0%, 100%, 0.95)" }}>
-                      BONUS COMPLETE
+                    <div className="font-hub-display text-2xl sm:text-3xl md:text-4xl font-bold"
+                      style={{ color: "hsl(var(--primary))" }}>
+                      🌧️ PIZZA RAIN BONUS
                     </div>
-                    <motion.div className="font-display text-3xl sm:text-4xl font-bold tabular-nums"
+                    <motion.div className="font-display text-2xl sm:text-3xl font-bold tabular-nums"
                       style={{ color: "hsl(var(--pizza-yellow))" }}
-                      animate={{ scale: [1, 1.05, 1] }}
-                      transition={{ repeat: Infinity, duration: 0.8 }}
+                      animate={{ scale: [1, 1.08, 1] }}
+                      transition={{ repeat: Infinity, duration: 0.6 }}
                     >
-                      +{bonusCount.toLocaleString()} pizzas
+                      +{rainBonusCount.toLocaleString()} extra
                     </motion.div>
-                    <div className="font-display text-xs tracking-wider uppercase" style={{ color: "hsla(195, 50%, 70%, 0.7)" }}>
-                      +{rainBonusCount.toLocaleString()} rain bonus
+                    <div className="font-display text-xs" style={{ color: "hsla(0, 0%, 100%, 0.5)" }}>
+                      Bonus on your bonus! 🎁
                     </div>
                   </motion.div>
                 )}
                 {exitPhase === "total" && (
-                  <motion.div key="total-phase" className="flex flex-col items-center gap-2"
+                  <motion.div key="total-phase" className="flex flex-col items-center gap-3"
                     initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
                     transition={{ type: "spring", stiffness: 300, damping: 18 }}
                   >
                     <div className="font-hub-display text-2xl sm:text-3xl md:text-4xl font-bold"
-                      style={{ color: "hsla(0, 0%, 100%, 0.95)" }}>
-                      🏆 TOTAL
+                      style={{ color: "hsl(var(--pizza-yellow))", textShadow: "0 0 24px hsla(45, 95%, 57%, 0.5)" }}>
+                      🏆 TOTAL BONUS
                     </div>
-                    <motion.div className="font-display text-4xl sm:text-5xl font-bold tabular-nums"
-                      style={{ color: "hsl(var(--pizza-yellow))", textShadow: "0 0 20px hsla(45, 95%, 57%, 0.4)" }}
+                    <motion.div className="font-display text-3xl sm:text-4xl font-bold tabular-nums"
+                      style={{ color: "hsla(0, 0%, 100%, 0.95)" }}
                       initial={{ scale: 1.3 }} animate={{ scale: 1 }}
                       transition={{ type: "spring", stiffness: 250, damping: 15 }}
                     >
-                      +{bonusCount.toLocaleString()}
+                      +{bonusCount.toLocaleString()} pizzas
                     </motion.div>
-                    <div className="font-display text-sm tracking-wider" style={{ color: "hsla(195, 50%, 70%, 0.7)" }}>
+                    <div className="font-display text-sm" style={{ color: "hsla(0, 0%, 100%, 0.55)" }}>
                       Feeding the world, one slice at a time 🌍
                     </div>
                   </motion.div>
@@ -868,85 +802,18 @@ const PizzaBlastBonus = () => {
         ))}
       </AnimatePresence>
 
-      {/* Radial impact sparks */}
-      <AnimatePresence>
-        {sparks.map(s => (
-          <motion.div
-            key={s.id}
-            className="fixed pointer-events-none z-[169]"
-            style={{ left: s.x, top: s.y, transform: "translate(-50%, -50%)" }}
-            initial={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-            animate={{
-              opacity: 0,
-              x: Math.cos(s.angle) * s.distance,
-              y: Math.sin(s.angle) * s.distance,
-              scale: 0.3,
-            }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-          >
-            <div
-              className="rounded-full"
-              style={{
-                width: 5,
-                height: 5,
-                backgroundColor: s.color,
-                boxShadow: `0 0 6px ${s.color}`,
-              }}
-            />
-          </motion.div>
-        ))}
-      </AnimatePresence>
-
-      {/* Payload flash — brief bright pulse on big hits */}
-      <AnimatePresence>
-        {payloadFlashes.map(f => (
-          <motion.div
-            key={f.id}
-            className="fixed pointer-events-none z-[156] rounded-full"
-            style={{ left: f.x, top: f.y, transform: "translate(-50%, -50%)" }}
-            initial={{ scale: 0.3, opacity: 0.9 }}
-            animate={{ scale: 3, opacity: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.45, ease: "easeOut" }}
-          >
-            <div
-              className="rounded-full"
-              style={{
-                width: 60,
-                height: 60,
-                background: "radial-gradient(circle, hsla(45, 95%, 70%, 0.6) 0%, hsla(30, 90%, 55%, 0.25) 40%, transparent 80%)",
-                boxShadow: "0 0 30px hsla(45, 95%, 60%, 0.4)",
-              }}
-            />
-          </motion.div>
-        ))}
-      </AnimatePresence>
-
-      {/* Globe warm glow — builds with sustained hits */}
-      {isActive && (
+      {/* Globe glow on sustained hits */}
+      {isActive && hitCountRef.current >= 10 && (
         <motion.div
           className="fixed pointer-events-none z-[155] rounded-full"
           style={{
             left: "50%", top: "50%", transform: "translate(-50%, -50%)",
-            width: 300, height: 300,
+            width: 280, height: 280,
+            background: `radial-gradient(circle, hsla(45, 95%, 57%, ${Math.min(0.15, hitCountRef.current * 0.002)}) 0%, transparent 70%)`,
           }}
-          animate={{
-            scale: [1, 1.04, 1],
-            opacity: globeHeatLevel > 0.1 ? [0.4 + globeHeatLevel * 0.3, 0.6 + globeHeatLevel * 0.3, 0.4 + globeHeatLevel * 0.3] : 0,
-          }}
-          transition={{ repeat: Infinity, duration: 1.2, ease: "easeInOut" }}
-        >
-          <div
-            className="w-full h-full rounded-full"
-            style={{
-              background: `radial-gradient(circle, hsla(45, 95%, 60%, ${0.08 + globeHeatLevel * 0.15}) 0%, hsla(30, 90%, 50%, ${0.04 + globeHeatLevel * 0.08}) 40%, transparent 70%)`,
-              boxShadow: globeHeatLevel > 0.3
-                ? `0 0 ${20 + globeHeatLevel * 30}px hsla(45, 95%, 57%, ${globeHeatLevel * 0.25})`
-                : "none",
-            }}
-          />
-        </motion.div>
+          animate={{ scale: [1, 1.05, 1], opacity: [0.5, 0.8, 0.5] }}
+          transition={{ repeat: Infinity, duration: 1.5, ease: "easeInOut" }}
+        />
       )}
 
       {/* ── Cannon — rises from bottom only ── */}
