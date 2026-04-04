@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import cannonDefault from "@/assets/cannon-default.png";
 import cannonOn from "@/assets/cannon-on.png";
-import TargetZones, { type TargetZonesRef } from "./blast/TargetZones";
+import DeliveryRegions, { type DeliveryRegionsRef } from "./blast/DeliveryRegions";
 
 const ROUND_DURATION = 15000;
 const PIZZAS_PER_BLAST = 24;
@@ -68,6 +68,8 @@ const PHASE_INTRO_HOLD = 800; // intro card visible before gameplay
 interface BlastEmoji {
   x: number; y: number; targetX: number; targetY: number;
   progress: number; speed: number; rotation: number; spin: number; initialSize: number;
+  // Arc trajectory: midpoint offset for curved path
+  arcOffsetX: number; arcOffsetY: number;
 }
 
 interface ImpactBurst { id: number; x: number; y: number; size: "sm" | "md" | "lg"; }
@@ -98,15 +100,14 @@ function getEmojiCanvas(size: number): HTMLCanvasElement {
 const BONUS_MILESTONES = [50, 100, 250, 500];
 
 const REACTION_PHRASES = [
-  "SLICE MODE!", "WORLD FED!", "TOO CLEAN!", "ABSOLUTE HEAT!", "CHEESE RAIN!",
-  "FEED THE PLANET!", "SAUCED!", "PIPING HOT!", "DOUBLE PEPPERONI!", "FULL DELIVERY!",
-  "EXTRA CHEESE!", "GOING CRAZY!", "THIS IS CHAOS!", "CARBS ACTIVATED!", "WORLDWIDE!",
-  "STACKED!", "OVERKILL!", "SUPREME MOVE!", "UNSTOPPABLE!", "THE OVEN IS HOT!",
-  "DELIVERED!", "EVERYONE EATS!", "PLANET SERVED!", "FRESH OUT THE OVEN!", "BOOM!",
-  "PERFECT!", "SEND IT!", "TOO EASY!", "HEAT CHECK!", "BIG SLICE ENERGY!",
-  "FREE PIZZA FOREVER!", "ONE MORE PIE!", "SLICE STORM!", "DOUGH DOMINANCE!",
-  "CHEESE CASCADE!", "ABSOLUTE CINEMA!", "WORLD CLASS DELIVERY!", "MOLTISSIMO!",
-  "HOT DROP!", "SAUCE BOSS!", "FULL SEND!", "PARTY FED!", "OVEN STATUS: NUCLEAR!",
+  "DELIVERED!", "WORLD FED!", "EVERYONE EATS!", "FEED THE PLANET!",
+  "FULL DELIVERY!", "FRESH OUT THE OVEN!", "PIPING HOT!", "PLANET SERVED!",
+  "EXTRA CHEESE!", "WORLDWIDE!", "SHARING IS CARING!", "PIZZA FOR ALL!",
+  "SPREADING LOVE!", "TABLE FOR EARTH!", "BON APPÉTIT!", "MOLTISSIMO!",
+  "WORLD CLASS DELIVERY!", "FREE PIZZA FOREVER!", "ONE MORE PIE!",
+  "CHEESE CASCADE!", "PARTY FED!", "SLICE OF HEAVEN!", "GENEROUS!",
+  "ABUNDANCE!", "EVERYBODY'S EATING!", "DINNER IS SERVED!", "COMING THROUGH!",
+  "SPECIAL DELIVERY!", "HOT & READY!", "FEEDING FRENZY!", "TABLE SET!",
 ];
 
 let lastReactionIdx = -1;
@@ -156,7 +157,7 @@ const PizzaBlastBonus = () => {
   const lastMilestoneRef = useRef(0);
   const consecutiveHitsRef = useRef(0);
   const lastHitTimeRef = useRef(0);
-  const targetZonesRef = useRef<TargetZonesRef>(null);
+  const deliveryRegionsRef = useRef<DeliveryRegionsRef>(null);
   const hitTimestampsRef = useRef<number[]>([]);
   const comboStateRef = useRef(0);
   const [comboLabels, setComboLabels] = useState<{id: number; x: number; y: number; text: string}[]>([]);
@@ -307,6 +308,8 @@ const PizzaBlastBonus = () => {
             rotation: Math.random() * Math.PI * 2,
             spin: (Math.random() - 0.5) * 0.1,
             initialSize: 28 + Math.random() * 48,
+            arcOffsetX: (Math.random() - 0.5) * 60,
+            arcOffsetY: -30 - Math.random() * 40,
           });
         }
         const burstBonus = PIZZAS_PER_BLAST * 3;
@@ -399,12 +402,18 @@ const PizzaBlastBonus = () => {
 
       for (let i = 0; i < emojis.length; i++) {
         const e = emojis[i];
-        e.progress += 0.008 + e.speed * 0.0008;
+        e.progress += 0.006 + e.speed * 0.0006;
         if (e.progress >= 1) continue;
 
-        const eased = 1 - (1 - e.progress) * (1 - e.progress);
-        const currentX = e.x + (e.targetX - e.x) * eased;
-        const currentY = e.y + (e.targetY - e.y) * eased;
+        // Smooth ease-out for gentle arrival
+        const t = e.progress;
+        const eased = 1 - (1 - t) * (1 - t) * (1 - t);
+        // Quadratic bezier arc: P0 → P1(arc midpoint) → P2(target)
+        const midX = (e.x + e.targetX) / 2 + e.arcOffsetX;
+        const midY = (e.y + e.targetY) / 2 + e.arcOffsetY;
+        const oneMinusT = 1 - eased;
+        const currentX = oneMinusT * oneMinusT * e.x + 2 * oneMinusT * eased * midX + eased * eased * e.targetX;
+        const currentY = oneMinusT * oneMinusT * e.y + 2 * oneMinusT * eased * midY + eased * eased * e.targetY;
         const scale = Math.max(0.05, 1 - e.progress * 0.9);
         const drawSize = e.initialSize * scale;
         if (drawSize < 3) continue;
@@ -458,6 +467,8 @@ const PizzaBlastBonus = () => {
             rotation: Math.random() * Math.PI * 2,
             spin: (Math.random() - 0.5) * 0.08,
             initialSize: 24 + Math.random() * 44,
+            arcOffsetX: (Math.random() - 0.5) * 50,
+            arcOffsetY: -20 - Math.random() * 30,
           });
         }
       }, wave * 250);
@@ -534,9 +545,9 @@ const PizzaBlastBonus = () => {
     setTimeout(() => setImpacts(prev => prev.filter(b => b.id !== burst.id)), 700);
 
     // Target zone bonus + notify for visual reaction
-    const zoneBonus = targetZonesRef.current?.checkHit(burst.x, burst.y) ?? 0;
+    const zoneBonus = deliveryRegionsRef.current?.checkHit(burst.x, burst.y) ?? 0;
     if (zoneBonus > 0) {
-      targetZonesRef.current?.notifyHit(burst.x, burst.y);
+      deliveryRegionsRef.current?.notifyHit(burst.x, burst.y);
     }
 
     // Combo multiplier
@@ -548,7 +559,7 @@ const PizzaBlastBonus = () => {
     if (newComboState > comboStateRef.current && newComboState > 0) {
       comboStateRef.current = newComboState;
       setComboLevel(newComboState);
-      const COMBO_NAMES = ["", "SLICE MODE", "DOUBLE CHEESE", "OVEN BURST"];
+      const COMBO_NAMES = ["", "DELIVERY MODE", "DOUBLE SERVING", "FULL FEAST"];
       const label = {
         id: ++reactionId,
         x: impact.x + (Math.random() - 0.5) * 80,
@@ -612,10 +623,12 @@ const PizzaBlastBonus = () => {
         y: tipY - 10 + (Math.random() - 0.5) * 20,
         targetX: emojiTarget.x,
         targetY: emojiTarget.y,
-        progress: 0, speed: 6 + Math.random() * 8,
+        progress: 0, speed: 4 + Math.random() * 5,
         rotation: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 0.1,
+        spin: (Math.random() - 0.5) * 0.06,
         initialSize: 40 + Math.random() * 30,
+        arcOffsetX: (Math.random() - 0.5) * 80,
+        arcOffsetY: -60 - Math.random() * 80,
       });
     }
     if (emojis.length > MAX_VISIBLE_EMOJIS) {
@@ -782,9 +795,9 @@ const PizzaBlastBonus = () => {
           <motion.div
             className="fixed inset-0 z-[151] pointer-events-none"
             initial={{ opacity: 0 }}
-            animate={{ opacity: 0.6 }}
+            animate={{ opacity: 0.35 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.4 }}
+            transition={{ duration: 0.5 }}
           >
             <svg
               className="absolute"
@@ -836,8 +849,8 @@ const PizzaBlastBonus = () => {
         )}
       </AnimatePresence>
 
-      {/* ── Target Zones — soft aiming hotspots ── */}
-      <TargetZones ref={targetZonesRef} active={isActive} />
+      {/* ── Delivery Regions — soft geographic hotspots ── */}
+      <DeliveryRegions ref={deliveryRegionsRef} active={isActive} />
 
       {/* ── Intro Card — proper container, not floating text ── */}
       <AnimatePresence>
@@ -978,42 +991,41 @@ const PizzaBlastBonus = () => {
         style={{ contain: "strict" }}
       />
 
-      {/* Puff effects */}
+      {/* Dispatch puffs — soft release indicator */}
       <AnimatePresence>
         {puffs.map(p => (
           <motion.div
             key={p.id}
-            className="fixed pointer-events-none z-[175] text-4xl"
-            style={{ left: p.x - 20, top: p.y - 20 }}
-            initial={{ scale: 0.3, opacity: 1 }}
-            animate={{ scale: 2.5, opacity: 0 }}
+            className="fixed pointer-events-none z-[175] text-3xl"
+            style={{ left: p.x - 16, top: p.y - 16 }}
+            initial={{ scale: 0.4, opacity: 0.7 }}
+            animate={{ scale: 1.8, opacity: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
           >
-            💨
+            🍕
           </motion.div>
         ))}
       </AnimatePresence>
 
-      {/* Impact bursts — contextual, near hits */}
+      {/* Arrival ripples — soft absorption near delivery point */}
       <AnimatePresence>
         {impacts.map(b => (
           <motion.div
             key={b.id}
             className="fixed pointer-events-none z-[168]"
             style={{ left: b.x, top: b.y, transform: "translate(-50%, -50%)" }}
-            initial={{ scale: 0.2, opacity: 1 }}
-            animate={{ scale: b.size === "lg" ? 3.5 : b.size === "md" ? 2.5 : 1.8, opacity: 0 }}
+            initial={{ scale: 0.5, opacity: 0.7 }}
+            animate={{ scale: b.size === "lg" ? 2.5 : b.size === "md" ? 2.0 : 1.5, opacity: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
           >
             <div
               className="rounded-full"
               style={{
-                width: b.size === "lg" ? 40 : b.size === "md" ? 28 : 18,
-                height: b.size === "lg" ? 40 : b.size === "md" ? 28 : 18,
-                background: `radial-gradient(circle, hsla(45, 95%, 60%, 0.7) 0%, hsla(5, 85%, 50%, 0.3) 60%, transparent 100%)`,
-                boxShadow: `0 0 ${b.size === "lg" ? 24 : 12}px hsla(45, 95%, 57%, 0.5)`,
+                width: b.size === "lg" ? 36 : b.size === "md" ? 24 : 16,
+                height: b.size === "lg" ? 36 : b.size === "md" ? 24 : 16,
+                background: `radial-gradient(circle, hsla(45, 85%, 60%, 0.4) 0%, hsla(25, 75%, 55%, 0.15) 60%, transparent 100%)`,
               }}
             />
           </motion.div>
@@ -1102,16 +1114,16 @@ const PizzaBlastBonus = () => {
         ))}
       </AnimatePresence>
 
-      {/* Explosion flash */}
+      {/* Celebration flash — soft warm glow */}
       <AnimatePresence>
         {showExplosionFlash && (
           <motion.div
             className="fixed inset-0 pointer-events-none z-[195]"
-            style={{ background: "hsla(45, 95%, 90%, 0.35)" }}
+            style={{ background: "hsla(45, 85%, 80%, 0.2)" }}
             initial={{ opacity: 1 }}
             animate={{ opacity: 0 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.15 }}
+            transition={{ duration: 0.25 }}
           />
         )}
       </AnimatePresence>
@@ -1154,10 +1166,10 @@ const PizzaBlastBonus = () => {
           >
             <motion.img
               src={firing ? cannonOn : cannonDefault}
-              alt="Pizza Cannon"
+              alt="Pizza Dispatcher"
               className="w-[240px] sm:w-[320px] md:w-[400px]"
-              animate={firing ? { y: [0, 8, -4, 0], rotate: [0, -2, 1, 0] } : { y: 0 }}
-              transition={{ duration: 0.2 }}
+              animate={firing ? { y: [0, 3, -1, 0], rotate: [0, -0.5, 0.3, 0] } : { y: 0 }}
+              transition={{ duration: 0.25, ease: "easeOut" }}
             />
           </motion.div>
         )}
