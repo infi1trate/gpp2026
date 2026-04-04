@@ -14,6 +14,13 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useInViewport } from "@/hooks/use-performance";
 
+const SHOUT_POSITIONS = [
+  { top: "18%", left: "30%" }, { top: "35%", left: "72%" }, { top: "55%", left: "22%" },
+  { top: "42%", left: "55%" }, { top: "25%", left: "60%" }, { top: "60%", left: "65%" },
+  { top: "48%", left: "35%" }, { top: "30%", left: "45%" },
+];
+let shoutIdCounter = 0;
+
 const HeroSection = () => {
   const isMobile = useIsMobile();
   const [cardCity, setCardCity] = useState<GlobeCity | null>(null);
@@ -22,6 +29,7 @@ const HeroSection = () => {
   const heroInView = useInViewport(heroRef);
   const globeWrapperRef = useRef<HTMLDivElement>(null);
   const [blastGlobeSize, setBlastGlobeSize] = useState(0);
+  const [globeShouts, setGlobeShouts] = useState<{id: number; top: string; left: string}[]>([]);
 
   const [rainTrigger] = useState(0);
   const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState } = usePizzaCounter();
@@ -57,6 +65,11 @@ const HeroSection = () => {
       audio.play().catch(() => {});
     } else {
       playSound();
+      // Spawn a speech bubble on the globe
+      const pos = SHOUT_POSITIONS[Math.floor(Math.random() * SHOUT_POSITIONS.length)];
+      const shout = { id: ++shoutIdCounter, ...pos };
+      setGlobeShouts(prev => [...prev.slice(-2), shout]);
+      setTimeout(() => setGlobeShouts(prev => prev.filter(s => s.id !== shout.id)), 2000);
     }
   }, [bonusReady, claimBonus, playSound]);
 
@@ -385,6 +398,36 @@ const HeroSection = () => {
                   isBlastMode={isBonusStage}
                 />
               </div>
+
+              {/* "Global Pizza Party!" shouts from the globe */}
+              <AnimatePresence>
+                {globeShouts.map(s => (
+                  <motion.div
+                    key={s.id}
+                    className="absolute pointer-events-none z-[5]"
+                    style={{ top: s.top, left: s.left }}
+                    initial={{ opacity: 0, scale: 0.5, y: 6 }}
+                    animate={{ opacity: 1, scale: 1, y: -8 }}
+                    exit={{ opacity: 0, y: -24, scale: 0.7 }}
+                    transition={{ duration: 0.35, ease: "easeOut" }}
+                  >
+                    <div
+                      className="relative px-3 py-1.5 rounded-xl font-display font-semibold text-[10px] sm:text-xs whitespace-nowrap"
+                      style={{
+                        background: "hsla(0, 0%, 100%, 0.92)",
+                        color: "hsl(var(--foreground))",
+                        boxShadow: "0 2px 10px hsla(220, 30%, 10%, 0.15)",
+                      }}
+                    >
+                      Global Pizza Party! 🍕
+                      <span
+                        className="absolute left-1/2 -translate-x-1/2 -bottom-1 w-2 h-2 rotate-45"
+                        style={{ background: "hsla(0, 0%, 100%, 0.92)" }}
+                      />
+                    </div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             </div>
 
             <p
