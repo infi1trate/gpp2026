@@ -240,7 +240,7 @@ const HeroSection = () => {
                 PIZZA
               </span>
               <span
-                className="block text-[3.4rem] sm:text-[4rem] md:text-[5rem] lg:text-[5.4rem] xl:text-[6.6rem] 2xl:text-[7.4rem] -mt-0.5 sm:-mt-1"
+                className="block text-[3.9rem] sm:text-[4.6rem] md:text-[5.8rem] lg:text-[6.2rem] xl:text-[7.6rem] 2xl:text-[8.5rem] -mt-0.5 sm:-mt-1"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
