@@ -447,8 +447,8 @@ const PizzaBlastBonus = () => {
     }
 
     // Cannon tip puff
-    const cannonPxW = window.innerWidth >= 768 ? 400 : window.innerWidth >= 640 ? 320 : 240;
-    const cx = cannonXRef.current * window.innerWidth;
+    const cannonPxW = vw >= 768 ? 400 : vw >= 640 ? 320 : 240;
+    const cx = cannonXRef.current * vw;
     const tipY = window.innerHeight - cannonPxW * 0.92;
     const newPuff = { id: ++puffId, x: cx, y: tipY };
     setPuffs(prev => [...prev.slice(-3), newPuff]);
