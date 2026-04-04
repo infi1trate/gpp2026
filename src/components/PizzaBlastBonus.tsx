@@ -247,7 +247,7 @@ const PizzaBlastBonus = () => {
             frame++;
             const progress = Math.min(frame / totalFrames, 1);
             const eased = 1 - Math.pow(1 - progress, 3);
-            setRainBonusCount(Math.round(500 * eased));
+            setRainBonusCount(Math.round(EXIT_RAIN_COUNT * eased));
             if (frame < totalFrames) requestAnimationFrame(step);
           };
           requestAnimationFrame(step);
