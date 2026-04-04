@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, useLayoutEffect } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
 import GlobeCanvas from "./globe/GlobeCanvas";
