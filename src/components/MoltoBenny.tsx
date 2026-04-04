@@ -379,7 +379,6 @@ const MoltoBenny = () => {
               className="w-full h-full rounded-full object-cover relative"
               style={{
                 boxShadow: "0 6px 24px hsla(5, 85%, 30%, 0.35), 0 2px 8px hsla(0, 0%, 0%, 0.12)",
-                border: "3px solid hsla(0, 0%, 100%, 0.9)",
               }}
             />
           </motion.button>
