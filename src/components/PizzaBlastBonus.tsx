@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import cannonDefault from "@/assets/cannon-default.png";
 import cannonOn from "@/assets/cannon-on.png";
+import TargetZones, { type TargetZonesRef } from "./blast/TargetZones";
 
 const ROUND_DURATION = 15000;
 const PIZZAS_PER_BLAST = 24;
@@ -108,6 +109,12 @@ const PizzaBlastBonus = () => {
   const lastMilestoneRef = useRef(0);
   const consecutiveHitsRef = useRef(0);
   const lastHitTimeRef = useRef(0);
+  const targetZonesRef = useRef<TargetZonesRef>(null);
+  const hitTimestampsRef = useRef<number[]>([]);
+  const comboStateRef = useRef(0);
+  const [comboLabels, setComboLabels] = useState<{id: number; x: number; y: number; text: string}[]>([]);
+  const explosionTriggeredRef = useRef(false);
+  const [showExplosionFlash, setShowExplosionFlash] = useState(false);
 
   useEffect(() => { bonusCountRef.current = bonusCount; }, [bonusCount]);
   useEffect(() => { cannonXRef.current = cannonX; }, [cannonX]);
@@ -169,6 +176,10 @@ const PizzaBlastBonus = () => {
       hitCountRef.current = 0;
       lastMilestoneRef.current = 0;
       consecutiveHitsRef.current = 0;
+      hitTimestampsRef.current = [];
+      comboStateRef.current = 0;
+      explosionTriggeredRef.current = false;
+      setComboLabels([]);
 
       const t1 = setTimeout(() => {
         setEntryPhase("rings");
@@ -217,6 +228,31 @@ const PizzaBlastBonus = () => {
       if (bgMusicRef.current) {
         const progress = 1 - remaining / ROUND_DURATION;
         bgMusicRef.current.volume = 0.22 + progress * 0.13;
+      }
+
+      // Explosion ramp at 300ms remaining
+      if (remaining <= 300 && remaining > 0 && !explosionTriggeredRef.current) {
+        explosionTriggeredRef.current = true;
+        const emojis = emojisRef.current;
+        const ew = window.innerWidth;
+        const eh = window.innerHeight;
+        for (let i = 0; i < 80; i++) {
+          const sx = Math.random() * ew;
+          emojis.push({
+            x: sx, y: -20 - Math.random() * 150,
+            targetX: sx + (Math.random() - 0.5) * 200,
+            targetY: eh + 50 + Math.random() * 100,
+            progress: 0, speed: 2 + Math.random() * 5,
+            rotation: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 0.1,
+            initialSize: 28 + Math.random() * 48,
+          });
+        }
+        const burstBonus = PIZZAS_PER_BLAST * 3;
+        bonusCountRef.current += burstBonus;
+        setBonusCount(bonusCountRef.current);
+        setShowExplosionFlash(true);
+        setTimeout(() => setShowExplosionFlash(false), 150);
       }
 
       if (remaining <= 0) {
@@ -409,7 +445,13 @@ const PizzaBlastBonus = () => {
     }
     lastHitTimeRef.current = now;
 
-    // Impact at globe center area — use clientWidth to exclude scrollbar
+    // Combo frequency tracking (rolling 3s window)
+    hitTimestampsRef.current.push(now);
+    hitTimestampsRef.current = hitTimestampsRef.current.filter(t => now - t < 3000);
+    const hps = hitTimestampsRef.current.length / 3;
+    const newComboState = hps >= 6 ? 3 : hps >= 4 ? 2 : hps >= 2.5 ? 1 : 0;
+
+    // Impact at globe center area
     const vw = document.documentElement.clientWidth;
     const targetX = vw / 2;
     const targetY = window.innerHeight / 2;
@@ -422,9 +464,33 @@ const PizzaBlastBonus = () => {
     setImpacts(prev => [...prev.slice(-4), burst]);
     setTimeout(() => setImpacts(prev => prev.filter(b => b.id !== burst.id)), 700);
 
-    // Floating score near impact — contextual position
-    const isLargeScore = consecutiveHitsRef.current >= 8 || hitCountRef.current % 25 === 0;
-    const scoreValue = isLargeScore ? `+${PIZZAS_PER_BLAST * 3}` : `+${PIZZAS_PER_BLAST}`;
+    // Target zone bonus
+    const zoneBonus = targetZonesRef.current?.checkHit(burst.x, burst.y) ?? 0;
+
+    // Combo multiplier
+    const comboMultiplier = [1, 1.25, 1.5, 2][comboStateRef.current];
+    const baseScore = PIZZAS_PER_BLAST + zoneBonus * 8;
+    const finalScore = Math.round(baseScore * comboMultiplier);
+
+    // Show combo state label on escalation
+    if (newComboState > comboStateRef.current && newComboState > 0) {
+      comboStateRef.current = newComboState;
+      const COMBO_NAMES = ["", "SLICE MODE", "DOUBLE CHEESE", "OVEN BURST"];
+      const label = {
+        id: ++reactionId,
+        x: targetX + (Math.random() - 0.5) * 160,
+        y: targetY + (Math.random() - 0.5) * 100,
+        text: COMBO_NAMES[newComboState],
+      };
+      setComboLabels(prev => [...prev.slice(-2), label]);
+      setTimeout(() => setComboLabels(prev => prev.filter(l => l.id !== label.id)), 1200);
+    } else if (newComboState < comboStateRef.current) {
+      comboStateRef.current = newComboState;
+    }
+
+    // Floating score near impact
+    const isLargeScore = zoneBonus > 0 || consecutiveHitsRef.current >= 8 || hitCountRef.current % 25 === 0;
+    const scoreValue = `+${finalScore}`;
     const score: FloatingScore = {
       id: ++scoreId,
       x: burst.x + (Math.random() - 0.5) * 40,
@@ -435,7 +501,7 @@ const PizzaBlastBonus = () => {
     setFloatingScores(prev => [...prev.slice(-6), score]);
     setTimeout(() => setFloatingScores(prev => prev.filter(s => s.id !== score.id)), 1000);
 
-    // Contextual reaction text — near impact, not fixed position
+    // Contextual reaction text
     if (hitCountRef.current % (3 + Math.floor(Math.random() * 3)) === 0) {
       const reaction: ReactionText = {
         id: ++reactionId,
@@ -473,7 +539,7 @@ const PizzaBlastBonus = () => {
       emojisRef.current = emojis.slice(-MAX_VISIBLE_EMOJIS);
     }
 
-    const newCount = bonusCountRef.current + PIZZAS_PER_BLAST;
+    const newCount = bonusCountRef.current + finalScore;
     setBonusCount(newCount);
     checkMilestone(newCount);
   }, [isActive, getImpactSize, checkMilestone]);
@@ -565,6 +631,9 @@ const PizzaBlastBonus = () => {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* ── Target Zones — soft aiming hotspots ── */}
+      <TargetZones ref={targetZonesRef} active={isActive} />
 
       {/* ── Intro Card — proper container, not floating text ── */}
       <AnimatePresence>
@@ -800,6 +869,47 @@ const PizzaBlastBonus = () => {
             </span>
           </motion.div>
         ))}
+      </AnimatePresence>
+
+      {/* Combo state labels — floating near impact */}
+      <AnimatePresence>
+        {comboLabels.map(cl => (
+          <motion.div
+            key={cl.id}
+            className="fixed pointer-events-none z-[178]"
+            style={{ left: cl.x, top: cl.y, transform: "translate(-50%, -50%)" }}
+            initial={{ opacity: 0, scale: 0.5, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: -15 }}
+            exit={{ opacity: 0, y: -50, scale: 0.7 }}
+            transition={{ duration: 1, ease: "easeOut" }}
+          >
+            <span
+              className="font-hub-display font-bold whitespace-nowrap"
+              style={{
+                fontSize: "1.4rem",
+                color: "hsl(45, 95%, 57%)",
+                textShadow: "0 2px 12px hsla(45, 95%, 55%, 0.6), 0 0 20px hsla(25, 90%, 55%, 0.3), 0 1px 4px hsla(0, 0%, 0%, 0.5)",
+                letterSpacing: "0.08em",
+              }}
+            >
+              {cl.text}
+            </span>
+          </motion.div>
+        ))}
+      </AnimatePresence>
+
+      {/* Explosion flash */}
+      <AnimatePresence>
+        {showExplosionFlash && (
+          <motion.div
+            className="fixed inset-0 pointer-events-none z-[195]"
+            style={{ background: "hsla(45, 95%, 90%, 0.35)" }}
+            initial={{ opacity: 1 }}
+            animate={{ opacity: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+          />
+        )}
       </AnimatePresence>
 
       {/* Globe glow on sustained hits */}
