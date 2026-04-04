@@ -383,3 +383,9 @@
   0%, 100% { opacity: 0.4; }
   50% { opacity: 0.9; }
 }
+
+@keyframes reaction-float {
+  0% { opacity: 1; transform: translate(-50%, 0) scale(0.7); }
+  20% { opacity: 1; transform: translate(-50%, -20px) scale(1.1); }
+  100% { opacity: 0; transform: translate(-50%, -60px) scale(0.9); }
+}

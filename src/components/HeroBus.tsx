@@ -39,28 +39,27 @@ function createBusBurst(x: number, y: number, tier: string): Burst {
   for (let i = 0; i < sliceCount; i++) {
     const angle = (i / sliceCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.6;
     particles.push({
-      id: ++particleId,
-      type: "slice",
-      emoji: "🍕",
+      id: ++particleId, type: "slice", emoji: "🍕",
       rotation: Math.random() * 360,
       dx: Math.cos(angle) * (80 + Math.random() * 160),
       dy: Math.sin(angle) * (80 + Math.random() * 140) - 60,
     });
   }
-
   for (let i = 0; i < confettiCount; i++) {
     const angle = (i / confettiCount) * Math.PI * 2 + (Math.random() - 0.5) * 1;
     particles.push({
-      id: ++particleId,
-      type: "confetti",
+      id: ++particleId, type: "confetti",
       color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
       rotation: Math.random() * 360,
       dx: Math.cos(angle) * (100 + Math.random() * 200),
       dy: Math.sin(angle) * (100 + Math.random() * 160) - 70,
     });
   }
-
   return { id: ++particleId, x, y, particles };
+}
+
+function randRange(min: number, max: number) {
+  return min + Math.random() * (max - min);
 }
 
 const HeroBus = () => {
@@ -70,10 +69,22 @@ const HeroBus = () => {
   const [duration, setDuration] = useState(28);
   const [bursts, setBursts] = useState<Burst[]>([]);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
-  const { increment, selectedCitySlug, state } = usePizzaCounter();
+  const { increment, selectedCitySlug, state, bonusReady, comboCount, isRecoveryBias } = usePizzaCounter();
   const blastActive = state.phase === "blast-announce" || state.phase === "blast-active";
   const tier = useDeviceTier();
   const reduced = usePrefersReducedMotion();
+
+  // ── Dynamic bus cadence ──
+  const getNextDelay = useCallback(() => {
+    // Bonus ready: guarantee favorable pass within 4-7s
+    if (bonusReady) return randRange(4000, 7000);
+    // Recovery bias: favorable
+    if (isRecoveryBias) return randRange(6000, 10000);
+    // Active combo: every 9-14s
+    if (comboCount >= 5) return randRange(9000, 14000);
+    // Normal: every 12-18s
+    return randRange(12000, 18000);
+  }, [bonusReady, comboCount, isRecoveryBias]);
 
   const startLoop = useCallback(() => {
     const vw = window.innerWidth;
@@ -81,7 +92,6 @@ const HeroBus = () => {
     const mobile = vw < 640;
     const tablet = vw >= 640 && vw < 1024;
 
-    // Use generous bus height estimates to guarantee full visibility
     const busHeight = mobile ? 120 : tablet ? 180 : 260;
     const minTop = mobile ? 60 : 80;
     const maxTop = Math.max(minTop, vh - busHeight - 24);
@@ -100,8 +110,8 @@ const HeroBus = () => {
   const handleAnimationComplete = useCallback(() => {
     setVisible(false);
     setInFront((prev) => !prev);
-    timeoutRef.current = setTimeout(() => startLoop(), 2000 + Math.random() * 3000);
-  }, [startLoop]);
+    timeoutRef.current = setTimeout(() => startLoop(), getNextDelay());
+  }, [startLoop, getNextDelay]);
 
   useEffect(() => {
     return () => {
@@ -146,10 +156,7 @@ const HeroBus = () => {
         }}
         initial={{ x: "-22vw" }}
         animate={{ x: "105vw" }}
-        transition={{
-          duration,
-          ease: "linear",
-        }}
+        transition={{ duration, ease: "linear" }}
         onAnimationComplete={handleAnimationComplete}
       >
         <motion.img
@@ -165,11 +172,7 @@ const HeroBus = () => {
             y: [0, -14, -6, -18, -4, -12, 0],
             rotate: [0, 0.4, -0.3, 0.2, -0.4, 0.3, 0],
           }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
           whileHover={inFront ? {
             rotate: [0, -6, 5, -4, 3, -1, 0],
             transition: { duration: 0.5 },
@@ -179,7 +182,6 @@ const HeroBus = () => {
         />
       </motion.div>
 
-      {/* Bus burst effects */}
       {bursts.length > 0 && (
         <div className="fixed inset-0 pointer-events-none overflow-hidden z-[70]" aria-hidden="true">
           {bursts.map((burst) => (
@@ -189,10 +191,9 @@ const HeroBus = () => {
                   key={p.id}
                   className="absolute will-change-transform"
                   style={{
-                    animation:
-                      p.type === "slice"
-                        ? "bus-burst-slice 2.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards"
-                        : "bus-burst-confetti 1.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards",
+                    animation: p.type === "slice"
+                      ? "bus-burst-slice 2.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards"
+                      : "bus-burst-confetti 1.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards",
                     ["--dx" as string]: `${p.dx}px`,
                     ["--dy" as string]: `${p.dy}px`,
                     ["--rot" as string]: `${p.rotation}deg`,
@@ -201,19 +202,12 @@ const HeroBus = () => {
                     top: "-10px",
                   }}
                 >
-                  {p.type === "slice" ? (
-                    p.emoji
-                  ) : (
-                    <span
-                      style={{
-                        display: "block",
-                        width: "6px",
-                        height: "6px",
-                        borderRadius: "1px",
-                        backgroundColor: p.color,
-                        transform: `rotate(${p.rotation}deg)`,
-                      }}
-                    />
+                  {p.type === "slice" ? p.emoji : (
+                    <span style={{
+                      display: "block", width: "6px", height: "6px",
+                      borderRadius: "1px", backgroundColor: p.color,
+                      transform: `rotate(${p.rotation}deg)`,
+                    }} />
                   )}
                 </span>
               ))}
