@@ -52,7 +52,7 @@ export function usePizzaCounter() {
 
 const MILESTONE_INTERVAL = 1000;
 const BONUS_AMOUNT = 1000;
-const SHARE_THRESHOLD = 40;
+const SHARE_THRESHOLD = 80;
 const COMBO_TIMEOUT = 3000;
 const COMBO_WARNING_DELAY = 1750; // 3000 - 1250
 
@@ -226,11 +226,11 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         setState({ count: streakCount, phase: "share" });
         shareTimeoutRef.current = setTimeout(() => {
           resetToIdle();
-        }, wasMilestone ? 12000 : 8000);
+        }, wasMilestone ? 10000 : 7000);
       } else {
         resetToIdle();
       }
-    }, wasMilestone ? 4500 : 3500);
+    }, wasMilestone ? 3500 : 2500);
   }, [resetToIdle, updateEngagement]);
 
   const increment = useCallback((amount = 1) => {
