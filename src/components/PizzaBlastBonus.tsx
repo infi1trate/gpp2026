@@ -28,6 +28,8 @@ interface ImpactBurst { id: number; x: number; y: number; size: "sm" | "md" | "l
 interface FloatingScore { id: number; x: number; y: number; value: string; isLarge: boolean; }
 interface ReactionText { id: number; x: number; y: number; text: string; }
 interface Puff { id: number; x: number; y: number; }
+interface ImpactSpark { id: number; x: number; y: number; angle: number; distance: number; color: string; }
+interface PayloadFlash { id: number; x: number; y: number; }
 
 let puffId = 0;
 let impactId = 0;
