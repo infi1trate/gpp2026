@@ -12,6 +12,7 @@ import {
 } from "./benny/bennyData";
 import { useRotatingPhrase, useRotatingPlaceholder } from "./benny/bennyHooks";
 import { streamBennyChat } from "./benny/bennyStream";
+import SendPizzaFlow from "./benny/SendPizzaFlow";
 
 /* ─── types ─── */
 interface ChatMessage {
@@ -35,6 +36,7 @@ const MoltoBenny = () => {
     { id: nextId(), role: "assistant", content: freshGreeting() },
   ]);
   const [input, setInput] = useState("");
+  const [showPizzaFlow, setShowPizzaFlow] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [showTyping, setShowTyping] = useState(false);
   const typingPhrase = useRotatingPhrase(showTyping);
@@ -58,17 +60,32 @@ const MoltoBenny = () => {
     setIsStreaming(false);
     setShowTyping(false);
     setActiveTab("ask");
+    setShowPizzaFlow(false);
   }, []);
+
+  /* ─── detect send-pizza intent ─── */
+  const PIZZA_TRIGGERS = ["send pizza", "send a pizza", "pizza to a friend", "__SEND_PIZZA__"];
+  const isPizzaTrigger = (text: string) =>
+    PIZZA_TRIGGERS.some((t) => text.toLowerCase().includes(t) || text === t);
 
   /* ─── send ─── */
   const send = useCallback((text: string) => {
     if (!text.trim() || isStreaming) return;
     const trimmed = text.trim();
+
+    // Intercept pizza flow trigger
+    if (isPizzaTrigger(trimmed)) {
+      setShowPizzaFlow(true);
+      setInput("");
+      return;
+    }
+
     const userMsg: ChatMessage = { id: nextId(), role: "user", content: trimmed };
     const assistantId = nextId();
 
     // Switch to Ask Benny tab when sending
     setActiveTab("ask");
+    setShowPizzaFlow(false);
     setMessages((prev) => [...prev, userMsg]);
     setInput("");
     setIsStreaming(true);
@@ -313,7 +330,18 @@ const MoltoBenny = () => {
 
               {/* ── CONTENT ZONE ── */}
               <div className="flex-1 overflow-hidden relative">
-                <AnimatePresence mode="wait">
+                {showPizzaFlow ? (
+                  <SendPizzaFlow
+                    onBack={() => setShowPizzaFlow(false)}
+                    onInjectMessage={(text) => {
+                      setMessages((prev) => [
+                        ...prev,
+                        { id: nextId(), role: "assistant", content: text },
+                      ]);
+                    }}
+                  />
+                ) : (
+                  <AnimatePresence mode="wait">
                   {activeTab === "ask" ? (
                     <motion.div
                       key="ask"
@@ -541,7 +569,8 @@ const MoltoBenny = () => {
                       </div>
                     </motion.div>
                   )}
-                </AnimatePresence>
+                  </AnimatePresence>
+                )}
               </div>
 
               {/* ── QUICK ACTIONS + INPUT ── */}

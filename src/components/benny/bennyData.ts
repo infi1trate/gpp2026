@@ -54,6 +54,7 @@ export const GET_INVOLVED_CARDS = [
 export const QUICK_ACTIONS = [
   { label: "When is the party?", question: "When is the Global Pizza Party?" },
   { label: "Find a party near me", question: "How do I find a pizza party near me?" },
+  { label: "🍕 Send pizza to a friend", question: "__SEND_PIZZA__" },
 ];
 
 export type BennyTab = "ask" | "event" | "involve";
