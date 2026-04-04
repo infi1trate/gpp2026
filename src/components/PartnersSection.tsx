@@ -33,7 +33,7 @@ const PartnersSection = () => {
           viewport={{ once: true }}
           className="text-center mb-10 sm:mb-14"
         >
-          <span className="font-hub text-[10px] uppercase tracking-[0.3em] text-muted-foreground mb-2 sm:mb-3 block">
+          <span className="font-hub text-xs uppercase tracking-[0.25em] text-foreground/60 mb-2 sm:mb-3 block font-medium">
             In collaboration with
           </span>
           <h2 className="font-hub-display text-2xl sm:text-3xl md:text-[2.5rem] text-foreground">
