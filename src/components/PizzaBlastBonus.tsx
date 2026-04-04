@@ -552,6 +552,9 @@ const PizzaBlastBonus = () => {
       deliveryRegionsRef.current?.notifyHit(burst.x, burst.y);
     }
 
+    // Spawn delivery speech bubble near impact
+    deliveryBubblesRef.current?.trySpawn(burst.x, burst.y);
+
     // Combo multiplier
     const comboMultiplier = [1, 1.25, 1.5, 2][comboStateRef.current];
     const baseScore = PIZZAS_PER_BLAST + zoneBonus * 8;
