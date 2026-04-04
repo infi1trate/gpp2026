@@ -643,11 +643,12 @@ const PizzaBlastBonus = () => {
             transition={{ duration: 0.35 }}
           >
             <motion.div
-              className="flex flex-col items-center gap-2 px-10 sm:px-14 py-7 sm:py-9 rounded-3xl"
+              className="flex flex-col items-center gap-3 px-10 sm:px-16 py-7 sm:py-9 rounded-2xl"
               style={{
-                background: "hsla(220, 30%, 6%, 0.88)",
-                backdropFilter: "blur(20px)",
-                boxShadow: "0 8px 48px hsla(0, 0%, 0%, 0.5), 0 0 40px hsla(45, 95%, 57%, 0.2), 0 0 0 1px hsla(0, 0%, 100%, 0.06)",
+                background: "linear-gradient(170deg, hsla(220, 28%, 10%, 0.92) 0%, hsla(220, 30%, 6%, 0.95) 100%)",
+                backdropFilter: "blur(24px)",
+                boxShadow: "0 12px 48px hsla(0, 0%, 0%, 0.5), 0 0 40px hsla(45, 95%, 57%, 0.15), 0 0 0 1px hsla(0, 0%, 100%, 0.08), inset 0 1px 0 hsla(0, 0%, 100%, 0.06)",
+                border: "1px solid hsla(45, 90%, 55%, 0.12)",
               }}
               initial={{ scale: 0.6, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
@@ -655,59 +656,44 @@ const PizzaBlastBonus = () => {
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
             >
               <AnimatePresence mode="wait">
-                {exitPhase === "blast" && (
-                  <motion.div key="blast-phase" className="flex flex-col items-center gap-2"
-                    initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.25 }}
-                  >
-                    <div className="font-hub-display text-2xl sm:text-3xl md:text-4xl font-bold"
-                      style={{ color: "hsl(var(--pizza-yellow))" }}>
-                      🍕 BONUS COMPLETE
-                    </div>
-                    <div className="font-display text-xl sm:text-2xl font-bold tabular-nums"
-                      style={{ color: "hsla(0, 0%, 100%, 0.95)" }}>
-                      +{bonusCount.toLocaleString()} pizzas
-                    </div>
-                  </motion.div>
-                )}
                 {exitPhase === "rain" && (
                   <motion.div key="rain-phase" className="flex flex-col items-center gap-2"
                     initial={{ opacity: 0, y: 10, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -10 }}
                     transition={{ type: "spring", stiffness: 350, damping: 22 }}
                   >
-                    <div className="font-hub-display text-2xl sm:text-3xl md:text-4xl font-bold"
-                      style={{ color: "hsl(var(--primary))" }}>
-                      🌧️ PIZZA RAIN BONUS
+                    <div className="font-hub-display text-2xl sm:text-3xl md:text-4xl font-bold text-center"
+                      style={{ color: "hsla(0, 0%, 100%, 0.95)" }}>
+                      BONUS COMPLETE
                     </div>
-                    <motion.div className="font-display text-2xl sm:text-3xl font-bold tabular-nums"
+                    <motion.div className="font-display text-3xl sm:text-4xl font-bold tabular-nums"
                       style={{ color: "hsl(var(--pizza-yellow))" }}
-                      animate={{ scale: [1, 1.08, 1] }}
-                      transition={{ repeat: Infinity, duration: 0.6 }}
+                      animate={{ scale: [1, 1.05, 1] }}
+                      transition={{ repeat: Infinity, duration: 0.8 }}
                     >
-                      +{rainBonusCount.toLocaleString()} extra
+                      +{bonusCount.toLocaleString()} pizzas
                     </motion.div>
-                    <div className="font-display text-xs" style={{ color: "hsla(0, 0%, 100%, 0.5)" }}>
-                      Bonus on your bonus! 🎁
+                    <div className="font-display text-xs tracking-wider uppercase" style={{ color: "hsla(195, 50%, 70%, 0.7)" }}>
+                      +{rainBonusCount.toLocaleString()} rain bonus
                     </div>
                   </motion.div>
                 )}
                 {exitPhase === "total" && (
-                  <motion.div key="total-phase" className="flex flex-col items-center gap-3"
+                  <motion.div key="total-phase" className="flex flex-col items-center gap-2"
                     initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
                     transition={{ type: "spring", stiffness: 300, damping: 18 }}
                   >
                     <div className="font-hub-display text-2xl sm:text-3xl md:text-4xl font-bold"
-                      style={{ color: "hsl(var(--pizza-yellow))", textShadow: "0 0 24px hsla(45, 95%, 57%, 0.5)" }}>
-                      🏆 TOTAL BONUS
+                      style={{ color: "hsla(0, 0%, 100%, 0.95)" }}>
+                      🏆 TOTAL
                     </div>
-                    <motion.div className="font-display text-3xl sm:text-4xl font-bold tabular-nums"
-                      style={{ color: "hsla(0, 0%, 100%, 0.95)" }}
+                    <motion.div className="font-display text-4xl sm:text-5xl font-bold tabular-nums"
+                      style={{ color: "hsl(var(--pizza-yellow))", textShadow: "0 0 20px hsla(45, 95%, 57%, 0.4)" }}
                       initial={{ scale: 1.3 }} animate={{ scale: 1 }}
                       transition={{ type: "spring", stiffness: 250, damping: 15 }}
                     >
-                      +{bonusCount.toLocaleString()} pizzas
+                      +{bonusCount.toLocaleString()}
                     </motion.div>
-                    <div className="font-display text-sm" style={{ color: "hsla(0, 0%, 100%, 0.55)" }}>
+                    <div className="font-display text-sm tracking-wider" style={{ color: "hsla(195, 50%, 70%, 0.7)" }}>
                       Feeding the world, one slice at a time 🌍
                     </div>
                   </motion.div>
