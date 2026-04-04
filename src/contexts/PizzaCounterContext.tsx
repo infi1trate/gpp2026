@@ -339,6 +339,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const endBlastRound = useCallback((blastPizzas: number) => {
     clearAllTimeouts();
 
+    // Begin earth transition back IMMEDIATELY
     setBlastState("transitioningOut");
 
     userTotalRef.current += blastPizzas;
@@ -358,10 +359,12 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     setBlastRoundActive(false);
 
+    // Globe returns immediately (transitioningOut → normal after transition completes)
     setTimeout(() => {
       setBlastState("normal");
       setState({ count: restoredCount, phase: "summary" });
 
+      // Resume streak quickly — 3s instead of 6s
       summaryTimeoutRef.current = setTimeout(() => {
         comboRecoveryRef.current = true;
         setState({ count: restoredCount, phase: "active" });
@@ -376,8 +379,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
             setState({ count: 0, phase: "idle" });
           }
         }, 10000);
-      }, 6000);
-    }, 600);
+      }, 3000);
+    }, 400);
   }, [clearAllTimeouts]);
 
   useEffect(() => {
