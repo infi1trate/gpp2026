@@ -101,6 +101,11 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const comboRecoveryTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const preBlastCountRef = useRef(0);
 
+  // Warmup: streak doesn't start until 3 sequential taps
+  const STREAK_WARMUP = 3;
+  const warmupRef = useRef(0);
+  const warmupTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+
   // Activity tracking for photo pins
   const [pinActivityLevel, setPinActivityLevel] = useState<"idle" | "active" | "burst">("idle");
   const activityTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
@@ -125,10 +130,12 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     if (blastStartTimeoutRef.current) clearTimeout(blastStartTimeoutRef.current);
     if (activityTimeoutRef.current) clearTimeout(activityTimeoutRef.current);
     if (comboRecoveryTimeoutRef.current) clearTimeout(comboRecoveryTimeoutRef.current);
+    if (warmupTimeoutRef.current) clearTimeout(warmupTimeoutRef.current);
   }, []);
 
   const resetToIdle = useCallback(() => {
     countRef.current = 0;
+    warmupRef.current = 0;
     milestoneAccum.current = 0;
     setBlastRoundActive(false);
     setBlastState("normal");
@@ -178,7 +185,6 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     // Block clicks during bonus transitions
     if (blastState === "transitioningToBonus" || blastState === "transitioningOut") return;
 
-    clearAllTimeouts();
     setHasParticipated(true);
 
     // Signal active engagement to photo pin system
@@ -186,10 +192,31 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     if (activityTimeoutRef.current) clearTimeout(activityTimeoutRef.current);
     activityTimeoutRef.current = setTimeout(() => setPinActivityLevel("idle"), 5000);
 
-    // If in combo recovery window, continue the combo
+    // If in combo recovery window, continue the combo (already past warmup)
     if (comboRecoveryRef.current) {
       comboRecoveryRef.current = false;
       if (comboRecoveryTimeoutRef.current) clearTimeout(comboRecoveryTimeoutRef.current);
+      clearAllTimeouts();
+      // Continue streak normally
+    } else if (state.phase === "idle" || (state.phase !== "active" && state.phase !== "blast-active" && state.phase !== "blast-announce" && warmupRef.current < STREAK_WARMUP)) {
+      // WARMUP PHASE: accumulate taps but don't start the visible streak yet
+      if (warmupRef.current < STREAK_WARMUP) {
+        warmupRef.current += 1;
+        if (warmupTimeoutRef.current) clearTimeout(warmupTimeoutRef.current);
+
+        if (warmupRef.current < STREAK_WARMUP) {
+          // Not enough taps yet — set a timeout to reset warmup if user stops
+          warmupTimeoutRef.current = setTimeout(() => {
+            warmupRef.current = 0;
+          }, 3000);
+          return;
+        }
+        // We just hit STREAK_WARMUP — fall through to start the streak with all warmup taps
+        clearAllTimeouts();
+        amount = STREAK_WARMUP; // Credit all warmup taps
+      }
+    } else {
+      clearAllTimeouts();
     }
 
     const prevAccum = milestoneAccum.current;
@@ -215,7 +242,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         finishStreak(countRef.current, false);
       }, 1800);
     }, 3000);
-  }, [clearAllTimeouts, finishStreak, blastState]);
+  }, [clearAllTimeouts, finishStreak, blastState, state.phase]);
 
   const claimBonus = useCallback(() => {
     if (!bonusReady) return;
