@@ -225,7 +225,7 @@ const HeroSection = () => {
               className="mt-2 sm:mt-4"
             >
               <span
-                className="font-hub-display text-base sm:text-2xl md:text-3xl lg:text-4xl xl:text-[2.6rem] tracking-[0.12em] sm:tracking-[0.14em] font-bold uppercase"
+                className="font-hub-display text-lg sm:text-3xl md:text-[2rem] lg:text-4xl xl:text-[2.6rem] tracking-[0.12em] sm:tracking-[0.14em] font-bold uppercase"
                 style={{
                   background: "linear-gradient(180deg, hsla(0,0%,100%,1) 30%, hsla(0,0%,100%,0.75) 100%)",
                   WebkitBackgroundClip: "text",
