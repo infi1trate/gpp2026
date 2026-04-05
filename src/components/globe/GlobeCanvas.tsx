@@ -68,7 +68,7 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, i
         />
       </Suspense>
       <OrbitControls
-        enableZoom={false}
+        enableZoom={isMobile}
         enablePan={false}
         rotateSpeed={0.25}
         dampingFactor={0.05}
@@ -77,6 +77,9 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, i
         onEnd={handleEnd}
         minPolarAngle={Math.PI * 0.3}
         maxPolarAngle={Math.PI * 0.7}
+        minDistance={4.5}
+        maxDistance={9}
+        zoomSpeed={0.6}
       />
     </Canvas>
   );
