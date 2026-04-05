@@ -178,7 +178,7 @@ const HeroSection = () => {
               <BonusReadyTag />
 
               <span
-                className="block text-[3.2rem] sm:text-[3.7rem] md:text-[4.4rem] lg:text-[4.8rem] xl:text-[6rem] 2xl:text-[6.7rem]"
+                className="block text-[3.2rem] sm:text-[4.4rem] md:text-[5rem] lg:text-[4.8rem] xl:text-[6rem] 2xl:text-[6.7rem]"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
@@ -189,7 +189,7 @@ const HeroSection = () => {
                 GLOBAL
               </span>
               <span
-                className="block text-[3.9rem] sm:text-[4.6rem] md:text-[5.8rem] lg:text-[6.2rem] xl:text-[7.6rem] 2xl:text-[8.5rem] -mt-0.5 sm:-mt-1"
+                className="block text-[3.9rem] sm:text-[5.4rem] md:text-[6.4rem] lg:text-[6.2rem] xl:text-[7.6rem] 2xl:text-[8.5rem] -mt-0.5 sm:-mt-1"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
@@ -200,7 +200,7 @@ const HeroSection = () => {
                 PIZZA
               </span>
               <span
-                className="block text-[3.9rem] sm:text-[4.6rem] md:text-[5.8rem] lg:text-[6.2rem] xl:text-[7.6rem] 2xl:text-[8.5rem] -mt-0.5 sm:-mt-1"
+                className="block text-[3.9rem] sm:text-[5.4rem] md:text-[6.4rem] lg:text-[6.2rem] xl:text-[7.6rem] 2xl:text-[8.5rem] -mt-0.5 sm:-mt-1"
                 style={{
                   color: "hsl(var(--foreground))",
                   textShadow: bonusReady
@@ -225,7 +225,7 @@ const HeroSection = () => {
               className="mt-2 sm:mt-4"
             >
               <span
-                className="font-hub-display text-base sm:text-2xl md:text-3xl lg:text-4xl xl:text-[2.6rem] tracking-[0.12em] sm:tracking-[0.14em] font-bold uppercase"
+                className="font-hub-display text-lg sm:text-3xl md:text-[2rem] lg:text-4xl xl:text-[2.6rem] tracking-[0.12em] sm:tracking-[0.14em] font-bold uppercase"
                 style={{
                   background: "linear-gradient(180deg, hsla(0,0%,100%,1) 30%, hsla(0,0%,100%,0.75) 100%)",
                   WebkitBackgroundClip: "text",
