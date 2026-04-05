@@ -101,6 +101,11 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const comboRecoveryTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const preBlastCountRef = useRef(0);
 
+  // Warmup: streak doesn't start until 3 sequential taps
+  const STREAK_WARMUP = 3;
+  const warmupRef = useRef(0);
+  const warmupTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+
   // Activity tracking for photo pins
   const [pinActivityLevel, setPinActivityLevel] = useState<"idle" | "active" | "burst">("idle");
   const activityTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
