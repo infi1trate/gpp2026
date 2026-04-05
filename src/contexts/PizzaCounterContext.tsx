@@ -130,6 +130,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     if (blastStartTimeoutRef.current) clearTimeout(blastStartTimeoutRef.current);
     if (activityTimeoutRef.current) clearTimeout(activityTimeoutRef.current);
     if (comboRecoveryTimeoutRef.current) clearTimeout(comboRecoveryTimeoutRef.current);
+    if (warmupTimeoutRef.current) clearTimeout(warmupTimeoutRef.current);
   }, []);
 
   const resetToIdle = useCallback(() => {
