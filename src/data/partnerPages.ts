@@ -14,6 +14,7 @@ export interface PartnerPageData {
   url: string;
   logo: string;
   featured?: boolean;
+  brandColor: string; // HSL values e.g. "220, 80%, 55%"
   heroSubhead: string;
   whyThisPartner: string;
   partnerStory: string;
@@ -28,6 +29,7 @@ export const partnerPages: PartnerPageData[] = [
     url: "https://www.base.org/",
     logo: baseLogo,
     featured: true,
+    brandColor: "220, 80%, 55%",
     heroSubhead: "Building onchain foundations for real-world gathering.",
     whyThisPartner:
       "Base understands that the future of the internet is not just about technology. It is about people showing up for each other. When PizzaDAO looked for a partner that shared a vision of bringing crypto culture into everyday life, Base was a natural fit. They believe that onchain tools should make it easier for communities to organize, create, and celebrate together.\n\nBase has been instrumental in helping PizzaDAO think about how blockchain infrastructure can support grassroots coordination at a global scale. Their commitment to accessibility and low-cost transactions means that the tools we build together can actually be used by hosts in cities everywhere, not just early adopters in tech hubs.",
@@ -43,6 +45,7 @@ export const partnerPages: PartnerPageData[] = [
     name: "Brave",
     url: "https://www.brave.com/",
     logo: braveLogo,
+    brandColor: "14, 90%, 55%",
     heroSubhead: "Protecting privacy while connecting communities.",
     whyThisPartner:
       "Brave has always stood for the idea that the internet should work for people, not against them. PizzaDAO partnered with Brave because their vision of a user-first internet aligns with the spirit of what we are building: a global community that values individual agency and collective joy.\n\nBrave's browser is used by tens of millions of people who care about privacy, fairness, and a better web. Partnering with them helps PizzaDAO reach people who already believe in the values that drive our movement.",
@@ -58,6 +61,7 @@ export const partnerPages: PartnerPageData[] = [
     name: "Aavegotchi",
     url: "https://www.aavegotchi.com/",
     logo: aavegotchiLogo,
+    brandColor: "280, 70%, 55%",
     heroSubhead: "Where DeFi meets play, and play meets pizza.",
     whyThisPartner:
       "Aavegotchi brings something rare to the crypto space: genuine playfulness with real substance underneath. PizzaDAO partnered with Aavegotchi because they understand that community is built through shared experiences, not just shared investments. Their approach to gamification and community building resonates deeply with how PizzaDAO thinks about creating joy at scale.\n\nAavegotchi's community, known for being one of the most engaged in all of crypto, has shown up for PizzaDAO events with the kind of energy and enthusiasm that makes the Global Pizza Party special.",
@@ -74,6 +78,7 @@ export const partnerPages: PartnerPageData[] = [
     url: "https://www.standwithcrypto.org/",
     logo: standwithcryptoLogo,
     featured: true,
+    brandColor: "210, 75%, 50%",
     heroSubhead: "Advocating for the right to build, share, and gather.",
     whyThisPartner:
       "Stand With Crypto represents something important: the idea that people who use and believe in cryptocurrency have a voice in shaping the policies that affect them. PizzaDAO partnered with Stand With Crypto because the freedom to organize, create, and share is fundamental to everything we do. Without supportive policy environments, community events like the Global Pizza Party face unnecessary barriers.\n\nStand With Crypto's grassroots approach to advocacy mirrors PizzaDAO's own model of decentralized community action. They have mobilized hundreds of thousands of people to engage with policy in a thoughtful, constructive way.",
@@ -89,6 +94,7 @@ export const partnerPages: PartnerPageData[] = [
     name: "Ethereum",
     url: "https://ethereum.org/",
     logo: ethereumLogo,
+    brandColor: "231, 50%, 48%",
     heroSubhead: "The foundation everything is built on.",
     whyThisPartner:
       "Ethereum is where the story of PizzaDAO begins. Bitcoin Pizza Day celebrates the first real-world Bitcoin transaction, but PizzaDAO itself was born on Ethereum, using its smart contracts, its community infrastructure, and its culture of open experimentation. Ethereum is not just a technology partner for PizzaDAO. It is the soil the entire movement grew from.\n\nThe Ethereum community's values of openness, permissionlessness, and public goods have shaped how PizzaDAO thinks about organizing events, distributing resources, and building in public.",
@@ -104,6 +110,7 @@ export const partnerPages: PartnerPageData[] = [
     name: "Chainlink",
     url: "https://chain.link/",
     logo: chainlinkLogo,
+    brandColor: "220, 80%, 52%",
     heroSubhead: "Connecting the real world to the onchain world.",
     whyThisPartner:
       "Chainlink solves one of the hardest problems in blockchain: getting reliable real-world data into smart contracts. PizzaDAO partnered with Chainlink because their mission of connecting onchain and offchain worlds mirrors what PizzaDAO does every day. We take an onchain community and turn it into real-world gatherings with real food and real human connection.\n\nChainlink's team and community have consistently supported initiatives that bridge the gap between digital infrastructure and physical impact, making them a natural partner for the Global Pizza Party.",
@@ -119,6 +126,7 @@ export const partnerPages: PartnerPageData[] = [
     name: "Polygon",
     url: "https://polygon.technology/",
     logo: polygonLogo,
+    brandColor: "268, 80%, 55%",
     heroSubhead: "Scaling community to every corner of the world.",
     whyThisPartner:
       "Polygon's mission to make blockchain accessible and affordable for everyone directly supports PizzaDAO's goal of reaching communities in every corner of the world. When transaction costs are low and speed is high, it becomes possible for hosts in developing countries to participate in onchain coordination without financial barriers.\n\nPolygon's team has shown a genuine interest in real-world applications of blockchain technology, and their support for PizzaDAO reflects a shared belief that crypto should create tangible value in people's lives.",
@@ -134,6 +142,7 @@ export const partnerPages: PartnerPageData[] = [
     name: "Optimism",
     url: "https://www.optimism.io/",
     logo: optimismLogo,
+    brandColor: "0, 85%, 55%",
     heroSubhead: "Funding public goods, one slice at a time.",
     whyThisPartner:
       "Optimism's commitment to retroactive public goods funding is one of the most inspiring experiments in crypto. PizzaDAO partnered with Optimism because they share our belief that the things that matter most to communities, like gathering spaces, shared meals, and cultural celebrations, deserve sustainable funding.\n\nOptimism's model of rewarding impact after it happens, rather than requiring proposals before the work begins, resonates deeply with how PizzaDAO operates. Many of our best events have been organized by hosts who simply showed up and made it happen.",
@@ -149,6 +158,7 @@ export const partnerPages: PartnerPageData[] = [
     name: "Coinbase",
     url: "https://www.coinbase.com/",
     logo: coinbaseLogo,
+    brandColor: "215, 80%, 55%",
     heroSubhead: "Making crypto accessible so communities can thrive.",
     whyThisPartner:
       "Coinbase has done more than almost any other company to make cryptocurrency accessible to everyday people. PizzaDAO partnered with Coinbase because their mission of creating an open financial system for the world aligns with PizzaDAO's mission of using crypto culture to bring people together around a shared table.\n\nCoinbase's reach, spanning over 100 countries and tens of millions of users, has helped PizzaDAO connect with people who might be experiencing crypto community culture for the very first time through a pizza party.",
