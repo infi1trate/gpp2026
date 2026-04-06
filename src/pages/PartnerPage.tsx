@@ -3,8 +3,46 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowLeft, ExternalLink, PartyPopper, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getPartnerBySlug } from "@/data/partnerPages";
-import { useRef, useMemo } from "react";
+import { useRef, useMemo, type ReactNode } from "react";
 import NotFound from "./NotFound";
+
+/* ── Inline markdown: **bold** and *italic* ── */
+function renderInlineMarkdown(text: string): ReactNode[] {
+  const parts: ReactNode[] = [];
+  const regex = /\*\*(.+?)\*\*|\*(.+?)\*/g;
+  let last = 0;
+  let match: RegExpExecArray | null;
+
+  while ((match = regex.exec(text)) !== null) {
+    if (match.index > last) {
+      parts.push(text.slice(last, match.index));
+    }
+    if (match[1]) {
+      parts.push(
+        <strong key={match.index} className="font-semibold" style={{ color: "hsl(var(--foreground))" }}>
+          {match[1]}
+        </strong>
+      );
+    } else if (match[2]) {
+      parts.push(
+        <em key={match.index} className="not-italic text-xs sm:text-sm tracking-wide uppercase font-hub" style={{ color: "hsl(var(--muted-foreground) / 0.7)" }}>
+          {match[2]}
+        </em>
+      );
+    }
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) {
+    parts.push(text.slice(last));
+  }
+  return parts;
+}
+
+function renderParagraphs(content: string) {
+  return content.split("\n\n").map((p, i) => (
+    <p key={i}>{renderInlineMarkdown(p)}</p>
+  ));
+}
 
 /* ── Animations ── */
 const fadeUp = {
@@ -449,27 +487,19 @@ const PartnerPage = () => {
         {/* Content sections */}
         <div className="w-full max-w-3xl mx-auto px-5 space-y-8 sm:space-y-12 pb-16 sm:pb-24">
           <SectionCard title="Why This Partner" delay={0.05} brandColor={bc}>
-            {partner.whyThisPartner.split("\n\n").map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+            {renderParagraphs(partner.whyThisPartner)}
           </SectionCard>
 
           <SectionCard title="Partner Story" delay={0.15} brandColor={bc}>
-            {partner.partnerStory.split("\n\n").map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+            {renderParagraphs(partner.partnerStory)}
           </SectionCard>
 
           <SectionCard title="Why It Matters to PizzaDAO" delay={0.25} brandColor={bc}>
-            {partner.whyItMatters.split("\n\n").map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+            {renderParagraphs(partner.whyItMatters)}
           </SectionCard>
 
           <SectionCard title="Cultural Alignment" delay={0.35} brandColor={bc}>
-            {partner.culturalAlignment.split("\n\n").map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+            {renderParagraphs(partner.culturalAlignment)}
           </SectionCard>
 
           {/* CTAs */}
