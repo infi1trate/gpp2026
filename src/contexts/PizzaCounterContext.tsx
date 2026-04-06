@@ -13,6 +13,7 @@ interface StreakSummary {
   pizzas: number;
   title: string;
   globalTotal: number;
+  isFinal?: boolean;
 }
 
 interface PizzaCounterContextValue {
@@ -163,6 +164,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       pizzas: streakCount,
       title: getStreakTitle(streakCount),
       globalTotal: newGlobal,
+      isFinal: true,
     };
 
     setStreakSummary(summary);
