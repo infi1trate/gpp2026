@@ -92,37 +92,40 @@ const PartnersSection = () => {
           <div className="flex-1 w-full">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
               {partners.map((partner, i) => (
-                <RouterLink
+                <motion.div
                   key={partner.name}
-                  to={`/partners/${partner.slug}`}
                   initial={{ opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.05, type: "spring", stiffness: 140, damping: 18 }}
                   whileHover={!isMobile ? { y: -4, scale: 1.03 } : undefined}
-                  className="relative flex flex-col items-center justify-center rounded-2xl p-4 sm:p-5 aspect-[4/3] transition-all duration-300 group cursor-pointer"
-                  style={{
-                    background: "hsla(0, 0%, 100%, 0.55)",
-                    border: "1px solid hsl(var(--border) / 0.15)",
-                    boxShadow: "0 2px 12px hsla(220, 30%, 15%, 0.04)",
-                  }}
-                  title={partner.name}
                 >
-                  {partner.featured && (
-                    <span className="absolute top-2 right-2 font-hub text-[7px] uppercase tracking-widest text-primary/50 bg-primary/5 px-1.5 py-0.5 rounded-full">
-                      Featured
+                  <RouterLink
+                    to={`/partners/${partner.slug}`}
+                    className="relative flex flex-col items-center justify-center rounded-2xl p-4 sm:p-5 aspect-[4/3] transition-all duration-300 group cursor-pointer"
+                    style={{
+                      background: "hsla(0, 0%, 100%, 0.55)",
+                      border: "1px solid hsl(var(--border) / 0.15)",
+                      boxShadow: "0 2px 12px hsla(220, 30%, 15%, 0.04)",
+                    }}
+                    title={partner.name}
+                  >
+                    {partner.featured && (
+                      <span className="absolute top-2 right-2 font-hub text-[7px] uppercase tracking-widest text-primary/50 bg-primary/5 px-1.5 py-0.5 rounded-full">
+                        Featured
+                      </span>
+                    )}
+                    <img
+                      src={partner.logo}
+                      alt={partner.name}
+                      loading="lazy"
+                      className="h-20 sm:h-24 md:h-28 w-auto max-w-full object-contain opacity-85 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
+                    />
+                    <span className="font-hub text-[9px] sm:text-[10px] uppercase tracking-[0.15em] text-muted-foreground/40 group-hover:text-muted-foreground/70 transition-all duration-300 mt-2">
+                      {partner.name}
                     </span>
-                  )}
-                  <img
-                    src={partner.logo}
-                    alt={partner.name}
-                    loading="lazy"
-                    className="h-20 sm:h-24 md:h-28 w-auto max-w-full object-contain opacity-85 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
-                  />
-                  <span className="font-hub text-[9px] sm:text-[10px] uppercase tracking-[0.15em] text-muted-foreground/40 group-hover:text-muted-foreground/70 transition-all duration-300 mt-2">
-                    {partner.name}
-                  </span>
-                </motion.a>
+                  </RouterLink>
+                </motion.div>
               ))}
             </div>
           </div>
