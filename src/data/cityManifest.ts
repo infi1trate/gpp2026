@@ -83,6 +83,8 @@ export const cityManifest: CityEntry[] = [
   { slug: "mbarara", name: "Mbarara", country: "Uganda", flag: "🇺🇬", region: "Africa", lat: -0.5944, lng: 30.6473, photos: [] },
   { slug: "minna", name: "Minna", country: "Niger", flag: "🇳🇪", region: "Africa", lat: 9.5353, lng: 6.4528, photos: [] },
   { slug: "mombasa", name: "Mombasa", country: "Kenya", flag: "🇰🇪", region: "Africa", lat: -4.031, lng: 39.6637, photos: [] },
+  { slug: "tatu-city", name: "Tatu City", country: "Kenya", flag: "🇰🇪", region: "Africa", lat: -1.0799, lng: 36.9601, photos: photos("tatu-city", ["01.jpg"]) },
+  { slug: "yenagoa", name: "Yenagoa", country: "Nigeria", flag: "🇳🇬", region: "Africa", lat: 4.9267, lng: 6.2676, photos: photos("yenagoa", ["01.jpg", "02.jpg", "03.jpg"]) },
 
   // ── Americas ──
   { slug: "aizawl", name: "Aizawl", country: "India", flag: "🇮🇳", region: "Asia", lat: 23.739, lng: 92.7172, photos: [] },
@@ -275,12 +277,12 @@ export const cityManifest: CityEntry[] = [
   { slug: "florence", name: "Florence", country: "Italy", flag: "🇮🇹", region: "Europe", lat: 43.765, lng: 11.24, photos: photos("florence", ["01.jpg", "02.jpg", "03.jpg"]) },
   { slug: "frankfurt", name: "Frankfurt", country: "Germany", flag: "🇩🇪", region: "Europe", lat: 50.1208, lng: 8.6898, photos: [] },
   { slug: "gyumri", name: "Gyumri", country: "Armenia", flag: "🇦🇲", region: "Europe", lat: 40.7836, lng: 43.8458, photos: [] },
-  { slug: "goteborg", name: "Göteborg", country: "Sweden", flag: "🇸🇪", region: "Europe", lat: 57.7006, lng: 11.9738, photos: [] },
+  { slug: "goteborg", name: "Göteborg", country: "Sweden", flag: "🇸🇪", region: "Europe", lat: 57.7006, lng: 11.9738, photos: photos("gothenburg", ["01.jpeg"]) },
   { slug: "hamburg", name: "Hamburg", country: "Germany", flag: "🇩🇪", region: "Europe", lat: 53.5676, lng: 10.0003, photos: [] },
   { slug: "helsinki", name: "Helsinki", country: "Finland", flag: "🏳️", region: "Europe", lat: 60.1665, lng: 24.9653, photos: [] },
   { slug: "kosice", name: "Kosice", country: "Slovakia", flag: "🇸🇰", region: "Europe", lat: 48.729, lng: 21.256, photos: [] },
   { slug: "kyiv", name: "Kyiv", country: "Ukraine", flag: "🇺🇦", region: "Europe", lat: 50.4615, lng: 30.4135, photos: photos("kyiv", ["01.jpg"]) },
-  { slug: "las-palmas-de-gran-canaria", name: "Las Palmas de Gran Canaria", country: "Spain", flag: "🇪🇸", region: "Europe", lat: 11.6418, lng: -19.925, photos: [] },
+  { slug: "las-palmas-de-gran-canaria", name: "Las Palmas de Gran Canaria", country: "Spain", flag: "🇪🇸", region: "Europe", lat: 11.6418, lng: -19.925, photos: photos("gran-canaria", ["01.jpg"]) },
   { slug: "lisbon", name: "Lisbon", country: "Portugal", flag: "🇵🇹", region: "Europe", lat: 38.7476, lng: -9.1505, photos: photos("lisbon", ["01.jpeg", "02.jpeg", "03.jpg"]) },
   { slug: "london", name: "London", country: "United Kingdom", flag: "🇬🇧", region: "Europe", lat: 51.5214, lng: -0.2031, photos: [] },
   { slug: "luxembourg", name: "Luxembourg", country: "Luxembourg", flag: "🏳️", region: "Europe", lat: 49.6049, lng: 6.1303, photos: [] },
