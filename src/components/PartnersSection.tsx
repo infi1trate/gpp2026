@@ -23,6 +23,7 @@ import ethereumLogo from "@/assets/partners/ethereum-logo.png";
 import chainlinkLogo from "@/assets/partners/chainlink-logo.png";
 import polygonLogo from "@/assets/partners/polygon-logo.png";
 import optimismLogo from "@/assets/partners/optimism-logo.png";
+import coinbaseLogo from "@/assets/partners/coinbase-logo.png";
 
 const partners = [
   { name: "Base", logo: baseLogo, url: "https://www.base.org/", featured: true },
@@ -33,6 +34,7 @@ const partners = [
   { name: "Chainlink", logo: chainlinkLogo, url: "https://chain.link/" },
   { name: "Polygon", logo: polygonLogo, url: "https://polygon.technology/" },
   { name: "Optimism", logo: optimismLogo, url: "https://www.optimism.io/" },
+  { name: "Coinbase", logo: coinbaseLogo, url: "https://www.coinbase.com/" },
 ];
 
 const impactStats = [
@@ -130,7 +132,7 @@ const PartnersSection = () => {
                     src={partner.logo}
                     alt={partner.name}
                     loading="lazy"
-                    className="h-16 sm:h-20 md:h-24 w-auto max-w-[90%] object-contain opacity-85 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
+                    className="h-20 sm:h-24 md:h-28 w-auto max-w-full object-contain opacity-85 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
                   />
                   <span className="font-hub text-[9px] sm:text-[10px] uppercase tracking-[0.15em] text-muted-foreground/40 group-hover:text-muted-foreground/70 transition-all duration-300 mt-2">
                     {partner.name}
