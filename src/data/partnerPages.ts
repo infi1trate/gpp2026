@@ -14,6 +14,7 @@ export interface PartnerPageData {
   url: string;
   logo: string;
   featured?: boolean;
+  brandColor: string; // HSL values e.g. "220, 80%, 55%"
   heroSubhead: string;
   whyThisPartner: string;
   partnerStory: string;
