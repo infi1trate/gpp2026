@@ -155,7 +155,7 @@ const HeroBus = () => {
       >
         {/* Enlarged invisible hit area for easier mobile tapping */}
         <div
-          className="relative"
+          className="relative inline-block"
           style={{
             pointerEvents: inFront ? "auto" : "none",
             touchAction: "manipulation",
