@@ -449,27 +449,19 @@ const PartnerPage = () => {
         {/* Content sections */}
         <div className="w-full max-w-3xl mx-auto px-5 space-y-8 sm:space-y-12 pb-16 sm:pb-24">
           <SectionCard title="Why This Partner" delay={0.05} brandColor={bc}>
-            {partner.whyThisPartner.split("\n\n").map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+            {renderParagraphs(partner.whyThisPartner)}
           </SectionCard>
 
           <SectionCard title="Partner Story" delay={0.15} brandColor={bc}>
-            {partner.partnerStory.split("\n\n").map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+            {renderParagraphs(partner.partnerStory)}
           </SectionCard>
 
           <SectionCard title="Why It Matters to PizzaDAO" delay={0.25} brandColor={bc}>
-            {partner.whyItMatters.split("\n\n").map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+            {renderParagraphs(partner.whyItMatters)}
           </SectionCard>
 
           <SectionCard title="Cultural Alignment" delay={0.35} brandColor={bc}>
-            {partner.culturalAlignment.split("\n\n").map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
+            {renderParagraphs(partner.culturalAlignment)}
           </SectionCard>
 
           {/* CTAs */}
