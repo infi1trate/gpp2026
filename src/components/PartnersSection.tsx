@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { Link as RouterLink } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Globe, Heart, Users, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,28 +15,14 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { partnerPages } from "@/data/partnerPages";
 
-import baseLogo from "@/assets/partners/base-logo.png";
-import braveLogo from "@/assets/partners/brave-logo.png";
-import aavegotchiLogo from "@/assets/partners/aavegotchi-logo.png";
-import standwithcryptoLogo from "@/assets/partners/standwithcrypto-logo.png";
-import ethereumLogo from "@/assets/partners/ethereum-logo.png";
-import chainlinkLogo from "@/assets/partners/chainlink-logo.png";
-import polygonLogo from "@/assets/partners/polygon-logo.png";
-import optimismLogo from "@/assets/partners/optimism-logo.png";
-import coinbaseLogo from "@/assets/partners/coinbase-logo.png";
-
-const partners = [
-  { name: "Base", logo: baseLogo, url: "https://www.base.org/", featured: true },
-  { name: "Brave", logo: braveLogo, url: "https://www.brave.com/" },
-  { name: "Aavegotchi", logo: aavegotchiLogo, url: "https://www.aavegotchi.com/" },
-  { name: "Stand With Crypto", logo: standwithcryptoLogo, url: "https://www.standwithcrypto.org/", featured: true },
-  { name: "Ethereum", logo: ethereumLogo, url: "https://ethereum.org/" },
-  { name: "Chainlink", logo: chainlinkLogo, url: "https://chain.link/" },
-  { name: "Polygon", logo: polygonLogo, url: "https://polygon.technology/" },
-  { name: "Optimism", logo: optimismLogo, url: "https://www.optimism.io/" },
-  { name: "Coinbase", logo: coinbaseLogo, url: "https://www.coinbase.com/" },
-];
+const partners = partnerPages.map((p) => ({
+  name: p.name,
+  logo: p.logo,
+  slug: p.slug,
+  featured: p.featured,
+}));
 
 const impactStats = [
   { icon: Globe, value: "420+", label: "Cities activated" },
@@ -105,39 +92,40 @@ const PartnersSection = () => {
           <div className="flex-1 w-full">
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
               {partners.map((partner, i) => (
-                <motion.a
+                <motion.div
                   key={partner.name}
-                  href={partner.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   initial={{ opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.05, type: "spring", stiffness: 140, damping: 18 }}
                   whileHover={!isMobile ? { y: -4, scale: 1.03 } : undefined}
-                  className="relative flex flex-col items-center justify-center rounded-2xl p-4 sm:p-5 aspect-[4/3] transition-all duration-300 group cursor-pointer"
-                  style={{
-                    background: "hsla(0, 0%, 100%, 0.55)",
-                    border: "1px solid hsl(var(--border) / 0.15)",
-                    boxShadow: "0 2px 12px hsla(220, 30%, 15%, 0.04)",
-                  }}
-                  title={partner.name}
                 >
-                  {partner.featured && (
-                    <span className="absolute top-2 right-2 font-hub text-[7px] uppercase tracking-widest text-primary/50 bg-primary/5 px-1.5 py-0.5 rounded-full">
-                      Featured
+                  <RouterLink
+                    to={`/partners/${partner.slug}`}
+                    className="relative flex flex-col items-center justify-center rounded-2xl p-4 sm:p-5 aspect-[4/3] transition-all duration-300 group cursor-pointer"
+                    style={{
+                      background: "hsla(0, 0%, 100%, 0.55)",
+                      border: "1px solid hsl(var(--border) / 0.15)",
+                      boxShadow: "0 2px 12px hsla(220, 30%, 15%, 0.04)",
+                    }}
+                    title={partner.name}
+                  >
+                    {partner.featured && (
+                      <span className="absolute top-2 right-2 font-hub text-[7px] uppercase tracking-widest text-primary/50 bg-primary/5 px-1.5 py-0.5 rounded-full">
+                        Featured
+                      </span>
+                    )}
+                    <img
+                      src={partner.logo}
+                      alt={partner.name}
+                      loading="lazy"
+                      className="h-20 sm:h-24 md:h-28 w-auto max-w-full object-contain opacity-85 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
+                    />
+                    <span className="font-hub text-[9px] sm:text-[10px] uppercase tracking-[0.15em] text-muted-foreground/40 group-hover:text-muted-foreground/70 transition-all duration-300 mt-2">
+                      {partner.name}
                     </span>
-                  )}
-                  <img
-                    src={partner.logo}
-                    alt={partner.name}
-                    loading="lazy"
-                    className="h-20 sm:h-24 md:h-28 w-auto max-w-full object-contain opacity-85 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
-                  />
-                  <span className="font-hub text-[9px] sm:text-[10px] uppercase tracking-[0.15em] text-muted-foreground/40 group-hover:text-muted-foreground/70 transition-all duration-300 mt-2">
-                    {partner.name}
-                  </span>
-                </motion.a>
+                  </RouterLink>
+                </motion.div>
               ))}
             </div>
           </div>
