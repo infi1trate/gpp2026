@@ -1,19 +1,64 @@
 
 
-## Plan: Enlarge Partner Logos & Add Coinbase Logo
+## Plan: Dedicated Partner Pages
 
-### Changes (single file: `src/components/PartnersSection.tsx`)
+### Overview
+Create a dynamic partner page system with a shared layout component and individual content for each of the 9 partners. Each page will be accessible at `/partners/:slug` and linked from the Partners section on the homepage.
 
-1. **Make logos bigger within their cards**
-   - Change the `img` class from `h-16 sm:h-20 md:h-24 max-w-[90%]` to `h-20 sm:h-24 md:h-28 max-w-full` so logos fill more of each card.
+### Architecture
 
-2. **Add Coinbase logo**
-   - The existing "Base" entry links to base.org (the L2 chain). We'll add a separate "Coinbase" partner entry.
-   - Since there's no `coinbase-logo.png` in assets, we'll use the Coinbase brand logo from a public CDN or download one. Most practical: use an inline SVG or a publicly hosted logo URL as placeholder until a proper asset is added.
-   - Add entry: `{ name: "Coinbase", logo: coinbaseLogo, url: "https://www.coinbase.com/" }`
+**1. Partner data file** (`src/data/partnerPages.ts`)
+A single data file containing structured content for all 9 partners. Each entry includes:
+- slug, name, url, logo import
+- heroSubhead (short poetic line)
+- whyThisPartner (1-2 paragraphs)
+- partnerStory (narrative about the partner)
+- whyItMatters (what the partnership unlocked for PizzaDAO)
+- culturalAlignment (shared values)
 
-### Technical Details
+Content will be written based on general public knowledge about each partner. No hallucinated claims.
 
-- **Logo sizing**: Update line 133's Tailwind classes to increase height at each breakpoint and remove the `max-w-[90%]` cap.
-- **Coinbase logo**: We'll need to either source a PNG asset or use a reliable public URL. I'll download and save a Coinbase logo to `src/assets/partners/coinbase-logo.png`, then import it like the others.
+**2. Partner page component** (`src/pages/PartnerPage.tsx`)
+A single dynamic page that reads the slug from the URL and renders the matching partner data. Sections:
+- Hero: "PizzaDAO x [Partner]" title + subhead + logo
+- Why This Partner
+- Partner Story
+- Why It Matters to PizzaDAO
+- Cultural Alignment
+- CTA row: Visit [Partner] / Host a Party / Learn More
+- Back link to homepage #partners
+
+Style: Clean paragraphs, warm tones, soft rounded cards, consistent with existing site typography (font-hub, font-hub-display). Uses framer-motion for scroll animations matching StorySection/PartnersSection patterns.
+
+**3. Route** (`src/App.tsx`)
+Add: `<Route path="/partners/:slug" element={<PartnerPage />} />`
+
+**4. Link from PartnersSection** (`src/components/PartnersSection.tsx`)
+Change each partner card's `href` from the external URL to `/partners/[slug]` using React Router `Link`. The external URL will appear on the dedicated page instead.
+
+### Partners to include
+1. Base (base) 
+2. Brave (brave)
+3. Aavegotchi (aavegotchi)
+4. Stand With Crypto (stand-with-crypto)
+5. Ethereum (ethereum)
+6. Chainlink (chainlink)
+7. Polygon (polygon)
+8. Optimism (optimism)
+9. Coinbase (coinbase)
+
+### Content approach
+- Written from PizzaDAO's perspective
+- Thoughtful, human, culturally aware tone
+- No hype, no buzzwords, no em dashes
+- Clean flowing paragraphs
+- Based on publicly known facts about each partner
+
+### Files changed
+| File | Action |
+|------|--------|
+| `src/data/partnerPages.ts` | Create - all partner page content |
+| `src/pages/PartnerPage.tsx` | Create - shared layout component |
+| `src/App.tsx` | Edit - add `/partners/:slug` route |
+| `src/components/PartnersSection.tsx` | Edit - link cards to internal pages |
 
