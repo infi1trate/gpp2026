@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Globe, Heart, Users, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,28 +15,14 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { partnerPages } from "@/data/partnerPages";
 
-import baseLogo from "@/assets/partners/base-logo.png";
-import braveLogo from "@/assets/partners/brave-logo.png";
-import aavegotchiLogo from "@/assets/partners/aavegotchi-logo.png";
-import standwithcryptoLogo from "@/assets/partners/standwithcrypto-logo.png";
-import ethereumLogo from "@/assets/partners/ethereum-logo.png";
-import chainlinkLogo from "@/assets/partners/chainlink-logo.png";
-import polygonLogo from "@/assets/partners/polygon-logo.png";
-import optimismLogo from "@/assets/partners/optimism-logo.png";
-import coinbaseLogo from "@/assets/partners/coinbase-logo.png";
-
-const partners = [
-  { name: "Base", logo: baseLogo, url: "https://www.base.org/", featured: true },
-  { name: "Brave", logo: braveLogo, url: "https://www.brave.com/" },
-  { name: "Aavegotchi", logo: aavegotchiLogo, url: "https://www.aavegotchi.com/" },
-  { name: "Stand With Crypto", logo: standwithcryptoLogo, url: "https://www.standwithcrypto.org/", featured: true },
-  { name: "Ethereum", logo: ethereumLogo, url: "https://ethereum.org/" },
-  { name: "Chainlink", logo: chainlinkLogo, url: "https://chain.link/" },
-  { name: "Polygon", logo: polygonLogo, url: "https://polygon.technology/" },
-  { name: "Optimism", logo: optimismLogo, url: "https://www.optimism.io/" },
-  { name: "Coinbase", logo: coinbaseLogo, url: "https://www.coinbase.com/" },
-];
+const partners = partnerPages.map((p) => ({
+  name: p.name,
+  logo: p.logo,
+  slug: p.slug,
+  featured: p.featured,
+}));
 
 const impactStats = [
   { icon: Globe, value: "420+", label: "Cities activated" },
