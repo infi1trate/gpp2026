@@ -368,8 +368,7 @@ const PartnerPage = () => {
       )}
 
       <FloatingParticles brandColor={bc} count={visuals.particleCount} style={visuals.particleStyle} />
-
-      {/* Content layer */}
+      <GlobalImpactLayer />
       <div className="relative z-10">
         {/* Back nav */}
         <div className="w-full max-w-3xl mx-auto px-5 pt-6 sm:pt-8">
