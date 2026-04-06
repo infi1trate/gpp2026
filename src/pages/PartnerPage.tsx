@@ -263,6 +263,59 @@ const FloatingParticles = ({
   );
 };
 
+/* ── Global Impact Layer ── */
+const IMPACT_STATS = [
+  "420+ cities activated",
+  "1M+ pizzas shared",
+  "Global participation",
+  "100+ countries",
+  "Thousands of hosts",
+  "One shared table",
+];
+
+const GlobalImpactLayer = () => {
+  const items = useMemo(
+    () =>
+      IMPACT_STATS.map((text, i) => ({
+        text,
+        x: 8 + Math.random() * 80,
+        y: 15 + Math.random() * 65,
+        delay: i * 6 + Math.random() * 4,
+        duration: 8 + Math.random() * 4,
+      })),
+    []
+  );
+
+  return (
+    <div className="fixed inset-0 pointer-events-none overflow-hidden z-[2]">
+      {items.map((item, i) => (
+        <motion.span
+          key={i}
+          className="absolute font-hub-display text-[11px] sm:text-xs tracking-widest uppercase whitespace-nowrap select-none"
+          style={{
+            left: `${item.x}%`,
+            top: `${item.y}%`,
+            color: "hsl(var(--foreground) / 0.045)",
+          }}
+          animate={{
+            opacity: [0, 0.06, 0.06, 0],
+            y: [-4, 0, 0, 4],
+          }}
+          transition={{
+            duration: item.duration,
+            delay: item.delay,
+            repeat: Infinity,
+            repeatDelay: 14 + i * 3,
+            ease: "easeInOut",
+          }}
+        >
+          {item.text}
+        </motion.span>
+      ))}
+    </div>
+  );
+};
+
 /* ── Section Card ── */
 const SectionCard = ({
   title,
