@@ -204,6 +204,7 @@ export const cityManifest: CityEntry[] = [
   { slug: "amritsar", name: "Amritsar", country: "India", flag: "🇮🇳", region: "Asia", lat: 31.6177, lng: 74.887, photos: [] },
   { slug: "ayodhya", name: "Ayodhya", country: "India", flag: "🇮🇳", region: "Asia", lat: 26.77, lng: 82.1234, photos: [] },
   { slug: "bali", name: "Bali", country: "Indonesia", flag: "🇮🇩", region: "Asia", lat: -8.6521, lng: 115.1317, photos: [] },
+  { slug: "beijing", name: "Beijing", country: "China", flag: "🇨🇳", region: "Asia", lat: 39.9042, lng: 116.4074, photos: photos("beijing", ["01.jpg", "02.jpg"]) },
   { slug: "bangalore", name: "Bangalore", country: "India", flag: "🇮🇳", region: "Asia", lat: 12.933, lng: 77.6345, photos: photos("bangalore", ["01.jpg"]) },
   { slug: "bangkok", name: "Bangkok", country: "Thailand", flag: "🇹🇭", region: "Asia", lat: 13.7382, lng: 100.5508, photos: photos("bangkok", ["01.jpg", "02.jpg"]) },
   { slug: "bhilai", name: "Bhilai", country: "India", flag: "🇮🇳", region: "Asia", lat: 21.2074, lng: 81.32, photos: [] },
@@ -274,6 +275,8 @@ export const cityManifest: CityEntry[] = [
   { slug: "mangalore", name: "Mangalore", country: "India", flag: "🇮🇳", region: "Asia", lat: 12.8628, lng: 74.8468, photos: [] },
   { slug: "manila", name: "Manila", country: "Philippines", flag: "🇵🇭", region: "Asia", lat: 14.5642, lng: 121.0319, photos: [] },
   { slug: "mathura", name: "Mathura", country: "India", flag: "🇮🇳", region: "Asia", lat: 27.6046, lng: 77.5925, photos: [] },
+  { slug: "mumbai", name: "Mumbai", country: "India", flag: "🇮🇳", region: "Asia", lat: 19.076, lng: 72.8777, photos: photos("mumbai", ["01.jpg", "02.png"]) },
+  { slug: "prayagraj", name: "Prayagraj", country: "India", flag: "🇮🇳", region: "Asia", lat: 25.4358, lng: 81.8463, photos: photos("prayagraj", ["01.jpg"]) },
 
   // ── Europe ──
   { slug: "amsterdam", name: "Amsterdam", country: "Netherlands", flag: "🇳🇱", region: "Europe", lat: 52.3617, lng: 4.8906, photos: [] },
@@ -313,6 +316,10 @@ export const cityManifest: CityEntry[] = [
   { slug: "milan", name: "Milan", country: "Italy", flag: "🇮🇹", region: "Europe", lat: 45.4868, lng: 9.2333, photos: [] },
   { slug: "monaco", name: "Monaco", country: "Monaco", flag: "🏳️", region: "Europe", lat: 43.7462, lng: 7.4332, photos: [] },
   { slug: "malaga", name: "Málaga", country: "Spain", flag: "🇪🇸", region: "Europe", lat: 36.722, lng: -4.3786, photos: [] },
+  { slug: "prague", name: "Prague", country: "Czech Republic", flag: "🇨🇿", region: "Europe", lat: 50.0755, lng: 14.4378, photos: photos("prague", ["01.jpg"]) },
+  { slug: "vanadzor", name: "Vanadzor", country: "Armenia", flag: "🇦🇲", region: "Europe", lat: 40.8128, lng: 44.4883, photos: photos("vanadzor", ["01.jpg", "02.jpg"]) },
+  { slug: "vienna", name: "Vienna", country: "Austria", flag: "🇦🇹", region: "Europe", lat: 48.2082, lng: 16.3738, photos: photos("vienna", ["01.jpg", "02.jpg", "03.jpg", "04.jpg", "05.jpg"]) },
+  { slug: "vinnytsia", name: "Vinnytsia", country: "Ukraine", flag: "🇺🇦", region: "Europe", lat: 49.2331, lng: 28.4682, photos: photos("vinnytsia", ["01.jpg"]) },
 
   // ── Middle East ──
   { slug: "alexandria", name: "Alexandria", country: "Egypt", flag: "🇪🇬", region: "Middle East", lat: 31.2186, lng: 29.9491, photos: [] },
@@ -334,6 +341,7 @@ export const cityManifest: CityEntry[] = [
   { slug: "christchurch", name: "Christchurch", country: "New Zealand", flag: "🇳🇿", region: "Oceania", lat: -43.5232, lng: 172.5845, photos: [] },
   { slug: "jakarta", name: "Jakarta", country: "Indonesia", flag: "🇮🇩", region: "Oceania", lat: -6.2438, lng: 106.7919, photos: photos("jakarta", ["01.jpg"]) },
   { slug: "melbourne", name: "Melbourne", country: "Australia", flag: "🇦🇺", region: "Oceania", lat: -37.827, lng: 144.9932, photos: photos("melbourne", ["01.jpg"]) },
+  { slug: "tahiti", name: "Tahiti", country: "French Polynesia", flag: "🇵🇫", region: "Oceania", lat: -17.6509, lng: -149.426, photos: photos("tahiti", ["01.jpg", "02.jpg", "03.jpg", "04.jpg"]) },
 
 ];
 
