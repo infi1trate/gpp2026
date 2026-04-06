@@ -111,6 +111,7 @@ export const cityManifest: CityEntry[] = [
   { slug: "cali", name: "Cali", country: "Colombia", flag: "🇨🇴", region: "Americas", lat: 3.4546, lng: -76.5258, photos: photos("cali", ["01.jpeg", "02.jpeg"]) },
   { slug: "campinas", name: "Campinas", country: "Brazil", flag: "🇧🇷", region: "Americas", lat: -22.8823, lng: -47.0662, photos: photos("campinas", ["01.jpg", "02.jpg"]) },
   { slug: "caracas", name: "Caracas", country: "Venezuela", flag: "🇻🇪", region: "Americas", lat: 10.5049, lng: -66.9016, photos: photos("caracas", ["01.jpeg", "02.jpeg"]) },
+  { slug: "caribbean-region", name: "Caribbean Region", country: "Caribbean", flag: "🏝️", region: "Americas", lat: 18.2, lng: -66.5, photos: photos("caribbean-region", ["01.jpg", "02.jpg"]) },
   { slug: "cartagena-de-indias", name: "Cartagena de Indias", country: "Colombia", flag: "🇨🇴", region: "Americas", lat: 10.4242, lng: -75.5488, photos: [] },
   { slug: "cayman-islands", name: "Cayman Islands", country: "Cayman Islands", flag: "🇰🇾", region: "Americas", lat: 19.322, lng: -81.3773, photos: photos("cayman-islands", ["01.jpg", "02.png"]) },
   { slug: "cedar-rapids", name: "Cedar Rapids", country: "USA", flag: "🇺🇸", region: "Americas", lat: 42.0212, lng: -91.6987, photos: [] },
@@ -341,6 +342,7 @@ export const cityManifest: CityEntry[] = [
   { slug: "christchurch", name: "Christchurch", country: "New Zealand", flag: "🇳🇿", region: "Oceania", lat: -43.5232, lng: 172.5845, photos: [] },
   { slug: "jakarta", name: "Jakarta", country: "Indonesia", flag: "🇮🇩", region: "Oceania", lat: -6.2438, lng: 106.7919, photos: photos("jakarta", ["01.jpg"]) },
   { slug: "melbourne", name: "Melbourne", country: "Australia", flag: "🇦🇺", region: "Oceania", lat: -37.827, lng: 144.9932, photos: photos("melbourne", ["01.jpg"]) },
+  { slug: "sydney", name: "Sydney", country: "Australia", flag: "🇦🇺", region: "Oceania", lat: -33.8688, lng: 151.2093, photos: [] },
   { slug: "tahiti", name: "Tahiti", country: "French Polynesia", flag: "🇵🇫", region: "Oceania", lat: -17.6509, lng: -149.426, photos: photos("tahiti", ["01.jpg", "02.jpg", "03.jpg", "04.jpg"]) },
 
 ];
