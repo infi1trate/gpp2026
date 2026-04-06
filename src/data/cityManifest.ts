@@ -125,6 +125,7 @@ export const cityManifest: CityEntry[] = [
   { slug: "culiacan", name: "Culiacán", country: "Mexico", flag: "🇲🇽", region: "Americas", lat: 24.7989, lng: -107.4206, photos: photos("culiacan", ["01.jpg", "02.jpeg"]) },
   { slug: "curitiba", name: "Curitiba", country: "Brazil", flag: "🇧🇷", region: "Americas", lat: -25.4202, lng: -49.2432, photos: photos("curitiba", ["01.jpg", "02.jpg"]) },
   { slug: "cuzco", name: "Cuzco", country: "Peru", flag: "🇵🇪", region: "Americas", lat: -13.5176, lng: -71.9784, photos: [] },
+  { slug: "coyhaique", name: "Coyhaique", country: "Chile", flag: "🇨🇱", region: "Americas", lat: -45.5712, lng: -72.0685, photos: photos("coyhaique", ["01.jpeg"]) },
   { slug: "cordoba", name: "Córdoba", country: "Argentina", flag: "🇦🇷", region: "Americas", lat: -31.4225, lng: -64.1913, photos: [] },
   { slug: "dallas", name: "Dallas", country: "USA", flag: "🇺🇸", region: "Americas", lat: 32.9915, lng: -97.0633, photos: photos("dallas", ["01.jpg"]) },
   { slug: "denver", name: "Denver", country: "USA", flag: "🇺🇸", region: "Americas", lat: 39.7347, lng: -104.9872, photos: photos("denver", ["01.jpg"]) },
