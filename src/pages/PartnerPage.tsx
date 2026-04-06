@@ -2,7 +2,7 @@ import { useParams, Link } from "react-router-dom";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowLeft, ExternalLink, PartyPopper, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getPartnerBySlug, type PartnerPageData } from "@/data/partnerPages";
+import { getPartnerBySlug } from "@/data/partnerPages";
 import { useRef, useMemo } from "react";
 import NotFound from "./NotFound";
 
@@ -13,39 +13,205 @@ const fadeUp = {
   viewport: { once: true, margin: "-40px" },
 };
 
+/* ── Per-partner visual config ── */
+interface PartnerVisuals {
+  glowIntensity: number;       // 0-1 multiplier for halo/glow strength
+  pulseSpeed: number;          // seconds for halo breathing cycle
+  particleCount: number;       // number of floating particles
+  particleStyle: "round" | "spark" | "geometric" | "glow" | "pixel";
+  gradientSpread: number;      // 0-1 how wide the hero gradient spreads
+  motifPattern?: string;       // SVG data URI for micro-detail overlay
+  motifOpacity: number;        // opacity for the motif layer
+  logoShadowIntensity: number; // 0-1 for logo drop shadow
+}
+
+const PARTNER_VISUALS: Record<string, PartnerVisuals> = {
+  brave: {
+    glowIntensity: 0.9,
+    pulseSpeed: 4,
+    particleCount: 16,
+    particleStyle: "spark",
+    gradientSpread: 0.85,
+    motifOpacity: 0.025,
+    logoShadowIntensity: 0.7,
+  },
+  base: {
+    glowIntensity: 0.6,
+    pulseSpeed: 6,
+    particleCount: 12,
+    particleStyle: "round",
+    gradientSpread: 0.7,
+    motifPattern: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='1' fill='%23336' opacity='0.15'/%3E%3C/svg%3E")`,
+    motifOpacity: 0.03,
+    logoShadowIntensity: 0.5,
+  },
+  optimism: {
+    glowIntensity: 0.85,
+    pulseSpeed: 3.5,
+    particleCount: 18,
+    particleStyle: "glow",
+    gradientSpread: 0.9,
+    motifOpacity: 0.02,
+    logoShadowIntensity: 0.65,
+  },
+  polygon: {
+    glowIntensity: 0.75,
+    pulseSpeed: 5,
+    particleCount: 15,
+    particleStyle: "geometric",
+    gradientSpread: 0.8,
+    motifPattern: `url("data:image/svg+xml,%3Csvg width='60' height='52' viewBox='0 0 60 52' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolygon points='30,2 58,50 2,50' fill='none' stroke='%23639' stroke-width='0.5' opacity='0.12'/%3E%3C/svg%3E")`,
+    motifOpacity: 0.025,
+    logoShadowIntensity: 0.6,
+  },
+  ethereum: {
+    glowIntensity: 0.4,
+    pulseSpeed: 7,
+    particleCount: 6,
+    particleStyle: "round",
+    gradientSpread: 0.5,
+    motifPattern: `url("data:image/svg+xml,%3Csvg width='30' height='52' viewBox='0 0 30 52' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M15 0 L30 26 L15 52 L0 26Z' fill='none' stroke='%23669' stroke-width='0.3' opacity='0.08'/%3E%3C/svg%3E")`,
+    motifOpacity: 0.02,
+    logoShadowIntensity: 0.35,
+  },
+  aavegotchi: {
+    glowIntensity: 0.7,
+    pulseSpeed: 3,
+    particleCount: 20,
+    particleStyle: "pixel",
+    gradientSpread: 0.85,
+    motifPattern: `url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='6' y='6' width='4' height='4' fill='%23966' opacity='0.1'/%3E%3C/svg%3E")`,
+    motifOpacity: 0.03,
+    logoShadowIntensity: 0.55,
+  },
+  chainlink: {
+    glowIntensity: 0.7,
+    pulseSpeed: 5,
+    particleCount: 14,
+    particleStyle: "spark",
+    gradientSpread: 0.75,
+    motifPattern: `url("data:image/svg+xml,%3Csvg width='24' height='24' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 2L22 12L12 22L2 12Z' fill='none' stroke='%23369' stroke-width='0.4' opacity='0.1'/%3E%3C/svg%3E")`,
+    motifOpacity: 0.025,
+    logoShadowIntensity: 0.6,
+  },
+  "stand-with-crypto": {
+    glowIntensity: 0.65,
+    pulseSpeed: 5.5,
+    particleCount: 12,
+    particleStyle: "round",
+    gradientSpread: 0.7,
+    motifOpacity: 0.02,
+    logoShadowIntensity: 0.5,
+  },
+  coinbase: {
+    glowIntensity: 0.6,
+    pulseSpeed: 6,
+    particleCount: 10,
+    particleStyle: "round",
+    gradientSpread: 0.65,
+    motifPattern: `url("data:image/svg+xml,%3Csvg width='32' height='32' viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%23369' stroke-width='0.4' opacity='0.08'/%3E%3C/svg%3E")`,
+    motifOpacity: 0.025,
+    logoShadowIntensity: 0.45,
+  },
+};
+
+const DEFAULT_VISUALS: PartnerVisuals = {
+  glowIntensity: 0.6,
+  pulseSpeed: 5,
+  particleCount: 12,
+  particleStyle: "round",
+  gradientSpread: 0.7,
+  motifOpacity: 0.02,
+  logoShadowIntensity: 0.5,
+};
+
 /* ── Floating Particles ── */
-const FloatingParticles = ({ brandColor }: { brandColor: string }) => {
+const FloatingParticles = ({
+  brandColor,
+  count,
+  style,
+}: {
+  brandColor: string;
+  count: number;
+  style: PartnerVisuals["particleStyle"];
+}) => {
   const particles = useMemo(
     () =>
-      Array.from({ length: 18 }, (_, i) => ({
+      Array.from({ length: count }, (_, i) => ({
         id: i,
         x: Math.random() * 100,
         y: Math.random() * 100,
-        size: 2 + Math.random() * 3,
+        size: style === "pixel" ? (2 + Math.floor(Math.random() * 2) * 2) : (2 + Math.random() * 3),
         delay: Math.random() * 8,
         duration: 12 + Math.random() * 10,
-        opacity: 0.08 + Math.random() * 0.12,
+        opacity: 0.06 + Math.random() * 0.1,
+        rotation: Math.random() * 360,
       })),
-    []
+    [count, style]
   );
+
+  const getParticleStyle = (p: typeof particles[0]) => {
+    const base = {
+      left: `${p.x}%`,
+      top: `${p.y}%`,
+      width: p.size,
+      height: p.size,
+    };
+
+    switch (style) {
+      case "spark":
+        return {
+          ...base,
+          width: p.size * 0.5,
+          height: p.size * 2,
+          borderRadius: "50%",
+          background: `hsla(${brandColor}, ${p.opacity * 1.2})`,
+          filter: "blur(0.5px)",
+          transform: `rotate(${p.rotation}deg)`,
+        };
+      case "geometric":
+        return {
+          ...base,
+          borderRadius: "2px",
+          background: "transparent",
+          border: `0.5px solid hsla(${brandColor}, ${p.opacity * 0.8})`,
+          transform: `rotate(${p.rotation}deg)`,
+        };
+      case "glow":
+        return {
+          ...base,
+          width: p.size * 1.5,
+          height: p.size * 1.5,
+          borderRadius: "50%",
+          background: `radial-gradient(circle, hsla(${brandColor}, ${p.opacity * 1.5}) 0%, transparent 70%)`,
+          filter: "blur(1px)",
+        };
+      case "pixel":
+        return {
+          ...base,
+          borderRadius: "1px",
+          background: `hsla(${brandColor}, ${p.opacity})`,
+        };
+      default: // round
+        return {
+          ...base,
+          borderRadius: "50%",
+          background: `hsla(${brandColor}, ${p.opacity})`,
+        };
+    }
+  };
 
   return (
     <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
       {particles.map((p) => (
         <motion.div
           key={p.id}
-          className="absolute rounded-full"
-          style={{
-            left: `${p.x}%`,
-            top: `${p.y}%`,
-            width: p.size,
-            height: p.size,
-            background: `hsla(${brandColor}, ${p.opacity})`,
-          }}
+          className="absolute"
+          style={getParticleStyle(p)}
           animate={{
             y: [-10, 10, -10],
-            x: [-5, 5, -5],
-            opacity: [p.opacity, p.opacity * 1.5, p.opacity],
+            x: style === "spark" ? [-2, 8, -2] : [-5, 5, -5],
+            opacity: [p.opacity, p.opacity * 1.6, p.opacity],
           }}
           transition={{
             duration: p.duration,
@@ -74,7 +240,7 @@ const SectionCard = ({
   <motion.div
     {...fadeUp}
     transition={{ delay, type: "spring", stiffness: 100, damping: 20 }}
-    className="rounded-[28px] p-6 sm:p-8 md:p-10 relative group"
+    className="rounded-[28px] p-6 sm:p-8 md:p-10 relative group transition-transform duration-300 hover:-translate-y-0.5"
     style={{
       background: "hsla(36, 40%, 96%, 0.7)",
       border: "1px solid hsla(36, 30%, 85%, 0.5)",
@@ -86,7 +252,7 @@ const SectionCard = ({
     <div
       className="absolute inset-0 rounded-[28px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
       style={{
-        boxShadow: `0 0 40px hsla(${brandColor}, 0.06)`,
+        boxShadow: `0 0 40px hsla(${brandColor}, 0.08), 0 8px 32px hsla(220, 30%, 15%, 0.04)`,
       }}
     />
     <h2
@@ -98,7 +264,7 @@ const SectionCard = ({
     >
       <span
         className="inline-block w-1 h-5 rounded-full mr-3 align-middle"
-        style={{ background: `hsla(${brandColor}, 0.5)` }}
+        style={{ background: `hsla(${brandColor}, 0.55)` }}
       />
       {title}
     </h2>
@@ -121,25 +287,29 @@ const PartnerPage = () => {
   const heroOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0]);
   const heroScale = useTransform(scrollYProgress, [0, 0.6], [1, 0.96]);
 
+  const visuals = slug ? (PARTNER_VISUALS[slug] || DEFAULT_VISUALS) : DEFAULT_VISUALS;
+
   if (!partner) return <NotFound />;
 
   const bc = partner.brandColor;
+  const gi = visuals.glowIntensity;
+  const spread = visuals.gradientSpread;
 
   return (
     <div className="min-h-screen relative overflow-hidden" style={{ background: "hsl(var(--background))" }}>
-      {/* Background gradient */}
+      {/* Background gradient — per-partner spread */}
       <div
         className="fixed inset-0 pointer-events-none z-0"
         style={{
           background: `
-            radial-gradient(ellipse 80% 60% at 50% 20%, hsla(${bc}, 0.06) 0%, transparent 70%),
-            radial-gradient(ellipse 60% 40% at 30% 70%, hsla(36, 40%, 90%, 0.15) 0%, transparent 60%),
-            radial-gradient(ellipse 50% 50% at 80% 50%, hsla(${bc}, 0.03) 0%, transparent 50%)
+            radial-gradient(ellipse ${Math.round(spread * 100)}% ${Math.round(spread * 75)}% at 50% 20%, hsla(${bc}, ${0.06 * gi}) 0%, transparent 70%),
+            radial-gradient(ellipse 60% 40% at 30% 70%, hsla(36, 40%, 90%, 0.12) 0%, transparent 60%),
+            radial-gradient(ellipse 50% 50% at 80% 50%, hsla(${bc}, ${0.03 * gi}) 0%, transparent 50%)
           `,
         }}
       />
 
-      {/* Atmospheric grain overlay */}
+      {/* Atmospheric grain */}
       <div
         className="fixed inset-0 pointer-events-none z-[1] opacity-[0.03]"
         style={{
@@ -148,7 +318,18 @@ const PartnerPage = () => {
         }}
       />
 
-      <FloatingParticles brandColor={bc} />
+      {/* Per-partner micro-motif */}
+      {visuals.motifPattern && (
+        <div
+          className="fixed inset-0 pointer-events-none z-[1]"
+          style={{
+            backgroundImage: visuals.motifPattern,
+            opacity: visuals.motifOpacity,
+          }}
+        />
+      )}
+
+      <FloatingParticles brandColor={bc} count={visuals.particleCount} style={visuals.particleStyle} />
 
       {/* Content layer */}
       <div className="relative z-10">
@@ -168,9 +349,9 @@ const PartnerPage = () => {
         <motion.section
           ref={heroRef}
           style={{ opacity: heroOpacity, scale: heroScale }}
-          className="w-full max-w-3xl mx-auto px-5 pt-12 sm:pt-20 pb-10 sm:pb-16 text-center"
+          className="w-full max-w-3xl mx-auto px-5 pt-12 sm:pt-20 pb-10 sm:pb-16 text-center relative"
         >
-          {/* Logo with halo */}
+          {/* Logo with per-partner halo */}
           <motion.div
             className="flex justify-center mb-8"
             initial={{ opacity: 0, scale: 0.9 }}
@@ -178,26 +359,33 @@ const PartnerPage = () => {
             transition={{ type: "spring", stiffness: 120, damping: 18, delay: 0.1 }}
           >
             <div className="relative">
-              {/* Halo glow */}
+              {/* Halo glow — intensity + speed per partner */}
               <motion.div
                 className="absolute inset-0 rounded-[32px]"
                 style={{
-                  background: `radial-gradient(circle, hsla(${bc}, 0.2) 0%, transparent 70%)`,
-                  filter: "blur(24px)",
+                  background: `radial-gradient(circle, hsla(${bc}, ${0.2 * gi}) 0%, transparent 70%)`,
+                  filter: `blur(${20 + gi * 8}px)`,
                   transform: "scale(1.8)",
                 }}
-                animate={{ opacity: [0.5, 0.8, 0.5], scale: [1.7, 1.9, 1.7] }}
-                transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-              />
-              {/* Logo container */}
-              <motion.div
-                className="relative w-28 h-28 sm:w-36 sm:h-36 rounded-[28px] flex items-center justify-center p-5"
-                style={{
-                  background: "hsla(0, 0%, 100%, 0.7)",
-                  border: `1px solid hsla(${bc}, 0.15)`,
-                  boxShadow: `0 8px 32px hsla(220, 30%, 15%, 0.06), 0 0 0 1px hsla(0, 0%, 100%, 0.5) inset`,
+                animate={{
+                  opacity: [0.4 * gi, 0.8 * gi, 0.4 * gi],
+                  scale: [1.6, 1.95, 1.6],
                 }}
-                animate={{ y: [-1, 1, -1] }}
+                transition={{ duration: visuals.pulseSpeed, repeat: Infinity, ease: "easeInOut" }}
+              />
+              {/* Logo container with shadow */}
+              <motion.div
+                className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-[28px] flex items-center justify-center p-5"
+                style={{
+                  background: "hsla(0, 0%, 100%, 0.75)",
+                  border: `1px solid hsla(${bc}, 0.12)`,
+                  boxShadow: `
+                    0 ${8 + visuals.logoShadowIntensity * 8}px ${24 + visuals.logoShadowIntensity * 16}px hsla(220, 30%, 15%, ${0.04 + visuals.logoShadowIntensity * 0.06}),
+                    0 0 0 1px hsla(0, 0%, 100%, 0.5) inset,
+                    0 0 ${20 + gi * 20}px hsla(${bc}, ${0.04 * gi})
+                  `,
+                }}
+                animate={{ y: [-1.5, 1.5, -1.5] }}
                 transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
               >
                 <img
@@ -214,7 +402,7 @@ const PartnerPage = () => {
             {...fadeUp}
             transition={{ delay: 0.15, duration: 0.5 }}
             className="font-hub text-[10px] uppercase tracking-[0.3em] block mb-3"
-            style={{ color: `hsla(${bc}, 0.6)` }}
+            style={{ color: `hsla(${bc}, 0.55)` }}
           >
             Partnership
           </motion.span>
@@ -225,8 +413,8 @@ const PartnerPage = () => {
             transition={{ delay: 0.2, type: "spring", stiffness: 100, damping: 18 }}
             className="font-hub-display text-3xl sm:text-4xl md:text-5xl leading-tight mb-5"
             style={{
-              letterSpacing: "-0.02em",
-              background: `linear-gradient(135deg, hsl(var(--foreground)) 40%, hsla(${bc}, 0.7))`,
+              letterSpacing: "-0.025em",
+              background: `linear-gradient(135deg, hsl(var(--foreground)) 45%, hsla(${bc}, 0.65))`,
               WebkitBackgroundClip: "text",
               WebkitTextFillColor: "transparent",
               backgroundClip: "text",
@@ -249,9 +437,9 @@ const PartnerPage = () => {
           <div
             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
             style={{
-              width: "min(600px, 80vw)",
-              height: "min(400px, 50vw)",
-              background: `radial-gradient(ellipse, hsla(${bc}, 0.04) 0%, transparent 60%)`,
+              width: `min(${500 + spread * 200}px, 85vw)`,
+              height: `min(${350 + spread * 100}px, 55vw)`,
+              background: `radial-gradient(ellipse, hsla(${bc}, ${0.035 * gi}) 0%, transparent 60%)`,
               filter: "blur(40px)",
               zIndex: -1,
             }}
@@ -266,19 +454,19 @@ const PartnerPage = () => {
             ))}
           </SectionCard>
 
-          <SectionCard title="Partner Story" delay={0.12} brandColor={bc}>
+          <SectionCard title="Partner Story" delay={0.15} brandColor={bc}>
             {partner.partnerStory.split("\n\n").map((p, i) => (
               <p key={i}>{p}</p>
             ))}
           </SectionCard>
 
-          <SectionCard title="Why It Matters to PizzaDAO" delay={0.19} brandColor={bc}>
+          <SectionCard title="Why It Matters to PizzaDAO" delay={0.25} brandColor={bc}>
             {partner.whyItMatters.split("\n\n").map((p, i) => (
               <p key={i}>{p}</p>
             ))}
           </SectionCard>
 
-          <SectionCard title="Cultural Alignment" delay={0.26} brandColor={bc}>
+          <SectionCard title="Cultural Alignment" delay={0.35} brandColor={bc}>
             {partner.culturalAlignment.split("\n\n").map((p, i) => (
               <p key={i}>{p}</p>
             ))}
@@ -287,15 +475,16 @@ const PartnerPage = () => {
           {/* CTAs */}
           <motion.div
             {...fadeUp}
-            transition={{ delay: 0.32, type: "spring", stiffness: 100, damping: 20 }}
+            transition={{ delay: 0.42, type: "spring", stiffness: 100, damping: 20 }}
             className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-6"
           >
             <Button
               asChild
-              className="rounded-2xl font-hub text-sm gap-2 flex-1 relative overflow-hidden group"
+              className="rounded-2xl font-hub text-sm gap-2 flex-1 relative overflow-hidden group transition-transform duration-200 hover:scale-[1.02]"
               style={{
                 background: `hsla(${bc}, 0.85)`,
                 color: "white",
+                boxShadow: `0 4px 16px hsla(${bc}, 0.15)`,
               }}
             >
               <a href={partner.url} target="_blank" rel="noopener noreferrer">
@@ -304,7 +493,7 @@ const PartnerPage = () => {
                 </span>
                 <div
                   className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                  style={{ background: `hsla(${bc}, 1)`, boxShadow: `0 0 20px hsla(${bc}, 0.3)` }}
+                  style={{ background: `hsla(${bc}, 1)`, boxShadow: `0 0 24px hsla(${bc}, 0.35)` }}
                 />
               </a>
             </Button>
@@ -312,9 +501,7 @@ const PartnerPage = () => {
               asChild
               variant="outline"
               className="rounded-2xl font-hub text-sm gap-2 flex-1 transition-all duration-200 hover:scale-[1.02]"
-              style={{
-                borderColor: `hsla(${bc}, 0.2)`,
-              }}
+              style={{ borderColor: `hsla(${bc}, 0.2)` }}
             >
               <Link to="/#host">
                 <PartyPopper className="w-3.5 h-3.5" /> Host a Party
