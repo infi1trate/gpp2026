@@ -652,7 +652,7 @@ const SkyDrop = () => {
 
   const bennyTopOffset = isIntro ? bennyEnterY : isOutro ? (outroBennyY - 0.22) * vh : 0;
   const bennyScale = isOutro ? outroBennyScale : (progress > MID_END ? 1 - (progress - MID_END) / (1 - MID_END) * 0.35 : 1);
-  const showBenny = isIntro ? introPhase === "benny-drop" || introPhase === "go" : (isActive || isScore || isOutro);
+  const showBenny = isIntro ? introPhase === "benny-drop" || introPhase === "go" : isOutro ? (outroPhase === "fade-items" || outroPhase === "descend") : (isActive || isScore);
   const showGameplay = isActive || (isIntro && introPhase === "go");
 
   // ── Debuff screen effects ──
