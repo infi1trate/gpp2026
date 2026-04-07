@@ -8,9 +8,7 @@ const ROUND_DURATION = 14000;
 const EARLY_END = 0.3;
 const MID_END = 0.7;
 
-const SPAWN_INTERVAL_EARLY = 600;
-const SPAWN_INTERVAL_MID = 350;
-const SPAWN_INTERVAL_FINAL = 280;
+// Spawn intervals removed — using pattern-based spawning
 
 const BENNY_SIZE = 110;
 const ITEM_SIZE = 38;
