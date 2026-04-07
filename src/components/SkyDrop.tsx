@@ -680,10 +680,16 @@ const SkyDrop = () => {
                 background: hudMultiplier > 1 ? "hsla(45,100%,50%,0.9)" : "hsla(0,0%,100%,0.85)",
                 backdropFilter: "blur(12px)",
                 color: hudMultiplier > 1 ? "hsl(30,80%,20%)" : "hsl(var(--foreground))",
-                boxShadow: hudMultiplier > 1 ? "0 4px 20px hsla(45,100%,50%,0.3)" : "0 4px 20px hsla(0,0%,0%,0.1)",
+                boxShadow: hudMultiplier > 1 ? "0 0 24px 4px hsla(45,100%,55%,0.4), 0 4px 20px hsla(45,100%,50%,0.3)" : "0 4px 20px hsla(0,0%,0%,0.1)",
+                transition: "all 0.3s ease",
               }}>
-              <div className="text-[10px] uppercase tracking-widest" style={{ opacity: 0.6 }}>Multiplier</div>
+              <div className="text-[10px] uppercase tracking-widest" style={{ opacity: 0.6 }}>₿ Multiplier</div>
               <div className="text-2xl">x{hudMultiplier}</div>
+              {hudMultiplier > 1 && (
+                <div className="text-[9px] mt-0.5" style={{ opacity: 0.7 }}>
+                  {bitcoinCountRef.current}/{MAX_BITCOIN} ₿
+                </div>
+              )}
             </div>
             <div className="px-4 py-2 rounded-2xl font-display font-bold"
               style={{ background: "hsla(0,0%,100%,0.85)", backdropFilter: "blur(12px)", color: "hsl(var(--foreground))", boxShadow: "0 4px 20px hsla(0,0%,0%,0.1)" }}>
