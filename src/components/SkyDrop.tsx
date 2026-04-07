@@ -41,62 +41,159 @@ interface Collectible {
 const REWARD_TYPES: ItemType[] = ["pizza", "basil", "pepper", "cheese"];
 const BITCOIN_SIZE = 44;
 
-// ── Bitcoin arc spawner ──
-// Spawns bitcoins in deliberate arc/path patterns instead of random positions
-let btcArcState = { active: false, remaining: 0, baseX: 0.5, direction: 1, step: 0 };
+// ── Lane-based spawn system ──
+// 5 lanes across the screen for structured placement
+const LANES = [0.15, 0.30, 0.50, 0.70, 0.85];
+const LANE_JITTER = 0.04; // slight variation within lane
 
-function startBtcArc() {
-  const count = 3 + Math.floor(Math.random() * 3); // 3–5 in an arc
-  btcArcState = {
-    active: true,
-    remaining: count,
-    baseX: 0.15 + Math.random() * 0.7,
-    direction: Math.random() < 0.5 ? 1 : -1,
-    step: 0,
-  };
+function laneX(lane: number): number {
+  return LANES[lane] + (Math.random() - 0.5) * LANE_JITTER * 2;
 }
 
-function nextBtcArcX(): number | null {
-  if (!btcArcState.active || btcArcState.remaining <= 0) return null;
-  const { baseX, direction, step } = btcArcState;
-  // Arc: sweep horizontally with slight curve
-  const offset = direction * step * 0.08;
-  const x = Math.min(0.88, Math.max(0.12, baseX + offset));
-  btcArcState.step++;
-  btcArcState.remaining--;
-  if (btcArcState.remaining <= 0) btcArcState.active = false;
-  return x;
+// ── Spawn patterns ──
+// Each pattern is a sequence of { type, lane, delay } relative to pattern start
+interface SpawnEntry { type: ItemType; lane: number; delay: number; }
+
+// Bitcoin arc: sweeps across 3-4 lanes
+function btcArcPattern(startLane: number, dir: 1 | -1): SpawnEntry[] {
+  const count = 3 + Math.floor(Math.random() * 2); // 3-4
+  const entries: SpawnEntry[] = [];
+  for (let i = 0; i < count; i++) {
+    const lane = Math.min(4, Math.max(0, startLane + dir * i));
+    entries.push({ type: "bitcoin", lane, delay: i * 180 });
+  }
+  return entries;
 }
 
-// Bitcoin arc trigger chance per spawn tick
-let btcArcCooldown = 0;
+// Reward cluster: 2-3 rewards in adjacent lanes
+function rewardCluster(): SpawnEntry[] {
+  const center = 1 + Math.floor(Math.random() * 3); // lanes 1-3
+  const types = REWARD_TYPES;
+  return [
+    { type: types[Math.floor(Math.random() * types.length)], lane: center - 1, delay: 0 },
+    { type: types[Math.floor(Math.random() * types.length)], lane: center, delay: 100 },
+    { type: types[Math.floor(Math.random() * types.length)], lane: center + 1, delay: 200 },
+  ].filter(e => e.lane >= 0 && e.lane <= 4);
+}
 
-function pickItem(phase: "early" | "mid" | "final"): { type: ItemType; x?: number } {
+// Risk corridor: damage items flanking a reward lane
+function riskCorridor(): SpawnEntry[] {
+  const RISK_TYPES: ItemType[] = ["shroom", "pineapple", "bluecheese"];
+  const safeLane = 1 + Math.floor(Math.random() * 3);
+  const entries: SpawnEntry[] = [
+    { type: "bitcoin", lane: safeLane, delay: 0 },
+  ];
+  if (safeLane > 0) entries.push({ type: RISK_TYPES[Math.floor(Math.random() * RISK_TYPES.length)], lane: safeLane - 1, delay: 50 });
+  if (safeLane < 4) entries.push({ type: RISK_TYPES[Math.floor(Math.random() * RISK_TYPES.length)], lane: safeLane + 1, delay: 50 });
+  return entries;
+}
+
+// Chest reward: single chest with flanking rewards
+function chestPattern(): SpawnEntry[] {
+  const lane = 1 + Math.floor(Math.random() * 3);
+  const entries: SpawnEntry[] = [{ type: "chest", lane, delay: 0 }];
+  if (lane > 0) entries.push({ type: "pizza", lane: lane - 1, delay: 80 });
+  if (lane < 4) entries.push({ type: "pizza", lane: lane + 1, delay: 80 });
+  return entries;
+}
+
+// Gauntlet: alternating risk and reward across lanes (late game)
+function gauntlet(): SpawnEntry[] {
+  const RISK_TYPES: ItemType[] = ["shroom", "pineapple", "bluecheese"];
+  const entries: SpawnEntry[] = [];
+  const safeIdx = Math.floor(Math.random() * 5);
+  for (let i = 0; i < 5; i++) {
+    entries.push({
+      type: i === safeIdx ? "bitcoin" : (Math.random() < 0.5 ? RISK_TYPES[Math.floor(Math.random() * 3)] : REWARD_TYPES[Math.floor(Math.random() * 4)]),
+      lane: i,
+      delay: 0,
+    });
+  }
+  return entries;
+}
+
+// ── Pattern queue ──
+interface QueuedSpawn { type: ItemType; x: number; spawnAt: number; }
+let spawnQueue: QueuedSpawn[] = [];
+let patternCooldown = 0;
+
+function enqueuePattern(pattern: SpawnEntry[], now: number) {
+  for (const entry of pattern) {
+    spawnQueue.push({
+      type: entry.type,
+      x: laneX(entry.lane),
+      spawnAt: now + entry.delay,
+    });
+  }
+}
+
+// Select and enqueue the next pattern based on phase
+function scheduleNextPattern(phase: "early" | "mid" | "final", now: number, bitcoinsSoFar: number) {
   const r = Math.random();
-  if (phase !== "early") {
-    if (r < 0.08) return { type: "shroom" };
-    if (r < 0.14) return { type: "pineapple" };
-    if (r < 0.18) return { type: "bluecheese" };
+
+  if (phase === "early") {
+    // Reward-heavy, gentle bitcoin arcs
+    if (r < 0.30) {
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const start = dir === 1 ? Math.floor(Math.random() * 2) : 3 + Math.floor(Math.random() * 2);
+      enqueuePattern(btcArcPattern(start, dir as 1 | -1), now);
+      patternCooldown = 900;
+    } else if (r < 0.70) {
+      enqueuePattern(rewardCluster(), now);
+      patternCooldown = 700;
+    } else {
+      // Solo reward in random lane
+      const lane = Math.floor(Math.random() * 5);
+      enqueuePattern([{ type: REWARD_TYPES[Math.floor(Math.random() * 4)], lane, delay: 0 }], now);
+      patternCooldown = 500;
+    }
+  } else if (phase === "mid") {
+    // Balanced: introduce risk corridors
+    if (r < 0.22) {
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const start = dir === 1 ? Math.floor(Math.random() * 2) : 3 + Math.floor(Math.random() * 2);
+      enqueuePattern(btcArcPattern(start, dir as 1 | -1), now);
+      patternCooldown = 800;
+    } else if (r < 0.42) {
+      enqueuePattern(riskCorridor(), now);
+      patternCooldown = 700;
+    } else if (r < 0.52) {
+      enqueuePattern(chestPattern(), now);
+      patternCooldown = 900;
+    } else if (r < 0.75) {
+      enqueuePattern(rewardCluster(), now);
+      patternCooldown = 600;
+    } else {
+      const lane = Math.floor(Math.random() * 5);
+      const isRisk = Math.random() < 0.3;
+      const RISK_TYPES: ItemType[] = ["shroom", "pineapple", "bluecheese"];
+      enqueuePattern([{
+        type: isRisk ? RISK_TYPES[Math.floor(Math.random() * 3)] : REWARD_TYPES[Math.floor(Math.random() * 4)],
+        lane, delay: 0,
+      }], now);
+      patternCooldown = 400;
+    }
+  } else {
+    // Final: tighter, more rewarding, gauntlets
+    if (r < 0.20) {
+      enqueuePattern(gauntlet(), now);
+      patternCooldown = 700;
+    } else if (r < 0.40) {
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const start = dir === 1 ? 0 : 4;
+      enqueuePattern(btcArcPattern(start, dir as 1 | -1), now);
+      patternCooldown = 700;
+    } else if (r < 0.55) {
+      enqueuePattern(riskCorridor(), now);
+      patternCooldown = 500;
+    } else if (r < 0.68) {
+      enqueuePattern(chestPattern(), now);
+      patternCooldown = 800;
+    } else {
+      enqueuePattern(rewardCluster(), now);
+      patternCooldown = 500;
+    }
   }
-
-  // Check if we're in an active bitcoin arc
-  const arcX = nextBtcArcX();
-  if (arcX !== null) return { type: "bitcoin", x: arcX };
-
-  // Start a new arc periodically
-  btcArcCooldown--;
-  if (btcArcCooldown <= 0 && r < 0.15) {
-    startBtcArc();
-    btcArcCooldown = phase === "early" ? 8 : phase === "mid" ? 5 : 4;
-    const firstX = nextBtcArcX();
-    if (firstX !== null) return { type: "bitcoin", x: firstX };
-  }
-
-  // Solo bitcoin (rarer)
-  if (r < 0.10) return { type: "bitcoin" };
-  if (phase === "final" && r < 0.18) return { type: "chest" };
-  if (phase === "mid" && r < 0.16) return { type: "chest" };
-  return { type: REWARD_TYPES[Math.floor(Math.random() * REWARD_TYPES.length)] };
 }
 
 function getEmoji(type: ItemType): string {
