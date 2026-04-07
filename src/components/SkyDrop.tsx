@@ -900,47 +900,39 @@ const SkyDrop = () => {
       {showGameplay && items.map(item => {
         const isBtc = item.type === "bitcoin";
         const isDmg = isRisk(item.type);
-        // Depth-based scale: foreground=1, mid=0.75, back=0.55
         const depthScale = item.depth === 2 ? 0.55 : item.depth === 1 ? 0.75 : 1;
-        const depthBlur = item.depth === 2 ? 2.5 : item.depth === 1 ? 1 : 0;
-        const depthOpacity = item.depth === 2 ? 0.6 : item.depth === 1 ? 0.8 : 1;
-        // Base sizes by type
+        const depthBlur = item.depth === 2 ? 2 : item.depth === 1 ? 0.8 : 0;
+        const depthOpacity = item.depth === 2 ? 0.55 : item.depth === 1 ? 0.78 : 1;
         const baseSize = isBtc ? BITCOIN_SIZE_BASE : item.type === "chest" ? CHEST_SIZE_BASE : isDmg ? DAMAGE_SIZE_BASE : ITEM_SIZE_BASE;
         const size = baseSize * depthScale;
-        const now = Date.now();
-        const btcSpin = isBtc ? (now * 0.06 + item.wobble * 60) % 360 : 0;
-        const btcPulse = isBtc ? 0.85 + Math.sin(now * 0.004 + item.wobble) * 0.15 : 0;
-        const wobbleRotate = Math.sin(now * 0.003 + item.wobble) * 8;
+        const wobbleRotate = Math.sin(performance.now() * 0.003 + item.wobble) * 6;
+        const btcPulse = isBtc ? 0.9 + Math.sin(performance.now() * 0.004 + item.wobble) * 0.1 : 0;
 
         return (
-          <div key={item.id} className="absolute pointer-events-none" style={{
-            left: item.x * vw - size / 2,
-            top: (1 - item.y) * vh - size / 2,
+          <div key={item.id} className="absolute pointer-events-none will-change-transform" style={{
+            transform: `translate3d(${item.x * vw - size / 2}px, ${(1 - item.y) * vh - size / 2}px, 0)`,
             width: size, height: size,
             opacity: depthOpacity,
             zIndex: item.depth === 0 ? 4 : item.depth === 1 ? 2 : 1,
           }}>
             <img
               src={SPRITE_MAP[item.type]}
-              alt={item.type}
+              alt=""
               className="w-full h-full object-contain select-none"
               draggable={false}
               style={{
                 transform: isBtc
-                  ? `rotateY(${btcSpin}deg) scale(${0.95 + btcPulse * 0.08})`
+                  ? `scale(${0.95 + btcPulse * 0.08}) rotate(${wobbleRotate}deg)`
                   : `rotate(${wobbleRotate}deg)`,
-                filter: [
-                  depthBlur > 0 ? `blur(${depthBlur}px)` : "",
-                  isBtc
-                    ? `drop-shadow(0 0 ${10 + btcPulse * 8}px hsla(45,100%,55%,${0.5 + btcPulse * 0.3}))`
-                    : isDmg
-                    ? "drop-shadow(0 0 6px hsla(0,80%,50%,0.4))"
-                    : item.type === "chest"
-                    ? "drop-shadow(0 0 10px hsla(280,70%,50%,0.4))"
-                    : "drop-shadow(0 0 5px hsla(0,0%,100%,0.5))",
-                ].filter(Boolean).join(" "),
+                filter: depthBlur > 0 ? `blur(${depthBlur}px)` : undefined,
               }}
             />
+            {/* Glow layer — separate div to avoid expensive filter composition */}
+            {isBtc && (
+              <div className="absolute inset-[-20%] rounded-full pointer-events-none" style={{
+                background: `radial-gradient(circle, hsla(45,100%,55%,${0.15 + btcPulse * 0.1}) 0%, transparent 70%)`,
+              }} />
+            )}
           </div>
         );
       })}
