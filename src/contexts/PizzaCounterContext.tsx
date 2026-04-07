@@ -1,6 +1,6 @@
 import { createContext, useContext, useCallback, useRef, useState, useEffect, type ReactNode } from "react";
 
-type Phase = "idle" | "active" | "celebrating" | "summary" | "share" | "blast-announce" | "blast-active" | "blast-summary";
+type Phase = "idle" | "active" | "celebrating" | "summary" | "share" | "blast-announce" | "blast-active" | "blast-summary" | "skydrop-announce" | "skydrop-active";
 
 type BlastState = "normal" | "transitioningToBonus" | "bonus" | "transitioningOut";
 
@@ -34,6 +34,9 @@ interface PizzaCounterContextValue {
   pinActivityLevel: "idle" | "active" | "burst";
   blastState: BlastState;
   frozenComboCount: number;
+  skyDropReady: boolean;
+  claimSkyDrop: () => void;
+  endSkyDrop: (pizzas: number) => void;
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
