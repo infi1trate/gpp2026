@@ -18,9 +18,9 @@ import sprPineapple from "@/assets/damage-pineapple.png";
 import sprOlives from "@/assets/damage-olives.png";
 
 // ── Config ──
-const ROUND_DURATION = 11000;
-const EARLY_END = 0.3;
-const MID_END = 0.7;
+const ROUND_DURATION = 14000;
+const EARLY_END = 0.28;
+const MID_END = 0.68;
 
 const BENNY_W = 360;
 const BENNY_H = 432;
