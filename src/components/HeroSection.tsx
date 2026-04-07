@@ -288,7 +288,7 @@ const HeroSection = () => {
                   transform: "translate(-50%, -50%)",
                   width: size,
                   height: size,
-                  zIndex: 11,
+                  zIndex: 61, // above Sky Drop sky gradient (z-60), below gameplay elements
                   pointerEvents: "none" as const,
                   transition: "left 0.4s ease-out, top 0.4s ease-out, width 0.4s ease-out, height 0.4s ease-out",
                 };
