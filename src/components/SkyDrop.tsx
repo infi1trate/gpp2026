@@ -22,13 +22,14 @@ const ROUND_DURATION = 14000;
 const EARLY_END = 0.3;
 const MID_END = 0.7;
 
-const BENNY_W = 200;
-const BENNY_H = 240;
-const ITEM_SIZE_BASE = 56;
-const CHEST_SIZE_BASE = 72;
-const BITCOIN_SIZE_BASE = 80;
-const DAMAGE_SIZE_BASE = 48;
-const COLLECT_RADIUS = 80;
+const BENNY_W = 280;
+const BENNY_H = 336;
+const ITEM_SIZE_BASE = 72;
+const CHEST_SIZE_BASE = 96;
+const BITCOIN_SIZE_BASE = 100;
+const DAMAGE_SIZE_BASE = 64;
+const COLLECT_RADIUS = 110;
+const BENNY_Y_FRAC = 0.20; // Benny sits at 20% from top of viewport
 
 const INTRO_TOTAL_DUR = 500;
 const INTRO_BENNY_ENTER = 350;
@@ -312,7 +313,7 @@ const SkyDrop = () => {
 
   // Outro
   const [outroPhase, setOutroPhase] = useState<"idle" | "fade-items" | "descend" | "merge" | "rain" | "done">("idle");
-  const [outroBennyY, setOutroBennyY] = useState(0.22);
+  const [outroBennyY, setOutroBennyY] = useState(BENNY_Y_FRAC);
   const [outroBennyScale, setOutroBennyScale] = useState(1);
 
   // Score breakdown
@@ -350,7 +351,7 @@ const SkyDrop = () => {
     currentXRef.current = 0.5; targetXRef.current = 0.5; setBennyX(0.5);
     setBennyEnterY(-250);
     setChuteOpen(false);
-    setOutroPhase("idle"); setOutroBennyY(0.22); setOutroBennyScale(1);
+    setOutroPhase("idle"); setOutroBennyY(BENNY_Y_FRAC); setOutroBennyScale(1);
 
     window.scrollTo({ top: 0, behavior: "smooth" });
     setIntroPhase("sky-shift");
@@ -442,8 +443,10 @@ const SkyDrop = () => {
       }
 
       // Move items + collection
+      // Benny is rendered at top: vh * BENNY_Y_FRAC
+      // In item coords (y=1 at top, y=0 at bottom), that's y = 1 - BENNY_Y_FRAC
       const bennyScreenX = currentXRef.current;
-      const bennyScreenY = 0.22;
+      const bennyScreenY = 1 - BENNY_Y_FRAC;
       const collectR = COLLECT_RADIUS / window.innerWidth;
       const alive: Collectible[] = [];
 
@@ -567,7 +570,7 @@ const SkyDrop = () => {
         const elapsed = Date.now() - start;
         const t = Math.min(elapsed / 1800, 1);
         const eased = t * t * (3 - 2 * t);
-        setOutroBennyY(0.22 + eased * 0.53);
+        setOutroBennyY(BENNY_Y_FRAC + eased * 0.55);
         setOutroBennyScale(1 - eased * 0.7);
         setSkydropProgress(Math.min(1, progress + eased * (1 - progress)));
         if (t < 1) requestAnimationFrame(descendAnim);
@@ -650,7 +653,7 @@ const SkyDrop = () => {
   const vw = typeof window !== "undefined" ? window.innerWidth : 1000;
   const vh = typeof window !== "undefined" ? window.innerHeight : 800;
 
-  const bennyTopOffset = isIntro ? bennyEnterY : isOutro ? (outroBennyY - 0.22) * vh : 0;
+  const bennyTopOffset = isIntro ? bennyEnterY : isOutro ? (outroBennyY - BENNY_Y_FRAC) * vh : 0;
   const bennyScale = isOutro ? outroBennyScale : (progress > MID_END ? 1 - (progress - MID_END) / (1 - MID_END) * 0.35 : 1);
   const showBenny = isIntro ? introPhase === "benny-drop" || introPhase === "go" : isOutro ? (outroPhase === "fade-items" || outroPhase === "descend") : (isActive || isScore);
   const showGameplay = isActive || (isIntro && introPhase === "go");
@@ -805,7 +808,7 @@ const SkyDrop = () => {
       {showBenny && (
         <div className="absolute pointer-events-none z-[5]" style={{
           left: bennyX * vw - (BENNY_W * bennyScale) / 2,
-          top: vh * 0.22 - (BENNY_H * bennyScale) / 2 + bennyTopOffset,
+          top: vh * BENNY_Y_FRAC - (BENNY_H * bennyScale) / 2 + bennyTopOffset,
           width: BENNY_W * bennyScale, height: BENNY_H * bennyScale,
           filter: debuff ? "brightness(1.15) saturate(0.75)" : undefined,
           transition: "top 0.1s ease-out, width 0.3s ease-out, height 0.3s ease-out",
@@ -1008,7 +1011,7 @@ const SkyDrop = () => {
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
           style={{
             left: bennyX * vw - (BENNY_W * bennyScale) / 2,
-            top: vh * 0.22 - (BENNY_H * bennyScale) / 2 + bennyTopOffset - 20,
+            top: vh * BENNY_Y_FRAC - (BENNY_H * bennyScale) / 2 + bennyTopOffset - 20,
             width: BENNY_W * bennyScale,
           }}
         />
