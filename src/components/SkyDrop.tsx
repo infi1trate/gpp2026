@@ -41,10 +41,10 @@ const COMBO_PER_BTC = 40;
 const MAX_COMBO_BONUS = 400;
 
 // ── Collectible types ──
-type ItemType = "pizza" | "bitcoin" | "basil" | "pepper" | "cheese" | "chest" | "shroom" | "pineapple" | "bluecheese";
+type ItemType = "pizza" | "bitcoin" | "basil" | "pepper" | "cheese" | "chest" | "shroom" | "pineapple" | "bluecheese" | "pepperoni" | "olives";
 
 // Buff types: basil = combo shield, pepper = speed boost, cheese = magnet
-type BuffType = "combo-shield" | "speed-boost" | "magnet";
+type DebuffType = "slow" | "slippery" | "jitter" | "reversed" | "haze";
 
 interface Collectible {
   id: number; type: ItemType;
