@@ -327,6 +327,33 @@ const HeroSection = () => {
       />
 
       <PizzaRain trigger={rainTrigger} />
+
+      {/* Globe shout bubbles */}
+      <AnimatePresence>
+        {shouts.map((s) => (
+          <motion.div
+            key={s.id}
+            className="fixed pointer-events-none z-[60]"
+            style={{ left: s.x, top: s.y }}
+            initial={{ opacity: 0, scale: 0.7, y: 0 }}
+            animate={{ opacity: 1, scale: 1, y: -20 }}
+            exit={{ opacity: 0, scale: 0.85, y: -40 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+          >
+            <div
+              className="px-3 py-1.5 rounded-xl font-display text-[11px] sm:text-xs font-semibold whitespace-nowrap"
+              style={{
+                background: "hsla(40, 60%, 95%, 0.95)",
+                color: "hsl(var(--foreground))",
+                boxShadow: "0 2px 10px hsla(0, 0%, 0%, 0.12)",
+                border: "1px solid hsla(40, 40%, 80%, 0.5)",
+              }}
+            >
+              {s.text}
+            </div>
+          </motion.div>
+        ))}
+      </AnimatePresence>
     </section>
   );
 };
