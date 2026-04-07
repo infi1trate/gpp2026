@@ -38,6 +38,9 @@ const MAX_COMBO_BONUS = 400;
 // ── Collectible types ──
 type ItemType = "pizza" | "bitcoin" | "basil" | "pepper" | "cheese" | "chest" | "shroom" | "pineapple" | "bluecheese";
 
+// Buff types: basil = combo shield, pepper = speed boost, cheese = magnet
+type BuffType = "combo-shield" | "speed-boost" | "magnet";
+
 interface Collectible {
   id: number; type: ItemType;
   x: number; y: number; speed: number; collected: boolean; wobble: number;
