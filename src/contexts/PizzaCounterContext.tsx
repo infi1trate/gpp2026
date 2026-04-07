@@ -426,7 +426,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         finishStreak(countRef.current, false);
       }, 1800);
     }, 3000);
-  }, [clearAllTimeouts, finishStreak, gameState, state.phase, shouldTriggerSkydrop, triggerBonusBlast, updateLifetime]);
+  }, [clearAllTimeouts, finishStreak, gameState, state.phase, shouldTriggerSkydrop, triggerBonusBlast, triggerSkyDrop, updateLifetime]);
 
   const endBlastRound = useCallback((blastPizzas: number) => {
     clearAllTimeouts();
