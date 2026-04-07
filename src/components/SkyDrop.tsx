@@ -342,29 +342,38 @@ const SkyDrop = () => {
     damageCountRef.current = 0; bitcoinCountRef.current = 0;
     comboStreakRef.current = 0; maxComboRef.current = 0;
     setItems([]); itemsRef.current = [];
+    setItems([]); itemsRef.current = [];
     setParticles([]); particlesRef.current = [];
     setDebuff(null); setProgress(0); setSkydropProgress(0); setPhase("intro");
     setExitRain([]); setBreakdown(null); setBreakdownStep(0);
     currentXRef.current = 0.5; targetXRef.current = 0.5; setBennyX(0.5);
-    setBennyEnterY(-150);
+    setBennyEnterY(-250);
+    setChuteOpen(false);
+    setOutroPhase("idle"); setOutroBennyY(0.22); setOutroBennyScale(1);
 
     window.scrollTo({ top: 0, behavior: "smooth" });
     setIntroPhase("sky-shift");
-    const t1 = setTimeout(() => setIntroPhase("title"), 200);
-    const t2 = setTimeout(() => {
-      setIntroPhase("benny-enter");
+
+    // Fast intro: sky-shift → benny drops in → go
+    const t1 = setTimeout(() => {
+      setIntroPhase("benny-drop");
+      setChuteOpen(false);
       const start = Date.now();
       const animateBenny = () => {
         const elapsed = Date.now() - start;
         const t = Math.min(elapsed / INTRO_BENNY_ENTER, 1);
         const eased = 1 - (1 - t) * (1 - t) * (1 - t);
-        setBennyEnterY(-150 + eased * 150);
+        setBennyEnterY(-250 + eased * 250);
+        // Open chute at 40% through
+        if (t > 0.4 && !chuteOpenRef.current) { setChuteOpen(true); chuteOpenRef.current = true; }
         if (t < 1) requestAnimationFrame(animateBenny);
       };
+      chuteOpenRef.current = false;
       requestAnimationFrame(animateBenny);
-    }, 200 + INTRO_TITLE_DUR * 0.6);
-    const t3 = setTimeout(() => { setIntroPhase("go"); setPhase("early"); }, 200 + INTRO_TITLE_DUR);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+    }, 100);
+
+    const t2 = setTimeout(() => { setIntroPhase("go"); setPhase("early"); }, INTRO_TOTAL_DUR);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [isIntro]);
 
   // ── Background music ──
