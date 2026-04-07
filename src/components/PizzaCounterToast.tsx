@@ -62,21 +62,11 @@ const PizzaCounterToast = () => {
   const { state, streakSummary, milestoneProgress } = usePizzaCounter();
   const [displayCount, setDisplayCount] = useState(0);
   const [particles, setParticles] = useState<CelebrationParticle[]>([]);
-  const [showBonusFlash, setShowBonusFlash] = useState(false);
   const prevCount = useRef(0);
 
   const isVisible = state.phase !== "idle" && state.phase !== "share" && state.phase !== "blast-announce" && state.phase !== "blast-active" && state.phase !== "blast-summary";
   const isCelebrating = state.phase === "celebrating";
   const isSummary = state.phase === "summary";
-
-  // Flash "BONUS UNLOCKED" when bonus becomes ready
-  useEffect(() => {
-    if (bonusReady) {
-      setShowBonusFlash(true);
-      const timer = setTimeout(() => setShowBonusFlash(false), 1200);
-      return () => clearTimeout(timer);
-    }
-  }, [bonusReady]);
 
   const liveTitle = useMemo(() => getLiveStreakTitle(state.count), [state.count]);
 
@@ -118,7 +108,7 @@ const PizzaCounterToast = () => {
   }, [isCelebrating]);
 
   // Show heat meter when progress > 0 and actively counting
-  const showHeatMeter = milestoneProgress > 0 && !bonusReady && state.phase === "active";
+  const showHeatMeter = milestoneProgress > 0 && state.phase === "active";
 
   return (
     <AnimatePresence>
@@ -157,38 +147,23 @@ const PizzaCounterToast = () => {
           <motion.div
             className="relative flex items-center gap-3 px-5 py-3 rounded-2xl shadow-lg border"
             style={{
-              background: showBonusFlash
-                ? "linear-gradient(135deg, hsla(220, 30%, 12%, 0.97), hsla(220, 25%, 18%, 0.97))"
-                : "hsla(0, 0%, 100%, 0.92)",
-              borderColor: showBonusFlash
-                ? "hsla(42, 90%, 58%, 0.6)"
-                : bonusReady ? "hsl(var(--pizza-yellow))" : "hsl(var(--border))",
+              background: "hsla(0, 0%, 100%, 0.92)",
+              borderColor: "hsl(var(--border))",
               backdropFilter: "blur(12px)",
-              boxShadow: showBonusFlash
-                ? "0 0 30px hsla(42, 90%, 55%, 0.5), 0 0 10px hsla(42, 90%, 55%, 0.3), 0 4px 20px hsla(0, 0%, 0%, 0.3)"
-                : bonusReady
-                  ? "0 0 20px hsla(45, 95%, 57%, 0.4), 0 4px 16px hsla(0, 0%, 0%, 0.1)"
-                  : "0 4px 16px hsla(0, 0%, 0%, 0.1)",
+              boxShadow: "0 4px 16px hsla(0, 0%, 0%, 0.1)",
             }}
             animate={
-              showBonusFlash
+              isCelebrating
                 ? {
-                    scale: [1, 1.12, 0.97, 1.04, 1],
-                    rotate: [0, -1.5, 1.5, -0.5, 0],
+                    scale: [1, 1.08, 1.02, 1.06, 1],
+                    rotate: [0, -2, 2, -1, 0],
                   }
-                : isCelebrating
-                  ? {
-                      scale: [1, 1.08, 1.02, 1.06, 1],
-                      rotate: [0, -2, 2, -1, 0],
-                    }
-                  : { scale: 1, rotate: 0 }
+                : { scale: 1, rotate: 0 }
             }
             transition={
-              showBonusFlash
-                ? { duration: 0.5, ease: "easeOut" }
-                : isCelebrating
-                  ? { duration: 0.6, ease: "easeInOut" }
-                  : { type: "spring", stiffness: 300, damping: 20 }
+              isCelebrating
+                ? { duration: 0.6, ease: "easeInOut" }
+                : { type: "spring", stiffness: 300, damping: 20 }
             }
             layout
           >
