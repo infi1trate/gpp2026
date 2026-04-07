@@ -446,7 +446,8 @@ const SkyDrop = () => {
       const elapsed = Date.now() - roundStartRef.current;
       const prog = Math.min(elapsed / ROUND_DURATION, 1);
       setProgress(prog);
-      setSkydropProgress(prog);
+      // Keep globe locked at footer position during gameplay
+      setSkydropProgress(1);
       const currentPhase = prog < EARLY_END ? "early" : prog < MID_END ? "mid" : "final";
       setPhase(currentPhase);
 
@@ -578,8 +579,7 @@ const SkyDrop = () => {
     return () => { if (frameRef.current) cancelAnimationFrame(frameRef.current); };
   }, [isActive]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── Score transition: Benny merge → speech bubble → score card ──
-  // Total ~3s: 0-1800ms descend+shrink, 1600-1800ms fade at tiny size, 1800ms bubble, 2600ms card
+  // ── Score transition: globe returns + Benny merge → speech bubble → score card ──
   useEffect(() => {
     if (!isScore || !breakdown) return;
     setScoreMergePhase("descend");
@@ -588,32 +588,41 @@ const SkyDrop = () => {
     setScoreBennyOpacity(1);
     setItems([]); itemsRef.current = [];
 
-    // Benny moves toward globe center (bottom-center) and shrinks to ~16px then fades
+    // 1. Globe returns to hero (skydropProgress 1→0) over 2s
+    const RETURN_DUR = 2000;
+    const returnStart = performance.now();
+    let returnRaf: number;
+    const animateReturn = (now: number) => {
+      const elapsed = now - returnStart;
+      const t = Math.min(elapsed / RETURN_DUR, 1);
+      const eased = 1 - (1 - t) * (1 - t) * (1 - t); // cubic ease-out
+      setSkydropProgress(1 - eased);
+      if (t < 1) returnRaf = requestAnimationFrame(animateReturn);
+    };
+    returnRaf = requestAnimationFrame(animateReturn);
+
+    // 2. Simultaneously, Benny merges into globe center (1.8s)
     const MERGE_DUR = 1800;
     const mergeStart = performance.now();
-    const targetScale = 16 / BENNY_H; // ~16px final size
+    const targetScale = 16 / BENNY_H;
     let mergeRaf: number;
     const animateMerge = (now: number) => {
       const elapsed = now - mergeStart;
       const t = Math.min(elapsed / MERGE_DUR, 1);
-      // Smooth ease-in-out for natural acceleration into globe
       const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) * (-2 * t + 2) / 2;
       setScoreBennyY(BENNY_Y_FRAC + eased * 0.65);
       setScoreBennyScale(1 - eased * (1 - targetScale));
-      // Only fade out in final 15% when Benny is tiny
       setScoreBennyOpacity(t > 0.85 ? 1 - ((t - 0.85) / 0.15) : 1);
-      // Drive globe upward during merge
-      setSkydropProgress(Math.min(1, progress + eased * (1 - progress)));
-      if (t < 1) { mergeRaf = requestAnimationFrame(animateMerge); }
+      if (t < 1) mergeRaf = requestAnimationFrame(animateMerge);
     };
     mergeRaf = requestAnimationFrame(animateMerge);
 
-    // Speech bubble right after merge completes
+    // 3. Speech bubble after merge
     const t1 = setTimeout(() => {
       setScoreMergePhase("bubble");
     }, MERGE_DUR);
 
-    // Score card shortly after bubble
+    // 4. Score card after bubble (globe is already back by now)
     const t2 = setTimeout(() => {
       setScoreMergePhase("card");
       setBreakdownStep(0);
@@ -633,42 +642,23 @@ const SkyDrop = () => {
     }, MERGE_DUR + 800);
 
     return () => {
+      cancelAnimationFrame(returnRaf);
       cancelAnimationFrame(mergeRaf);
       clearTimeout(t1); clearTimeout(t2);
       stepTimersRef.current.forEach(clearTimeout);
     };
-  }, [isScore, breakdown]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isScore, breakdown, setSkydropProgress]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const stepTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  // ── Outro cinematic sequence ──
+  // ── Outro: cleanup only — globe already returned during score phase ──
   useEffect(() => {
     if (!isOutro) return;
     setOutroPhase("done");
     setItems([]); itemsRef.current = [];
-    setSkydropProgress(1);
-
-    let returnRaf = 0;
-
-    // Keep the completed score scene intact, then do one direct return to hero.
-    const t1 = setTimeout(() => {
-      const returnStart = performance.now();
-      const RETURN_DUR = 2200;
-      const returnAnim = (now: number) => {
-        const elapsed = now - returnStart;
-        const t = Math.min(elapsed / RETURN_DUR, 1);
-        const eased = 1 - Math.pow(1 - t, 4);
-        setSkydropProgress(1 - eased);
-        if (t < 1) returnRaf = requestAnimationFrame(returnAnim);
-      };
-      returnRaf = requestAnimationFrame(returnAnim);
-    }, 1500);
-
-    return () => {
-      clearTimeout(t1);
-      cancelAnimationFrame(returnRaf);
-    };
-  }, [isOutro, setSkydropProgress]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Globe is already at 0 (hero position), no animation needed
+    setSkydropProgress(0);
+  }, [isOutro, setSkydropProgress]);
 
   // Rain animation
   useEffect(() => {
