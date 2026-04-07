@@ -232,7 +232,12 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     const prevMilestone = Math.floor(prevAccum / MILESTONE_INTERVAL);
     const newMilestone = Math.floor(milestoneAccum.current / MILESTONE_INTERVAL);
     if (newMilestone > prevMilestone) {
-      setBonusReady(true);
+      // Check if we crossed the sky drop threshold (5000)
+      if (milestoneAccum.current >= SKYDROP_THRESHOLD && prevAccum < SKYDROP_THRESHOLD && !skyDropClaimedRef.current) {
+        setSkyDropReady(true);
+      } else {
+        setBonusReady(true);
+      }
       setPinActivityLevel("burst");
       if (activityTimeoutRef.current) clearTimeout(activityTimeoutRef.current);
       activityTimeoutRef.current = setTimeout(() => setPinActivityLevel("idle"), 8000);
