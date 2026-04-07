@@ -658,44 +658,56 @@ const SkyDrop = () => {
       {/* Collectible items */}
       {showGameplay && items.map(item => {
         const isBtc = item.type === "bitcoin";
-        const size = isBtc ? BITCOIN_SIZE : item.type === "chest" ? CHEST_SIZE : ITEM_SIZE;
+        const isChest = item.type === "chest";
+        const size = isBtc ? BITCOIN_SIZE : isChest ? CHEST_SIZE : ITEM_SIZE;
         const now = Date.now();
-        // Bitcoin: slow spin + pulse glow
         const btcSpin = isBtc ? (now * 0.06 + item.wobble * 60) % 360 : 0;
         const btcPulse = isBtc ? 0.85 + Math.sin(now * 0.004 + item.wobble) * 0.15 : 0;
+        const itemImg = getItemImage(item.type);
+        const wobbleRotate = Math.sin(now * 0.003 + item.wobble) * 12;
         return (
           <div key={item.id} className="absolute pointer-events-none" style={{
             left: item.x * vw - size / 2,
             top: item.y * vh - size / 2,
             width: size, height: size,
-            textAlign: "center",
           }}>
             {isBtc ? (
-              /* ── Premium Bitcoin ── */
+              /* ── Premium Bitcoin with coin asset ── */
               <div style={{
                 width: size, height: size,
                 borderRadius: "50%",
-                background: `radial-gradient(circle at 40% 35%, hsla(45,100%,75%,${btcPulse}), hsla(38,100%,50%,0.95) 60%, hsla(30,90%,40%,0.9))`,
-                boxShadow: `0 0 ${14 + btcPulse * 10}px ${4 + btcPulse * 4}px hsla(45,100%,55%,${0.4 + btcPulse * 0.25}), inset 0 -2px 6px hsla(30,100%,30%,0.3)`,
-                display: "flex", alignItems: "center", justifyContent: "center",
-                transform: `rotateY(${btcSpin}deg) scale(${0.95 + btcPulse * 0.08})`,
+                boxShadow: `0 0 ${14 + btcPulse * 10}px ${4 + btcPulse * 4}px hsla(45,100%,55%,${0.4 + btcPulse * 0.25})`,
+                transform: `scale(${0.95 + btcPulse * 0.08})`,
                 transition: "transform 0.05s linear",
               }}>
-                <span className="font-bold select-none" style={{
-                  fontSize: size * 0.52,
-                  color: "hsl(45,100%,95%)",
-                  textShadow: "0 0 8px hsla(45,100%,80%,0.8), 0 1px 2px hsla(0,0%,0%,0.3)",
-                  transform: `rotateY(${-btcSpin}deg)`, // counter-spin so text stays readable
-                }}>₿</span>
+                <img src={rewardCoin} alt="₿" className="w-full h-full object-contain"
+                  style={{ filter: `drop-shadow(0 0 6px hsla(45,100%,60%,0.7))` }} />
               </div>
-            ) : (
+            ) : isRisk(item.type) ? (
+              /* ── Risk items keep emoji ── */
               <div style={{
                 fontSize: size * 0.75,
                 lineHeight: `${size}px`,
-                filter: isRisk(item.type) ? "drop-shadow(0 0 6px hsla(0,80%,50%,0.5))"
-                  : item.type === "chest" ? "drop-shadow(0 0 10px hsla(280,70%,50%,0.5))"
-                  : "drop-shadow(0 0 4px hsla(0,0%,100%,0.4))",
-                transform: `rotate(${Math.sin(now * 0.003 + item.wobble) * 15}deg)`,
+                textAlign: "center",
+                filter: "drop-shadow(0 0 6px hsla(0,80%,50%,0.5))",
+                transform: `rotate(${wobbleRotate}deg)`,
+              }}>
+                {getEmoji(item.type)}
+              </div>
+            ) : itemImg ? (
+              /* ── Reward items with actual assets ── */
+              <img src={itemImg} alt={item.type}
+                className="w-full h-full object-contain"
+                style={{
+                  filter: isChest
+                    ? "drop-shadow(0 0 10px hsla(45,90%,50%,0.5))"
+                    : "drop-shadow(0 0 4px hsla(0,0%,100%,0.5))",
+                  transform: `rotate(${wobbleRotate}deg)`,
+                }} />
+            ) : (
+              <div style={{
+                fontSize: size * 0.75, lineHeight: `${size}px`, textAlign: "center",
+                transform: `rotate(${wobbleRotate}deg)`,
               }}>
                 {getEmoji(item.type)}
               </div>
