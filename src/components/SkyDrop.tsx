@@ -2,6 +2,8 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import bennyChute from "@/assets/benny-chute.png";
+import cloud1 from "@/assets/cloud1.png";
+import cloud2 from "@/assets/cloud2.png";
 
 // ── Sprite imports ──
 import sprCoin from "@/assets/reward-coin.png";
@@ -214,24 +216,44 @@ let nextId = 0;
 interface RainDrop { id: number; x: number; y: number; speed: number; size: number; opacity: number; }
 let rainId = 0;
 
-// ── Cloud data for parallax layers ──
+// ── Cloud data using hero cloud assets ──
 interface ParallaxCloud {
-  id: number; x: number; baseY: number; w: number; h: number;
-  speed: number; opacity: number; blur: number;
+  id: number; src: string; x: number; baseY: number; w: number;
+  speed: number; opacity: number; layer: "high" | "mid" | "low";
+  drift: number; // horizontal drift direction
 }
 
 function generateClouds(): ParallaxCloud[] {
   const clouds: ParallaxCloud[] = [];
-  for (let i = 0; i < 14; i++) {
+  let id = 0;
+  // High altitude — sparse, slow, large
+  for (let i = 0; i < 4; i++) {
     clouds.push({
-      id: i,
-      x: Math.random() * 120 - 10,
-      baseY: Math.random() * 100,
-      w: 120 + Math.random() * 200,
-      h: 30 + Math.random() * 40,
-      speed: 0.3 + Math.random() * 0.7, // parallax multiplier
-      opacity: 0.12 + Math.random() * 0.2,
-      blur: 12 + Math.random() * 16,
+      id: id++, src: i % 2 === 0 ? cloud1 : cloud2,
+      x: Math.random() * 110 - 10, baseY: Math.random() * 30,
+      w: 140 + Math.random() * 100, speed: 0.2 + Math.random() * 0.2,
+      opacity: 0.2 + Math.random() * 0.12, layer: "high",
+      drift: (Math.random() - 0.5) * 0.3,
+    });
+  }
+  // Mid altitude — medium density, moderate speed
+  for (let i = 0; i < 6; i++) {
+    clouds.push({
+      id: id++, src: i % 2 === 0 ? cloud2 : cloud1,
+      x: Math.random() * 120 - 10, baseY: 25 + Math.random() * 35,
+      w: 100 + Math.random() * 120, speed: 0.4 + Math.random() * 0.3,
+      opacity: 0.25 + Math.random() * 0.15, layer: "mid",
+      drift: (Math.random() - 0.5) * 0.5,
+    });
+  }
+  // Low altitude — dense, faster, partially occluding
+  for (let i = 0; i < 8; i++) {
+    clouds.push({
+      id: id++, src: i % 2 === 0 ? cloud1 : cloud2,
+      x: Math.random() * 130 - 15, baseY: 55 + Math.random() * 45,
+      w: 120 + Math.random() * 160, speed: 0.6 + Math.random() * 0.5,
+      opacity: 0.3 + Math.random() * 0.2, layer: "low",
+      drift: (Math.random() - 0.5) * 0.8,
     });
   }
   return clouds;
@@ -612,27 +634,31 @@ const SkyDrop = () => {
         }}
       />
 
-      {/* ── Parallax cloud layers — scroll downward with descent ── */}
+      {/* ── Parallax cloud layers using hero cloud assets ── */}
       <div className="absolute inset-0 pointer-events-none" style={{ filter: screenFilter, transform: screenTransform }}>
         {clouds.map(cloud => {
-          const scrollY = progress * 120 * cloud.speed;
+          const scrollY = progress * 140 * cloud.speed;
+          const driftX = cloud.drift * progress * 60;
           const y = cloud.baseY + scrollY;
-          // Wrap clouds that scroll off screen
-          const wrappedY = ((y % 160) - 30);
-          // Fade clouds as we descend deeper
-          const fadeOut = progress > 0.7 ? 1 - (progress - 0.7) / 0.3 : 1;
+          const wrappedY = ((y % 180) - 40);
+          // Low-altitude clouds become denser + more opaque as we descend
+          const altitudeBoost = cloud.layer === "low" ? progress * 0.25 : cloud.layer === "mid" ? progress * 0.1 : 0;
+          const finalOpacity = Math.min(cloud.opacity + altitudeBoost, 0.65);
+          // Low clouds render above player for partial occlusion (z-6), others behind (z-1)
+          const zLayer = cloud.layer === "low" ? 6 : cloud.layer === "mid" ? 2 : 1;
           return (
-            <div
+            <img
               key={cloud.id}
-              className="absolute rounded-full"
+              src={cloud.src}
+              alt=""
+              className="absolute will-change-transform select-none"
+              draggable={false}
               style={{
-                left: `${cloud.x}%`,
+                left: `${cloud.x + driftX}%`,
                 top: `${wrappedY}%`,
                 width: cloud.w,
-                height: cloud.h,
-                background: `hsla(0, 0%, 100%, ${cloud.opacity * fadeOut})`,
-                filter: `blur(${cloud.blur}px)`,
-                willChange: "transform",
+                opacity: finalOpacity,
+                zIndex: zLayer,
               }}
             />
           );
