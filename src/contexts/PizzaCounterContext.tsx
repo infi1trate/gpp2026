@@ -139,7 +139,7 @@ function findCrossedBlastMilestones(prevTotal: number, newTotal: number, claimed
   return BLAST_MILESTONES.filter(m => prevTotal < m && newTotal >= m && !claimed.has(m));
 }
 
-// ── Persistence (lifetime total only) ──
+// ── Persistence (hidden lifetime total only) ──
 const STORAGE_KEY = "gpp_user_pizza_total";
 
 function loadUserTotal(): number {
@@ -149,9 +149,22 @@ function saveUserTotal(total: number) {
   try { localStorage.setItem(STORAGE_KEY, String(total)); } catch {}
 }
 
+type PendingBonus = {
+  type: "bonusBlast" | "skyDrop";
+  threshold: number;
+} | null;
+
+function getNextEligibleBonus(total: number, claimed: Set<number>, skydropUsed: boolean): PendingBonus {
+  if (!skydropUsed && total >= SKYDROP_THRESHOLD && !claimed.has(SKYDROP_THRESHOLD)) {
+    return { type: "skyDrop", threshold: SKYDROP_THRESHOLD };
+  }
+
+  const nextBlast = BLAST_MILESTONES.find((milestone) => total >= milestone && !claimed.has(milestone));
+  return nextBlast ? { type: "bonusBlast", threshold: nextBlast } : null;
+}
+
 // ── Debug logger ──
 function debugLog(event: string, data?: Record<string, unknown>) {
-  // Temporarily always log for debugging
   console.log(`[MILESTONE] ${event}`, data ?? "");
 }
 
@@ -160,32 +173,27 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const countRef = useRef(0);
   const [hasParticipated, setHasParticipated] = useState(false);
 
-  // Committed lifetime total (persisted to localStorage)
-  const committedTotalRef = useRef(loadUserTotal());
+  const lifetimeTotalRef = useRef(loadUserTotal());
+  const [lifetimePizzas, setLifetimePizzas] = useState(lifetimeTotalRef.current);
+  const sessionCommittedRef = useRef(0);
+  const committedVisibleBaseRef = useRef(0);
 
-  // totalPizzas = committed + current streak (THE source of truth)
-  const [totalPizzas, setTotalPizzas] = useState(committedTotalRef.current);
-  const totalPizzasRef = useRef(committedTotalRef.current);
+  // totalPizzas = current session total only (milestones must never use lifetime totals)
+  const [totalPizzas, setTotalPizzas] = useState(0);
+  const totalPizzasRef = useRef(0);
 
-  const [globalCount, setGlobalCount] = useState(() => getSimulatedGlobal(committedTotalRef.current));
+  const [globalCount, setGlobalCount] = useState(() => getSimulatedGlobal(lifetimeTotalRef.current));
   const [streakSummary, setStreakSummary] = useState<StreakSummary | null>(null);
 
-  // Session-scoped milestone tracking (resets on page refresh)
-  const [claimedInit] = useState(() => {
-    const s = new Set<number>();
-    const ct = committedTotalRef.current;
-    for (const m of ALL_MILESTONES_SORTED) {
-      if (m <= ct) s.add(m);
-    }
-    return s;
-  });
-  const claimedRef = useRef<Set<number>>(claimedInit);
+  // Session-only milestone consumption
+  const claimedRef = useRef<Set<number>>(new Set());
+  const queuedBonusRef = useRef<PendingBonus>(null);
 
-  const skydropUsedRef = useRef(false); // session-only
-  const [skydropUsed, setSkydropUsed] = useState(false); // session-only
+  const skydropUsedRef = useRef(false);
+  const [skydropUsed, setSkydropUsed] = useState(false);
 
   const [milestoneInfo, setMilestoneInfo] = useState<MilestoneInfo>(() =>
-    getMilestoneInfo(committedTotalRef.current, claimedRef.current as Set<number>, false)
+    getMilestoneInfo(0, claimedRef.current, false)
   );
 
   const [isMilestoneStreak, setIsMilestoneStreak] = useState(false);
@@ -213,8 +221,6 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const comboRecoveryTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => { countRef.current = state.count; }, [state.count]);
-
-  // Keep gameStateRef in sync
   useEffect(() => { gameStateRef.current = gameState; }, [gameState]);
 
   const clearAllTimeouts = useCallback(() => {
@@ -228,38 +234,83 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     if (warmupTimeoutRef.current) clearTimeout(warmupTimeoutRef.current);
   }, []);
 
-  // ── Update totalPizzas (the single source of truth) ──
-  const updateTotalPizzas = useCallback((newTotal: number) => {
-    totalPizzasRef.current = newTotal;
-    setTotalPizzas(newTotal);
-    setGlobalCount(getSimulatedGlobal(newTotal));
-    setMilestoneInfo(getMilestoneInfo(newTotal, claimedRef.current as Set<number>, skydropUsedRef.current));
+  const updateTotalPizzas = useCallback((newSessionTotal: number, lifetimePreviewTotal = lifetimeTotalRef.current) => {
+    totalPizzasRef.current = newSessionTotal;
+    setTotalPizzas(newSessionTotal);
+    setGlobalCount(getSimulatedGlobal(lifetimePreviewTotal));
+
+    const nextInfo = getMilestoneInfo(newSessionTotal, claimedRef.current, skydropUsedRef.current);
+    setMilestoneInfo(nextInfo);
 
     debugLog("SCORE_UPDATE", {
-      totalPizzas: newTotal,
-      ...getMilestoneInfo(newTotal, claimedRef.current as Set<number>, skydropUsedRef.current),
+      totalPizzas: newSessionTotal,
+      nextMilestone: nextInfo.nextMilestone,
+      nextBonusType: nextInfo.nextBonusType,
+      progressPercent: Math.round(nextInfo.progress * 100),
+      label: nextInfo.label,
+      almostReady: nextInfo.almostReady,
       bonusActive: gameStateRef.current !== "hero_default",
-      skydropUsed: skydropUsedRef.current,
+      bonusQueued: queuedBonusRef.current ? `${queuedBonusRef.current.type}:${queuedBonusRef.current.threshold}` : null,
+      skydropConsumed: skydropUsedRef.current,
     });
   }, []);
 
-  // ── Commit current streak to persistent storage ──
-  const commitToStorage = useCallback((newCommitted: number) => {
-    committedTotalRef.current = newCommitted;
-    saveUserTotal(newCommitted);
+  const commitLifetimePizzas = useCallback((earned: number) => {
+    if (earned <= 0) return lifetimeTotalRef.current;
+    const nextLifetimeTotal = lifetimeTotalRef.current + earned;
+    lifetimeTotalRef.current = nextLifetimeTotal;
+    setLifetimePizzas(nextLifetimeTotal);
+    saveUserTotal(nextLifetimeTotal);
+    return nextLifetimeTotal;
   }, []);
+
+  const claimMilestone = useCallback((milestone: number) => {
+    if (!claimedRef.current.has(milestone)) {
+      claimedRef.current.add(milestone);
+      debugLog("MILESTONE CONSUMED", { milestone });
+    }
+  }, []);
+
+  const getUncommittedVisibleDelta = useCallback((visibleCount: number) => {
+    return Math.max(0, visibleCount - committedVisibleBaseRef.current);
+  }, []);
+
+  const commitVisibleProgress = useCallback((visibleCount: number) => {
+    const delta = getUncommittedVisibleDelta(visibleCount);
+    if (delta <= 0) {
+      updateTotalPizzas(sessionCommittedRef.current, lifetimeTotalRef.current);
+      return 0;
+    }
+
+    sessionCommittedRef.current += delta;
+    const nextLifetimeTotal = commitLifetimePizzas(delta);
+    committedVisibleBaseRef.current = visibleCount;
+    updateTotalPizzas(sessionCommittedRef.current, nextLifetimeTotal);
+
+    debugLog("COMMIT_VISIBLE_PROGRESS", {
+      visibleCount,
+      delta,
+      sessionTotal: sessionCommittedRef.current,
+      lifetimeTotal: nextLifetimeTotal,
+    });
+
+    return delta;
+  }, [commitLifetimePizzas, getUncommittedVisibleDelta, updateTotalPizzas]);
 
   const resetToIdle = useCallback(() => {
     countRef.current = 0;
     warmupRef.current = 0;
     bonusPendingRef.current = false;
+    queuedBonusRef.current = null;
+    comboRecoveryRef.current = false;
+    committedVisibleBaseRef.current = 0;
+    preBlastCountRef.current = 0;
     setBlastRoundActive(false);
     setGameState("hero_default");
     setIsMilestoneStreak(false);
     setState({ count: 0, phase: "idle" });
     setStreakSummary(null);
-    // totalPizzas stays at committed level
-    updateTotalPizzas(committedTotalRef.current);
+    updateTotalPizzas(sessionCommittedRef.current, lifetimeTotalRef.current);
   }, [updateTotalPizzas]);
 
   useEffect(() => () => clearAllTimeouts(), [clearAllTimeouts]);
@@ -270,12 +321,9 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   }, [clearAllTimeouts, resetToIdle]);
 
   const finishStreak = useCallback((streakCount: number, wasMilestone: boolean) => {
-    // Commit streak to storage
-    const newCommitted = committedTotalRef.current + streakCount;
-    commitToStorage(newCommitted);
-    updateTotalPizzas(newCommitted);
+    commitVisibleProgress(streakCount);
 
-    const newGlobal = getSimulatedGlobal(newCommitted);
+    const newGlobal = getSimulatedGlobal(lifetimeTotalRef.current);
     const summary = {
       pizzas: streakCount,
       title: getStreakTitle(streakCount),
@@ -295,16 +343,19 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         resetToIdle();
       }
     }, wasMilestone ? 4500 : 3500);
-  }, [resetToIdle, commitToStorage, updateTotalPizzas]);
+  }, [commitVisibleProgress, resetToIdle]);
 
-  // ── Trigger Bonus Blast ──
   const triggerBonusBlast = useCallback((currentCombo: number, milestone: number) => {
     if (bonusPendingRef.current) return;
-    bonusPendingRef.current = true;
 
-    // Mark milestone as claimed
-    (claimedRef.current as Set<number>).add(milestone);
-    debugLog("QUEUE BONUS BLAST", { milestone, currentCombo, totalPizzas: totalPizzasRef.current });
+    bonusPendingRef.current = true;
+    queuedBonusRef.current = { type: "bonusBlast", threshold: milestone };
+    claimMilestone(milestone);
+
+    debugLog(`QUEUE BONUS BLAST @ ${milestone}`, {
+      currentCombo,
+      totalPizzas: totalPizzasRef.current,
+    });
 
     setIsMilestoneStreak(true);
     clearAllTimeouts();
@@ -313,11 +364,11 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     toast("🔥 Bonus Blast starting", { duration: 500, position: "bottom-center" });
 
     setTimeout(() => {
-      debugLog("START BONUS BLAST", { milestone });
+      debugLog("START BONUS BLAST", { milestone, totalPizzas: totalPizzasRef.current });
       setGameState("bonus_blast_intro");
 
       countRef.current = currentCombo;
-      const newGlobal = getSimulatedGlobal(totalPizzasRef.current);
+      const newGlobal = getSimulatedGlobal(lifetimeTotalRef.current);
       setStreakSummary({
         pizzas: currentCombo,
         title: getStreakTitle(currentCombo),
@@ -333,21 +384,27 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       activityTimeoutRef.current = setTimeout(() => setPinActivityLevel("idle"), 8000);
 
       blastStartTimeoutRef.current = setTimeout(() => {
+        queuedBonusRef.current = null;
         countRef.current = 0;
         setState({ count: 0, phase: "blast-active" });
         setGameState("bonus_blast_active");
       }, 500);
     }, 450);
-  }, [clearAllTimeouts]);
+  }, [claimMilestone, clearAllTimeouts]);
 
-  // ── Trigger Sky Drop ──
   const triggerSkyDrop = useCallback((currentCombo: number) => {
     if (bonusPendingRef.current) return;
+
     bonusPendingRef.current = true;
+    queuedBonusRef.current = { type: "skyDrop", threshold: SKYDROP_THRESHOLD };
     skydropUsedRef.current = true;
     setSkydropUsed(true);
-    (claimedRef.current as Set<number>).add(SKYDROP_THRESHOLD);
-    debugLog("QUEUE SKY DROP", { currentCombo, totalPizzas: totalPizzasRef.current });
+    claimMilestone(SKYDROP_THRESHOLD);
+
+    debugLog(`QUEUE SKY DROP @ ${SKYDROP_THRESHOLD}`, {
+      currentCombo,
+      totalPizzas: totalPizzasRef.current,
+    });
 
     setIsMilestoneStreak(true);
     clearAllTimeouts();
@@ -357,7 +414,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     toast("🪂 Sky Drop starting", { duration: 500, position: "bottom-center" });
 
     setTimeout(() => {
-      debugLog("START SKY DROP");
+      debugLog("START SKY DROP", { totalPizzas: totalPizzasRef.current });
+      queuedBonusRef.current = null;
       setGameState("skydrop_intro");
       setState({ count: currentCombo, phase: "blast-announce" });
 
@@ -365,45 +423,40 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         setGameState("skydrop_active");
       }, 1200);
     }, 450);
-  }, [clearAllTimeouts]);
+  }, [claimMilestone, clearAllTimeouts]);
 
-  // ── Central bonus trigger check ──
-  const checkBonusTrigger = useCallback((prevTotal: number, newTotal: number, currentCombo: number) => {
-    if (bonusPendingRef.current || gameStateRef.current !== "hero_default") return;
+  const checkBonusTrigger = useCallback((prevTotal: number, newTotal: number, currentCombo: number, force = false) => {
+    if (bonusPendingRef.current || gameStateRef.current !== "hero_default") return false;
 
-    // Check Sky Drop first (priority)
-    const skydropCrossed = !skydropUsedRef.current && prevTotal < SKYDROP_THRESHOLD && newTotal >= SKYDROP_THRESHOLD;
+    const pendingBonus = getNextEligibleBonus(newTotal, claimedRef.current, skydropUsedRef.current);
+    if (!pendingBonus) return false;
 
-    // Check blast milestones
-    const blastCrossed = findCrossedBlastMilestones(prevTotal, newTotal, claimedRef.current as Set<number>);
+    const crossedMilestone = prevTotal < pendingBonus.threshold && newTotal >= pendingBonus.threshold;
+    if (!force && !crossedMilestone) return false;
 
-    if (!skydropCrossed && blastCrossed.length === 0) return;
-
-    debugLog("MILESTONE CROSSED", {
+    debugLog("MILESTONE_CHECK", {
       prevTotal,
       newTotal,
-      skydropCrossed,
-      blastCrossed,
+      crossedMilestone,
+      pendingBonus: `${pendingBonus.type}:${pendingBonus.threshold}`,
+      bonusActive: gameStateRef.current !== "hero_default",
+      bonusQueued: queuedBonusRef.current ? `${queuedBonusRef.current.type}:${queuedBonusRef.current.threshold}` : null,
+      skydropConsumed: skydropUsedRef.current,
     });
 
-    // Commit streak to storage before bonus
-    commitToStorage(newTotal);
+    commitVisibleProgress(currentCombo);
 
-    if (skydropCrossed) {
-      // Claim any blast milestones that were also crossed — they'll be skipped
-      blastCrossed.forEach(m => (claimedRef.current as Set<number>).add(m));
+    if (pendingBonus.type === "skyDrop") {
       triggerSkyDrop(currentCombo);
     } else {
-      const [first, ...rest] = blastCrossed;
-      // Claim remaining crossed milestones immediately
-      rest.forEach(m => (claimedRef.current as Set<number>).add(m));
-      triggerBonusBlast(currentCombo, first);
+      triggerBonusBlast(currentCombo, pendingBonus.threshold);
     }
-  }, [commitToStorage, triggerBonusBlast, triggerSkyDrop]);
 
-  // ── Main increment ──
+    return true;
+  }, [commitVisibleProgress, triggerBonusBlast, triggerSkyDrop]);
+
   const increment = useCallback((amount = 1) => {
-    if (gameStateRef.current !== "hero_default") return;
+    if (bonusPendingRef.current || gameStateRef.current !== "hero_default") return;
 
     setHasParticipated(true);
 
@@ -411,7 +464,6 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     if (activityTimeoutRef.current) clearTimeout(activityTimeoutRef.current);
     activityTimeoutRef.current = setTimeout(() => setPinActivityLevel("idle"), 5000);
 
-    // Combo recovery window
     if (comboRecoveryRef.current) {
       comboRecoveryRef.current = false;
       if (comboRecoveryTimeoutRef.current) clearTimeout(comboRecoveryTimeoutRef.current);
@@ -436,16 +488,14 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     countRef.current = nextCount;
     setState({ count: nextCount, phase: "active" });
 
-    // Update totalPizzas (committed + current streak)
     const prevTotal = totalPizzasRef.current;
-    const newTotal = committedTotalRef.current + nextCount;
-    updateTotalPizzas(newTotal);
+    const uncommittedDelta = getUncommittedVisibleDelta(nextCount);
+    const newTotal = sessionCommittedRef.current + uncommittedDelta;
+    const lifetimePreview = lifetimeTotalRef.current + uncommittedDelta;
+    updateTotalPizzas(newTotal, lifetimePreview);
 
-    // Check milestone triggers
-    checkBonusTrigger(prevTotal, newTotal, nextCount);
-
-    // If bonus was triggered, don't set idle timeout
-    if (bonusPendingRef.current) return;
+    const didQueueBonus = checkBonusTrigger(prevTotal, newTotal, nextCount);
+    if (didQueueBonus || bonusPendingRef.current) return;
 
     timeoutRef.current = setTimeout(() => {
       setState({ count: countRef.current, phase: "celebrating" });
@@ -453,29 +503,28 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         finishStreak(countRef.current, false);
       }, 1800);
     }, 3000);
-  }, [clearAllTimeouts, finishStreak, state.phase, checkBonusTrigger, updateTotalPizzas]);
+  }, [clearAllTimeouts, finishStreak, getUncommittedVisibleDelta, state.phase, checkBonusTrigger, updateTotalPizzas]);
 
-  // ── End Bonus Blast ──
   const endBlastRound = useCallback((blastPizzas: number) => {
     clearAllTimeouts();
-    bonusPendingRef.current = false;
+    queuedBonusRef.current = null;
     setGameState("bonus_blast_outro");
 
-    // Add blast earnings
     const prevTotal = totalPizzasRef.current;
-    const newCommitted = committedTotalRef.current + blastPizzas;
-    commitToStorage(newCommitted);
-    const newTotal = newCommitted; // streak is 0 after blast
-    updateTotalPizzas(newTotal);
+    const restoredCount = preBlastCountRef.current + blastPizzas;
 
-    const newGlobal = getSimulatedGlobal(newTotal);
+    sessionCommittedRef.current += blastPizzas;
+    const nextLifetimeTotal = commitLifetimePizzas(blastPizzas);
+    committedVisibleBaseRef.current = restoredCount;
+    updateTotalPizzas(sessionCommittedRef.current, nextLifetimeTotal);
+
+    const newGlobal = getSimulatedGlobal(nextLifetimeTotal);
     setStreakSummary({
       pizzas: blastPizzas,
       title: "Pizza Blast Bonus 🎯",
       globalTotal: newGlobal,
     });
 
-    const restoredCount = preBlastCountRef.current + blastPizzas;
     countRef.current = restoredCount;
     setBlastRoundActive(false);
 
@@ -483,71 +532,58 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       setGameState("hero_default");
       setState({ count: restoredCount, phase: "summary" });
 
-      // Check chained milestones (including Sky Drop edge case)
-      const skydropTriggerable = !skydropUsedRef.current && prevTotal < SKYDROP_THRESHOLD && newTotal >= SKYDROP_THRESHOLD;
-      const newCrossed = findCrossedBlastMilestones(prevTotal, newTotal, claimedRef.current as Set<number>);
+      summaryTimeoutRef.current = setTimeout(() => {
+        setStreakSummary(null);
+        bonusPendingRef.current = false;
 
-      if (skydropTriggerable || newCrossed.length > 0) {
-        debugLog("CHAINED MILESTONE after blast", { skydropTriggerable, newCrossed, prevTotal, newTotal });
-        summaryTimeoutRef.current = setTimeout(() => {
-          setStreakSummary(null);
-          bonusPendingRef.current = false;
+        const queuedNextBonus = checkBonusTrigger(prevTotal, totalPizzasRef.current, restoredCount, true);
+        if (queuedNextBonus) {
+          debugLog("CHAINED BONUS AFTER BLAST", { totalPizzas: totalPizzasRef.current });
+          return;
+        }
 
-          if (skydropTriggerable) {
-            newCrossed.forEach(m => (claimedRef.current as Set<number>).add(m));
-            triggerSkyDrop(restoredCount);
-          } else {
-            const [first, ...rest] = newCrossed;
-            rest.forEach(m => (claimedRef.current as Set<number>).add(m));
-            triggerBonusBlast(restoredCount, first);
-          }
-        }, 3000);
-      } else {
-        // Normal recovery
-        summaryTimeoutRef.current = setTimeout(() => {
-          comboRecoveryRef.current = true;
-          setState({ count: restoredCount, phase: "active" });
-          setStreakSummary(null);
+        comboRecoveryRef.current = true;
+        setState({ count: restoredCount, phase: "active" });
 
-          comboRecoveryTimeoutRef.current = setTimeout(() => {
-            if (comboRecoveryRef.current) {
-              comboRecoveryRef.current = false;
-              const finalCount = countRef.current;
-              preBlastCountRef.current = 0;
-              if (finalCount >= 8) finishStreak(finalCount, false);
-              else {
-                countRef.current = 0;
-                setIsMilestoneStreak(false);
-                setState({ count: 0, phase: "idle" });
-                updateTotalPizzas(committedTotalRef.current);
-              }
+        comboRecoveryTimeoutRef.current = setTimeout(() => {
+          if (comboRecoveryRef.current) {
+            comboRecoveryRef.current = false;
+            const finalCount = countRef.current;
+            preBlastCountRef.current = 0;
+            if (finalCount >= 8) finishStreak(finalCount, false);
+            else {
+              countRef.current = 0;
+              committedVisibleBaseRef.current = 0;
+              setIsMilestoneStreak(false);
+              setState({ count: 0, phase: "idle" });
+              updateTotalPizzas(sessionCommittedRef.current, lifetimeTotalRef.current);
             }
-          }, 10000);
-        }, 6000);
-      }
+          }
+        }, 10000);
+      }, 3000);
     }, 600);
-  }, [clearAllTimeouts, commitToStorage, finishStreak, triggerBonusBlast, triggerSkyDrop, updateTotalPizzas]);
+  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas]);
 
-  // ── End Sky Drop ──
   const endSkyDrop = useCallback((skyDropPizzas: number) => {
     clearAllTimeouts();
-    bonusPendingRef.current = false;
+    queuedBonusRef.current = null;
     setGameState("skydrop_score");
 
     const prevTotal = totalPizzasRef.current;
-    const newCommitted = committedTotalRef.current + skyDropPizzas;
-    commitToStorage(newCommitted);
-    const newTotal = newCommitted;
-    updateTotalPizzas(newTotal);
+    const restoredCount = preBlastCountRef.current + skyDropPizzas;
 
-    const newGlobal = getSimulatedGlobal(newTotal);
+    sessionCommittedRef.current += skyDropPizzas;
+    const nextLifetimeTotal = commitLifetimePizzas(skyDropPizzas);
+    committedVisibleBaseRef.current = restoredCount;
+    updateTotalPizzas(sessionCommittedRef.current, nextLifetimeTotal);
+
+    const newGlobal = getSimulatedGlobal(nextLifetimeTotal);
     setStreakSummary({
       pizzas: skyDropPizzas,
       title: "Benny's Sky Drop 🪂",
       globalTotal: newGlobal,
     });
 
-    const restoredCount = preBlastCountRef.current + skyDropPizzas;
     countRef.current = restoredCount;
 
     setTimeout(() => {
@@ -561,40 +597,39 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       setIsMilestoneStreak(false);
       bonusPendingRef.current = false;
 
-      // Check chained blast milestones
-      const newCrossed = findCrossedBlastMilestones(prevTotal, newTotal, claimedRef.current as Set<number>);
-      if (newCrossed.length > 0) {
-        debugLog("CHAINED MILESTONE after skydrop", { newCrossed });
-        const [first, ...rest] = newCrossed;
-        rest.forEach(m => (claimedRef.current as Set<number>).add(m));
-        setTimeout(() => {
-          bonusPendingRef.current = false;
-          triggerBonusBlast(restoredCount, first);
-        }, 600);
-      } else {
-        comboRecoveryRef.current = true;
-        setState({ count: restoredCount, phase: "active" });
-        updateTotalPizzas(newTotal);
-        comboRecoveryTimeoutRef.current = setTimeout(() => {
-          if (comboRecoveryRef.current) {
-            comboRecoveryRef.current = false;
-            const finalCount = countRef.current;
-            preBlastCountRef.current = 0;
-            if (finalCount >= 8) finishStreak(finalCount, false);
-            else {
-              countRef.current = 0;
-              setIsMilestoneStreak(false);
-              setState({ count: 0, phase: "idle" });
-              updateTotalPizzas(committedTotalRef.current);
-            }
-          }
-        }, 8000);
+      const queuedNextBonus = checkBonusTrigger(prevTotal, totalPizzasRef.current, restoredCount, true);
+      if (queuedNextBonus) {
+        debugLog("CHAINED BONUS AFTER SKY DROP", { totalPizzas: totalPizzasRef.current });
+        return;
       }
+
+      comboRecoveryRef.current = true;
+      setState({ count: restoredCount, phase: "active" });
+      updateTotalPizzas(totalPizzasRef.current, lifetimeTotalRef.current);
+
+      comboRecoveryTimeoutRef.current = setTimeout(() => {
+        if (comboRecoveryRef.current) {
+          comboRecoveryRef.current = false;
+          const finalCount = countRef.current;
+          preBlastCountRef.current = 0;
+          if (finalCount >= 8) finishStreak(finalCount, false);
+          else {
+            countRef.current = 0;
+            committedVisibleBaseRef.current = 0;
+            setIsMilestoneStreak(false);
+            setState({ count: 0, phase: "idle" });
+            updateTotalPizzas(sessionCommittedRef.current, lifetimeTotalRef.current);
+          }
+        }
+      }, 8000);
     }, 4200);
-  }, [clearAllTimeouts, commitToStorage, finishStreak, triggerBonusBlast, updateTotalPizzas]);
+  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas]);
 
   useEffect(() => {
-    const id = setInterval(() => setGlobalCount(getSimulatedGlobal(totalPizzasRef.current)), 30_000);
+    const id = setInterval(() => {
+      const previewLifetimeTotal = lifetimeTotalRef.current + Math.max(0, countRef.current - committedVisibleBaseRef.current);
+      setGlobalCount(getSimulatedGlobal(previewLifetimeTotal));
+    }, 30_000);
     return () => clearInterval(id);
   }, []);
 
@@ -605,7 +640,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       milestoneInfo,
       isMilestoneStreak, selectedCitySlug, setSelectedCitySlug,
       blastRoundActive, endBlastRound, endSkyDrop, pinActivityLevel, blastState: gameState,
-      frozenComboCount, skydropUsed, lifetimePizzas: totalPizzas, totalPizzas,
+      frozenComboCount, skydropUsed, lifetimePizzas, totalPizzas,
     }}>
       {children}
     </PizzaCounterContext.Provider>
