@@ -388,8 +388,8 @@ const SkyDrop = () => {
     if (!isActive) return;
     roundStartRef.current = Date.now();
     spawnTimerRef.current = 0;
-    btcArcState = { active: false, remaining: 0, baseX: 0.5, direction: 1, step: 0 };
-    btcArcCooldown = 0;
+    spawnQueue = [];
+    patternCooldown = 0;
 
     const loop = () => {
       const elapsed = Date.now() - roundStartRef.current;
@@ -409,17 +409,21 @@ const SkyDrop = () => {
       currentXRef.current += (target - currentXRef.current) * ease;
       setBennyX(currentXRef.current);
 
-      // Spawn items
-      const spawnInterval = currentPhase === "early" ? SPAWN_INTERVAL_EARLY
-        : currentPhase === "mid" ? SPAWN_INTERVAL_MID : SPAWN_INTERVAL_FINAL;
-      spawnTimerRef.current += 16;
-      if (spawnTimerRef.current >= spawnInterval) {
-        spawnTimerRef.current = 0;
-        const picked = pickItem(currentPhase);
+      // Pattern-based spawning
+      const now = elapsed;
+      patternCooldown -= 16;
+      if (patternCooldown <= 0 && spawnQueue.length === 0) {
+        scheduleNextPattern(currentPhase, now, bitcoinCountRef.current);
+      }
+
+      // Drain spawn queue
+      const pending = spawnQueue.filter(s => s.spawnAt <= now);
+      spawnQueue = spawnQueue.filter(s => s.spawnAt > now);
+      for (const s of pending) {
         itemsRef.current.push({
-          id: nextId++, type: picked.type,
-          x: picked.x ?? (0.08 + Math.random() * 0.84), y: 1.1,
-          speed: picked.type === "bitcoin" ? 0.007 + Math.random() * 0.004 : 0.008 + Math.random() * 0.006,
+          id: nextId++, type: s.type,
+          x: s.x, y: 1.1,
+          speed: s.type === "bitcoin" ? 0.007 + Math.random() * 0.004 : 0.008 + Math.random() * 0.006,
           collected: false,
           wobble: Math.random() * Math.PI * 2,
         });
