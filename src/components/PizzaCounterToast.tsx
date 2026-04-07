@@ -168,38 +168,7 @@ const PizzaCounterToast = () => {
             layout
           >
             <AnimatePresence mode="wait">
-              {showBonusFlash ? (
-                /* ── Bonus unlocked flash ── */
-                <motion.div
-                  key="bonus-flash"
-                  className="flex items-center gap-3"
-                  initial={{ opacity: 0, scale: 0.85 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <motion.span
-                    className="text-2xl"
-                    animate={{ scale: [1, 1.3, 1], rotate: [0, -10, 10, 0] }}
-                    transition={{ duration: 0.5, ease: "easeOut" }}
-                  >
-                    🔥
-                  </motion.span>
-                  <div className="flex flex-col items-start leading-tight">
-                    <motion.span
-                      className="font-display font-bold text-sm tracking-wider"
-                      style={{ color: "hsla(42, 95%, 65%, 1)" }}
-                      animate={{ opacity: [0.7, 1, 0.7] }}
-                      transition={{ duration: 1, repeat: Infinity, ease: "easeInOut" }}
-                    >
-                      PIZZA BLAST READY
-                    </motion.span>
-                    <span className="font-display font-bold text-lg tabular-nums" style={{ color: "hsla(0, 0%, 100%, 0.95)" }}>
-                      Tap the headline ⚡
-                    </span>
-                  </div>
-                </motion.div>
-              ) : isSummary && streakSummary ? (
+              {isSummary && streakSummary ? (
                 /* ── Summary view ── */
                 <motion.div
                   key="summary"
