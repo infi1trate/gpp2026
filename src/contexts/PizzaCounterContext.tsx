@@ -152,7 +152,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
   // Milestone tracking
   const claimedMilestonesRef = useRef(loadClaimedMilestones());
-  const [milestoneProgress, setMilestoneProgress] = useState(() => computeProgress(loadUserTotal(), loadClaimedMilestones()));
+  const [milestoneProgress, setMilestoneProgress] = useState(() => computeProgress(loadUserTotal(), loadClaimedMilestones(), loadSkydropUsed()));
   const [isMilestoneStreak, setIsMilestoneStreak] = useState(false);
   const [selectedCitySlug, setSelectedCitySlug] = useState<string | null>(null);
   const [blastRoundActive, setBlastRoundActive] = useState(false);
@@ -198,7 +198,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     saveUserTotal(newTotal);
     setLifetimePizzas(newTotal);
     setGlobalCount(getSimulatedGlobal(newTotal));
-    setMilestoneProgress(computeProgress(newTotal, claimedMilestonesRef.current));
+    setMilestoneProgress(computeProgress(newTotal, claimedMilestonesRef.current, skydropUsedRef.current));
   }, []);
 
   const resetToIdle = useCallback(() => {
@@ -210,7 +210,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setIsMilestoneStreak(false);
     setState({ count: 0, phase: "idle" });
     setStreakSummary(null);
-    setMilestoneProgress(computeProgress(userTotalRef.current, claimedMilestonesRef.current));
+    setMilestoneProgress(computeProgress(userTotalRef.current, claimedMilestonesRef.current, skydropUsedRef.current));
   }, []);
 
   useEffect(() => () => clearAllTimeouts(), [clearAllTimeouts]);
@@ -407,7 +407,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     const projectedLifetime = prevLifetime + nextCount;
 
     // Update progress toward next milestone (don't save to lifetime yet — that happens on streak end)
-    setMilestoneProgress(computeProgress(projectedLifetime, claimedMilestonesRef.current));
+    setMilestoneProgress(computeProgress(projectedLifetime, claimedMilestonesRef.current, skydropUsedRef.current));
 
     // Check if any milestone was crossed
     const crossed = crossedMilestones(prevLifetime, projectedLifetime, claimedMilestonesRef.current);
