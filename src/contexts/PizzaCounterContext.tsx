@@ -595,7 +595,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setTimeout(() => {
       setGameState("skydrop_outro");
       setState({ count: restoredCount, phase: "summary" });
-    }, 3000);
+    }, 8000);
 
     setTimeout(() => {
       setGameState("hero_default");
