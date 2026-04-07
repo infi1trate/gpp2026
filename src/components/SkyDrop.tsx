@@ -353,6 +353,7 @@ const SkyDrop = () => {
     setParticles([]); particlesRef.current = [];
     setDebuff(null); setProgress(0); setPhase("intro");
     setExitRain([]); setBreakdown(null); setBreakdownStep(0);
+    setScoreMergePhase("idle"); setScoreBennyY(BENNY_Y_FRAC); setScoreBennyScale(1); setScoreBennyOpacity(1);
     currentXRef.current = 0.5; targetXRef.current = 0.5; setBennyX(0.5);
     setBennyEnterY(-350);
     setChuteOpen(false);
