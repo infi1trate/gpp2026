@@ -368,14 +368,20 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     // Update progress toward next milestone (don't save to lifetime yet — that happens on streak end)
     setMilestoneProgress(computeProgress(projectedLifetime, claimedMilestonesRef.current, skydropUsedRef.current));
 
-    // Check if any milestone was crossed
+    // Check if Sky Drop threshold was crossed (separate from blast milestones)
+    const skydropCrossed = !skydropUsedRef.current && prevLifetime < SKYDROP_THRESHOLD && projectedLifetime >= SKYDROP_THRESHOLD;
+
+    // Check if any blast milestone was crossed
     const crossed = crossedMilestones(prevLifetime, projectedLifetime, claimedMilestonesRef.current);
-    if (crossed.length > 0) {
+
+    if (skydropCrossed || crossed.length > 0) {
       // Save the current streak to lifetime before triggering bonus
       updateLifetime(projectedLifetime);
 
-      // Priority: Sky Drop if available and threshold crossed
-      if (shouldTriggerSkydrop(projectedLifetime)) {
+      // Priority: Sky Drop over Blast
+      if (skydropCrossed) {
+        // Queue any blast milestones that were also crossed
+        pendingMilestonesRef.current = crossed;
         triggerSkyDrop(nextCount);
         return;
       }
