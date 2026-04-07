@@ -271,11 +271,14 @@ function computeBreakdown(
 
 const SkyDrop = () => {
   const { blastState, endSkyDrop } = usePizzaCounter();
+
+  // ── STRICT MODE OWNERSHIP ──
+  const isBlastMode = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active" || blastState === "bonus_blast_outro";
   const isIntro = blastState === "skydrop_intro";
   const isActive = blastState === "skydrop_active";
   const isScore = blastState === "skydrop_score";
   const isOutro = blastState === "skydrop_outro";
-  const isVisible = isIntro || isActive || isScore || isOutro;
+  const isVisible = !isBlastMode && (isIntro || isActive || isScore || isOutro);
 
   const [bennyX, setBennyX] = useState(0.5);
   const targetXRef = useRef(0.5);

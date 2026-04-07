@@ -221,7 +221,10 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const comboRecoveryTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => { countRef.current = state.count; }, [state.count]);
-  useEffect(() => { gameStateRef.current = gameState; }, [gameState]);
+  useEffect(() => {
+    gameStateRef.current = gameState;
+    console.log(`[MODE] -> ${gameState}`);
+  }, [gameState]);
 
   const clearAllTimeouts = useCallback(() => {
     if (timeoutRef.current) clearTimeout(timeoutRef.current);

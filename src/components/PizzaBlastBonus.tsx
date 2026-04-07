@@ -123,8 +123,11 @@ type EntryPhase = "idle" | "focus" | "rings" | "cannon" | "intro" | "ready";
 
 const PizzaBlastBonus = () => {
   const { state, endBlastRound, blastState } = usePizzaCounter();
-  const isAnnounce = state.phase === "blast-announce";
-  const isActive = state.phase === "blast-active";
+
+  // ── STRICT MODE OWNERSHIP: only render during blast states ──
+  const isBlastOwned = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active" || blastState === "bonus_blast_outro";
+  const isAnnounce = isBlastOwned && state.phase === "blast-announce";
+  const isActive = isBlastOwned && state.phase === "blast-active";
   const isTransitioningIn = blastState === "bonus_blast_intro";
   const isTransitioningOut = blastState === "bonus_blast_outro";
 
@@ -275,6 +278,26 @@ const PizzaBlastBonus = () => {
       setEntryPhase("idle");
     }
   }, [isAnnounce, isActive, isTransitioningIn, isTransitioningOut]);
+
+  // ── FORCED TEARDOWN when another mode takes ownership ──
+  useEffect(() => {
+    const isSkydropMode = blastState === "skydrop_intro" || blastState === "skydrop_active" || blastState === "skydrop_score" || blastState === "skydrop_outro";
+    if (isSkydropMode) {
+      console.log("[MODE] PizzaBlastBonus: forced teardown — skydrop owns screen");
+      setShowEntryRings(false);
+      setShowExitRain(false);
+      setShowExitSummary(false);
+      setExiting(false);
+      setEntryPhase("idle");
+      setBonusCount(0);
+      setTimeLeft(ROUND_DURATION);
+      emojisRef.current = [];
+      if (bgMusicRef.current) {
+        bgMusicRef.current.pause();
+        bgMusicRef.current = null;
+      }
+    }
+  }, [blastState]);
 
   // Round timer
   useEffect(() => {
@@ -721,6 +744,13 @@ const PizzaBlastBonus = () => {
     };
   }, [isActive, handleBlast]);
 
+  // ── EXCLUSIVE RENDER GUARD ──
+  // If blastState is ANY skydrop state or hero_default (and no blast local state), unmount entirely
+  const isSkydropMode = blastState === "skydrop_intro" || blastState === "skydrop_active" || blastState === "skydrop_score" || blastState === "skydrop_outro";
+  if (isSkydropMode) {
+    console.log("[MODE] PizzaBlastBonus BLOCKED — skydrop owns the screen");
+    return null;
+  }
   if (!isAnnounce && !isActive && !showEntryRings && !isTransitioningIn && !isTransitioningOut && !showExitRain && !showExitSummary) return null;
 
   const vwWidth = typeof window !== "undefined" ? document.documentElement.clientWidth : 1000;
