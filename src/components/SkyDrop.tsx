@@ -126,6 +126,8 @@ function getItemImage(type: ItemType): string | null {
     default: return null; // risk items keep emoji
   }
 }
+
+function isRisk(type: ItemType): boolean {
   return type === "shroom" || type === "pineapple" || type === "bluecheese";
 }
 
