@@ -7,7 +7,7 @@ interface OrbitPizza {
   direction: 1 | -1;
 }
 
-let orbitId = 0;
+
 
 const OrbitingPizzas = () => {
   const [pizzas] = useState<OrbitPizza[]>([]);
