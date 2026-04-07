@@ -180,7 +180,7 @@ const HeroSection = () => {
               >
                 PARTY
               </span>
-            </h1>
+            </motion.h1>
 
             {/* Date + Countdown */}
             <motion.div
