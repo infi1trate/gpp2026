@@ -469,8 +469,8 @@ const SkyDrop = () => {
       }
 
       // Drain spawn queue
-      const pending = spawnQueue.filter(s => s.spawnAt <= now);
-      spawnQueue = spawnQueue.filter(s => s.spawnAt > now);
+      const pending = spawnQueue.filter(s => s.spawnAt <= spawnNow);
+      spawnQueue = spawnQueue.filter(s => s.spawnAt > spawnNow);
       for (const s of pending) {
         const depth = Math.random() < 0.15 ? 2 : Math.random() < 0.35 ? 1 : 0;
         const depthSpeedMult = depth === 2 ? 0.65 : depth === 1 ? 0.82 : 1;
