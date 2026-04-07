@@ -271,6 +271,14 @@ function computeBreakdown(
 
 const SkyDrop = () => {
   const { blastState, endSkyDrop } = usePizzaCounter();
+
+  // ── STRICT MODE OWNERSHIP: only render during skydrop states ──
+  const isBlastMode = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active" || blastState === "bonus_blast_outro";
+  if (isBlastMode) {
+    // Hard block — blast owns the screen
+    return null;
+  }
+
   const isIntro = blastState === "skydrop_intro";
   const isActive = blastState === "skydrop_active";
   const isScore = blastState === "skydrop_score";
