@@ -296,10 +296,10 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setGameState("skydrop_intro");
     setState({ count: currentCombo, phase: "blast-announce" });
 
-    // Transition to active after intro
+    // Transition to active after brief intro (title card + Benny enter)
     blastStartTimeoutRef.current = setTimeout(() => {
       setGameState("skydrop_active");
-    }, 2200);
+    }, 1200);
   }, [clearAllTimeouts]);
 
   // ── Check and trigger next pending milestone (called after bonus ends) ──
@@ -507,28 +507,28 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     const restoredCount = preBlastCountRef.current + skyDropPizzas;
     countRef.current = restoredCount;
 
-    // Show score for 4s then outro
+    // Show score for 3s → outro (score panel stays, rain plays)
     setTimeout(() => {
       setGameState("skydrop_outro");
       setState({ count: restoredCount, phase: "summary" });
-    }, 4000);
+    }, 3000);
 
-    // Return to hero after outro
+    // Return to hero quickly — no idle pause
     setTimeout(() => {
       setGameState("hero_default");
       setStreakSummary(null);
       setIsMilestoneStreak(false);
       bonusPendingRef.current = false;
 
-      // Check if skydrop earnings crossed blast milestones
+      // Check chained milestones
       const newLifetime = userTotalRef.current;
       const newCrossed = crossedMilestones(prevLifetime, newLifetime, claimedMilestonesRef.current);
       if (newCrossed.length > 0) {
         const [first, ...rest] = newCrossed;
         pendingMilestonesRef.current = rest;
-        setTimeout(() => triggerBonusBlast(restoredCount, first), 800);
+        setTimeout(() => triggerBonusBlast(restoredCount, first), 600);
       } else {
-        // Normal recovery
+        // Immediate recovery — input resumes now
         comboRecoveryRef.current = true;
         setState({ count: restoredCount, phase: "active" });
         comboRecoveryTimeoutRef.current = setTimeout(() => {
@@ -543,9 +543,9 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
               setState({ count: 0, phase: "idle" });
             }
           }
-        }, 10000);
+        }, 8000);
       }
-    }, 5500);
+    }, 4200);
   }, [clearAllTimeouts, finishStreak, triggerBonusBlast, updateLifetime]);
 
   useEffect(() => {
