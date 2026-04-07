@@ -20,12 +20,13 @@ const ROUND_DURATION = 14000;
 const EARLY_END = 0.3;
 const MID_END = 0.7;
 
-const BENNY_W = 100;
-const BENNY_H = 120;
-const ITEM_SIZE = 42;
-const CHEST_SIZE = 52;
-const BITCOIN_SIZE = 48;
-const COLLECT_RADIUS = 54;
+const BENNY_W = 200;
+const BENNY_H = 240;
+const ITEM_SIZE_BASE = 56;
+const CHEST_SIZE_BASE = 72;
+const BITCOIN_SIZE_BASE = 80;
+const DAMAGE_SIZE_BASE = 48;
+const COLLECT_RADIUS = 80;
 
 const INTRO_TITLE_DUR = 1200;
 const INTRO_BENNY_ENTER = 400;
