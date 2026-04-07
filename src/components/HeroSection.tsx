@@ -113,7 +113,7 @@ const HeroSection = () => {
         }}
       />
 
-      {heroInView && !isBlastTransition && !blastRoundActive && <HeroBus />}
+      {heroInView && !isBlastTransition && !isSkydropTransition && !blastRoundActive && <HeroBus />}
 
       <div
         className={`w-full flex flex-col lg:flex-row relative z-[10] min-h-[100dvh] items-stretch overflow-visible`}
@@ -269,18 +269,24 @@ const HeroSection = () => {
                 : "relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
               }
               style={isSkydropTransition ? (() => {
-                // Sky Drop: globe starts lower-right, drifts to center as progress increases
+                // Sky Drop: globe anchored at bottom-center, scales up as Benny descends
                 const p = skydropProgress;
-                const startX = 68; // percent
-                const startY = 68;
+                // Smooth ease-out curve for less chunky interpolation
+                const ep = 1 - (1 - p) * (1 - p) * (1 - p);
+                // Start: bottom-center, slightly peeking. End: center-low, dominant.
+                const startX = 50;
+                const startY = 92;
                 const endX = 50;
-                const endY = 55;
-                const x = startX + (endX - startX) * p;
-                const y = startY + (endY - startY) * p;
-                // Scale: starts small, grows as Benny descends
-                const startSize = Math.min(window.innerWidth * 0.35, window.innerHeight * 0.35);
-                const endSize = Math.min(window.innerWidth * 0.7, window.innerHeight * 0.7);
-                const size = startSize + (endSize - startSize) * p;
+                const endY = 58;
+                const x = startX + (endX - startX) * ep;
+                const y = startY + (endY - startY) * ep;
+                // Scale: starts at ~45% of viewport, grows to ~80%
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                const vmin = Math.min(vw, vh);
+                const startSize = vmin * 0.55;
+                const endSize = vmin * 0.95;
+                const size = startSize + (endSize - startSize) * ep;
                 return {
                   position: "fixed" as const,
                   left: `${x}%`,
@@ -288,9 +294,10 @@ const HeroSection = () => {
                   transform: "translate(-50%, -50%)",
                   width: size,
                   height: size,
-                  zIndex: 61, // above Sky Drop sky gradient (z-60), below gameplay elements
+                  zIndex: 61,
                   pointerEvents: "none" as const,
-                  transition: "left 0.4s ease-out, top 0.4s ease-out, width 0.4s ease-out, height 0.4s ease-out",
+                  // Use will-change for GPU compositing, no CSS transition — driven by RAF
+                  willChange: "left, top, width, height",
                 };
               })() : isBonusStage ? {
                 position: "fixed" as const,
