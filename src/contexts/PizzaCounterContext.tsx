@@ -172,8 +172,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const [streakSummary, setStreakSummary] = useState<StreakSummary | null>(null);
 
   // Session-scoped milestone tracking (resets on page refresh)
-  const claimedRef = useRef<Set<number>>(() => {
-    // Pre-claim all milestones already below committed total so old milestones don't re-fire
+  const [claimedInit] = useState(() => {
     const s = new Set<number>();
     const ct = committedTotalRef.current;
     for (const m of ALL_MILESTONES_SORTED) {
@@ -181,10 +180,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     }
     return s;
   });
-  // Initialize properly — the function above returns the set
-  if (typeof claimedRef.current === "function") {
-    claimedRef.current = (claimedRef.current as unknown as () => Set<number>)();
-  }
+  const claimedRef = useRef<Set<number>>(claimedInit);
 
   const skydropUsedRef = useRef(false); // session-only
   const [skydropUsed, setSkydropUsed] = useState(false); // session-only
