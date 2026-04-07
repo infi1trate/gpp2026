@@ -705,11 +705,11 @@ const SkyDrop = () => {
       {/* ── Benny ── */}
       {showBenny && (
         <div className="absolute pointer-events-none z-[5]" style={{
-          left: bennyX * vw - BENNY_W / 2,
-          top: vh * 0.22 - BENNY_H / 2 + bennyTopOffset,
-          width: BENNY_W, height: BENNY_H,
+          left: bennyX * vw - (BENNY_W * bennyScale) / 2,
+          top: vh * 0.22 - (BENNY_H * bennyScale) / 2 + bennyTopOffset,
+          width: BENNY_W * bennyScale, height: BENNY_H * bennyScale,
           filter: debuff ? "brightness(1.15) saturate(0.75)" : undefined,
-          transition: "top 0.1s ease-out",
+          transition: "top 0.1s ease-out, width 0.3s ease-out, height 0.3s ease-out",
         }}>
           <img src={bennyChute} alt="Benny" className="w-full h-full object-contain"
             style={{ transform: `rotate(${Math.sin(Date.now() * 0.002) * 5}deg)` }} />
