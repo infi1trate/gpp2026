@@ -30,8 +30,9 @@ const BITCOIN_SIZE_BASE = 80;
 const DAMAGE_SIZE_BASE = 48;
 const COLLECT_RADIUS = 80;
 
-const INTRO_TITLE_DUR = 1200;
-const INTRO_BENNY_ENTER = 400;
+const INTRO_TOTAL_DUR = 500;
+const INTRO_BENNY_ENTER = 350;
+const OUTRO_DUR = 2800;
 
 // ── Scoring ──
 const SURVIVAL_PER_SEC = 35;
@@ -304,8 +305,14 @@ const SkyDrop = () => {
   const [hudMultiplier, setHudMultiplier] = useState(1);
 
   // Intro
-  const [introPhase, setIntroPhase] = useState<"sky-shift" | "title" | "benny-enter" | "go">("sky-shift");
-  const [bennyEnterY, setBennyEnterY] = useState(-150);
+  const [introPhase, setIntroPhase] = useState<"sky-shift" | "benny-drop" | "go">("sky-shift");
+  const [bennyEnterY, setBennyEnterY] = useState(-250);
+  const [chuteOpen, setChuteOpen] = useState(false);
+
+  // Outro
+  const [outroPhase, setOutroPhase] = useState<"idle" | "fade-items" | "descend" | "merge" | "rain" | "done">("idle");
+  const [outroBennyY, setOutroBennyY] = useState(0.22);
+  const [outroBennyScale, setOutroBennyScale] = useState(1);
 
   // Score breakdown
   const [breakdown, setBreakdown] = useState<ScoreBreakdown | null>(null);
