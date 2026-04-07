@@ -56,7 +56,7 @@ const SPRITE_MAP: Record<ItemType, string> = {
   pepper: sprPepper,
   cheese: sprCheese,
   chest: sprChest,
-  bitcoin: "", // rendered custom
+  bitcoin: sprCoin, // Bitcoin uses the coin sprite with enhanced glow/spin
   shroom: sprShroom,
   bluecheese: sprBluecheese,
   pepperoni: sprPepperoni,
@@ -140,20 +140,21 @@ function enqueuePattern(pattern: SpawnEntry[], now: number) {
 function scheduleNextPattern(phase: "early" | "mid" | "final", now: number) {
   const r = Math.random();
   if (phase === "early") {
-    if (r < 0.30) { enqueuePattern(btcArcPattern(Math.random() < 0.5 ? 0 : 4, Math.random() < 0.5 ? 1 : -1), now); patternCooldown = 900; }
-    else if (r < 0.70) { enqueuePattern(rewardCluster(), now); patternCooldown = 700; }
-    else { enqueuePattern([{ type: REWARD_TYPES[Math.floor(Math.random() * 4)], lane: Math.floor(Math.random() * 5), delay: 0 }], now); patternCooldown = 500; }
+    // Bitcoin-heavy early phase
+    if (r < 0.45) { enqueuePattern(btcArcPattern(Math.random() < 0.5 ? 0 : 4, Math.random() < 0.5 ? 1 : -1), now); patternCooldown = 800; }
+    else if (r < 0.75) { enqueuePattern(rewardCluster(), now); patternCooldown = 700; }
+    else { enqueuePattern([{ type: "bitcoin", lane: Math.floor(Math.random() * 5), delay: 0 }], now); patternCooldown = 500; }
   } else if (phase === "mid") {
-    if (r < 0.22) { enqueuePattern(btcArcPattern(Math.random() < 0.5 ? 0 : 4, Math.random() < 0.5 ? 1 : -1), now); patternCooldown = 800; }
-    else if (r < 0.42) { enqueuePattern(riskCorridor(), now); patternCooldown = 700; }
-    else if (r < 0.52) { enqueuePattern(chestPattern(), now); patternCooldown = 900; }
-    else if (r < 0.75) { enqueuePattern(rewardCluster(), now); patternCooldown = 600; }
-    else { enqueuePattern([{ type: Math.random() < 0.3 ? RISK_TYPES[Math.floor(Math.random() * RISK_TYPES.length)] : REWARD_TYPES[Math.floor(Math.random() * 4)], lane: Math.floor(Math.random() * 5), delay: 0 }], now); patternCooldown = 400; }
+    if (r < 0.35) { enqueuePattern(btcArcPattern(Math.random() < 0.5 ? 0 : 4, Math.random() < 0.5 ? 1 : -1), now); patternCooldown = 700; }
+    else if (r < 0.50) { enqueuePattern(riskCorridor(), now); patternCooldown = 700; }
+    else if (r < 0.58) { enqueuePattern(chestPattern(), now); patternCooldown = 900; }
+    else if (r < 0.80) { enqueuePattern(rewardCluster(), now); patternCooldown = 600; }
+    else { enqueuePattern([{ type: "bitcoin", lane: Math.floor(Math.random() * 5), delay: 0 }], now); patternCooldown = 400; }
   } else {
-    if (r < 0.20) { enqueuePattern(gauntlet(), now); patternCooldown = 700; }
-    else if (r < 0.40) { enqueuePattern(btcArcPattern(Math.random() < 0.5 ? 0 : 4, Math.random() < 0.5 ? 1 : -1), now); patternCooldown = 700; }
+    if (r < 0.15) { enqueuePattern(gauntlet(), now); patternCooldown = 700; }
+    else if (r < 0.45) { enqueuePattern(btcArcPattern(Math.random() < 0.5 ? 0 : 4, Math.random() < 0.5 ? 1 : -1), now); patternCooldown = 600; }
     else if (r < 0.55) { enqueuePattern(riskCorridor(), now); patternCooldown = 500; }
-    else if (r < 0.68) { enqueuePattern(chestPattern(), now); patternCooldown = 800; }
+    else if (r < 0.65) { enqueuePattern(chestPattern(), now); patternCooldown = 800; }
     else { enqueuePattern(rewardCluster(), now); patternCooldown = 500; }
   }
 }
@@ -418,18 +419,10 @@ const SkyDrop = () => {
             maxComboRef.current = Math.max(maxComboRef.current, comboStreakRef.current);
             const mult = 1 + bitcoinCountRef.current;
             setHudMultiplier(mult);
-            const comboLabel = comboStreakRef.current > 1 ? ` 🔥${comboStreakRef.current}` : "";
-            addFloatingScore(item.x, item.y, `${mult}x ₿${comboLabel}`, "hsl(45, 100%, 55%)");
+            const comboLabel = comboStreakRef.current > 1 ? ` x${comboStreakRef.current}` : "";
+            addFloatingScore(item.x, item.y, `${mult}x BTC${comboLabel}`, "hsl(45, 100%, 55%)");
             playCollectSound("bitcoin");
-            for (let b = 0; b < 6; b++) {
-              particlesRef.current.push({
-                id: particleId++,
-                x: item.x + (Math.random() - 0.5) * 0.03, y: item.y + (Math.random() - 0.5) * 0.03,
-                vx: (Math.random() - 0.5) * 0.006, vy: (Math.random() - 0.5) * 0.006,
-                life: 900, maxLife: 900, size: 14 + Math.random() * 10,
-                emoji: ["✨", "⭐", "💛"][Math.floor(Math.random() * 3)],
-              });
-            }
+            spawnGlowParticles(item.x, item.y, "hsl(45,100%,65%)");
           } else if (item.type === "chest") {
             chestCountRef.current += 1;
             addFloatingScore(item.x, item.y, `+${CHEST_POINTS}`, "hsl(280, 70%, 65%)");
