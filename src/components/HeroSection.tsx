@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
 import GlobeCanvas from "./globe/GlobeCanvas";
 import CityCard from "./CityCard";
@@ -12,6 +12,28 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useInViewport } from "@/hooks/use-performance";
 
+const SHOUT_PHRASES = [
+  "Global Pizza Party!",
+  "Pizza for everyone! 🍕",
+  "Feed the world! 🌍",
+  "One slice at a time 🍕",
+  "Pizza unites us! 🤝",
+  "Slice, slice, baby!",
+  "Molto bene! 🇮🇹",
+  "Pizza power! ⚡",
+  "Share the love 💛",
+  "Cheesy goodness! 🧀",
+];
+
+interface ShoutBubble {
+  id: number;
+  text: string;
+  x: number;
+  y: number;
+}
+
+let shoutId = 0;
+
 
 const HeroSection = () => {
   const isMobile = useIsMobile();
@@ -21,7 +43,7 @@ const HeroSection = () => {
   const heroInView = useInViewport(heroRef);
   const globeWrapperRef = useRef<HTMLDivElement>(null);
   const [blastGlobeSize, setBlastGlobeSize] = useState(0);
-
+  const [shouts, setShouts] = useState<ShoutBubble[]>([]);
   const [rainTrigger] = useState(0);
   const { setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState } = usePizzaCounter();
   const isBlastTransition = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active" || blastState === "bonus_blast_outro";
@@ -50,6 +72,24 @@ const HeroSection = () => {
     setCardOpen(true);
     setSelectedCitySlug(city.slug);
   }, [setSelectedCitySlug, blastState]);
+
+  const handleHeadlineTap = useCallback(() => {
+    if (blastState !== "hero_default") return;
+    const wrapper = globeWrapperRef.current;
+    if (!wrapper) return;
+    const rect = wrapper.getBoundingClientRect();
+    const text = SHOUT_PHRASES[Math.floor(Math.random() * SHOUT_PHRASES.length)];
+    const bubble: ShoutBubble = {
+      id: ++shoutId,
+      text,
+      x: rect.left + rect.width * (0.2 + Math.random() * 0.6),
+      y: rect.top + rect.height * (0.15 + Math.random() * 0.55),
+    };
+    setShouts((prev) => [...prev, bubble]);
+    setTimeout(() => {
+      setShouts((prev) => prev.filter((s) => s.id !== bubble.id));
+    }, 2200);
+  }, [blastState]);
 
   return (
     <section
@@ -108,8 +148,10 @@ const HeroSection = () => {
             className="text-center lg:text-left"
           >
 
-            <h1
-              className="font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em] select-none relative z-[1]"
+            <motion.h1
+              className="font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em] select-none relative z-[1] cursor-pointer"
+              onClick={handleHeadlineTap}
+              whileTap={{ scale: 0.98 }}
             >
               <span
                 className="block text-[3.2rem] sm:text-[4.4rem] md:text-[5rem] lg:text-[4.8rem] xl:text-[6rem] 2xl:text-[6.7rem]"
@@ -138,7 +180,7 @@ const HeroSection = () => {
               >
                 PARTY
               </span>
-            </h1>
+            </motion.h1>
 
             {/* Date + Countdown */}
             <motion.div
@@ -285,6 +327,33 @@ const HeroSection = () => {
       />
 
       <PizzaRain trigger={rainTrigger} />
+
+      {/* Globe shout bubbles */}
+      <AnimatePresence>
+        {shouts.map((s) => (
+          <motion.div
+            key={s.id}
+            className="fixed pointer-events-none z-[60]"
+            style={{ left: s.x, top: s.y }}
+            initial={{ opacity: 0, scale: 0.7, y: 0 }}
+            animate={{ opacity: 1, scale: 1, y: -20 }}
+            exit={{ opacity: 0, scale: 0.85, y: -40 }}
+            transition={{ duration: 0.5, ease: "easeOut" }}
+          >
+            <div
+              className="px-3 py-1.5 rounded-xl font-display text-[11px] sm:text-xs font-semibold whitespace-nowrap"
+              style={{
+                background: "hsla(40, 60%, 95%, 0.95)",
+                color: "hsl(var(--foreground))",
+                boxShadow: "0 2px 10px hsla(0, 0%, 0%, 0.12)",
+                border: "1px solid hsla(40, 40%, 80%, 0.5)",
+              }}
+            >
+              {s.text}
+            </div>
+          </motion.div>
+        ))}
+      </AnimatePresence>
     </section>
   );
 };
