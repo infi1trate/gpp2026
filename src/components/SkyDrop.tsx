@@ -636,41 +636,71 @@ const SkyDrop = () => {
 
   const stepTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  // ── Outro cinematic sequence ──
+  // ── Outro cinematic sequence: score card fades → globe returns → hero restores ──
+  const [outroCardOpacity, setOutroCardOpacity] = useState(1);
+  const [outroGlobeReturn, setOutroGlobeReturn] = useState(0); // 0→1 drives globe back to hero position
+
   useEffect(() => {
     if (!isOutro) return;
     setOutroPhase("fade-items");
     setItems([]); itemsRef.current = [];
 
-    // Phase 1 (300ms): Start Benny descent toward globe
-    const t1 = setTimeout(() => {
-      setOutroPhase("descend");
-      const start = Date.now();
-      const descendAnim = () => {
-        const elapsed = Date.now() - start;
-        const t = Math.min(elapsed / 1800, 1);
-        const eased = t * t * (3 - 2 * t);
-        setOutroBennyY(BENNY_Y_FRAC + eased * 0.55);
-        setOutroBennyScale(1 - eased * 0.7);
-        setSkydropProgress(Math.min(1, progress + eased * (1 - progress)));
-        if (t < 1) requestAnimationFrame(descendAnim);
-        else setOutroPhase("merge");
-      };
-      requestAnimationFrame(descendAnim);
-    }, 300);
+    // Phase 1 (0–800ms): Score card fades out gracefully
+    const fadeStart = Date.now();
+    let fadeRaf: number;
+    const animateFade = () => {
+      const t = Math.min((Date.now() - fadeStart) / 800, 1);
+      setOutroCardOpacity(1 - t * t); // ease-in fade
+      if (t < 1) fadeRaf = requestAnimationFrame(animateFade);
+    };
+    fadeRaf = requestAnimationFrame(animateFade);
 
-    // Phase 2: Pizza rain celebration
-    const t2 = setTimeout(() => {
-      setOutroPhase("rain");
+    // Phase 2 (600–3200ms): Globe smoothly returns to hero position
+    const returnStart = setTimeout(() => {
+      setOutroPhase("descend");
+      const globeStart = Date.now();
+      let globeRaf: number;
+      const animateReturn = () => {
+        const elapsed = Date.now() - globeStart;
+        const t = Math.min(elapsed / 2600, 1);
+        // Smooth ease-out curve for cinematic return
+        const eased = 1 - Math.pow(1 - t, 3);
+        setOutroGlobeReturn(eased);
+        // Drive skydropProgress back toward 0 (hero position)
+        setSkydropProgress(Math.max(0, 1 - eased));
+        if (t < 1) globeRaf = requestAnimationFrame(animateReturn);
+        else setOutroPhase("done");
+      };
+      globeRaf = requestAnimationFrame(animateReturn);
+      return () => cancelAnimationFrame(globeRaf);
+    }, 600);
+
+    // Phase 3 (1800ms): Celebratory pizza rain during return
+    const rainTimer = setTimeout(() => {
       const drops: RainDrop[] = [];
-      for (let i = 0; i < 100; i++) {
-        drops.push({ id: rainId++, x: Math.random() * 100, y: -(Math.random() * 50 + 5), speed: 1.5 + Math.random() * 3, size: 16 + Math.random() * 24, opacity: 0.5 + Math.random() * 0.5 });
+      for (let i = 0; i < 60; i++) {
+        drops.push({ id: rainId++, x: Math.random() * 100, y: -(Math.random() * 50 + 5), speed: 1 + Math.random() * 2, size: 14 + Math.random() * 18, opacity: 0.4 + Math.random() * 0.4 });
       }
       setExitRain(drops);
-    }, OUTRO_DUR * 0.75);
+    }, 1200);
 
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    return () => {
+      cancelAnimationFrame(fadeRaf);
+      clearTimeout(returnStart);
+      clearTimeout(rainTimer);
+    };
   }, [isOutro]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Reset outro state when returning to hero
+  useEffect(() => {
+    if (blastState === "hero_default") {
+      setOutroCardOpacity(1);
+      setOutroGlobeReturn(0);
+      setOutroPhase("idle");
+      setOutroBennyY(BENNY_Y_FRAC);
+      setOutroBennyScale(1);
+    }
+  }, [blastState]);
 
   // Rain animation
   useEffect(() => {
@@ -1200,13 +1230,14 @@ const SkyDrop = () => {
 
       {/* ── Score Breakdown Panel ── */}
       <AnimatePresence>
-        {(isScore && scoreMergePhase === "card" || isOutro) && breakdown && (
+        {((isScore && scoreMergePhase === "card") || isOutro) && breakdown && (
           <motion.div className="absolute inset-0 z-[20] flex items-center justify-center"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
+            initial={{ opacity: 0 }} animate={{ opacity: isOutro ? outroCardOpacity : 1 }}
+            exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
             <motion.div
               initial={{ scale: 0.7, opacity: 0, y: 30 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: -20 }}
+              animate={{ scale: isOutro ? 0.92 : 1, opacity: isOutro ? outroCardOpacity : 1, y: isOutro ? -20 * outroGlobeReturn : 0 }}
+              exit={{ scale: 0.85, opacity: 0, y: -30 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="w-[340px] sm:w-[400px] px-6 sm:px-8 py-8 rounded-3xl"
               style={{ background: "hsla(0,0%,100%,0.94)", backdropFilter: "blur(20px)", boxShadow: "0 20px 60px hsla(0,0%,0%,0.2)" }}
