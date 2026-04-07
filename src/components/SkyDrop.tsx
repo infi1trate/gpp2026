@@ -267,7 +267,8 @@ const SkyDrop = () => {
     comboStreakRef.current = 0; maxComboRef.current = 0;
     setItems([]); itemsRef.current = [];
     setParticles([]); particlesRef.current = [];
-    setDebuff(null); setProgress(0); setPhase("intro");
+    setDebuff(null); setActiveBuff(null); comboShieldRef.current = false;
+    setProgress(0); setPhase("intro");
     setGlobeScale(0.3); setExitRain([]); setBreakdown(null); setBreakdownStep(0);
     currentXRef.current = 0.5; targetXRef.current = 0.5; setBennyX(0.5);
     setBennyEnterY(-150);
