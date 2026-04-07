@@ -248,8 +248,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
   // ── Determine bonus type for a milestone ──
   const shouldTriggerSkydrop = useCallback((newLifetime: number): boolean => {
-    return newLifetime >= SKYDROP_THRESHOLD && !skydropUsed;
-  }, [skydropUsed]);
+    return newLifetime >= SKYDROP_THRESHOLD && !skydropUsedRef.current;
+  }, []);
 
   // ── Trigger Bonus Blast ──
   const triggerBonusBlast = useCallback((currentCombo: number, milestone: number) => {
@@ -304,6 +304,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     if (bonusPendingRef.current) return;
     bonusPendingRef.current = true;
     setSkydropUsed(true);
+    skydropUsedRef.current = true;
     saveSkydropUsed();
     setIsMilestoneStreak(true);
     clearAllTimeouts();
