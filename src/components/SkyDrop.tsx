@@ -560,6 +560,8 @@ const SkyDrop = () => {
   const vh = typeof window !== "undefined" ? window.innerHeight : 800;
 
   const bennyTopOffset = isIntro ? bennyEnterY : 0;
+  // Benny scales down in final phase for perspective illusion of approaching Earth
+  const bennyScale = progress > MID_END ? 1 - (progress - MID_END) / (1 - MID_END) * 0.35 : 1;
   const showBenny = isIntro ? introPhase === "benny-enter" || introPhase === "go" : (isActive || isScore);
   const showGameplay = isActive || (isIntro && introPhase === "go");
 
