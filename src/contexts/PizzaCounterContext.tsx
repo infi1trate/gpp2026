@@ -48,6 +48,7 @@ export function usePizzaCounter() {
 }
 
 const MILESTONE_INTERVAL = 1000;
+const SKYDROP_THRESHOLD = 5000;
 const BONUS_AMOUNT = 1000;
 const SHARE_THRESHOLD = 40;
 
@@ -95,6 +96,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const milestoneAccum = useRef(0);
   const milestoneClaimCount = useRef(0);
   const [bonusReady, setBonusReady] = useState(false);
+  const [skyDropReady, setSkyDropReady] = useState(false);
   const [milestoneProgress, setMilestoneProgress] = useState(0);
   const [isMilestoneStreak, setIsMilestoneStreak] = useState(false);
   const [selectedCitySlug, setSelectedCitySlug] = useState<string | null>(null);
@@ -103,6 +105,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const [frozenComboCount, setFrozenComboCount] = useState(0);
   const comboRecoveryRef = useRef(false);
   const comboRecoveryTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const skyDropClaimedRef = useRef(false);
   const preBlastCountRef = useRef(0);
 
   // Warmup: streak doesn't start until 3 sequential taps
