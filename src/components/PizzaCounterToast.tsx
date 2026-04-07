@@ -59,24 +59,14 @@ function getHeatGlow(progress: number): string {
 }
 
 const PizzaCounterToast = () => {
-  const { state, streakSummary, milestoneProgress, bonusReady } = usePizzaCounter();
+  const { state, streakSummary, milestoneProgress } = usePizzaCounter();
   const [displayCount, setDisplayCount] = useState(0);
   const [particles, setParticles] = useState<CelebrationParticle[]>([]);
-  const [showBonusFlash, setShowBonusFlash] = useState(false);
   const prevCount = useRef(0);
 
   const isVisible = state.phase !== "idle" && state.phase !== "share" && state.phase !== "blast-announce" && state.phase !== "blast-active" && state.phase !== "blast-summary";
   const isCelebrating = state.phase === "celebrating";
   const isSummary = state.phase === "summary";
-
-  // Flash "BONUS UNLOCKED" when bonus becomes ready
-  useEffect(() => {
-    if (bonusReady) {
-      setShowBonusFlash(true);
-      const timer = setTimeout(() => setShowBonusFlash(false), 1200);
-      return () => clearTimeout(timer);
-    }
-  }, [bonusReady]);
 
   const liveTitle = useMemo(() => getLiveStreakTitle(state.count), [state.count]);
 
@@ -118,7 +108,7 @@ const PizzaCounterToast = () => {
   }, [isCelebrating]);
 
   // Show heat meter when progress > 0 and actively counting
-  const showHeatMeter = milestoneProgress > 0 && !bonusReady && state.phase === "active";
+  const showHeatMeter = milestoneProgress > 0 && state.phase === "active";
 
   return (
     <AnimatePresence>
@@ -157,74 +147,28 @@ const PizzaCounterToast = () => {
           <motion.div
             className="relative flex items-center gap-3 px-5 py-3 rounded-2xl shadow-lg border"
             style={{
-              background: showBonusFlash
-                ? "linear-gradient(135deg, hsla(220, 30%, 12%, 0.97), hsla(220, 25%, 18%, 0.97))"
-                : "hsla(0, 0%, 100%, 0.92)",
-              borderColor: showBonusFlash
-                ? "hsla(42, 90%, 58%, 0.6)"
-                : bonusReady ? "hsl(var(--pizza-yellow))" : "hsl(var(--border))",
+              background: "hsla(0, 0%, 100%, 0.92)",
+              borderColor: "hsl(var(--border))",
               backdropFilter: "blur(12px)",
-              boxShadow: showBonusFlash
-                ? "0 0 30px hsla(42, 90%, 55%, 0.5), 0 0 10px hsla(42, 90%, 55%, 0.3), 0 4px 20px hsla(0, 0%, 0%, 0.3)"
-                : bonusReady
-                  ? "0 0 20px hsla(45, 95%, 57%, 0.4), 0 4px 16px hsla(0, 0%, 0%, 0.1)"
-                  : "0 4px 16px hsla(0, 0%, 0%, 0.1)",
+              boxShadow: "0 4px 16px hsla(0, 0%, 0%, 0.1)",
             }}
             animate={
-              showBonusFlash
+              isCelebrating
                 ? {
-                    scale: [1, 1.12, 0.97, 1.04, 1],
-                    rotate: [0, -1.5, 1.5, -0.5, 0],
+                    scale: [1, 1.08, 1.02, 1.06, 1],
+                    rotate: [0, -2, 2, -1, 0],
                   }
-                : isCelebrating
-                  ? {
-                      scale: [1, 1.08, 1.02, 1.06, 1],
-                      rotate: [0, -2, 2, -1, 0],
-                    }
-                  : { scale: 1, rotate: 0 }
+                : { scale: 1, rotate: 0 }
             }
             transition={
-              showBonusFlash
-                ? { duration: 0.5, ease: "easeOut" }
-                : isCelebrating
-                  ? { duration: 0.6, ease: "easeInOut" }
-                  : { type: "spring", stiffness: 300, damping: 20 }
+              isCelebrating
+                ? { duration: 0.6, ease: "easeInOut" }
+                : { type: "spring", stiffness: 300, damping: 20 }
             }
             layout
           >
             <AnimatePresence mode="wait">
-              {showBonusFlash ? (
-                /* ── Bonus unlocked flash ── */
-                <motion.div
-                  key="bonus-flash"
-                  className="flex items-center gap-3"
-                  initial={{ opacity: 0, scale: 0.85 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <motion.span
-                    className="text-2xl"
-                    animate={{ scale: [1, 1.3, 1], rotate: [0, -10, 10, 0] }}
-                    transition={{ duration: 0.5, ease: "easeOut" }}
-                  >
-                    🔥
-                  </motion.span>
-                  <div className="flex flex-col items-start leading-tight">
-                    <motion.span
-                      className="font-display font-bold text-sm tracking-wider"
-                      style={{ color: "hsla(42, 95%, 65%, 1)" }}
-                      animate={{ opacity: [0.7, 1, 0.7] }}
-                      transition={{ duration: 1, repeat: Infinity, ease: "easeInOut" }}
-                    >
-                      PIZZA BLAST READY
-                    </motion.span>
-                    <span className="font-display font-bold text-lg tabular-nums" style={{ color: "hsla(0, 0%, 100%, 0.95)" }}>
-                      Tap the headline ⚡
-                    </span>
-                  </div>
-                </motion.div>
-              ) : isSummary && streakSummary ? (
+              {isSummary && streakSummary ? (
                 /* ── Summary view ── */
                 <motion.div
                   key="summary"
@@ -343,26 +287,6 @@ const PizzaCounterToast = () => {
                     🔥 HEATING UP
                   </motion.span>
                 )}
-              </motion.div>
-            )}
-
-            {/* Bonus ready glow indicator */}
-            {bonusReady && state.phase === "active" && (
-              <motion.div
-                className="absolute -bottom-3 left-3 right-3 h-2 rounded-full overflow-hidden"
-                style={{ background: "hsl(var(--border) / 0.3)" }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-              >
-                <motion.div
-                  className="h-full rounded-full w-full"
-                  style={{
-                    background: "linear-gradient(90deg, hsl(45, 95%, 57%), hsl(0, 90%, 48%))",
-                    boxShadow: "0 0 12px hsla(0, 90%, 50%, 0.7)",
-                  }}
-                  animate={{ opacity: [0.8, 1, 0.8], scale: [1, 1.04, 1] }}
-                  transition={{ repeat: Infinity, duration: 0.6, ease: "easeInOut" }}
-                />
               </motion.div>
             )}
           </motion.div>

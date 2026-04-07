@@ -1,6 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect } from "react";
-import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
+import { useState } from "react";
 
 interface OrbitPizza {
   id: number;
@@ -8,25 +7,10 @@ interface OrbitPizza {
   direction: 1 | -1;
 }
 
-let orbitId = 0;
+
 
 const OrbitingPizzas = () => {
-  const { bonusReady } = usePizzaCounter();
-  const [pizzas, setPizzas] = useState<OrbitPizza[]>([]);
-
-  useEffect(() => {
-    if (bonusReady) {
-      const newPizzas: OrbitPizza[] = [
-        { id: ++orbitId, startAngle: Math.random() * 360, direction: 1 },
-        { id: ++orbitId, startAngle: Math.random() * 360 + 180, direction: -1 },
-      ];
-      setPizzas(newPizzas);
-      const timer = setTimeout(() => setPizzas([]), 800);
-      return () => clearTimeout(timer);
-    } else {
-      setPizzas([]);
-    }
-  }, [bonusReady]);
+  const [pizzas] = useState<OrbitPizza[]>([]);
 
   return (
     <AnimatePresence>

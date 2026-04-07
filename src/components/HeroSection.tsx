@@ -7,8 +7,6 @@ import PartnerLogoStrip from "./PartnerLogoStrip";
 import HeroBus from "./HeroBus";
 import Countdown from "./Countdown";
 import PizzaRain from "./PizzaRain";
-import BonusReadyTag from "./BonusReadyTag";
-import OrbitingPizzas from "./OrbitingPizzas";
 import { GlobeCity } from "./globe/globeData";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -32,8 +30,8 @@ const HeroSection = () => {
   const [globeShouts, setGlobeShouts] = useState<{id: number; top: string; left: string}[]>([]);
 
   const [rainTrigger] = useState(0);
-  const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState } = usePizzaCounter();
-  const isBlastTransition = blastState === "transitioningToBonus" || blastState === "bonus" || blastState === "transitioningOut";
+  const { setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState } = usePizzaCounter();
+  const isBlastTransition = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active" || blastState === "bonus_blast_outro";
   const isBonusStage = isBlastTransition || blastRoundActive;
 
   // Compute blast globe size to fit inside the ring porthole
@@ -58,23 +56,15 @@ const HeroSection = () => {
   }, []);
 
   const handleTitleClick = useCallback(() => {
-    if (bonusReady) {
-      claimBonus();
-      const audio = new Audio("/sounds/wow.mp3");
-      audio.volume = 0.4;
-      audio.play().catch(() => {});
-    } else {
-      playSound();
-      // Spawn a speech bubble on the globe
-      const pos = SHOUT_POSITIONS[Math.floor(Math.random() * SHOUT_POSITIONS.length)];
-      const shout = { id: ++shoutIdCounter, ...pos };
-      setGlobeShouts(prev => [...prev.slice(-2), shout]);
-      setTimeout(() => setGlobeShouts(prev => prev.filter(s => s.id !== shout.id)), 2000);
-    }
-  }, [bonusReady, claimBonus, playSound]);
+    playSound();
+    const pos = SHOUT_POSITIONS[Math.floor(Math.random() * SHOUT_POSITIONS.length)];
+    const shout = { id: ++shoutIdCounter, ...pos };
+    setGlobeShouts(prev => [...prev.slice(-2), shout]);
+    setTimeout(() => setGlobeShouts(prev => prev.filter(s => s.id !== shout.id)), 2000);
+  }, [playSound]);
 
   const handleSelectCity = useCallback((city: GlobeCity) => {
-    if (blastState !== "normal") return;
+    if (blastState !== "hero_default") return;
     setCardCity(city);
     setCardOpen(true);
     setSelectedCitySlug(city.slug);
@@ -139,51 +129,16 @@ const HeroSection = () => {
 
             <motion.h1
               className="font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em] select-none relative z-[1]"
-              style={{
-                cursor: bonusReady ? "pointer" : "pointer",
-              }}
-              whileHover={
-                bonusReady
-                  ? { scale: 1.03, y: -2, transition: { duration: 0.2, ease: "easeOut" } }
-                  : { rotate: [0, -2, 2, -1, 1, 0], transition: { duration: 0.5 } }
-              }
+              style={{ cursor: "pointer" }}
+              whileHover={{ rotate: [0, -2, 2, -1, 1, 0], transition: { duration: 0.5 } }}
               whileTap={{ scale: 0.97 }}
               onClick={handleTitleClick}
-              animate={
-                bonusReady
-                  ? {
-                      scale: [1, 1.06, 0.98, 1.02, 1],
-                      transition: { duration: 0.7, ease: "easeOut" },
-                    }
-                  : { scale: 1 }
-              }
             >
-              {/* Initial shimmer sweep — runs once on unlock, then ambient glow breathe */}
-              {bonusReady && (
-                <span
-                  className="absolute inset-0 pointer-events-none overflow-hidden rounded-lg"
-                  style={{ zIndex: 2 }}
-                >
-                  <span
-                    className="absolute inset-0"
-                    style={{
-                      background: "linear-gradient(105deg, transparent 38%, hsla(38, 95%, 68%, 0.3) 46%, hsla(0, 0%, 100%, 0.5) 50%, hsla(38, 95%, 68%, 0.3) 54%, transparent 62%)",
-                      animation: "shimmer-sweep 3.5s ease-in-out infinite",
-                    }}
-                  />
-                </span>
-              )}
-
-              {/* Floating bonus tag — pinned to headline top-right */}
-              <BonusReadyTag />
-
               <span
                 className="block text-[3.2rem] sm:text-[4.4rem] md:text-[5rem] lg:text-[4.8rem] xl:text-[6rem] 2xl:text-[6.7rem]"
                 style={{
                   color: "hsl(var(--foreground))",
-                  textShadow: bonusReady
-                    ? "0 1px 0 hsla(0,0%,100%,0.9), 0 0 8px hsla(35,90%,52%,0.6), 0 0 20px hsla(30,85%,48%,0.25)"
-                    : "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
+                  textShadow: "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
                 }}
               >
                 GLOBAL
@@ -192,9 +147,7 @@ const HeroSection = () => {
                 className="block text-[3.9rem] sm:text-[5.4rem] md:text-[6.4rem] lg:text-[6.2rem] xl:text-[7.6rem] 2xl:text-[8.5rem] -mt-0.5 sm:-mt-1"
                 style={{
                   color: "hsl(var(--foreground))",
-                  textShadow: bonusReady
-                    ? "0 1px 0 hsla(0,0%,100%,0.9), 0 0 8px hsla(35,90%,52%,0.6), 0 0 20px hsla(30,85%,48%,0.25)"
-                    : "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
+                  textShadow: "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
                 }}
               >
                 PIZZA
@@ -203,19 +156,12 @@ const HeroSection = () => {
                 className="block text-[3.9rem] sm:text-[5.4rem] md:text-[6.4rem] lg:text-[6.2rem] xl:text-[7.6rem] 2xl:text-[8.5rem] -mt-0.5 sm:-mt-1"
                 style={{
                   color: "hsl(var(--foreground))",
-                  textShadow: bonusReady
-                    ? "0 1px 0 hsla(0,0%,100%,0.9), 0 0 8px hsla(35,90%,52%,0.6), 0 0 20px hsla(30,85%,48%,0.25)"
-                    : "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
+                  textShadow: "0 2px 0 hsla(0,0%,100%,0.8), 0 4px 24px hsla(220,30%,10%,0.25)",
                 }}
               >
                 PARTY
               </span>
             </motion.h1>
-
-            {/* Orbiting pizzas */}
-            <div className="relative flex justify-center lg:justify-start mt-3">
-              <OrbitingPizzas />
-            </div>
 
             {/* Date + Countdown */}
             <motion.div
@@ -317,30 +263,9 @@ const HeroSection = () => {
               <div
                 className="absolute inset-[-15%] pointer-events-none transition-all duration-700"
                 style={{
-                  background: bonusReady
-                    ? "radial-gradient(circle at 50% 50%, hsla(42,90%,65%,0.25) 0%, hsla(42,90%,58%,0.12) 30%, hsla(199,78%,92%,0.3) 50%, transparent 70%)"
-                    : "radial-gradient(circle at 50% 50%, hsla(199,78%,92%,0.5) 0%, hsla(199,78%,88%,0.15) 40%, transparent 70%)",
+                  background: "radial-gradient(circle at 50% 50%, hsla(199,78%,92%,0.5) 0%, hsla(199,78%,88%,0.15) 40%, transparent 70%)",
                 }}
               />
-              {/* Bonus-ready globe halo */}
-              <AnimatePresence>
-                {bonusReady && (
-                  <motion.div
-                    className="absolute inset-[-20%] pointer-events-none rounded-full"
-                    style={{
-                      background: "radial-gradient(circle at 50% 50%, hsla(42,90%,60%,0.15) 0%, hsla(42,90%,55%,0.06) 40%, transparent 65%)",
-                      boxShadow: "0 0 80px 20px hsla(42,90%,58%,0.08)",
-                    }}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{
-                      opacity: [0.5, 0.85, 0.5],
-                      scale: [0.97, 1.02, 0.97],
-                    }}
-                    transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut" }}
-                    exit={{ opacity: 0, transition: { duration: 0.3 } }}
-                  />
-                )}
-              </AnimatePresence>
               <div
                 className="absolute overflow-visible"
                 style={{

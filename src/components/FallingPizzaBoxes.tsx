@@ -98,7 +98,7 @@ const FallingPizzaBoxes = () => {
   const [hiddenBoxes, setHiddenBoxes] = useState<Set<number>>(new Set());
   const [bursts, setBursts] = useState<Burst[]>([]);
   const burstCount = useRef(0);
-  const { increment, selectedCitySlug, state, milestoneProgress, bonusReady } = usePizzaCounter();
+  const { increment, selectedCitySlug, state, milestoneProgress } = usePizzaCounter();
   const blastActive = state.phase === "blast-announce" || state.phase === "blast-active";
   const tier = useDeviceTier();
   const reduced = usePrefersReducedMotion();
@@ -118,7 +118,7 @@ const FallingPizzaBoxes = () => {
     return assignments;
     // Re-roll bubbles periodically based on milestone progress bracket
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [Math.floor(milestoneProgress * 10), bonusReady]);
+  }, [Math.floor(milestoneProgress * 10)]);
 
   const handleClick = useCallback((e: React.MouseEvent, index: number) => {
     if (burstCount.current >= MAX_ACTIVE_BURSTS) return;
@@ -183,18 +183,6 @@ const FallingPizzaBoxes = () => {
               <SpeechBubble text={bubbleAssignments[i]} />
             )}
             <div className="relative">
-              {/* Gold edge glow on select boxes when bonus is ready */}
-              {bonusReady && !hiddenBoxes.has(i) && (i === 0 || i === 3) && (
-                <div
-                  className="absolute inset-[-4px] rounded-lg pointer-events-none"
-                  style={{
-                    boxShadow: "0 0 10px hsla(42, 90%, 58%, 0.35), 0 0 3px hsla(42, 90%, 58%, 0.2)",
-                    border: "1px solid hsla(42, 90%, 58%, 0.3)",
-                    transition: "opacity 0.5s ease-in-out",
-                    animation: "bonus-box-glow 2.5s ease-in-out infinite",
-                  }}
-                />
-              )}
               <img
                 src={pizzabox}
                 alt=""
