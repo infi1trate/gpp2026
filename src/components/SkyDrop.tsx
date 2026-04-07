@@ -374,20 +374,18 @@ const SkyDrop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
     setIntroPhase("sky-shift");
 
-    // Phase 1 (0–400ms): Sky shift — globe eases to bottom-center via skydropProgress
-    const introStart = Date.now();
+    // Smoothly animate globe from hero (0) to footer (1) over intro duration
+    const introStart = performance.now();
+    const GLOBE_TRAVEL_DUR = 1000;
     let introRaf: number;
-    const animateIntro = () => {
-      const elapsed = Date.now() - introStart;
+    const animateIntro = (now: number) => {
+      const elapsed = now - introStart;
+      const t = Math.min(elapsed / GLOBE_TRAVEL_DUR, 1);
+      // Smooth ease-out cubic
+      const eased = 1 - (1 - t) * (1 - t) * (1 - t);
+      setSkydropProgress(eased);
 
-      // Smooth globe staging over first 600ms
-      if (elapsed < 600) {
-        const t = elapsed / 600;
-        const eased = 1 - (1 - t) * (1 - t); // ease-out quad
-        setSkydropProgress(eased * 0.05); // subtle initial position
-      }
-
-      if (elapsed < INTRO_TOTAL_DUR) {
+      if (t < 1) {
         introRaf = requestAnimationFrame(animateIntro);
       }
     };
@@ -402,10 +400,8 @@ const SkyDrop = () => {
       const animateBenny = () => {
         const elapsed = Date.now() - start;
         const t = Math.min(elapsed / INTRO_BENNY_ENTER, 1);
-        // Smooth cubic ease-out
         const eased = 1 - (1 - t) * (1 - t) * (1 - t);
         setBennyEnterY(-350 + eased * 350);
-        // Open chute at 45% through descent
         if (t > 0.45 && !chuteOpenRef.current) { setChuteOpen(true); chuteOpenRef.current = true; }
         if (t < 1) requestAnimationFrame(animateBenny);
       };
@@ -419,7 +415,7 @@ const SkyDrop = () => {
       clearTimeout(t1); clearTimeout(t2);
       cancelAnimationFrame(introRaf);
     };
-  }, [isIntro]);
+  }, [isIntro, setSkydropProgress]);
 
   // ── Background music ──
   useEffect(() => {
