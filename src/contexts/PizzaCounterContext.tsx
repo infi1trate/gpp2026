@@ -147,6 +147,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setBlastRoundActive(false);
     setBlastState("normal");
     setBonusReady(false);
+    setSkyDropReady(false);
     setMilestoneProgress(0);
     setIsMilestoneStreak(false);
     setState({ count: 0, phase: "idle" });
