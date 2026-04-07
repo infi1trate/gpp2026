@@ -38,6 +38,7 @@ interface PizzaCounterContextValue {
   setSelectedCitySlug: (slug: string | null) => void;
   blastRoundActive: boolean;
   endBlastRound: (blastPizzas: number) => void;
+  endSkyDrop: (skyDropPizzas: number) => void;
   pinActivityLevel: "idle" | "active" | "burst";
   blastState: GameState;
   frozenComboCount: number;
@@ -282,25 +283,42 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     }, 500);
   }, [clearAllTimeouts, updateLifetime]);
 
+  // ── Trigger Sky Drop ──
+  const triggerSkyDrop = useCallback((currentCombo: number) => {
+    if (bonusPendingRef.current) return;
+    bonusPendingRef.current = true;
+    setSkydropUsed(true);
+    saveSkydropUsed();
+    setIsMilestoneStreak(true);
+    clearAllTimeouts();
+    setFrozenComboCount(currentCombo);
+    preBlastCountRef.current = currentCombo;
+    setGameState("skydrop_intro");
+    setState({ count: currentCombo, phase: "blast-announce" });
+
+    // Transition to active after intro
+    blastStartTimeoutRef.current = setTimeout(() => {
+      setGameState("skydrop_active");
+    }, 2200);
+  }, [clearAllTimeouts]);
+
   // ── Check and trigger next pending milestone (called after bonus ends) ──
   const triggerNextPending = useCallback(() => {
     const currentTotal = userTotalRef.current;
 
     // Priority: Sky Drop if available and threshold crossed
     if (shouldTriggerSkydrop(currentTotal)) {
-      setSkydropUsed(true);
-      saveSkydropUsed();
-      // TODO: trigger actual Sky Drop mode
-      // For now, just mark it — Sky Drop implementation will come later
-      // Check blast milestones instead
+      setTimeout(() => {
+        bonusPendingRef.current = false;
+        triggerSkyDrop(countRef.current);
+      }, 800);
+      return true;
     }
 
     // Check for any unclaimed blast milestones that have been crossed
     const unclaimed = crossedMilestones(0, currentTotal, claimedMilestonesRef.current);
     if (unclaimed.length > 0) {
-      // Trigger the lowest unclaimed milestone
       const next = unclaimed[0];
-      // Small delay for smooth transition
       setTimeout(() => {
         bonusPendingRef.current = false;
         triggerBonusBlast(countRef.current, next);
@@ -309,7 +327,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     }
 
     return false;
-  }, [shouldTriggerSkydrop, triggerBonusBlast]);
+  }, [shouldTriggerSkydrop, triggerBonusBlast, triggerSkyDrop]);
 
   // ── Check milestones against lifetime total ──
   const checkMilestones = useCallback((prevLifetime: number, newLifetime: number, currentCombo: number) => {
@@ -318,9 +336,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     // Priority check: Sky Drop
     if (shouldTriggerSkydrop(newLifetime)) {
-      setSkydropUsed(true);
-      saveSkydropUsed();
-      // TODO: actual Sky Drop — for now fall through to blast
+      triggerSkyDrop(currentCombo);
+      return true;
     }
 
     // Trigger first crossed milestone, queue the rest
@@ -328,7 +345,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     pendingMilestonesRef.current = rest;
     triggerBonusBlast(currentCombo, first);
     return true;
-  }, [shouldTriggerSkydrop, triggerBonusBlast]);
+  }, [shouldTriggerSkydrop, triggerBonusBlast, triggerSkyDrop]);
 
   const increment = useCallback((amount = 1) => {
     if (gameState !== "hero_default") return;
@@ -433,37 +450,17 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       const skydropTriggerable = !skydropUsed && prevLifetime < SKYDROP_THRESHOLD && newLifetime >= SKYDROP_THRESHOLD;
 
       if (skydropTriggerable || newCrossed.length > 0) {
-        // Chain next bonus after summary
         summaryTimeoutRef.current = setTimeout(() => {
           setStreakSummary(null);
 
           if (skydropTriggerable) {
-            setSkydropUsed(true);
-            saveSkydropUsed();
-            // TODO: trigger Sky Drop — fall through to blast for now
-          }
-
-          if (newCrossed.length > 0) {
+            bonusPendingRef.current = false;
+            triggerSkyDrop(restoredCount);
+          } else if (newCrossed.length > 0) {
             const [first, ...rest] = newCrossed;
             pendingMilestonesRef.current = rest;
+            bonusPendingRef.current = false;
             triggerBonusBlast(restoredCount, first);
-          } else {
-            // Only Sky Drop was pending, return to active
-            comboRecoveryRef.current = true;
-            setState({ count: restoredCount, phase: "active" });
-            comboRecoveryTimeoutRef.current = setTimeout(() => {
-              if (comboRecoveryRef.current) {
-                comboRecoveryRef.current = false;
-                const finalCount = countRef.current;
-                preBlastCountRef.current = 0;
-                if (finalCount >= 8) finishStreak(finalCount, false);
-                else {
-                  countRef.current = 0;
-                  setIsMilestoneStreak(false);
-                  setState({ count: 0, phase: "idle" });
-                }
-              }
-            }, 10000);
           }
         }, 3000);
       } else {
@@ -489,7 +486,67 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         }, 6000);
       }
     }, 600);
-  }, [clearAllTimeouts, finishStreak, skydropUsed, triggerBonusBlast, updateLifetime]);
+  }, [clearAllTimeouts, finishStreak, skydropUsed, triggerBonusBlast, triggerSkyDrop, updateLifetime]);
+
+  // ── End Sky Drop ──
+  const endSkyDrop = useCallback((skyDropPizzas: number) => {
+    clearAllTimeouts();
+    bonusPendingRef.current = false;
+    setGameState("skydrop_score");
+
+    const prevLifetime = userTotalRef.current;
+    updateLifetime(prevLifetime + skyDropPizzas);
+    const newGlobal = getSimulatedGlobal(userTotalRef.current);
+
+    setStreakSummary({
+      pizzas: skyDropPizzas,
+      title: "Benny's Sky Drop 🪂",
+      globalTotal: newGlobal,
+    });
+
+    const restoredCount = preBlastCountRef.current + skyDropPizzas;
+    countRef.current = restoredCount;
+
+    // Show score for 4s then outro
+    setTimeout(() => {
+      setGameState("skydrop_outro");
+      setState({ count: restoredCount, phase: "summary" });
+    }, 4000);
+
+    // Return to hero after outro
+    setTimeout(() => {
+      setGameState("hero_default");
+      setStreakSummary(null);
+      setIsMilestoneStreak(false);
+      bonusPendingRef.current = false;
+
+      // Check if skydrop earnings crossed blast milestones
+      const newLifetime = userTotalRef.current;
+      const newCrossed = crossedMilestones(prevLifetime, newLifetime, claimedMilestonesRef.current);
+      if (newCrossed.length > 0) {
+        const [first, ...rest] = newCrossed;
+        pendingMilestonesRef.current = rest;
+        setTimeout(() => triggerBonusBlast(restoredCount, first), 800);
+      } else {
+        // Normal recovery
+        comboRecoveryRef.current = true;
+        setState({ count: restoredCount, phase: "active" });
+        comboRecoveryTimeoutRef.current = setTimeout(() => {
+          if (comboRecoveryRef.current) {
+            comboRecoveryRef.current = false;
+            const finalCount = countRef.current;
+            preBlastCountRef.current = 0;
+            if (finalCount >= 8) finishStreak(finalCount, false);
+            else {
+              countRef.current = 0;
+              setIsMilestoneStreak(false);
+              setState({ count: 0, phase: "idle" });
+            }
+          }
+        }, 10000);
+      }
+    }, 5500);
+  }, [clearAllTimeouts, finishStreak, triggerBonusBlast, updateLifetime]);
 
   useEffect(() => {
     const id = setInterval(() => setGlobalCount(getSimulatedGlobal(userTotalRef.current)), 30_000);
@@ -500,7 +557,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     <PizzaCounterContext.Provider value={{
       state, increment, hasParticipated, globalCount, streakSummary, dismissShare,
       milestoneProgress, isMilestoneStreak, selectedCitySlug, setSelectedCitySlug,
-      blastRoundActive, endBlastRound, pinActivityLevel, blastState: gameState,
+      blastRoundActive, endBlastRound, endSkyDrop, pinActivityLevel, blastState: gameState,
       frozenComboCount, skydropUsed, lifetimePizzas,
     }}>
       {children}
