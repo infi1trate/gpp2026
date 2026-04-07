@@ -809,7 +809,14 @@ const SkyDrop = () => {
         </div>
       )}
 
-      {/* Floating scores */}
+      {/* Haze overlay (olives debuff) */}
+      {debuff === "haze" && showGameplay && (
+        <div className="absolute inset-0 pointer-events-none z-[8]" style={{
+          background: "radial-gradient(ellipse at center, transparent 30%, hsla(60,20%,30%,0.35) 100%)",
+          transition: "opacity 0.4s ease",
+        }} />
+      )}
+
       <AnimatePresence>
         {floatingScores.map(s => (
           <motion.div key={s.id} className="absolute pointer-events-none z-[10] font-bold text-lg"
