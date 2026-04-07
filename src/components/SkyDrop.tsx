@@ -1113,9 +1113,35 @@ const SkyDrop = () => {
         </div>
       )}
 
+      {/* ── "Molto Bene!" speech bubble — appears briefly after Benny merge ── */}
+      <AnimatePresence>
+        {isScore && scoreMergePhase === "bubble" && (
+          <motion.div
+            className="fixed z-[22] pointer-events-none"
+            style={{ left: "50%", top: "42%", transform: "translate(-50%, -50%)" }}
+            initial={{ opacity: 0, scale: 0.5, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.85, y: -15 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div
+              className="px-5 py-3 rounded-2xl font-hub-display text-lg sm:text-xl whitespace-nowrap"
+              style={{
+                background: "hsla(40, 60%, 95%, 0.95)",
+                color: "hsl(var(--foreground))",
+                boxShadow: "0 4px 24px hsla(0, 0%, 0%, 0.15)",
+                border: "1px solid hsla(40, 40%, 80%, 0.5)",
+              }}
+            >
+              Molto Bene! 🍕
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* ── Score Breakdown Panel ── */}
       <AnimatePresence>
-        {(isScore || isOutro) && breakdown && (
+        {(isScore && scoreMergePhase === "card" || isOutro) && breakdown && (
           <motion.div className="absolute inset-0 z-[20] flex items-center justify-center"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
             <motion.div
