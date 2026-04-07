@@ -14,68 +14,58 @@ const SPAWN_INTERVAL_FINAL = 280;
 
 const BENNY_SIZE = 110;
 const ITEM_SIZE = 38;
+const CHEST_SIZE = 48;
 const COLLECT_RADIUS = 52;
 
-// Intro timing — tight, no dead time
-const INTRO_TITLE_DUR = 1200;   // title card visible
-const INTRO_BENNY_ENTER = 400;  // Benny drops in from top
+const INTRO_TITLE_DUR = 1200;
+const INTRO_BENNY_ENTER = 400;
+
+// ── Scoring constants ──
+const SURVIVAL_PER_SEC = 35;
+const REWARD_POINTS = 75;
+const CHEST_POINTS = 300;
+const LANDING_BONUS = 500;
+const DAMAGE_PER_HIT = 40;
+const MAX_BITCOIN = 8;
+const COMBO_PER_BTC = 40;
+const MAX_COMBO_BONUS = 400;
 
 // ── Collectible types ──
+type ItemType = "pizza" | "bitcoin" | "basil" | "pepper" | "cheese" | "chest" | "shroom" | "pineapple" | "bluecheese";
+
 interface Collectible {
-  id: number;
-  type: "pizza" | "bitcoin" | "basil" | "pepper" | "cheese" | "shroom" | "pineapple" | "bluecheese";
-  x: number;
-  y: number;
-  speed: number;
-  collected: boolean;
-  wobble: number;
+  id: number; type: ItemType;
+  x: number; y: number; speed: number; collected: boolean; wobble: number;
 }
 
-const REWARD_ITEMS = [
-  { type: "pizza" as const, emoji: "🍕", points: 25, weight: 40 },
-  { type: "basil" as const, emoji: "🌿", points: 15, weight: 15 },
-  { type: "pepper" as const, emoji: "🌶️", points: 20, weight: 12 },
-  { type: "cheese" as const, emoji: "🧀", points: 30, weight: 10 },
-  { type: "bitcoin" as const, emoji: "₿", points: 0, weight: 8, multiplier: true },
-];
+const REWARD_TYPES: ItemType[] = ["pizza", "basil", "pepper", "cheese"];
 
-const RISK_ITEMS = [
-  { type: "shroom" as const, emoji: "🍄", weight: 6 },
-  { type: "pineapple" as const, emoji: "🍍", weight: 5 },
-  { type: "bluecheese" as const, emoji: "🫕", weight: 4 },
-];
-
-let nextId = 0;
-
-function pickItem(phase: "early" | "mid" | "final"): Collectible["type"] {
-  const rewards = REWARD_ITEMS;
-  const risks = phase === "early" ? [] : RISK_ITEMS;
-  const pool = [...rewards, ...risks];
-  const totalWeight = pool.reduce((s, i) => s + i.weight, 0);
-  let r = Math.random() * totalWeight;
-  for (const item of pool) {
-    r -= item.weight;
-    if (r <= 0) return item.type;
+function pickItem(phase: "early" | "mid" | "final"): ItemType {
+  const r = Math.random();
+  if (phase !== "early") {
+    // Risk items
+    if (r < 0.08) return "shroom";
+    if (r < 0.14) return "pineapple";
+    if (r < 0.18) return "bluecheese";
   }
-  return "pizza";
+  // Special items
+  if (r < 0.22) return "bitcoin";
+  if (phase === "final" && r < 0.27) return "chest"; // chests more common in final
+  if (phase === "mid" && r < 0.25) return "chest";
+  // Regular rewards
+  return REWARD_TYPES[Math.floor(Math.random() * REWARD_TYPES.length)];
 }
 
-function getEmoji(type: Collectible["type"]): string {
-  const all = [...REWARD_ITEMS, ...RISK_ITEMS];
-  return all.find(i => i.type === type)?.emoji ?? "🍕";
+function getEmoji(type: ItemType): string {
+  switch (type) {
+    case "pizza": return "🍕"; case "basil": return "🌿"; case "pepper": return "🌶️";
+    case "cheese": return "🧀"; case "bitcoin": return "₿"; case "chest": return "📦";
+    case "shroom": return "🍄"; case "pineapple": return "🍍"; case "bluecheese": return "🫕";
+  }
 }
 
-function getPoints(type: Collectible["type"]): number {
-  const item = REWARD_ITEMS.find(i => i.type === type);
-  return item?.points ?? 0;
-}
-
-function isRisk(type: Collectible["type"]): boolean {
-  return RISK_ITEMS.some(i => i.type === type);
-}
-
-function isBitcoin(type: Collectible["type"]): boolean {
-  return type === "bitcoin";
+function isRisk(type: ItemType): boolean {
+  return type === "shroom" || type === "pineapple" || type === "bluecheese";
 }
 
 interface FloatingScore { id: number; x: number; y: number; text: string; color: string; }
@@ -86,10 +76,60 @@ interface Particle {
   life: number; maxLife: number; size: number; emoji: string;
 }
 let particleId = 0;
+let nextId = 0;
 
-// Exit rain emoji
 interface RainDrop { id: number; x: number; y: number; speed: number; size: number; opacity: number; }
 let rainId = 0;
+
+// ── Score breakdown for animated display ──
+interface ScoreBreakdown {
+  survivalTime: number;    // seconds survived
+  survivalPoints: number;
+  rewardCount: number;
+  rewardPoints: number;
+  chestCount: number;
+  chestPoints: number;
+  landingBonus: number;
+  damageCount: number;
+  damagePoints: number;
+  subtotal: number;        // after damage (min 0)
+  bitcoinCount: number;
+  bitcoinMultiplier: number;
+  afterMultiplier: number;
+  comboStreak: number;
+  comboBonus: number;
+  finalTotal: number;
+}
+
+function computeBreakdown(
+  survivalSec: number, rewards: number, chests: number,
+  damageHits: number, bitcoins: number, comboStreak: number
+): ScoreBreakdown {
+  const survivalPoints = Math.round(survivalSec * SURVIVAL_PER_SEC);
+  const rewardPoints = rewards * REWARD_POINTS;
+  const chestPoints = chests * CHEST_POINTS;
+  const landingBonus = LANDING_BONUS;
+  const damagePoints = damageHits * DAMAGE_PER_HIT;
+
+  const rawSubtotal = survivalPoints + rewardPoints + chestPoints + landingBonus - damagePoints;
+  const subtotal = Math.max(0, rawSubtotal);
+
+  const clampedBtc = Math.min(bitcoins, MAX_BITCOIN);
+  const bitcoinMultiplier = 1 + clampedBtc;
+  const afterMultiplier = Math.round(subtotal * bitcoinMultiplier);
+
+  const comboBonus = Math.min(comboStreak * COMBO_PER_BTC, MAX_COMBO_BONUS);
+  const finalTotal = afterMultiplier + comboBonus;
+
+  return {
+    survivalTime: survivalSec,
+    survivalPoints, rewardCount: rewards, rewardPoints,
+    chestCount: chests, chestPoints,
+    landingBonus, damageCount: damageHits, damagePoints,
+    subtotal, bitcoinCount: clampedBtc, bitcoinMultiplier,
+    afterMultiplier, comboStreak, comboBonus, finalTotal,
+  };
+}
 
 const SkyDrop = () => {
   const { blastState, endSkyDrop } = usePizzaCounter();
@@ -103,10 +143,6 @@ const SkyDrop = () => {
   const targetXRef = useRef(0.5);
   const currentXRef = useRef(0.5);
   const [progress, setProgress] = useState(0);
-  const [score, setScore] = useState(0);
-  const scoreRef = useRef(0);
-  const [multiplier, setMultiplier] = useState(1);
-  const multiplierRef = useRef(1);
   const [items, setItems] = useState<Collectible[]>([]);
   const itemsRef = useRef<Collectible[]>([]);
   const [floatingScores, setFloatingScores] = useState<FloatingScore[]>([]);
@@ -123,13 +159,26 @@ const SkyDrop = () => {
   const endSkyDropRef = useRef(endSkyDrop);
   endSkyDropRef.current = endSkyDrop;
 
-  // Intro sub-phases for fluid entry
-  const [introPhase, setIntroPhase] = useState<"sky-shift" | "title" | "benny-enter" | "go">("sky-shift");
-  const [bennyEnterY, setBennyEnterY] = useState(-150); // Benny drops in from above
+  // ── Scoring trackers ──
+  const rewardCountRef = useRef(0);
+  const chestCountRef = useRef(0);
+  const damageCountRef = useRef(0);
+  const bitcoinCountRef = useRef(0);
+  const comboStreakRef = useRef(0); // consecutive bitcoins without damage
+  const maxComboRef = useRef(0);
 
-  // Exit rain
+  // Live HUD display
+  const [hudScore, setHudScore] = useState(0);
+  const [hudMultiplier, setHudMultiplier] = useState(1);
+
+  // Intro
+  const [introPhase, setIntroPhase] = useState<"sky-shift" | "title" | "benny-enter" | "go">("sky-shift");
+  const [bennyEnterY, setBennyEnterY] = useState(-150);
+
+  // Score breakdown
+  const [breakdown, setBreakdown] = useState<ScoreBreakdown | null>(null);
+  const [breakdownStep, setBreakdownStep] = useState(0);
   const [exitRain, setExitRain] = useState<RainDrop[]>([]);
-  const [displayScore, setDisplayScore] = useState(0);
 
   // ── Mouse/touch tracking ──
   useEffect(() => {
@@ -143,49 +192,36 @@ const SkyDrop = () => {
     return () => { window.removeEventListener("mousemove", onMouse); window.removeEventListener("touchmove", onTouch); };
   }, [isActive, isIntro]);
 
-  // ── Intro: fluid sequence with NO ready state ──
+  // ── Intro sequence ──
   useEffect(() => {
     if (!isIntro) return;
-
-    // Reset all state
-    setScore(0); scoreRef.current = 0;
-    setMultiplier(1); multiplierRef.current = 1;
+    setHudScore(0); setHudMultiplier(1);
+    rewardCountRef.current = 0; chestCountRef.current = 0;
+    damageCountRef.current = 0; bitcoinCountRef.current = 0;
+    comboStreakRef.current = 0; maxComboRef.current = 0;
     setItems([]); itemsRef.current = [];
     setParticles([]); particlesRef.current = [];
     setDebuff(null); setProgress(0); setPhase("intro");
-    setGlobeScale(0.3); setExitRain([]); setDisplayScore(0);
+    setGlobeScale(0.3); setExitRain([]); setBreakdown(null); setBreakdownStep(0);
     currentXRef.current = 0.5; targetXRef.current = 0.5; setBennyX(0.5);
     setBennyEnterY(-150);
 
     window.scrollTo({ top: 0, behavior: "smooth" });
-
-    // Phase 1: Sky shift (background appears) — immediate
     setIntroPhase("sky-shift");
-
-    // Phase 2: Title card flashes briefly
     const t1 = setTimeout(() => setIntroPhase("title"), 200);
-
-    // Phase 3: Benny enters from top
     const t2 = setTimeout(() => {
       setIntroPhase("benny-enter");
-      // Animate Benny dropping in
-      let start = Date.now();
+      const start = Date.now();
       const animateBenny = () => {
         const elapsed = Date.now() - start;
         const t = Math.min(elapsed / INTRO_BENNY_ENTER, 1);
-        const eased = 1 - (1 - t) * (1 - t) * (1 - t); // ease-out cubic
-        setBennyEnterY(-150 + eased * 150); // -150 → 0
+        const eased = 1 - (1 - t) * (1 - t) * (1 - t);
+        setBennyEnterY(-150 + eased * 150);
         if (t < 1) requestAnimationFrame(animateBenny);
       };
       requestAnimationFrame(animateBenny);
     }, 200 + INTRO_TITLE_DUR * 0.6);
-
-    // Phase 4: Go! — gameplay starts
-    const t3 = setTimeout(() => {
-      setIntroPhase("go");
-      setPhase("early");
-    }, 200 + INTRO_TITLE_DUR);
-
+    const t3 = setTimeout(() => { setIntroPhase("go"); setPhase("early"); }, 200 + INTRO_TITLE_DUR);
     return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, [isIntro]);
 
@@ -260,25 +296,42 @@ const SkyDrop = () => {
         const dy = item.y - bennyScreenY;
         if (Math.sqrt(dx * dx + dy * dy) < collectR) {
           item.collected = true;
-          if (isBitcoin(item.type)) {
-            const newMult = Math.min(multiplierRef.current + 0.5, 4);
-            multiplierRef.current = newMult; setMultiplier(newMult);
-            addFloatingScore(item.x, item.y, `${newMult}x`, "hsl(45, 100%, 55%)");
+
+          if (item.type === "bitcoin") {
+            bitcoinCountRef.current = Math.min(bitcoinCountRef.current + 1, MAX_BITCOIN);
+            comboStreakRef.current += 1;
+            maxComboRef.current = Math.max(maxComboRef.current, comboStreakRef.current);
+            const mult = 1 + bitcoinCountRef.current;
+            setHudMultiplier(mult);
+            addFloatingScore(item.x, item.y, `${mult}x ₿`, "hsl(45, 100%, 55%)");
+            playCollectSound("bitcoin");
+          } else if (item.type === "chest") {
+            chestCountRef.current += 1;
+            addFloatingScore(item.x, item.y, `+${CHEST_POINTS} 📦`, "hsl(280, 70%, 65%)");
             playCollectSound("bitcoin");
           } else if (isRisk(item.type)) {
+            damageCountRef.current += 1;
+            comboStreakRef.current = 0; // break combo
             const debuffType = item.type === "shroom" ? "slippery" : item.type === "pineapple" ? "reversed" : "slow";
             setDebuff(debuffType);
             if (debuffTimeoutRef.current) clearTimeout(debuffTimeoutRef.current);
             debuffTimeoutRef.current = setTimeout(() => setDebuff(null), 2500);
-            addFloatingScore(item.x, item.y, debuffType === "reversed" ? "REVERSED!" : debuffType === "slippery" ? "SLIPPERY!" : "SLOW!", "hsl(0, 80%, 60%)");
+            addFloatingScore(item.x, item.y, `-${DAMAGE_PER_HIT} 💥`, "hsl(0, 80%, 60%)");
             playCollectSound("risk");
           } else {
-            const pts = Math.round(getPoints(item.type) * multiplierRef.current);
-            scoreRef.current += pts; setScore(scoreRef.current);
-            addFloatingScore(item.x, item.y, `+${pts}`, "hsl(140, 70%, 50%)");
+            rewardCountRef.current += 1;
+            addFloatingScore(item.x, item.y, `+${REWARD_POINTS}`, "hsl(140, 70%, 50%)");
             playCollectSound("collect");
           }
           spawnParticles(item.x, item.y);
+
+          // Update live HUD score (rough estimate for feel)
+          const survSec = elapsed / 1000;
+          const rough = computeBreakdown(
+            survSec, rewardCountRef.current, chestCountRef.current,
+            damageCountRef.current, bitcoinCountRef.current, maxComboRef.current
+          );
+          setHudScore(rough.finalTotal);
           continue;
         }
         if (item.y > -0.1) alive.push(item);
@@ -307,8 +360,25 @@ const SkyDrop = () => {
         });
       }
 
+      // Update live HUD periodically
+      if (Math.random() < 0.05) {
+        const survSec = elapsed / 1000;
+        const rough = computeBreakdown(
+          survSec, rewardCountRef.current, chestCountRef.current,
+          damageCountRef.current, bitcoinCountRef.current, maxComboRef.current
+        );
+        setHudScore(rough.finalTotal);
+      }
+
+      // End round
       if (prog >= 1) {
-        endSkyDropRef.current(scoreRef.current);
+        const survSec = ROUND_DURATION / 1000;
+        const final = computeBreakdown(
+          survSec, rewardCountRef.current, chestCountRef.current,
+          damageCountRef.current, bitcoinCountRef.current, maxComboRef.current
+        );
+        setBreakdown(final);
+        endSkyDropRef.current(final.finalTotal);
         return;
       }
 
@@ -319,49 +389,48 @@ const SkyDrop = () => {
     return () => { if (frameRef.current) cancelAnimationFrame(frameRef.current); };
   }, [isActive, debuff]);
 
-  // ── Score phase: animate score count-up + pizza rain immediately ──
+  // ── Score phase: animated breakdown sequence ──
   useEffect(() => {
-    if (!isScore) return;
-    const finalScore = scoreRef.current;
+    if (!isScore || !breakdown) return;
 
-    // Animate score count-up
-    let frame = 0;
-    const totalFrames = 40;
-    const countUp = () => {
-      frame++;
-      const t = Math.min(frame / totalFrames, 1);
-      const eased = 1 - (1 - t) * (1 - t) * (1 - t);
-      setDisplayScore(Math.round(finalScore * eased));
-      if (frame < totalFrames) requestAnimationFrame(countUp);
-    };
-    requestAnimationFrame(countUp);
-
-    // Start pizza rain immediately
-    const drops: RainDrop[] = [];
-    for (let i = 0; i < 80; i++) {
-      drops.push({
-        id: rainId++,
-        x: Math.random() * 100,
-        y: -(Math.random() * 40 + 5),
-        speed: 1.5 + Math.random() * 3,
-        size: 16 + Math.random() * 20,
-        opacity: 0.5 + Math.random() * 0.5,
-      });
+    // Stagger each breakdown line
+    const steps = 7; // survival, rewards, chests, landing, damage, multiplier, combo
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    for (let i = 1; i <= steps; i++) {
+      timers.push(setTimeout(() => setBreakdownStep(i), i * 350));
     }
-    setExitRain(drops);
 
-    // Animate rain falling
-    const rainLoop = () => {
-      setExitRain(prev => prev.map(d => ({
-        ...d,
-        y: d.y + d.speed * 0.4,
-        opacity: d.y > 80 ? Math.max(0, d.opacity - 0.02) : d.opacity,
-      })).filter(d => d.y < 120));
-      if (isScore) requestAnimationFrame(rainLoop);
-    };
-    const raf = requestAnimationFrame(rainLoop);
+    // Pizza rain after all steps revealed
+    timers.push(setTimeout(() => {
+      const drops: RainDrop[] = [];
+      for (let i = 0; i < 80; i++) {
+        drops.push({
+          id: rainId++, x: Math.random() * 100, y: -(Math.random() * 40 + 5),
+          speed: 1.5 + Math.random() * 3, size: 16 + Math.random() * 20,
+          opacity: 0.5 + Math.random() * 0.5,
+        });
+      }
+      setExitRain(drops);
+    }, (steps + 1) * 350));
+
+    return () => timers.forEach(clearTimeout);
+  }, [isScore, breakdown]);
+
+  // Rain animation
+  useEffect(() => {
+    if (exitRain.length === 0) return;
+    const raf = requestAnimationFrame(function rainLoop() {
+      setExitRain(prev => {
+        const next = prev.map(d => ({
+          ...d, y: d.y + d.speed * 0.4,
+          opacity: d.y > 80 ? Math.max(0, d.opacity - 0.02) : d.opacity,
+        })).filter(d => d.y < 120);
+        if (next.length > 0) requestAnimationFrame(rainLoop);
+        return next;
+      });
+    });
     return () => cancelAnimationFrame(raf);
-  }, [isScore]);
+  }, [exitRain.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const addFloatingScore = useCallback((x: number, y: number, text: string, color: string) => {
     const id = scoreId++;
@@ -399,7 +468,6 @@ const SkyDrop = () => {
   const vw = typeof window !== "undefined" ? window.innerWidth : 1000;
   const vh = typeof window !== "undefined" ? window.innerHeight : 800;
 
-  // Benny's vertical position during intro vs gameplay
   const bennyTopOffset = isIntro ? bennyEnterY : 0;
   const showBenny = isIntro ? introPhase === "benny-enter" || introPhase === "go" : (isActive || isScore);
   const showGameplay = isActive || (isIntro && introPhase === "go");
@@ -407,7 +475,7 @@ const SkyDrop = () => {
   return (
     <div className="fixed inset-0 z-[60] overflow-hidden" style={{ touchAction: "none" }}>
 
-      {/* Sky gradient — fades in immediately */}
+      {/* Sky gradient */}
       <motion.div
         className="absolute inset-0"
         initial={{ opacity: 0 }}
@@ -424,65 +492,49 @@ const SkyDrop = () => {
         }}
       />
 
-      {/* Cloud layers — drift upward as player descends */}
+      {/* Cloud layers */}
       <div className="absolute inset-0 pointer-events-none">
         {[0, 1, 2, 3, 4, 5, 6].map(i => (
-          <div
-            key={i}
-            className="absolute rounded-full"
-            style={{
-              width: 100 + i * 70,
-              height: 35 + i * 12,
-              left: `${(i * 19 + progress * 80 + i * 7) % 130 - 15}%`,
-              top: `${15 + i * 12 + progress * 50}%`,
-              background: `hsla(0, 0%, 100%, ${0.15 + (1 - progress) * 0.15})`,
-              filter: `blur(${16 + i * 4}px)`,
-              transition: "top 0.3s linear",
-            }}
-          />
+          <div key={i} className="absolute rounded-full" style={{
+            width: 100 + i * 70, height: 35 + i * 12,
+            left: `${(i * 19 + progress * 80 + i * 7) % 130 - 15}%`,
+            top: `${15 + i * 12 + progress * 50}%`,
+            background: `hsla(0, 0%, 100%, ${0.15 + (1 - progress) * 0.15})`,
+            filter: `blur(${16 + i * 4}px)`, transition: "top 0.3s linear",
+          }} />
         ))}
       </div>
 
-      {/* Globe at bottom — grows as player descends */}
-      <div
-        className="absolute left-1/2 pointer-events-none"
-        style={{
-          bottom: `-${(1 - globeScale) * 30}%`,
-          transform: `translateX(-50%) scale(${globeScale})`,
-          width: "120vw", height: "120vw", maxWidth: 1200, maxHeight: 1200,
-          borderRadius: "50%",
-          background: `radial-gradient(circle at 40% 35%,
-            hsla(140, 50%, 65%, 0.6) 0%, hsla(200, 60%, 55%, 0.5) 40%,
-            hsla(210, 70%, 45%, 0.4) 70%, hsla(220, 60%, 35%, 0.3) 100%
-          )`,
-          boxShadow: "0 0 80px 20px hsla(200, 60%, 60%, 0.2), inset 0 -20px 60px hsla(200, 80%, 30%, 0.15)",
-          transition: "transform 0.3s ease, bottom 0.3s ease",
-        }}
-      />
+      {/* Globe */}
+      <div className="absolute left-1/2 pointer-events-none" style={{
+        bottom: `-${(1 - globeScale) * 30}%`,
+        transform: `translateX(-50%) scale(${globeScale})`,
+        width: "120vw", height: "120vw", maxWidth: 1200, maxHeight: 1200, borderRadius: "50%",
+        background: `radial-gradient(circle at 40% 35%, hsla(140,50%,65%,0.6) 0%, hsla(200,60%,55%,0.5) 40%, hsla(210,70%,45%,0.4) 70%, hsla(220,60%,35%,0.3) 100%)`,
+        boxShadow: "0 0 80px 20px hsla(200,60%,60%,0.2), inset 0 -20px 60px hsla(200,80%,30%,0.15)",
+        transition: "transform 0.3s ease, bottom 0.3s ease",
+      }} />
 
       {/* Collectible items */}
       {showGameplay && items.map(item => (
-        <div
-          key={item.id}
-          className="absolute pointer-events-none"
-          style={{
-            left: item.x * vw - ITEM_SIZE / 2,
-            top: item.y * vh - ITEM_SIZE / 2,
-            width: ITEM_SIZE, height: ITEM_SIZE,
-            fontSize: ITEM_SIZE * 0.75,
-            lineHeight: `${ITEM_SIZE}px`,
-            textAlign: "center",
-            filter: isRisk(item.type) ? "drop-shadow(0 0 6px hsla(0, 80%, 50%, 0.5))"
-              : isBitcoin(item.type) ? "drop-shadow(0 0 8px hsla(45, 100%, 50%, 0.6))"
-              : "drop-shadow(0 0 4px hsla(0, 0%, 100%, 0.4))",
-            transform: `rotate(${Math.sin(Date.now() * 0.003 + item.wobble) * 15}deg)`,
-          }}
-        >
-          {isBitcoin(item.type) ? (
+        <div key={item.id} className="absolute pointer-events-none" style={{
+          left: item.x * vw - (item.type === "chest" ? CHEST_SIZE : ITEM_SIZE) / 2,
+          top: item.y * vh - (item.type === "chest" ? CHEST_SIZE : ITEM_SIZE) / 2,
+          width: item.type === "chest" ? CHEST_SIZE : ITEM_SIZE,
+          height: item.type === "chest" ? CHEST_SIZE : ITEM_SIZE,
+          fontSize: (item.type === "chest" ? CHEST_SIZE : ITEM_SIZE) * 0.75,
+          lineHeight: `${item.type === "chest" ? CHEST_SIZE : ITEM_SIZE}px`,
+          textAlign: "center",
+          filter: isRisk(item.type) ? "drop-shadow(0 0 6px hsla(0,80%,50%,0.5))"
+            : item.type === "bitcoin" ? "drop-shadow(0 0 8px hsla(45,100%,50%,0.6))"
+            : item.type === "chest" ? "drop-shadow(0 0 10px hsla(280,70%,50%,0.5))"
+            : "drop-shadow(0 0 4px hsla(0,0%,100%,0.4))",
+          transform: `rotate(${Math.sin(Date.now() * 0.003 + item.wobble) * 15}deg)`,
+        }}>
+          {item.type === "bitcoin" ? (
             <span className="font-bold" style={{
-              fontSize: ITEM_SIZE * 0.65,
-              color: "hsl(38, 100%, 55%)",
-              textShadow: "0 0 10px hsla(38, 100%, 50%, 0.6)",
+              fontSize: ITEM_SIZE * 0.65, color: "hsl(38,100%,55%)",
+              textShadow: "0 0 10px hsla(38,100%,50%,0.6)",
             }}>₿</span>
           ) : getEmoji(item.type)}
         </div>
@@ -490,41 +542,27 @@ const SkyDrop = () => {
 
       {/* Particles */}
       {particles.map(p => (
-        <div
-          key={p.id}
-          className="absolute pointer-events-none"
-          style={{
-            left: p.x * vw, top: p.y * vh, fontSize: p.size,
-            opacity: p.life / p.maxLife,
-            transform: `scale(${0.5 + (p.life / p.maxLife) * 0.5})`,
-          }}
-        >
-          {p.emoji}
-        </div>
+        <div key={p.id} className="absolute pointer-events-none" style={{
+          left: p.x * vw, top: p.y * vh, fontSize: p.size,
+          opacity: p.life / p.maxLife,
+          transform: `scale(${0.5 + (p.life / p.maxLife) * 0.5})`,
+        }}>{p.emoji}</div>
       ))}
 
-      {/* Benny character */}
+      {/* Benny */}
       {showBenny && (
-        <div
-          className="absolute pointer-events-none z-[5]"
-          style={{
-            left: bennyX * vw - BENNY_SIZE / 2,
-            top: vh * 0.28 - BENNY_SIZE / 2 + bennyTopOffset,
-            width: BENNY_SIZE, height: BENNY_SIZE,
-            filter: debuff ? "brightness(1.2) saturate(0.7)" : undefined,
-            transition: "top 0.1s ease-out",
-          }}
-        >
-          <img
-            src={bennyChute} alt="Benny"
-            className="w-full h-full object-contain"
-            style={{ transform: `rotate(${Math.sin(Date.now() * 0.002) * 5}deg)` }}
-          />
+        <div className="absolute pointer-events-none z-[5]" style={{
+          left: bennyX * vw - BENNY_SIZE / 2,
+          top: vh * 0.28 - BENNY_SIZE / 2 + bennyTopOffset,
+          width: BENNY_SIZE, height: BENNY_SIZE,
+          filter: debuff ? "brightness(1.2) saturate(0.7)" : undefined,
+          transition: "top 0.1s ease-out",
+        }}>
+          <img src={bennyChute} alt="Benny" className="w-full h-full object-contain"
+            style={{ transform: `rotate(${Math.sin(Date.now() * 0.002) * 5}deg)` }} />
           {debuff && (
-            <div
-              className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
-              style={{ background: "hsla(0, 80%, 50%, 0.85)", color: "hsl(0, 0%, 100%)" }}
-            >
+            <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
+              style={{ background: "hsla(0,80%,50%,0.85)", color: "hsl(0,0%,100%)" }}>
               {debuff === "slippery" ? "🧊 SLIPPERY" : debuff === "reversed" ? "🔄 REVERSED" : "🐌 SLOW"}
             </div>
           )}
@@ -534,49 +572,38 @@ const SkyDrop = () => {
       {/* Floating scores */}
       <AnimatePresence>
         {floatingScores.map(s => (
-          <motion.div
-            key={s.id}
-            className="absolute pointer-events-none z-[10] font-bold text-lg"
+          <motion.div key={s.id} className="absolute pointer-events-none z-[10] font-bold text-lg"
             style={{ left: s.x * vw, top: s.y * vh, color: s.color, textShadow: "0 2px 8px hsla(0,0%,0%,0.3)" }}
-            initial={{ opacity: 0, y: 0, scale: 0.5 }}
-            animate={{ opacity: 1, y: -40, scale: 1.2 }}
-            exit={{ opacity: 0, y: -70, scale: 0.8 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-          >
+            initial={{ opacity: 0, y: 0, scale: 0.5 }} animate={{ opacity: 1, y: -40, scale: 1.2 }}
+            exit={{ opacity: 0, y: -70, scale: 0.8 }} transition={{ duration: 0.8, ease: "easeOut" }}>
             {s.text}
           </motion.div>
         ))}
       </AnimatePresence>
 
-      {/* HUD — appears during active gameplay */}
+      {/* HUD */}
       <AnimatePresence>
         {isActive && (
-          <motion.div
-            className="absolute top-4 left-0 right-0 z-[15] flex justify-between items-start px-6"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.4 }}
-          >
+          <motion.div className="absolute top-4 left-0 right-0 z-[15] flex justify-between items-start px-6"
+            initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.4 }}>
             <div className="px-4 py-2 rounded-2xl font-display font-bold"
-              style={{ background: "hsla(0, 0%, 100%, 0.85)", backdropFilter: "blur(12px)", color: "hsl(var(--foreground))", boxShadow: "0 4px 20px hsla(0, 0%, 0%, 0.1)" }}>
+              style={{ background: "hsla(0,0%,100%,0.85)", backdropFilter: "blur(12px)", color: "hsl(var(--foreground))", boxShadow: "0 4px 20px hsla(0,0%,0%,0.1)" }}>
               <div className="text-[10px] uppercase tracking-widest" style={{ color: "hsl(var(--foreground) / 0.5)" }}>Score</div>
-              <div className="text-2xl">{score.toLocaleString()} 🍕</div>
+              <div className="text-2xl">{hudScore.toLocaleString()} 🍕</div>
             </div>
-
             <div className="px-4 py-2 rounded-2xl font-display font-bold text-center"
               style={{
-                background: multiplier > 1 ? "hsla(45, 100%, 50%, 0.9)" : "hsla(0, 0%, 100%, 0.85)",
+                background: hudMultiplier > 1 ? "hsla(45,100%,50%,0.9)" : "hsla(0,0%,100%,0.85)",
                 backdropFilter: "blur(12px)",
-                color: multiplier > 1 ? "hsl(30, 80%, 20%)" : "hsl(var(--foreground))",
-                boxShadow: multiplier > 1 ? "0 4px 20px hsla(45, 100%, 50%, 0.3)" : "0 4px 20px hsla(0, 0%, 0%, 0.1)",
+                color: hudMultiplier > 1 ? "hsl(30,80%,20%)" : "hsl(var(--foreground))",
+                boxShadow: hudMultiplier > 1 ? "0 4px 20px hsla(45,100%,50%,0.3)" : "0 4px 20px hsla(0,0%,0%,0.1)",
               }}>
               <div className="text-[10px] uppercase tracking-widest" style={{ opacity: 0.6 }}>Multiplier</div>
-              <div className="text-2xl">{multiplier}x</div>
+              <div className="text-2xl">x{hudMultiplier}</div>
             </div>
-
             <div className="px-4 py-2 rounded-2xl font-display font-bold"
-              style={{ background: "hsla(0, 0%, 100%, 0.85)", backdropFilter: "blur(12px)", color: "hsl(var(--foreground))", boxShadow: "0 4px 20px hsla(0, 0%, 0%, 0.1)" }}>
+              style={{ background: "hsla(0,0%,100%,0.85)", backdropFilter: "blur(12px)", color: "hsl(var(--foreground))", boxShadow: "0 4px 20px hsla(0,0%,0%,0.1)" }}>
               <div className="text-[10px] uppercase tracking-widest" style={{ color: "hsl(var(--foreground) / 0.5)" }}>Altitude</div>
               <div className="text-2xl">{Math.round((1 - progress) * 100)}%</div>
             </div>
@@ -584,34 +611,21 @@ const SkyDrop = () => {
         )}
       </AnimatePresence>
 
-      {/* Intro title card — brief, cinematic */}
+      {/* Intro title card */}
       <AnimatePresence>
         {isIntro && (introPhase === "title" || introPhase === "benny-enter") && (
-          <motion.div
-            className="absolute inset-0 z-[20] flex flex-col items-center justify-center pointer-events-none"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <motion.div
-              initial={{ scale: 0.7, opacity: 0, y: 20 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 1.1, opacity: 0, y: -30 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="text-center"
-            >
+          <motion.div className="absolute inset-0 z-[20] flex flex-col items-center justify-center pointer-events-none"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
+            <motion.div initial={{ scale: 0.7, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 1.1, opacity: 0, y: -30 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="text-center">
               <div className="text-6xl sm:text-7xl mb-3">🪂</div>
-              <h2
-                className="font-hub-display text-3xl sm:text-5xl tracking-tight"
-                style={{ color: "hsl(0, 0%, 100%)", textShadow: "0 4px 24px hsla(0, 0%, 0%, 0.3)" }}
-              >
+              <h2 className="font-hub-display text-3xl sm:text-5xl tracking-tight"
+                style={{ color: "hsl(0,0%,100%)", textShadow: "0 4px 24px hsla(0,0%,0%,0.3)" }}>
                 BENNY'S SKY DROP
               </h2>
-              <p
-                className="font-display text-xs sm:text-sm mt-2 tracking-wide"
-                style={{ color: "hsla(0, 0%, 100%, 0.7)", textShadow: "0 2px 8px hsla(0, 0%, 0%, 0.2)" }}
-              >
+              <p className="font-display text-xs sm:text-sm mt-2 tracking-wide"
+                style={{ color: "hsla(0,0%,100%,0.7)", textShadow: "0 2px 8px hsla(0,0%,0%,0.2)" }}>
                 Guide Benny · Collect rewards · Avoid hazards
               </p>
             </motion.div>
@@ -623,65 +637,118 @@ const SkyDrop = () => {
       {exitRain.length > 0 && (
         <div className="absolute inset-0 pointer-events-none z-[18]">
           {exitRain.map(d => (
-            <div
-              key={d.id}
-              className="absolute"
-              style={{
-                left: `${d.x}%`, top: `${d.y}%`,
-                fontSize: d.size, opacity: d.opacity,
-              }}
-            >
-              🍕
-            </div>
+            <div key={d.id} className="absolute" style={{
+              left: `${d.x}%`, top: `${d.y}%`, fontSize: d.size, opacity: d.opacity,
+            }}>🍕</div>
           ))}
         </div>
       )}
 
-      {/* Score summary — centered, score animates in, rain starts immediately */}
+      {/* ── Score Breakdown Panel ── */}
       <AnimatePresence>
-        {(isScore || isOutro) && (
-          <motion.div
-            className="absolute inset-0 z-[20] flex items-center justify-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.5 }}
-          >
+        {(isScore || isOutro) && breakdown && (
+          <motion.div className="absolute inset-0 z-[20] flex items-center justify-center"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
             <motion.div
               initial={{ scale: 0.7, opacity: 0, y: 30 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.9, opacity: 0, y: -20 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="text-center px-10 py-10 rounded-3xl"
+              className="w-[340px] sm:w-[400px] px-6 sm:px-8 py-8 rounded-3xl"
               style={{
-                background: "hsla(0, 0%, 100%, 0.92)",
+                background: "hsla(0,0%,100%,0.94)",
                 backdropFilter: "blur(20px)",
-                boxShadow: "0 20px 60px hsla(0, 0%, 0%, 0.2)",
+                boxShadow: "0 20px 60px hsla(0,0%,0%,0.2)",
               }}
             >
-              <div className="text-5xl mb-3">🪂</div>
-              <h3 className="font-hub-display text-2xl sm:text-3xl mb-1" style={{ color: "hsl(var(--foreground))" }}>
-                SKY DROP COMPLETE
-              </h3>
-              <p className="font-display text-sm mb-4" style={{ color: "hsl(var(--foreground) / 0.5)" }}>
-                Benny delivered the goods!
-              </p>
-              <motion.div
-                className="font-hub-display text-5xl sm:text-6xl mb-2"
-                style={{ color: "hsl(var(--primary))", textShadow: "0 2px 12px hsla(5, 85%, 50%, 0.3)" }}
-                initial={{ scale: 0.5 }}
-                animate={{ scale: [0.5, 1.15, 1] }}
-                transition={{ duration: 0.6, ease: "easeOut" }}
-              >
-                {displayScore.toLocaleString()}
-              </motion.div>
-              <div className="font-display text-lg" style={{ color: "hsl(var(--foreground) / 0.6)" }}>
-                pizzas collected 🍕
+              {/* Header */}
+              <div className="text-center mb-5">
+                <div className="text-4xl mb-1">🪂</div>
+                <h3 className="font-hub-display text-xl sm:text-2xl" style={{ color: "hsl(var(--foreground))" }}>
+                  SKY DROP COMPLETE
+                </h3>
               </div>
-              {multiplier > 1 && (
-                <div className="mt-2 font-display text-sm" style={{ color: "hsl(45, 80%, 45%)" }}>
-                  Max multiplier: {multiplier}x ₿
-                </div>
+
+              {/* Breakdown lines */}
+              <div className="space-y-1.5 font-display text-sm">
+                <BreakdownLine step={1} current={breakdownStep} label="Survival" emoji="⏱️"
+                  detail={`${breakdown.survivalTime.toFixed(0)}s × ${SURVIVAL_PER_SEC}/s`}
+                  value={breakdown.survivalPoints} />
+                <BreakdownLine step={2} current={breakdownStep} label="Rewards" emoji="🍕"
+                  detail={`${breakdown.rewardCount} items`}
+                  value={breakdown.rewardPoints} />
+                <BreakdownLine step={3} current={breakdownStep} label="Chests" emoji="📦"
+                  detail={`${breakdown.chestCount} found`}
+                  value={breakdown.chestPoints} />
+                <BreakdownLine step={4} current={breakdownStep} label="Landing" emoji="🌍"
+                  detail="safe landing"
+                  value={breakdown.landingBonus} />
+                {breakdown.damageCount > 0 && (
+                  <BreakdownLine step={5} current={breakdownStep} label="Damage" emoji="💥"
+                    detail={`${breakdown.damageCount} hits`}
+                    value={-breakdown.damagePoints} negative />
+                )}
+
+                {/* Subtotal bar */}
+                {breakdownStep >= 5 && (
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                    className="flex justify-between items-center pt-1 mt-1"
+                    style={{ borderTop: "1px solid hsla(0,0%,0%,0.08)" }}>
+                    <span style={{ color: "hsl(var(--foreground) / 0.5)" }}>Subtotal</span>
+                    <span className="font-bold" style={{ color: "hsl(var(--foreground))" }}>
+                      {breakdown.subtotal.toLocaleString()}
+                    </span>
+                  </motion.div>
+                )}
+
+                {/* Multiplier */}
+                {breakdownStep >= 6 && breakdown.bitcoinCount > 0 && (
+                  <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="flex justify-between items-center py-1 px-2 -mx-2 rounded-lg"
+                    style={{ background: "hsla(45,100%,50%,0.12)" }}>
+                    <span style={{ color: "hsl(45,80%,40%)" }}>
+                      ₿ Bitcoin ×{breakdown.bitcoinMultiplier}
+                    </span>
+                    <span className="font-bold" style={{ color: "hsl(45,80%,40%)" }}>
+                      {breakdown.afterMultiplier.toLocaleString()}
+                    </span>
+                  </motion.div>
+                )}
+
+                {/* Combo bonus */}
+                {breakdownStep >= 7 && breakdown.comboBonus > 0 && (
+                  <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="flex justify-between items-center py-1 px-2 -mx-2 rounded-lg"
+                    style={{ background: "hsla(280,60%,50%,0.08)" }}>
+                    <span style={{ color: "hsl(280,60%,45%)" }}>
+                      🔥 Combo ×{breakdown.comboStreak}
+                    </span>
+                    <span className="font-bold" style={{ color: "hsl(280,60%,45%)" }}>
+                      +{breakdown.comboBonus.toLocaleString()}
+                    </span>
+                  </motion.div>
+                )}
+              </div>
+
+              {/* Final total */}
+              {breakdownStep >= 7 && (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: [0.8, 1.08, 1] }}
+                  transition={{ duration: 0.5, ease: "easeOut" }}
+                  className="text-center mt-5 pt-4"
+                  style={{ borderTop: "2px solid hsla(0,0%,0%,0.08)" }}
+                >
+                  <div className="font-hub-display text-4xl sm:text-5xl"
+                    style={{ color: "hsl(var(--primary))", textShadow: "0 2px 12px hsla(5,85%,50%,0.3)" }}>
+                    {breakdown.finalTotal.toLocaleString()}
+                  </div>
+                  <div className="font-display text-base mt-1" style={{ color: "hsl(var(--foreground) / 0.5)" }}>
+                    pizzas delivered 🍕
+                  </div>
+                </motion.div>
               )}
             </motion.div>
           </motion.div>
@@ -690,18 +757,41 @@ const SkyDrop = () => {
 
       {/* Phase indicator */}
       {isActive && (
-        <motion.div
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[15] px-4 py-1.5 rounded-full font-display text-xs tracking-widest uppercase"
-          style={{ background: "hsla(0, 0%, 100%, 0.7)", backdropFilter: "blur(8px)", color: "hsl(var(--foreground) / 0.5)" }}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-        >
+        <motion.div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[15] px-4 py-1.5 rounded-full font-display text-xs tracking-widest uppercase"
+          style={{ background: "hsla(0,0%,100%,0.7)", backdropFilter: "blur(8px)", color: "hsl(var(--foreground) / 0.5)" }}
+          initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
           {phase === "early" ? "☁️ High Altitude" : phase === "mid" ? "🌤️ Mid Sky" : "🌍 Final Approach"}
         </motion.div>
       )}
     </div>
   );
 };
+
+// ── Breakdown line component ──
+function BreakdownLine({ step, current, label, emoji, detail, value, negative }: {
+  step: number; current: number; label: string; emoji: string;
+  detail: string; value: number; negative?: boolean;
+}) {
+  if (current < step) return null;
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: -10 }}
+      animate={{ opacity: 1, x: 0 }}
+      transition={{ duration: 0.25 }}
+      className="flex justify-between items-center"
+    >
+      <div className="flex items-center gap-2">
+        <span>{emoji}</span>
+        <span style={{ color: "hsl(var(--foreground) / 0.7)" }}>{label}</span>
+        <span className="text-[11px]" style={{ color: "hsl(var(--foreground) / 0.35)" }}>{detail}</span>
+      </div>
+      <span className="font-bold tabular-nums" style={{
+        color: negative ? "hsl(0,70%,50%)" : "hsl(var(--foreground))",
+      }}>
+        {negative ? "" : "+"}{value.toLocaleString()}
+      </span>
+    </motion.div>
+  );
+}
 
 export default SkyDrop;
