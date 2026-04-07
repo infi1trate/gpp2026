@@ -115,7 +115,17 @@ function getEmoji(type: ItemType): string {
   }
 }
 
-function isRisk(type: ItemType): boolean {
+function getItemImage(type: ItemType): string | null {
+  switch (type) {
+    case "pizza": return rewardCoin;
+    case "basil": return rewardBasil;
+    case "pepper": return rewardPepper;
+    case "cheese": return rewardCheese;
+    case "chest": return rewardChest;
+    case "bitcoin": return rewardCoin; // bitcoin uses its own render
+    default: return null; // risk items keep emoji
+  }
+}
   return type === "shroom" || type === "pineapple" || type === "bluecheese";
 }
 
