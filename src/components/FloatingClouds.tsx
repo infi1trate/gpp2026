@@ -28,9 +28,9 @@ const FloatingClouds = () => {
   const inView = useInViewport(ref);
   const reduced = usePrefersReducedMotion();
   const { blastState } = usePizzaCounter();
-  const skydropActive = blastState === "skydrop_intro" || blastState === "skydrop_active" || blastState === "skydrop_score" || blastState === "skydrop_outro";
+  const bonusActive = blastState !== "hero_default";
 
-  if (reduced || skydropActive) return null;
+  if (reduced || bonusActive) return null;
 
   return (
     <div
