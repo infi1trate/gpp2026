@@ -545,7 +545,6 @@ const SkyDrop = () => {
         if (item.y < 1.2) alive.push(item);
       }
       itemsRef.current = alive;
-      setItems([...alive]);
 
       // Particles
       const aliveP: Particle[] = [];
@@ -554,7 +553,14 @@ const SkyDrop = () => {
         if (p.life > 0) aliveP.push(p);
       }
       particlesRef.current = aliveP;
-      setParticles([...aliveP]);
+
+      // Throttle React state updates to ~30fps to reduce reconciliation overhead
+      const shouldRender = now - lastRenderTime > RENDER_INTERVAL;
+      if (shouldRender) {
+        lastRenderTime = now;
+        setItems([...alive]);
+        setParticles([...aliveP]);
+      }
 
       // Periodic HUD update
       if (Math.random() < 0.05) {
