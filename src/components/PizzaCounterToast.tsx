@@ -46,10 +46,10 @@ function getLiveStreakTitle(pizzas: number): string {
 
 /** Heat meter color based on progress 0→1 */
 function getHeatColor(progress: number): string {
-  if (progress >= 0.9) return "hsl(0, 90%, 48%)"; // glowing red
-  if (progress >= 0.7) return "hsl(5, 85%, 50%)"; // red
-  if (progress >= 0.4) return "hsl(25, 90%, 50%)"; // orange
-  return "hsl(45, 95%, 57%)"; // yellow
+  if (progress >= 0.9) return "hsl(0, 90%, 48%)";
+  if (progress >= 0.7) return "hsl(5, 85%, 50%)";
+  if (progress >= 0.4) return "hsl(25, 90%, 50%)";
+  return "hsl(45, 95%, 57%)";
 }
 
 function getHeatGlow(progress: number): string {
@@ -59,16 +59,21 @@ function getHeatGlow(progress: number): string {
 }
 
 const PizzaCounterToast = () => {
-  const { state, streakSummary, milestoneProgress } = usePizzaCounter();
+  const { state, streakSummary, milestoneInfo } = usePizzaCounter();
   const [displayCount, setDisplayCount] = useState(0);
   const [particles, setParticles] = useState<CelebrationParticle[]>([]);
   const prevCount = useRef(0);
 
-  const isVisible = state.phase !== "idle" && state.phase !== "share" && state.phase !== "blast-announce" && state.phase !== "blast-active" && state.phase !== "blast-summary";
+  // Show the toast for active gameplay + celebrations + summary, hide during bonus modes
+  const isCountingPhase = state.phase === "active" || state.phase === "celebrating" || state.phase === "summary";
+  const isVisible = isCountingPhase && state.phase !== "share" && state.phase !== "blast-announce" && state.phase !== "blast-active" && state.phase !== "blast-summary";
   const isCelebrating = state.phase === "celebrating";
   const isSummary = state.phase === "summary";
 
   const liveTitle = useMemo(() => getLiveStreakTitle(state.count), [state.count]);
+
+  // Show heat bar during active play AND during idle if there's a next milestone
+  const showHeatBar = milestoneInfo.nextMilestone !== null && (state.phase === "active" || state.phase === "idle");
 
   // Animate count up
   useEffect(() => {
@@ -107,192 +112,192 @@ const PizzaCounterToast = () => {
     }
   }, [isCelebrating]);
 
-  // Show heat meter when progress > 0 and actively counting
-  const showHeatMeter = milestoneProgress > 0 && state.phase === "active";
+  const { progress, label, almostReady } = milestoneInfo;
 
   return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.div
-          className="fixed z-[100] flex items-center justify-center"
-          style={{ bottom: "2rem", left: "50%", x: "-50%" }}
-          initial={{ y: 80, opacity: 0, scale: 0.7 }}
-          animate={{ y: 0, opacity: 1, scale: 1 }}
-          exit={{ y: 40, opacity: 0, scale: 0.8 }}
-          transition={{ type: "spring", stiffness: 400, damping: 25 }}
-        >
-          {/* Celebration particles */}
-          <AnimatePresence>
-            {particles.map((p) => (
-              <motion.span
-                key={p.id}
-                className="absolute pointer-events-none text-lg"
-                initial={{ x: 0, y: 0, opacity: 1, scale: 1, rotate: 0 }}
-                animate={{
-                  x: p.dx,
-                  y: p.dy - 40,
-                  opacity: 0,
-                  scale: 0.4,
-                  rotate: p.rot,
-                }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 1.2, ease: "easeOut" }}
-              >
-                {p.emoji}
-              </motion.span>
-            ))}
-          </AnimatePresence>
-
-          {/* Toast body */}
+    <>
+      {/* ── Persistent heat bar (always visible when there's a next milestone) ── */}
+      <AnimatePresence>
+        {showHeatBar && (
           <motion.div
-            className="relative flex items-center gap-3 px-5 py-3 rounded-2xl shadow-lg border"
-            style={{
-              background: "hsla(0, 0%, 100%, 0.92)",
-              borderColor: "hsl(var(--border))",
-              backdropFilter: "blur(12px)",
-              boxShadow: "0 4px 16px hsla(0, 0%, 0%, 0.1)",
-            }}
-            animate={
-              isCelebrating
-                ? {
-                    scale: [1, 1.08, 1.02, 1.06, 1],
-                    rotate: [0, -2, 2, -1, 0],
-                  }
-                : { scale: 1, rotate: 0 }
-            }
-            transition={
-              isCelebrating
-                ? { duration: 0.6, ease: "easeInOut" }
-                : { type: "spring", stiffness: 300, damping: 20 }
-            }
-            layout
+            className="fixed z-[99] flex flex-col items-center gap-1"
+            style={{ bottom: isVisible ? "5.5rem" : "1.5rem", left: "50%", x: "-50%" }}
+            initial={{ y: 20, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 10, opacity: 0 }}
+            transition={{ duration: 0.3 }}
           >
-            <AnimatePresence mode="wait">
-              {isSummary && streakSummary ? (
-                /* ── Summary view ── */
-                <motion.div
-                  key="summary"
-                  className="flex items-center gap-3"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <span className="text-2xl">🍕</span>
-                  <div className="flex flex-col items-start leading-tight">
-                    <span className="font-display font-bold text-sm text-foreground">
-                      {streakSummary.title}
-                    </span>
-                    <span className="font-display font-bold text-lg text-foreground tabular-nums">
-                      +{streakSummary.pizzas.toLocaleString()}
-                    </span>
-                    <span className="text-[10px] font-body text-muted-foreground whitespace-nowrap">
-                      {formatNumber(streakSummary.globalTotal)} pizzas dropped worldwide 🌍
-                    </span>
-                  </div>
-                </motion.div>
-              ) : (
-                /* ── Active counting view ── */
-                <motion.div
-                  key="counting"
-                  className="flex items-center gap-3"
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <motion.span
-                    className="text-2xl"
-                    animate={
-                      isCelebrating
-                        ? { rotate: [0, -15, 15, -10, 10, 0], scale: [1, 1.3, 1] }
-                        : {}
-                    }
-                    transition={{ duration: 0.5 }}
-                  >
-                    🍕
-                  </motion.span>
+            <span
+              className="text-[10px] font-display font-medium whitespace-nowrap"
+              style={{ color: almostReady ? getHeatColor(progress) : "hsl(var(--muted-foreground))" }}
+            >
+              {label}
+            </span>
+            <div
+              className="w-40 h-2 rounded-full overflow-hidden"
+              style={{ background: "hsl(var(--border) / 0.3)" }}
+            >
+              <motion.div
+                className="h-full rounded-full transition-colors duration-300"
+                style={{
+                  background: `linear-gradient(90deg, hsl(45, 95%, 57%), ${getHeatColor(progress)})`,
+                  boxShadow: getHeatGlow(progress),
+                }}
+                animate={{
+                  width: `${Math.max(progress * 100, 2)}%`,
+                  ...(progress >= 0.9 ? { scale: [1, 1.03, 1] } : {}),
+                }}
+                transition={{
+                  width: { type: "spring", stiffness: 200, damping: 20 },
+                  scale: { repeat: Infinity, duration: 0.8, ease: "easeInOut" },
+                }}
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-                  <div className="flex flex-col items-start leading-tight">
-                    <span className="font-display font-bold text-xl text-foreground tabular-nums">
-                      <motion.span
-                        key={displayCount}
-                        initial={{ y: -8, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                      >
-                        {displayCount}
-                      </motion.span>
-                    </span>
-                    <AnimatePresence mode="wait">
-                      <motion.span
-                        key={liveTitle || "base"}
-                        className="text-[10px] font-display text-muted-foreground whitespace-nowrap"
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.25 }}
-                      >
-                        {liveTitle || "free pizzas dropped!"}
-                      </motion.span>
-                    </AnimatePresence>
-                  </div>
-
-                  {displayCount >= 5 && (
-                    <motion.span
-                      className="text-lg"
-                      initial={{ scale: 0, rotate: -20 }}
-                      animate={{ scale: 1, rotate: 0 }}
-                      transition={{ type: "spring", stiffness: 400, damping: 15 }}
-                    >
-                      🔥
-                    </motion.span>
-                  )}
-                </motion.div>
-              )}
+      {/* ── Score toast ── */}
+      <AnimatePresence>
+        {isVisible && (
+          <motion.div
+            className="fixed z-[100] flex items-center justify-center"
+            style={{ bottom: "2rem", left: "50%", x: "-50%" }}
+            initial={{ y: 80, opacity: 0, scale: 0.7 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            exit={{ y: 40, opacity: 0, scale: 0.8 }}
+            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+          >
+            {/* Celebration particles */}
+            <AnimatePresence>
+              {particles.map((p) => (
+                <motion.span
+                  key={p.id}
+                  className="absolute pointer-events-none text-lg"
+                  initial={{ x: 0, y: 0, opacity: 1, scale: 1, rotate: 0 }}
+                  animate={{
+                    x: p.dx,
+                    y: p.dy - 40,
+                    opacity: 0,
+                    scale: 0.4,
+                    rotate: p.rot,
+                  }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 1.2, ease: "easeOut" }}
+                >
+                  {p.emoji}
+                </motion.span>
+              ))}
             </AnimatePresence>
 
-            {/* Pizza Heat Meter — always visible when accumulating, color-transitions */}
-            {showHeatMeter && (
-              <motion.div
-                className="absolute -bottom-3 left-3 right-3 h-2 rounded-full overflow-hidden"
-                style={{ background: "hsl(var(--border) / 0.3)" }}
-                initial={{ opacity: 0, scaleX: 0.8 }}
-                animate={{ opacity: 1, scaleX: 1 }}
-                transition={{ duration: 0.4 }}
-              >
-                <motion.div
-                  className="h-full rounded-full transition-colors duration-300"
-                  style={{
-                    background: `linear-gradient(90deg, hsl(45, 95%, 57%), ${getHeatColor(milestoneProgress)})`,
-                    boxShadow: getHeatGlow(milestoneProgress),
-                  }}
-                  animate={{
-                    width: `${Math.max(milestoneProgress * 100, 2)}%`,
-                    ...(milestoneProgress >= 0.9 ? { scale: [1, 1.03, 1] } : {}),
-                  }}
-                  transition={{
-                    width: { type: "spring", stiffness: 200, damping: 20 },
-                    scale: { repeat: Infinity, duration: 0.8, ease: "easeInOut" },
-                  }}
-                />
-                {milestoneProgress > 0.85 && (
-                  <motion.span
-                    className="absolute -top-4 right-0 text-[9px] font-display font-bold whitespace-nowrap"
-                    style={{ color: getHeatColor(milestoneProgress) }}
-                    initial={{ opacity: 0, y: 4 }}
-                    animate={{ opacity: [0.6, 1, 0.6], y: 0 }}
-                    transition={{ opacity: { repeat: Infinity, duration: 0.8 }, y: { duration: 0.3 } }}
+            {/* Toast body */}
+            <motion.div
+              className="relative flex items-center gap-3 px-5 py-3 rounded-2xl shadow-lg border"
+              style={{
+                background: "hsla(0, 0%, 100%, 0.92)",
+                borderColor: "hsl(var(--border))",
+                backdropFilter: "blur(12px)",
+                boxShadow: "0 4px 16px hsla(0, 0%, 0%, 0.1)",
+              }}
+              animate={
+                isCelebrating
+                  ? { scale: [1, 1.08, 1.02, 1.06, 1], rotate: [0, -2, 2, -1, 0] }
+                  : { scale: 1, rotate: 0 }
+              }
+              transition={
+                isCelebrating
+                  ? { duration: 0.6, ease: "easeInOut" }
+                  : { type: "spring", stiffness: 300, damping: 20 }
+              }
+              layout
+            >
+              <AnimatePresence mode="wait">
+                {isSummary && streakSummary ? (
+                  <motion.div
+                    key="summary"
+                    className="flex items-center gap-3"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.3 }}
                   >
-                    🔥 HEATING UP
-                  </motion.span>
+                    <span className="text-2xl">🍕</span>
+                    <div className="flex flex-col items-start leading-tight">
+                      <span className="font-display font-bold text-sm text-foreground">
+                        {streakSummary.title}
+                      </span>
+                      <span className="font-display font-bold text-lg text-foreground tabular-nums">
+                        +{streakSummary.pizzas.toLocaleString()}
+                      </span>
+                      <span className="text-[10px] font-body text-muted-foreground whitespace-nowrap">
+                        {formatNumber(streakSummary.globalTotal)} pizzas dropped worldwide 🌍
+                      </span>
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="counting"
+                    className="flex items-center gap-3"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <motion.span
+                      className="text-2xl"
+                      animate={
+                        isCelebrating
+                          ? { rotate: [0, -15, 15, -10, 10, 0], scale: [1, 1.3, 1] }
+                          : {}
+                      }
+                      transition={{ duration: 0.5 }}
+                    >
+                      🍕
+                    </motion.span>
+
+                    <div className="flex flex-col items-start leading-tight">
+                      <span className="font-display font-bold text-xl text-foreground tabular-nums">
+                        <motion.span
+                          key={displayCount}
+                          initial={{ y: -8, opacity: 0 }}
+                          animate={{ y: 0, opacity: 1 }}
+                          transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                        >
+                          {displayCount}
+                        </motion.span>
+                      </span>
+                      <AnimatePresence mode="wait">
+                        <motion.span
+                          key={liveTitle || "base"}
+                          className="text-[10px] font-display text-muted-foreground whitespace-nowrap"
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.25 }}
+                        >
+                          {liveTitle || "free pizzas dropped!"}
+                        </motion.span>
+                      </AnimatePresence>
+                    </div>
+
+                    {displayCount >= 5 && (
+                      <motion.span
+                        className="text-lg"
+                        initial={{ scale: 0, rotate: -20 }}
+                        animate={{ scale: 1, rotate: 0 }}
+                        transition={{ type: "spring", stiffness: 400, damping: 15 }}
+                      >
+                        🔥
+                      </motion.span>
+                    )}
+                  </motion.div>
                 )}
-              </motion.div>
-            )}
+              </AnimatePresence>
+            </motion.div>
           </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        )}
+      </AnimatePresence>
+    </>
   );
 };
 
