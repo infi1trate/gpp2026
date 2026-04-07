@@ -31,8 +31,8 @@ const DAMAGE_SIZE_BASE = 64;
 const COLLECT_RADIUS = 110;
 const BENNY_Y_FRAC = 0.20; // Benny sits at 20% from top of viewport
 
-const INTRO_TOTAL_DUR = 500;
-const INTRO_BENNY_ENTER = 350;
+const INTRO_TOTAL_DUR = 1200;
+const INTRO_BENNY_ENTER = 700;
 const OUTRO_DUR = 2800;
 
 // ── Scoring ──
