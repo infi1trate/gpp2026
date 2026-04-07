@@ -592,10 +592,11 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     countRef.current = restoredCount;
 
+    // Score card visible for ~5s, then outro animation for ~3.5s, then hero restore
     setTimeout(() => {
       setGameState("skydrop_outro");
       setState({ count: restoredCount, phase: "summary" });
-    }, 3000);
+    }, 5000);
 
     setTimeout(() => {
       setGameState("hero_default");
@@ -628,7 +629,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
           }
         }
       }, 8000);
-    }, 4200);
+    }, 8500);
   }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas]);
 
   useEffect(() => {
