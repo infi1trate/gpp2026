@@ -73,6 +73,24 @@ const HeroSection = () => {
     setSelectedCitySlug(city.slug);
   }, [setSelectedCitySlug, blastState]);
 
+  const handleHeadlineTap = useCallback(() => {
+    if (blastState !== "hero_default") return;
+    const wrapper = globeWrapperRef.current;
+    if (!wrapper) return;
+    const rect = wrapper.getBoundingClientRect();
+    const text = SHOUT_PHRASES[Math.floor(Math.random() * SHOUT_PHRASES.length)];
+    const bubble: ShoutBubble = {
+      id: ++shoutId,
+      text,
+      x: rect.left + rect.width * (0.2 + Math.random() * 0.6),
+      y: rect.top + rect.height * (0.15 + Math.random() * 0.55),
+    };
+    setShouts((prev) => [...prev, bubble]);
+    setTimeout(() => {
+      setShouts((prev) => prev.filter((s) => s.id !== bubble.id));
+    }, 2200);
+  }, [blastState]);
+
   return (
     <section
       ref={heroRef}
