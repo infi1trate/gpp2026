@@ -469,7 +469,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       const newCrossed = crossedMilestones(prevLifetime, newLifetime, claimedMilestonesRef.current);
 
       // Also check Sky Drop edge case: blast pushed us past 8K
-      const skydropTriggerable = !skydropUsed && prevLifetime < SKYDROP_THRESHOLD && newLifetime >= SKYDROP_THRESHOLD;
+      const skydropTriggerable = !skydropUsedRef.current && prevLifetime < SKYDROP_THRESHOLD && newLifetime >= SKYDROP_THRESHOLD;
 
       if (skydropTriggerable || newCrossed.length > 0) {
         summaryTimeoutRef.current = setTimeout(() => {
