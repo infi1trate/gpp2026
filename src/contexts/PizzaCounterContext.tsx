@@ -301,13 +301,19 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     clearAllTimeouts();
     setFrozenComboCount(currentCombo);
     preBlastCountRef.current = currentCombo;
-    setGameState("skydrop_intro");
-    setState({ count: currentCombo, phase: "blast-announce" });
 
-    // Transition to active after brief intro (title card + Benny enter)
-    blastStartTimeoutRef.current = setTimeout(() => {
-      setGameState("skydrop_active");
-    }, 1200);
+    // ── Warning toast → then transition ──
+    toast("🪂 Sky Drop starting", { duration: 500, position: "bottom-center" });
+
+    setTimeout(() => {
+      setGameState("skydrop_intro");
+      setState({ count: currentCombo, phase: "blast-announce" });
+
+      // Transition to active after brief intro
+      blastStartTimeoutRef.current = setTimeout(() => {
+        setGameState("skydrop_active");
+      }, 1200);
+    }, 450);
   }, [clearAllTimeouts]);
 
   // ── Check and trigger next pending milestone (called after bonus ends) ──
