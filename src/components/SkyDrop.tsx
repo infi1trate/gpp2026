@@ -286,6 +286,7 @@ const SkyDrop = () => {
   const [particles, setParticles] = useState<Particle[]>([]);
   const particlesRef = useRef<Particle[]>([]);
   const [debuff, setDebuff] = useState<string | null>(null);
+  const debuffRef = useRef<string | null>(null);
   const debuffTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const [phase, setPhase] = useState<"intro" | "early" | "mid" | "final">("intro");
   const roundStartRef = useRef(0);
