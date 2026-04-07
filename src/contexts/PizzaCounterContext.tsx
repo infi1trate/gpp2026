@@ -151,9 +151,8 @@ function saveUserTotal(total: number) {
 
 // ── Debug logger ──
 function debugLog(event: string, data?: Record<string, unknown>) {
-  if (import.meta.env.DEV) {
-    console.log(`[MILESTONE] ${event}`, data ?? "");
-  }
+  // Temporarily always log for debugging
+  console.log(`[MILESTONE] ${event}`, data ?? "");
 }
 
 export function PizzaCounterProvider({ children }: { children: ReactNode }) {
