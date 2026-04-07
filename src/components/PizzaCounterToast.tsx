@@ -59,7 +59,7 @@ function getHeatGlow(progress: number): string {
 }
 
 const PizzaCounterToast = () => {
-  const { state, streakSummary, milestoneInfo } = usePizzaCounter();
+  const { state, streakSummary, milestoneInfo, totalPizzas } = usePizzaCounter();
   const [displayCount, setDisplayCount] = useState(0);
   const [particles, setParticles] = useState<CelebrationParticle[]>([]);
   const prevCount = useRef(0);
@@ -72,8 +72,9 @@ const PizzaCounterToast = () => {
 
   const liveTitle = useMemo(() => getLiveStreakTitle(state.count), [state.count]);
 
-  // Show heat bar during active play AND during idle if there's a next milestone
-  const showHeatBar = milestoneInfo.nextMilestone !== null && (state.phase === "active" || state.phase === "idle");
+  // Show heat bar at all times when there's a next milestone (idle, active, celebrating)
+  const isBonusPhase = state.phase === "blast-announce" || state.phase === "blast-active" || state.phase === "blast-summary";
+  const showHeatBar = milestoneInfo.nextMilestone !== null && !isBonusPhase;
 
   // Animate count up
   useEffect(() => {
