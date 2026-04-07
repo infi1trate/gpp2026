@@ -439,34 +439,38 @@ const SkyDrop = () => {
     spawnQueue = [];
     patternCooldown = 0;
 
+    let lastRenderTime = 0;
+    const RENDER_INTERVAL = 32; // ~30fps for React state, RAF stays at 60fps for refs
+
     const loop = () => {
-      const elapsed = Date.now() - roundStartRef.current;
+      const now = Date.now();
+      const elapsed = now - roundStartRef.current;
       const prog = Math.min(elapsed / ROUND_DURATION, 1);
       setProgress(prog);
       setSkydropProgress(prog);
       const currentPhase = prog < EARLY_END ? "early" : prog < MID_END ? "mid" : "final";
       setPhase(currentPhase);
 
-      // Smooth Benny X
+      // Smooth Benny X — higher ease factor for snappier response
       const currentDebuff = debuffRef.current;
       const slippery = currentDebuff === "slippery";
       const reversed = currentDebuff === "reversed";
       let target = targetXRef.current;
       if (reversed) target = 1 - target;
-      const ease = slippery ? 0.03 : 0.08;
+      const ease = slippery ? 0.05 : 0.12;
       currentXRef.current += (target - currentXRef.current) * ease;
       setBennyX(currentXRef.current);
 
       // Pattern-based spawning
-      const now = elapsed;
+      const spawnNow = elapsed;
       patternCooldown -= 16;
       if (patternCooldown <= 0 && spawnQueue.length === 0) {
-        scheduleNextPattern(currentPhase, now);
+        scheduleNextPattern(currentPhase, spawnNow);
       }
 
       // Drain spawn queue
-      const pending = spawnQueue.filter(s => s.spawnAt <= now);
-      spawnQueue = spawnQueue.filter(s => s.spawnAt > now);
+      const pending = spawnQueue.filter(s => s.spawnAt <= spawnNow);
+      spawnQueue = spawnQueue.filter(s => s.spawnAt > spawnNow);
       for (const s of pending) {
         const depth = Math.random() < 0.15 ? 2 : Math.random() < 0.35 ? 1 : 0;
         const depthSpeedMult = depth === 2 ? 0.65 : depth === 1 ? 0.82 : 1;
@@ -541,7 +545,6 @@ const SkyDrop = () => {
         if (item.y < 1.2) alive.push(item);
       }
       itemsRef.current = alive;
-      setItems([...alive]);
 
       // Particles
       const aliveP: Particle[] = [];
@@ -550,7 +553,14 @@ const SkyDrop = () => {
         if (p.life > 0) aliveP.push(p);
       }
       particlesRef.current = aliveP;
-      setParticles([...aliveP]);
+
+      // Throttle React state updates to ~30fps to reduce reconciliation overhead
+      const shouldRender = now - lastRenderTime > RENDER_INTERVAL;
+      if (shouldRender) {
+        lastRenderTime = now;
+        setItems([...alive]);
+        setParticles([...aliveP]);
+      }
 
       // Periodic HUD update
       if (Math.random() < 0.05) {
@@ -847,16 +857,14 @@ const SkyDrop = () => {
               key={cloud.id}
               src={cloud.src}
               alt=""
-              className="absolute will-change-transform select-none"
+              className="absolute select-none will-change-transform"
               draggable={false}
               style={{
-                left: `${cloud.x + driftX}%`,
-                top: `${wrappedY}%`,
+                transform: `translate3d(${cloud.x + driftX}%, ${wrappedY}%, 0)`,
                 width: cloud.w * scaleBoost,
                 opacity: finalOpacity,
                 zIndex: zLayer,
                 filter: blurPx > 0 ? `blur(${blurPx}px)` : undefined,
-                transition: "opacity 0.6s ease",
               }}
             />
           );
@@ -890,75 +898,66 @@ const SkyDrop = () => {
       {showGameplay && items.map(item => {
         const isBtc = item.type === "bitcoin";
         const isDmg = isRisk(item.type);
-        // Depth-based scale: foreground=1, mid=0.75, back=0.55
         const depthScale = item.depth === 2 ? 0.55 : item.depth === 1 ? 0.75 : 1;
-        const depthBlur = item.depth === 2 ? 2.5 : item.depth === 1 ? 1 : 0;
-        const depthOpacity = item.depth === 2 ? 0.6 : item.depth === 1 ? 0.8 : 1;
-        // Base sizes by type
+        const depthBlur = item.depth === 2 ? 2 : item.depth === 1 ? 0.8 : 0;
+        const depthOpacity = item.depth === 2 ? 0.55 : item.depth === 1 ? 0.78 : 1;
         const baseSize = isBtc ? BITCOIN_SIZE_BASE : item.type === "chest" ? CHEST_SIZE_BASE : isDmg ? DAMAGE_SIZE_BASE : ITEM_SIZE_BASE;
         const size = baseSize * depthScale;
-        const now = Date.now();
-        const btcSpin = isBtc ? (now * 0.06 + item.wobble * 60) % 360 : 0;
-        const btcPulse = isBtc ? 0.85 + Math.sin(now * 0.004 + item.wobble) * 0.15 : 0;
-        const wobbleRotate = Math.sin(now * 0.003 + item.wobble) * 8;
+        const wobbleRotate = Math.sin(performance.now() * 0.003 + item.wobble) * 6;
+        const btcPulse = isBtc ? 0.9 + Math.sin(performance.now() * 0.004 + item.wobble) * 0.1 : 0;
 
         return (
-          <div key={item.id} className="absolute pointer-events-none" style={{
-            left: item.x * vw - size / 2,
-            top: (1 - item.y) * vh - size / 2,
+          <div key={item.id} className="absolute pointer-events-none will-change-transform" style={{
+            transform: `translate3d(${item.x * vw - size / 2}px, ${(1 - item.y) * vh - size / 2}px, 0)`,
             width: size, height: size,
             opacity: depthOpacity,
             zIndex: item.depth === 0 ? 4 : item.depth === 1 ? 2 : 1,
           }}>
             <img
               src={SPRITE_MAP[item.type]}
-              alt={item.type}
+              alt=""
               className="w-full h-full object-contain select-none"
               draggable={false}
               style={{
                 transform: isBtc
-                  ? `rotateY(${btcSpin}deg) scale(${0.95 + btcPulse * 0.08})`
+                  ? `scale(${0.95 + btcPulse * 0.08}) rotate(${wobbleRotate}deg)`
                   : `rotate(${wobbleRotate}deg)`,
-                filter: [
-                  depthBlur > 0 ? `blur(${depthBlur}px)` : "",
-                  isBtc
-                    ? `drop-shadow(0 0 ${10 + btcPulse * 8}px hsla(45,100%,55%,${0.5 + btcPulse * 0.3}))`
-                    : isDmg
-                    ? "drop-shadow(0 0 6px hsla(0,80%,50%,0.4))"
-                    : item.type === "chest"
-                    ? "drop-shadow(0 0 10px hsla(280,70%,50%,0.4))"
-                    : "drop-shadow(0 0 5px hsla(0,0%,100%,0.5))",
-                ].filter(Boolean).join(" "),
+                filter: depthBlur > 0 ? `blur(${depthBlur}px)` : undefined,
               }}
             />
+            {/* Glow layer — separate div to avoid expensive filter composition */}
+            {isBtc && (
+              <div className="absolute inset-[-20%] rounded-full pointer-events-none" style={{
+                background: `radial-gradient(circle, hsla(45,100%,55%,${0.15 + btcPulse * 0.1}) 0%, transparent 70%)`,
+              }} />
+            )}
           </div>
         );
       })}
 
       {/* ── Particles (colored dots, no emoji) ── */}
-      {particles.map(p => (
-        <div key={p.id} className="absolute pointer-events-none rounded-full" style={{
-          left: p.x * vw - p.size / 2, top: (1 - p.y) * vh - p.size / 2,
-          width: p.size, height: p.size,
-          background: p.color,
-          opacity: p.life / p.maxLife,
-          transform: `scale(${0.5 + (p.life / p.maxLife) * 0.5})`,
-          boxShadow: `0 0 ${p.size}px ${p.size * 0.5}px ${p.color}`,
-        }} />
-      ))}
+      {particles.map(p => {
+        const lifeRatio = p.life / p.maxLife;
+        return (
+          <div key={p.id} className="absolute pointer-events-none rounded-full will-change-transform" style={{
+            transform: `translate3d(${p.x * vw - p.size / 2}px, ${(1 - p.y) * vh - p.size / 2}px, 0) scale(${0.5 + lifeRatio * 0.5})`,
+            width: p.size, height: p.size,
+            background: p.color,
+            opacity: lifeRatio,
+          }} />
+        );
+      })}
 
       {/* ── Benny ── */}
       {showBenny && (
-        <div className="absolute pointer-events-none z-[5]" style={{
-          left: bennyX * vw - (BENNY_W * bennyScale) / 2,
-          top: vh * BENNY_Y_FRAC - (BENNY_H * bennyScale) / 2 + bennyTopOffset,
+        <div className="absolute pointer-events-none z-[5] will-change-transform" style={{
+          transform: `translate3d(${bennyX * vw - (BENNY_W * bennyScale) / 2}px, ${vh * BENNY_Y_FRAC - (BENNY_H * bennyScale) / 2 + bennyTopOffset}px, 0)`,
           width: BENNY_W * bennyScale, height: BENNY_H * bennyScale,
           opacity: bennyOpacity,
           filter: debuff ? "brightness(1.15) saturate(0.75)" : undefined,
-          transition: "top 0.1s ease-out, width 0.3s ease-out, height 0.3s ease-out, opacity 0.3s ease-out",
         }}>
           <img src={bennyChute} alt="Benny" className="w-full h-full object-contain"
-            style={{ transform: `rotate(${Math.sin(Date.now() * 0.002) * 5}deg)` }} />
+            style={{ transform: `rotate(${Math.sin(performance.now() * 0.002) * 4}deg)` }} />
           {debuff && (
             <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
               style={{ background: "hsla(0,80%,50%,0.85)", color: "hsl(0,0%,100%)" }}>
