@@ -938,29 +938,28 @@ const SkyDrop = () => {
       })}
 
       {/* ── Particles (colored dots, no emoji) ── */}
-      {particles.map(p => (
-        <div key={p.id} className="absolute pointer-events-none rounded-full" style={{
-          left: p.x * vw - p.size / 2, top: (1 - p.y) * vh - p.size / 2,
-          width: p.size, height: p.size,
-          background: p.color,
-          opacity: p.life / p.maxLife,
-          transform: `scale(${0.5 + (p.life / p.maxLife) * 0.5})`,
-          boxShadow: `0 0 ${p.size}px ${p.size * 0.5}px ${p.color}`,
-        }} />
-      ))}
+      {particles.map(p => {
+        const lifeRatio = p.life / p.maxLife;
+        return (
+          <div key={p.id} className="absolute pointer-events-none rounded-full will-change-transform" style={{
+            transform: `translate3d(${p.x * vw - p.size / 2}px, ${(1 - p.y) * vh - p.size / 2}px, 0) scale(${0.5 + lifeRatio * 0.5})`,
+            width: p.size, height: p.size,
+            background: p.color,
+            opacity: lifeRatio,
+          }} />
+        );
+      })}
 
       {/* ── Benny ── */}
       {showBenny && (
-        <div className="absolute pointer-events-none z-[5]" style={{
-          left: bennyX * vw - (BENNY_W * bennyScale) / 2,
-          top: vh * BENNY_Y_FRAC - (BENNY_H * bennyScale) / 2 + bennyTopOffset,
+        <div className="absolute pointer-events-none z-[5] will-change-transform" style={{
+          transform: `translate3d(${bennyX * vw - (BENNY_W * bennyScale) / 2}px, ${vh * BENNY_Y_FRAC - (BENNY_H * bennyScale) / 2 + bennyTopOffset}px, 0)`,
           width: BENNY_W * bennyScale, height: BENNY_H * bennyScale,
           opacity: bennyOpacity,
           filter: debuff ? "brightness(1.15) saturate(0.75)" : undefined,
-          transition: "top 0.1s ease-out, width 0.3s ease-out, height 0.3s ease-out, opacity 0.3s ease-out",
         }}>
           <img src={bennyChute} alt="Benny" className="w-full h-full object-contain"
-            style={{ transform: `rotate(${Math.sin(Date.now() * 0.002) * 5}deg)` }} />
+            style={{ transform: `rotate(${Math.sin(performance.now() * 0.002) * 4}deg)` }} />
           {debuff && (
             <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
               style={{ background: "hsla(0,80%,50%,0.85)", color: "hsl(0,0%,100%)" }}>
