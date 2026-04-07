@@ -370,12 +370,14 @@ const SkyDrop = () => {
       // Smooth Benny X
       const slippery = debuff === "slippery";
       const reversed = debuff === "reversed";
+      const jitter = debuff === "jitter";
       const speedBoosted = activeBuff === "speed-boost";
       let target = targetXRef.current;
       if (reversed) target = 1 - target;
-      const ease = slippery ? 0.03 : speedBoosted ? 0.18 : 0.08;
+      if (jitter) target += (Math.sin(Date.now() * 0.02) * 0.04); // rapid micro-oscillation
+      const ease = slippery ? 0.03 : speedBoosted ? 0.18 : debuff === "slow" ? 0.04 : 0.08;
       currentXRef.current += (target - currentXRef.current) * ease;
-      setBennyX(currentXRef.current);
+      setBennyX(Math.min(0.95, Math.max(0.05, currentXRef.current)));
 
       // Spawn items
       const spawnInterval = currentPhase === "early" ? SPAWN_INTERVAL_EARLY
