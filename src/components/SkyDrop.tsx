@@ -316,6 +316,12 @@ const SkyDrop = () => {
   const [outroBennyY, setOutroBennyY] = useState(BENNY_Y_FRAC);
   const [outroBennyScale, setOutroBennyScale] = useState(1);
 
+  // Score merge — Benny falls into globe before score card
+  const [scoreMergePhase, setScoreMergePhase] = useState<"idle" | "descend" | "bubble" | "card">("idle");
+  const [scoreBennyY, setScoreBennyY] = useState(BENNY_Y_FRAC);
+  const [scoreBennyScale, setScoreBennyScale] = useState(1);
+  const [scoreBennyOpacity, setScoreBennyOpacity] = useState(1);
+
   // Score breakdown
   const [breakdown, setBreakdown] = useState<ScoreBreakdown | null>(null);
   const [breakdownStep, setBreakdownStep] = useState(0);
