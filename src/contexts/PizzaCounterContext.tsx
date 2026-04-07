@@ -79,9 +79,16 @@ function getStreakTitle(pizzas: number): string {
   return "Warming Up the Oven 🫕";
 }
 
+/** Build sorted milestone list including Sky Drop if still available */
+function getAllMilestones(skydropUsed: boolean): number[] {
+  const milestones = [...BLAST_MILESTONES];
+  if (!skydropUsed) milestones.push(SKYDROP_THRESHOLD);
+  return milestones.sort((a, b) => a - b);
+}
+
 /** Find next unclaimed milestone above a given total, or null */
-function findNextMilestone(total: number, claimed: Set<number>): number | null {
-  for (const m of BLAST_MILESTONES) {
+function findNextMilestone(total: number, claimed: Set<number>, skydropUsed: boolean): number | null {
+  for (const m of getAllMilestones(skydropUsed)) {
     if (m > total && !claimed.has(m)) return m;
   }
   return null;
@@ -93,11 +100,11 @@ function crossedMilestones(prevTotal: number, newTotal: number, claimed: Set<num
 }
 
 /** Compute progress toward next milestone (0→1) */
-function computeProgress(total: number, claimed: Set<number>): number {
-  const next = findNextMilestone(total, claimed);
+function computeProgress(total: number, claimed: Set<number>, skydropUsed: boolean): number {
+  const next = findNextMilestone(total, claimed, skydropUsed);
   if (!next) return 0;
   // Find previous milestone or 0
-  const allThresholds = [0, ...BLAST_MILESTONES];
+  const allThresholds = [0, ...getAllMilestones(skydropUsed)];
   let prev = 0;
   for (const m of allThresholds) {
     if (m < next && m <= total) prev = m;
