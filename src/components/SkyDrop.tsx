@@ -569,7 +569,7 @@ const SkyDrop = () => {
 
     frameRef.current = requestAnimationFrame(loop);
     return () => { if (frameRef.current) cancelAnimationFrame(frameRef.current); };
-  }, [isActive, debuff]);
+  }, [isActive]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Score transition: Benny merge → speech bubble → score card ──
   useEffect(() => {
