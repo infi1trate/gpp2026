@@ -792,9 +792,9 @@ const SkyDrop = () => {
       {exitRain.length > 0 && (
         <div className="absolute inset-0 pointer-events-none z-[18]">
           {exitRain.map(d => (
-            <div key={d.id} className="absolute" style={{
-              left: `${d.x}%`, top: `${d.y}%`, fontSize: d.size, opacity: d.opacity,
-            }}>🍕</div>
+            <img key={d.id} src={sprCoin} alt="" className="absolute object-contain" style={{
+              left: `${d.x}%`, top: `${d.y}%`, width: d.size, height: d.size, opacity: d.opacity,
+            }} />
           ))}
         </div>
       )}
