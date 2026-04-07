@@ -6,6 +6,7 @@ import FallingPizzaBoxes from "@/components/FallingPizzaBoxes";
 import PizzaCounterToast from "@/components/PizzaCounterToast";
 import PizzaSharePrompt from "@/components/PizzaSharePrompt";
 import PizzaBlastBonus from "@/components/PizzaBlastBonus";
+import SkyDrop from "@/components/SkyDrop";
 import StreakLeaderboard from "@/components/StreakLeaderboard";
 import { PizzaCounterProvider } from "@/contexts/PizzaCounterContext";
 import { preloadAudio } from "@/lib/audioPreloader";
@@ -44,6 +45,7 @@ const Index = () => {
         <PizzaCounterToast />
         <PizzaSharePrompt />
         <PizzaBlastBonus />
+        <SkyDrop />
         <StreakLeaderboard />
       </div>
     </PizzaCounterProvider>
