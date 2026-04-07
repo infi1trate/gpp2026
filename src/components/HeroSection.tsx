@@ -32,7 +32,7 @@ const HeroSection = () => {
   const [globeShouts, setGlobeShouts] = useState<{id: number; top: string; left: string}[]>([]);
 
   const [rainTrigger] = useState(0);
-  const { bonusReady, claimBonus, setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState } = usePizzaCounter();
+  const { bonusReady, claimBonus, skyDropReady, claimSkyDrop, setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState } = usePizzaCounter();
   const isBlastTransition = blastState === "transitioningToBonus" || blastState === "bonus" || blastState === "transitioningOut";
   const isBonusStage = isBlastTransition || blastRoundActive;
 
@@ -58,20 +58,24 @@ const HeroSection = () => {
   }, []);
 
   const handleTitleClick = useCallback(() => {
-    if (bonusReady) {
+    if (skyDropReady) {
+      claimSkyDrop();
+      const audio = new Audio("/sounds/wow.mp3");
+      audio.volume = 0.4;
+      audio.play().catch(() => {});
+    } else if (bonusReady) {
       claimBonus();
       const audio = new Audio("/sounds/wow.mp3");
       audio.volume = 0.4;
       audio.play().catch(() => {});
     } else {
       playSound();
-      // Spawn a speech bubble on the globe
       const pos = SHOUT_POSITIONS[Math.floor(Math.random() * SHOUT_POSITIONS.length)];
       const shout = { id: ++shoutIdCounter, ...pos };
       setGlobeShouts(prev => [...prev.slice(-2), shout]);
       setTimeout(() => setGlobeShouts(prev => prev.filter(s => s.id !== shout.id)), 2000);
     }
-  }, [bonusReady, claimBonus, playSound]);
+  }, [bonusReady, claimBonus, skyDropReady, claimSkyDrop, playSound]);
 
   const handleSelectCity = useCallback((city: GlobeCity) => {
     if (blastState !== "normal") return;
