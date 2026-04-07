@@ -59,7 +59,7 @@ export function usePizzaCounter() {
 const BLAST_MILESTONES = [1_000, 4_000, 15_000, 30_000, 50_000, 100_000];
 const SKYDROP_THRESHOLD = 8_000;
 
-const BONUS_AMOUNT = 1000;
+const _BONUS_AMOUNT = 1000;
 const SHARE_THRESHOLD = 40;
 
 const SIMULATED_BASE = 847_293;
@@ -79,9 +79,16 @@ function getStreakTitle(pizzas: number): string {
   return "Warming Up the Oven 🫕";
 }
 
+/** Build sorted milestone list including Sky Drop if still available */
+function getAllMilestones(skydropUsed: boolean): number[] {
+  const milestones = [...BLAST_MILESTONES];
+  if (!skydropUsed) milestones.push(SKYDROP_THRESHOLD);
+  return milestones.sort((a, b) => a - b);
+}
+
 /** Find next unclaimed milestone above a given total, or null */
-function findNextMilestone(total: number, claimed: Set<number>): number | null {
-  for (const m of BLAST_MILESTONES) {
+function findNextMilestone(total: number, claimed: Set<number>, skydropUsed: boolean): number | null {
+  for (const m of getAllMilestones(skydropUsed)) {
     if (m > total && !claimed.has(m)) return m;
   }
   return null;
@@ -93,11 +100,11 @@ function crossedMilestones(prevTotal: number, newTotal: number, claimed: Set<num
 }
 
 /** Compute progress toward next milestone (0→1) */
-function computeProgress(total: number, claimed: Set<number>): number {
-  const next = findNextMilestone(total, claimed);
+function computeProgress(total: number, claimed: Set<number>, skydropUsed: boolean): number {
+  const next = findNextMilestone(total, claimed, skydropUsed);
   if (!next) return 0;
   // Find previous milestone or 0
-  const allThresholds = [0, ...BLAST_MILESTONES];
+  const allThresholds = [0, ...getAllMilestones(skydropUsed)];
   let prev = 0;
   for (const m of allThresholds) {
     if (m < next && m <= total) prev = m;
@@ -145,7 +152,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
   // Milestone tracking
   const claimedMilestonesRef = useRef(loadClaimedMilestones());
-  const [milestoneProgress, setMilestoneProgress] = useState(() => computeProgress(loadUserTotal(), loadClaimedMilestones()));
+  const [milestoneProgress, setMilestoneProgress] = useState(() => computeProgress(loadUserTotal(), loadClaimedMilestones(), loadSkydropUsed()));
   const [isMilestoneStreak, setIsMilestoneStreak] = useState(false);
   const [selectedCitySlug, setSelectedCitySlug] = useState<string | null>(null);
   const [blastRoundActive, setBlastRoundActive] = useState(false);
@@ -155,6 +162,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const comboRecoveryTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const preBlastCountRef = useRef(0);
   const [skydropUsed, setSkydropUsed] = useState(loadSkydropUsed);
+  const skydropUsedRef = useRef(loadSkydropUsed());
   const bonusPendingRef = useRef(false);
 
   // Queue of pending milestones to trigger after current bonus ends
@@ -191,7 +199,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     saveUserTotal(newTotal);
     setLifetimePizzas(newTotal);
     setGlobalCount(getSimulatedGlobal(newTotal));
-    setMilestoneProgress(computeProgress(newTotal, claimedMilestonesRef.current));
+    setMilestoneProgress(computeProgress(newTotal, claimedMilestonesRef.current, skydropUsedRef.current));
   }, []);
 
   const resetToIdle = useCallback(() => {
@@ -203,7 +211,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setIsMilestoneStreak(false);
     setState({ count: 0, phase: "idle" });
     setStreakSummary(null);
-    setMilestoneProgress(computeProgress(userTotalRef.current, claimedMilestonesRef.current));
+    setMilestoneProgress(computeProgress(userTotalRef.current, claimedMilestonesRef.current, skydropUsedRef.current));
   }, []);
 
   useEffect(() => () => clearAllTimeouts(), [clearAllTimeouts]);
@@ -240,8 +248,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
   // ── Determine bonus type for a milestone ──
   const shouldTriggerSkydrop = useCallback((newLifetime: number): boolean => {
-    return newLifetime >= SKYDROP_THRESHOLD && !skydropUsed;
-  }, [skydropUsed]);
+    return newLifetime >= SKYDROP_THRESHOLD && !skydropUsedRef.current;
+  }, []);
 
   // ── Trigger Bonus Blast ──
   const triggerBonusBlast = useCallback((currentCombo: number, milestone: number) => {
@@ -296,6 +304,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     if (bonusPendingRef.current) return;
     bonusPendingRef.current = true;
     setSkydropUsed(true);
+    skydropUsedRef.current = true;
     saveSkydropUsed();
     setIsMilestoneStreak(true);
     clearAllTimeouts();
@@ -316,50 +325,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     }, 450);
   }, [clearAllTimeouts]);
 
-  // ── Check and trigger next pending milestone (called after bonus ends) ──
-  const triggerNextPending = useCallback(() => {
-    const currentTotal = userTotalRef.current;
-
-    // Priority: Sky Drop if available and threshold crossed
-    if (shouldTriggerSkydrop(currentTotal)) {
-      setTimeout(() => {
-        bonusPendingRef.current = false;
-        triggerSkyDrop(countRef.current);
-      }, 800);
-      return true;
-    }
-
-    // Check for any unclaimed blast milestones that have been crossed
-    const unclaimed = crossedMilestones(0, currentTotal, claimedMilestonesRef.current);
-    if (unclaimed.length > 0) {
-      const next = unclaimed[0];
-      setTimeout(() => {
-        bonusPendingRef.current = false;
-        triggerBonusBlast(countRef.current, next);
-      }, 800);
-      return true;
-    }
-
-    return false;
-  }, [shouldTriggerSkydrop, triggerBonusBlast, triggerSkyDrop]);
-
-  // ── Check milestones against lifetime total ──
-  const checkMilestones = useCallback((prevLifetime: number, newLifetime: number, currentCombo: number) => {
-    const crossed = crossedMilestones(prevLifetime, newLifetime, claimedMilestonesRef.current);
-    if (crossed.length === 0) return false;
-
-    // Priority check: Sky Drop
-    if (shouldTriggerSkydrop(newLifetime)) {
-      triggerSkyDrop(currentCombo);
-      return true;
-    }
-
-    // Trigger first crossed milestone, queue the rest
-    const [first, ...rest] = crossed;
-    pendingMilestonesRef.current = rest;
-    triggerBonusBlast(currentCombo, first);
-    return true;
-  }, [shouldTriggerSkydrop, triggerBonusBlast, triggerSkyDrop]);
+  // (triggerNextPending and checkMilestones inlined into increment/endBlastRound/endSkyDrop)
 
   const increment = useCallback((amount = 1) => {
     if (gameState !== "hero_default") return;
@@ -400,16 +366,22 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     const projectedLifetime = prevLifetime + nextCount;
 
     // Update progress toward next milestone (don't save to lifetime yet — that happens on streak end)
-    setMilestoneProgress(computeProgress(projectedLifetime, claimedMilestonesRef.current));
+    setMilestoneProgress(computeProgress(projectedLifetime, claimedMilestonesRef.current, skydropUsedRef.current));
 
-    // Check if any milestone was crossed
+    // Check if Sky Drop threshold was crossed (separate from blast milestones)
+    const skydropCrossed = !skydropUsedRef.current && prevLifetime < SKYDROP_THRESHOLD && projectedLifetime >= SKYDROP_THRESHOLD;
+
+    // Check if any blast milestone was crossed
     const crossed = crossedMilestones(prevLifetime, projectedLifetime, claimedMilestonesRef.current);
-    if (crossed.length > 0) {
+
+    if (skydropCrossed || crossed.length > 0) {
       // Save the current streak to lifetime before triggering bonus
       updateLifetime(projectedLifetime);
 
-      // Priority: Sky Drop if available and threshold crossed
-      if (shouldTriggerSkydrop(projectedLifetime)) {
+      // Priority: Sky Drop over Blast
+      if (skydropCrossed) {
+        // Queue any blast milestones that were also crossed
+        pendingMilestonesRef.current = crossed;
         triggerSkyDrop(nextCount);
         return;
       }
@@ -460,7 +432,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       const newCrossed = crossedMilestones(prevLifetime, newLifetime, claimedMilestonesRef.current);
 
       // Also check Sky Drop edge case: blast pushed us past 8K
-      const skydropTriggerable = !skydropUsed && prevLifetime < SKYDROP_THRESHOLD && newLifetime >= SKYDROP_THRESHOLD;
+      const skydropTriggerable = !skydropUsedRef.current && prevLifetime < SKYDROP_THRESHOLD && newLifetime >= SKYDROP_THRESHOLD;
 
       if (skydropTriggerable || newCrossed.length > 0) {
         summaryTimeoutRef.current = setTimeout(() => {
@@ -499,7 +471,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         }, 6000);
       }
     }, 600);
-  }, [clearAllTimeouts, finishStreak, skydropUsed, triggerBonusBlast, triggerSkyDrop, updateLifetime]);
+  }, [clearAllTimeouts, finishStreak, triggerBonusBlast, triggerSkyDrop, updateLifetime]);
 
   // ── End Sky Drop ──
   const endSkyDrop = useCallback((skyDropPizzas: number) => {
