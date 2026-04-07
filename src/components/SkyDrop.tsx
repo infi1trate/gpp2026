@@ -43,8 +43,8 @@ const MAX_COMBO_BONUS = 400;
 // ── Collectible types ──
 type ItemType = "pizza" | "bitcoin" | "basil" | "pepper" | "cheese" | "chest" | "shroom" | "pineapple" | "bluecheese" | "pepperoni" | "olives";
 
-// Buff types: basil = combo shield, pepper = speed boost, cheese = magnet
-type DebuffType = "slow" | "slippery" | "jitter" | "reversed" | "haze";
+type BuffType = "combo-shield" | "speed-boost" | "magnet";
+const DAMAGE_ITEMS: ItemType[] = ["shroom", "bluecheese", "pepperoni", "pineapple", "olives"];
 
 interface Collectible {
   id: number; type: ItemType;
@@ -87,9 +87,11 @@ let btcArcCooldown = 0;
 function pickItem(phase: "early" | "mid" | "final"): { type: ItemType; x?: number } {
   const r = Math.random();
   if (phase !== "early") {
-    if (r < 0.08) return { type: "shroom" };
-    if (r < 0.14) return { type: "pineapple" };
-    if (r < 0.18) return { type: "bluecheese" };
+    const dmgRoll = Math.random();
+    if (dmgRoll < 0.20) {
+      // Pick a random damage item
+      return { type: DAMAGE_ITEMS[Math.floor(Math.random() * DAMAGE_ITEMS.length)] };
+    }
   }
 
   // Check if we're in an active bitcoin arc
@@ -133,7 +135,40 @@ function getItemImage(type: ItemType): string | null {
 }
 
 function isRisk(type: ItemType): boolean {
-  return type === "shroom" || type === "pineapple" || type === "bluecheese";
+  return type === "shroom" || type === "pineapple" || type === "bluecheese" || type === "pepperoni" || type === "olives";
+}
+
+function getDamageImage(type: ItemType): string | null {
+  switch (type) {
+    case "shroom": return damageShroom;
+    case "bluecheese": return damageBluecheese;
+    case "pepperoni": return damagePepperoni;
+    case "pineapple": return damagePineapple;
+    case "olives": return damageOlives;
+    default: return null;
+  }
+}
+
+function getDamageDebuff(type: ItemType): string {
+  switch (type) {
+    case "shroom": return "slow";
+    case "bluecheese": return "slippery";
+    case "pepperoni": return "jitter";
+    case "pineapple": return "reversed";
+    case "olives": return "haze";
+    default: return "slow";
+  }
+}
+
+function getDebuffLabel(debuff: string): string {
+  switch (debuff) {
+    case "slow": return "🐌 SLOW";
+    case "slippery": return "🧊 SLIPPERY";
+    case "jitter": return "🌶️ JITTER";
+    case "reversed": return "🔄 REVERSED";
+    case "haze": return "🫒 HAZE";
+    default: return "💥 HIT";
+  }
 }
 
 interface FloatingScore { id: number; x: number; y: number; text: string; color: string; }
