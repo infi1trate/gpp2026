@@ -413,6 +413,12 @@ const SkyDrop = () => {
         item.y -= item.speed;
         item.x += Math.sin(Date.now() * 0.003 + item.wobble) * 0.0008;
 
+        // Only foreground items are collectible
+        if (item.depth > 0) {
+          if (item.y > -0.1) alive.push(item);
+          continue;
+        }
+
         const dx = item.x - bennyScreenX;
         const dy = item.y - bennyScreenY;
         if (Math.sqrt(dx * dx + dy * dy) < collectR) {
