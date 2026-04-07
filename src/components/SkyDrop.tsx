@@ -4,28 +4,31 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import bennyChute from "@/assets/benny-chute.png";
 
 // ── Config ──
-const ROUND_DURATION = 14000; // 14s total
-const EARLY_END = 0.3;       // 0-30% = early sky
-const MID_END = 0.7;         // 30-70% = mid sky
-// 70-100% = final approach
+const ROUND_DURATION = 14000;
+const EARLY_END = 0.3;
+const MID_END = 0.7;
 
 const SPAWN_INTERVAL_EARLY = 600;
 const SPAWN_INTERVAL_MID = 350;
 const SPAWN_INTERVAL_FINAL = 280;
 
-const BENNY_SIZE = 100;
+const BENNY_SIZE = 110;
 const ITEM_SIZE = 38;
 const COLLECT_RADIUS = 52;
+
+// Intro timing — tight, no dead time
+const INTRO_TITLE_DUR = 1200;   // title card visible
+const INTRO_BENNY_ENTER = 400;  // Benny drops in from top
 
 // ── Collectible types ──
 interface Collectible {
   id: number;
   type: "pizza" | "bitcoin" | "basil" | "pepper" | "cheese" | "shroom" | "pineapple" | "bluecheese";
-  x: number;       // 0-1 normalized
-  y: number;       // 0-1 normalized (moves upward as Benny descends)
-  speed: number;   // upward drift speed
+  x: number;
+  y: number;
+  speed: number;
   collected: boolean;
-  wobble: number;  // phase offset for horizontal sway
+  wobble: number;
 }
 
 const REWARD_ITEMS = [
@@ -75,29 +78,18 @@ function isBitcoin(type: Collectible["type"]): boolean {
   return type === "bitcoin";
 }
 
-// ── Floating score popup ──
-interface FloatingScore {
-  id: number;
-  x: number;
-  y: number;
-  text: string;
-  color: string;
-}
+interface FloatingScore { id: number; x: number; y: number; text: string; color: string; }
 let scoreId = 0;
 
-// ── Particle trail ──
 interface Particle {
-  id: number;
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  life: number;
-  maxLife: number;
-  size: number;
-  emoji: string;
+  id: number; x: number; y: number; vx: number; vy: number;
+  life: number; maxLife: number; size: number; emoji: string;
 }
 let particleId = 0;
+
+// Exit rain emoji
+interface RainDrop { id: number; x: number; y: number; speed: number; size: number; opacity: number; }
+let rainId = 0;
 
 const SkyDrop = () => {
   const { blastState, endSkyDrop } = usePizzaCounter();
@@ -110,7 +102,7 @@ const SkyDrop = () => {
   const [bennyX, setBennyX] = useState(0.5);
   const targetXRef = useRef(0.5);
   const currentXRef = useRef(0.5);
-  const [progress, setProgress] = useState(0); // 0→1 descent progress
+  const [progress, setProgress] = useState(0);
   const [score, setScore] = useState(0);
   const scoreRef = useRef(0);
   const [multiplier, setMultiplier] = useState(1);
@@ -122,72 +114,86 @@ const SkyDrop = () => {
   const particlesRef = useRef<Particle[]>([]);
   const [debuff, setDebuff] = useState<string | null>(null);
   const debuffTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
-  const [phase, setPhase] = useState<"intro" | "early" | "mid" | "final" | "score">("intro");
+  const [phase, setPhase] = useState<"intro" | "early" | "mid" | "final">("intro");
   const [globeScale, setGlobeScale] = useState(0.3);
-  const [showReady, setShowReady] = useState(false);
   const roundStartRef = useRef(0);
   const frameRef = useRef<number>();
   const spawnTimerRef = useRef(0);
   const bgMusicRef = useRef<HTMLAudioElement | null>(null);
+  const endSkyDropRef = useRef(endSkyDrop);
+  endSkyDropRef.current = endSkyDrop;
+
+  // Intro sub-phases for fluid entry
+  const [introPhase, setIntroPhase] = useState<"sky-shift" | "title" | "benny-enter" | "go">("sky-shift");
+  const [bennyEnterY, setBennyEnterY] = useState(-150); // Benny drops in from above
+
+  // Exit rain
+  const [exitRain, setExitRain] = useState<RainDrop[]>([]);
+  const [displayScore, setDisplayScore] = useState(0);
 
   // ── Mouse/touch tracking ──
   useEffect(() => {
     if (!isActive && !isIntro) return;
-    const onMouse = (e: MouseEvent) => {
-      targetXRef.current = e.clientX / window.innerWidth;
-    };
+    const onMouse = (e: MouseEvent) => { targetXRef.current = e.clientX / window.innerWidth; };
     const onTouch = (e: TouchEvent) => {
-      if (e.touches.length > 0) {
-        targetXRef.current = e.touches[0].clientX / window.innerWidth;
-      }
+      if (e.touches.length > 0) targetXRef.current = e.touches[0].clientX / window.innerWidth;
     };
     window.addEventListener("mousemove", onMouse);
     window.addEventListener("touchmove", onTouch, { passive: true });
-    return () => {
-      window.removeEventListener("mousemove", onMouse);
-      window.removeEventListener("touchmove", onTouch);
-    };
+    return () => { window.removeEventListener("mousemove", onMouse); window.removeEventListener("touchmove", onTouch); };
   }, [isActive, isIntro]);
 
-  // ── Intro sequence ──
+  // ── Intro: fluid sequence with NO ready state ──
   useEffect(() => {
     if (!isIntro) return;
-    setScore(0);
-    scoreRef.current = 0;
-    setMultiplier(1);
-    multiplierRef.current = 1;
-    setItems([]);
-    itemsRef.current = [];
-    setParticles([]);
-    particlesRef.current = [];
-    setDebuff(null);
-    setProgress(0);
-    setPhase("intro");
-    setGlobeScale(0.3);
-    setShowReady(false);
-    currentXRef.current = 0.5;
-    targetXRef.current = 0.5;
-    setBennyX(0.5);
+
+    // Reset all state
+    setScore(0); scoreRef.current = 0;
+    setMultiplier(1); multiplierRef.current = 1;
+    setItems([]); itemsRef.current = [];
+    setParticles([]); particlesRef.current = [];
+    setDebuff(null); setProgress(0); setPhase("intro");
+    setGlobeScale(0.3); setExitRain([]); setDisplayScore(0);
+    currentXRef.current = 0.5; targetXRef.current = 0.5; setBennyX(0.5);
+    setBennyEnterY(-150);
 
     window.scrollTo({ top: 0, behavior: "smooth" });
 
-    const t1 = setTimeout(() => setShowReady(true), 800);
-    const t2 = setTimeout(() => {
-      setShowReady(false);
-      setPhase("early");
-    }, 2200);
+    // Phase 1: Sky shift (background appears) — immediate
+    setIntroPhase("sky-shift");
 
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    // Phase 2: Title card flashes briefly
+    const t1 = setTimeout(() => setIntroPhase("title"), 200);
+
+    // Phase 3: Benny enters from top
+    const t2 = setTimeout(() => {
+      setIntroPhase("benny-enter");
+      // Animate Benny dropping in
+      let start = Date.now();
+      const animateBenny = () => {
+        const elapsed = Date.now() - start;
+        const t = Math.min(elapsed / INTRO_BENNY_ENTER, 1);
+        const eased = 1 - (1 - t) * (1 - t) * (1 - t); // ease-out cubic
+        setBennyEnterY(-150 + eased * 150); // -150 → 0
+        if (t < 1) requestAnimationFrame(animateBenny);
+      };
+      requestAnimationFrame(animateBenny);
+    }, 200 + INTRO_TITLE_DUR * 0.6);
+
+    // Phase 4: Go! — gameplay starts
+    const t3 = setTimeout(() => {
+      setIntroPhase("go");
+      setPhase("early");
+    }, 200 + INTRO_TITLE_DUR);
+
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, [isIntro]);
 
   // ── Background music ──
   useEffect(() => {
     if (isIntro || isActive) {
       const audio = new Audio("/sounds/tarantella.mp3");
-      audio.loop = true;
-      audio.volume = 0.15;
-      audio.currentTime = 20;
-      audio.playbackRate = 0.85;
+      audio.loop = true; audio.volume = 0.15; audio.currentTime = 20; audio.playbackRate = 0.85;
       audio.play().catch(() => {});
       bgMusicRef.current = audio;
       return () => {
@@ -196,8 +202,7 @@ const SkyDrop = () => {
           if (a.volume > 0.02) { a.volume = Math.max(0, a.volume - 0.015); requestAnimationFrame(fadeOut); }
           else { a.pause(); }
         };
-        fadeOut();
-        bgMusicRef.current = null;
+        fadeOut(); bgMusicRef.current = null;
       };
     }
   }, [isIntro, isActive]);
@@ -213,14 +218,11 @@ const SkyDrop = () => {
       const prog = Math.min(elapsed / ROUND_DURATION, 1);
       setProgress(prog);
 
-      // Phase
       const currentPhase = prog < EARLY_END ? "early" : prog < MID_END ? "mid" : "final";
       setPhase(currentPhase);
-
-      // Globe scale
       setGlobeScale(0.3 + prog * 0.5);
 
-      // Smooth Benny X with easing
+      // Smooth Benny X
       const slippery = debuff === "slippery";
       const reversed = debuff === "reversed";
       let target = targetXRef.current;
@@ -235,46 +237,36 @@ const SkyDrop = () => {
       spawnTimerRef.current += 16;
       if (spawnTimerRef.current >= spawnInterval) {
         spawnTimerRef.current = 0;
-        const newItem: Collectible = {
-          id: nextId++,
-          type: pickItem(currentPhase),
-          x: 0.08 + Math.random() * 0.84,
-          y: 1.1, // start below viewport, will rise
-          speed: 0.008 + Math.random() * 0.006,
-          collected: false,
+        itemsRef.current.push({
+          id: nextId++, type: pickItem(currentPhase),
+          x: 0.08 + Math.random() * 0.84, y: 1.1,
+          speed: 0.008 + Math.random() * 0.006, collected: false,
           wobble: Math.random() * Math.PI * 2,
-        };
-        itemsRef.current.push(newItem);
+        });
       }
 
-      // Move items upward + check collection
+      // Move items + collection
       const bennyScreenX = currentXRef.current;
-      const bennyScreenY = 0.28; // Benny's fixed vertical position
+      const bennyScreenY = 0.28;
       const collectR = COLLECT_RADIUS / window.innerWidth;
-
       const alive: Collectible[] = [];
+
       for (const item of itemsRef.current) {
         if (item.collected) continue;
         item.y -= item.speed;
         item.x += Math.sin(Date.now() * 0.003 + item.wobble) * 0.0008;
 
-        // Collection check
         const dx = item.x - bennyScreenX;
         const dy = item.y - bennyScreenY;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-
-        if (dist < collectR) {
+        if (Math.sqrt(dx * dx + dy * dy) < collectR) {
           item.collected = true;
-          // Handle collection
           if (isBitcoin(item.type)) {
             const newMult = Math.min(multiplierRef.current + 0.5, 4);
-            multiplierRef.current = newMult;
-            setMultiplier(newMult);
+            multiplierRef.current = newMult; setMultiplier(newMult);
             addFloatingScore(item.x, item.y, `${newMult}x`, "hsl(45, 100%, 55%)");
             playCollectSound("bitcoin");
           } else if (isRisk(item.type)) {
-            const debuffType = item.type === "shroom" ? "slippery"
-              : item.type === "pineapple" ? "reversed" : "slow";
+            const debuffType = item.type === "shroom" ? "slippery" : item.type === "pineapple" ? "reversed" : "slow";
             setDebuff(debuffType);
             if (debuffTimeoutRef.current) clearTimeout(debuffTimeoutRef.current);
             debuffTimeoutRef.current = setTimeout(() => setDebuff(null), 2500);
@@ -282,51 +274,41 @@ const SkyDrop = () => {
             playCollectSound("risk");
           } else {
             const pts = Math.round(getPoints(item.type) * multiplierRef.current);
-            scoreRef.current += pts;
-            setScore(scoreRef.current);
+            scoreRef.current += pts; setScore(scoreRef.current);
             addFloatingScore(item.x, item.y, `+${pts}`, "hsl(140, 70%, 50%)");
             playCollectSound("collect");
           }
-          // Spawn particles on collection
           spawnParticles(item.x, item.y);
           continue;
         }
-
         if (item.y > -0.1) alive.push(item);
       }
       itemsRef.current = alive;
       setItems([...alive]);
 
-      // Update particles
+      // Particles
       const aliveP: Particle[] = [];
       for (const p of particlesRef.current) {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy -= 0.0001; // slight upward drift
-        p.life -= 16;
+        p.x += p.vx; p.y += p.vy; p.vy -= 0.0001; p.life -= 16;
         if (p.life > 0) aliveP.push(p);
       }
       particlesRef.current = aliveP;
       setParticles([...aliveP]);
 
-      // Trail particles behind Benny
+      // Trail
       if (Math.random() < 0.3) {
         particlesRef.current.push({
           id: particleId++,
           x: currentXRef.current + (Math.random() - 0.5) * 0.03,
           y: bennyScreenY + 0.05 + Math.random() * 0.02,
-          vx: (Math.random() - 0.5) * 0.001,
-          vy: 0.002 + Math.random() * 0.002,
-          life: 800,
-          maxLife: 800,
-          size: 8 + Math.random() * 12,
+          vx: (Math.random() - 0.5) * 0.001, vy: 0.002 + Math.random() * 0.002,
+          life: 800, maxLife: 800, size: 8 + Math.random() * 12,
           emoji: Math.random() < 0.6 ? "✨" : "🍕",
         });
       }
 
-      // End round
       if (prog >= 1) {
-        endSkyDrop(scoreRef.current);
+        endSkyDropRef.current(scoreRef.current);
         return;
       }
 
@@ -334,10 +316,52 @@ const SkyDrop = () => {
     };
 
     frameRef.current = requestAnimationFrame(loop);
-    return () => {
-      if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    return () => { if (frameRef.current) cancelAnimationFrame(frameRef.current); };
+  }, [isActive, debuff]);
+
+  // ── Score phase: animate score count-up + pizza rain immediately ──
+  useEffect(() => {
+    if (!isScore) return;
+    const finalScore = scoreRef.current;
+
+    // Animate score count-up
+    let frame = 0;
+    const totalFrames = 40;
+    const countUp = () => {
+      frame++;
+      const t = Math.min(frame / totalFrames, 1);
+      const eased = 1 - (1 - t) * (1 - t) * (1 - t);
+      setDisplayScore(Math.round(finalScore * eased));
+      if (frame < totalFrames) requestAnimationFrame(countUp);
     };
-  }, [isActive, debuff, endSkyDrop]);
+    requestAnimationFrame(countUp);
+
+    // Start pizza rain immediately
+    const drops: RainDrop[] = [];
+    for (let i = 0; i < 80; i++) {
+      drops.push({
+        id: rainId++,
+        x: Math.random() * 100,
+        y: -(Math.random() * 40 + 5),
+        speed: 1.5 + Math.random() * 3,
+        size: 16 + Math.random() * 20,
+        opacity: 0.5 + Math.random() * 0.5,
+      });
+    }
+    setExitRain(drops);
+
+    // Animate rain falling
+    const rainLoop = () => {
+      setExitRain(prev => prev.map(d => ({
+        ...d,
+        y: d.y + d.speed * 0.4,
+        opacity: d.y > 80 ? Math.max(0, d.opacity - 0.02) : d.opacity,
+      })).filter(d => d.y < 120));
+      if (isScore) requestAnimationFrame(rainLoop);
+    };
+    const raf = requestAnimationFrame(rainLoop);
+    return () => cancelAnimationFrame(raf);
+  }, [isScore]);
 
   const addFloatingScore = useCallback((x: number, y: number, text: string, color: string) => {
     const id = scoreId++;
@@ -349,13 +373,9 @@ const SkyDrop = () => {
     for (let i = 0; i < 5; i++) {
       particlesRef.current.push({
         id: particleId++,
-        x: x + (Math.random() - 0.5) * 0.02,
-        y: y + (Math.random() - 0.5) * 0.02,
-        vx: (Math.random() - 0.5) * 0.004,
-        vy: (Math.random() - 0.5) * 0.004,
-        life: 600,
-        maxLife: 600,
-        size: 10 + Math.random() * 14,
+        x: x + (Math.random() - 0.5) * 0.02, y: y + (Math.random() - 0.5) * 0.02,
+        vx: (Math.random() - 0.5) * 0.004, vy: (Math.random() - 0.5) * 0.004,
+        life: 600, maxLife: 600, size: 10 + Math.random() * 14,
         emoji: ["✨", "⭐", "🍕"][Math.floor(Math.random() * 3)],
       });
     }
@@ -379,14 +399,21 @@ const SkyDrop = () => {
   const vw = typeof window !== "undefined" ? window.innerWidth : 1000;
   const vh = typeof window !== "undefined" ? window.innerHeight : 800;
 
+  // Benny's vertical position during intro vs gameplay
+  const bennyTopOffset = isIntro ? bennyEnterY : 0;
+  const showBenny = isIntro ? introPhase === "benny-enter" || introPhase === "go" : (isActive || isScore);
+  const showGameplay = isActive || (isIntro && introPhase === "go");
+
   return (
-    <div
-      className="fixed inset-0 z-[60] overflow-hidden"
-      style={{ touchAction: "none" }}
-    >
-      {/* Sky gradient background */}
-      <div
-        className="absolute inset-0 transition-all duration-1000"
+    <div className="fixed inset-0 z-[60] overflow-hidden" style={{ touchAction: "none" }}>
+
+      {/* Sky gradient — fades in immediately */}
+      <motion.div
+        className="absolute inset-0"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
         style={{
           background: `linear-gradient(180deg,
             hsla(210, 80%, ${70 - progress * 20}%, 1) 0%,
@@ -397,26 +424,24 @@ const SkyDrop = () => {
         }}
       />
 
-      {/* Cloud layers */}
-      {phase !== "intro" && (
-        <div className="absolute inset-0 pointer-events-none">
-          {[0, 1, 2, 3, 4].map(i => (
-            <div
-              key={i}
-              className="absolute rounded-full"
-              style={{
-                width: 120 + i * 80,
-                height: 40 + i * 15,
-                left: `${(i * 23 + progress * 100) % 120 - 10}%`,
-                top: `${20 + i * 15 + progress * 40}%`,
-                background: "hsla(0, 0%, 100%, 0.25)",
-                filter: "blur(20px)",
-                transition: "top 0.5s ease",
-              }}
-            />
-          ))}
-        </div>
-      )}
+      {/* Cloud layers — drift upward as player descends */}
+      <div className="absolute inset-0 pointer-events-none">
+        {[0, 1, 2, 3, 4, 5, 6].map(i => (
+          <div
+            key={i}
+            className="absolute rounded-full"
+            style={{
+              width: 100 + i * 70,
+              height: 35 + i * 12,
+              left: `${(i * 19 + progress * 80 + i * 7) % 130 - 15}%`,
+              top: `${15 + i * 12 + progress * 50}%`,
+              background: `hsla(0, 0%, 100%, ${0.15 + (1 - progress) * 0.15})`,
+              filter: `blur(${16 + i * 4}px)`,
+              transition: "top 0.3s linear",
+            }}
+          />
+        ))}
+      </div>
 
       {/* Globe at bottom — grows as player descends */}
       <div
@@ -424,16 +449,11 @@ const SkyDrop = () => {
         style={{
           bottom: `-${(1 - globeScale) * 30}%`,
           transform: `translateX(-50%) scale(${globeScale})`,
-          width: "120vw",
-          height: "120vw",
-          maxWidth: 1200,
-          maxHeight: 1200,
+          width: "120vw", height: "120vw", maxWidth: 1200, maxHeight: 1200,
           borderRadius: "50%",
           background: `radial-gradient(circle at 40% 35%,
-            hsla(140, 50%, 65%, 0.6) 0%,
-            hsla(200, 60%, 55%, 0.5) 40%,
-            hsla(210, 70%, 45%, 0.4) 70%,
-            hsla(220, 60%, 35%, 0.3) 100%
+            hsla(140, 50%, 65%, 0.6) 0%, hsla(200, 60%, 55%, 0.5) 40%,
+            hsla(210, 70%, 45%, 0.4) 70%, hsla(220, 60%, 35%, 0.3) 100%
           )`,
           boxShadow: "0 0 80px 20px hsla(200, 60%, 60%, 0.2), inset 0 -20px 60px hsla(200, 80%, 30%, 0.15)",
           transition: "transform 0.3s ease, bottom 0.3s ease",
@@ -441,31 +461,29 @@ const SkyDrop = () => {
       />
 
       {/* Collectible items */}
-      {items.map(item => (
+      {showGameplay && items.map(item => (
         <div
           key={item.id}
           className="absolute pointer-events-none"
           style={{
             left: item.x * vw - ITEM_SIZE / 2,
             top: item.y * vh - ITEM_SIZE / 2,
-            width: ITEM_SIZE,
-            height: ITEM_SIZE,
+            width: ITEM_SIZE, height: ITEM_SIZE,
             fontSize: ITEM_SIZE * 0.75,
             lineHeight: `${ITEM_SIZE}px`,
             textAlign: "center",
-            filter: isRisk(item.type) ? "drop-shadow(0 0 6px hsla(0, 80%, 50%, 0.5))" : isBitcoin(item.type) ? "drop-shadow(0 0 8px hsla(45, 100%, 50%, 0.6))" : "drop-shadow(0 0 4px hsla(0, 0%, 100%, 0.4))",
+            filter: isRisk(item.type) ? "drop-shadow(0 0 6px hsla(0, 80%, 50%, 0.5))"
+              : isBitcoin(item.type) ? "drop-shadow(0 0 8px hsla(45, 100%, 50%, 0.6))"
+              : "drop-shadow(0 0 4px hsla(0, 0%, 100%, 0.4))",
             transform: `rotate(${Math.sin(Date.now() * 0.003 + item.wobble) * 15}deg)`,
           }}
         >
           {isBitcoin(item.type) ? (
-            <span
-              className="font-bold"
-              style={{
-                fontSize: ITEM_SIZE * 0.65,
-                color: "hsl(38, 100%, 55%)",
-                textShadow: "0 0 10px hsla(38, 100%, 50%, 0.6)",
-              }}
-            >₿</span>
+            <span className="font-bold" style={{
+              fontSize: ITEM_SIZE * 0.65,
+              color: "hsl(38, 100%, 55%)",
+              textShadow: "0 0 10px hsla(38, 100%, 50%, 0.6)",
+            }}>₿</span>
           ) : getEmoji(item.type)}
         </div>
       ))}
@@ -476,9 +494,7 @@ const SkyDrop = () => {
           key={p.id}
           className="absolute pointer-events-none"
           style={{
-            left: p.x * vw,
-            top: p.y * vh,
-            fontSize: p.size,
+            left: p.x * vw, top: p.y * vh, fontSize: p.size,
             opacity: p.life / p.maxLife,
             transform: `scale(${0.5 + (p.life / p.maxLife) * 0.5})`,
           }}
@@ -487,39 +503,33 @@ const SkyDrop = () => {
         </div>
       ))}
 
-      {/* Benny */}
-      <div
-        className="absolute pointer-events-none z-[5]"
-        style={{
-          left: bennyX * vw - BENNY_SIZE / 2,
-          top: vh * 0.28 - BENNY_SIZE / 2,
-          width: BENNY_SIZE,
-          height: BENNY_SIZE,
-          transition: debuff === "slippery" ? "none" : undefined,
-          filter: debuff ? "brightness(1.2) saturate(0.7)" : undefined,
-        }}
-      >
-        <img
-          src={bennyChute}
-          alt="Benny"
-          className="w-full h-full object-contain"
+      {/* Benny character */}
+      {showBenny && (
+        <div
+          className="absolute pointer-events-none z-[5]"
           style={{
-            transform: `rotate(${Math.sin(Date.now() * 0.002) * 5}deg)`,
+            left: bennyX * vw - BENNY_SIZE / 2,
+            top: vh * 0.28 - BENNY_SIZE / 2 + bennyTopOffset,
+            width: BENNY_SIZE, height: BENNY_SIZE,
+            filter: debuff ? "brightness(1.2) saturate(0.7)" : undefined,
+            transition: "top 0.1s ease-out",
           }}
-        />
-        {/* Debuff indicator */}
-        {debuff && (
-          <div
-            className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
-            style={{
-              background: "hsla(0, 80%, 50%, 0.85)",
-              color: "hsl(0, 0%, 100%)",
-            }}
-          >
-            {debuff === "slippery" ? "🧊 SLIPPERY" : debuff === "reversed" ? "🔄 REVERSED" : "🐌 SLOW"}
-          </div>
-        )}
-      </div>
+        >
+          <img
+            src={bennyChute} alt="Benny"
+            className="w-full h-full object-contain"
+            style={{ transform: `rotate(${Math.sin(Date.now() * 0.002) * 5}deg)` }}
+          />
+          {debuff && (
+            <div
+              className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
+              style={{ background: "hsla(0, 80%, 50%, 0.85)", color: "hsl(0, 0%, 100%)" }}
+            >
+              {debuff === "slippery" ? "🧊 SLIPPERY" : debuff === "reversed" ? "🔄 REVERSED" : "🐌 SLOW"}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Floating scores */}
       <AnimatePresence>
@@ -527,12 +537,7 @@ const SkyDrop = () => {
           <motion.div
             key={s.id}
             className="absolute pointer-events-none z-[10] font-bold text-lg"
-            style={{
-              left: s.x * vw,
-              top: s.y * vh,
-              color: s.color,
-              textShadow: "0 2px 8px hsla(0,0%,0%,0.3)",
-            }}
+            style={{ left: s.x * vw, top: s.y * vh, color: s.color, textShadow: "0 2px 8px hsla(0,0%,0%,0.3)" }}
             initial={{ opacity: 0, y: 0, scale: 0.5 }}
             animate={{ opacity: 1, y: -40, scale: 1.2 }}
             exit={{ opacity: 0, y: -70, scale: 0.8 }}
@@ -543,133 +548,111 @@ const SkyDrop = () => {
         ))}
       </AnimatePresence>
 
-      {/* HUD */}
-      {(isActive || isScore) && (
-        <div className="absolute top-4 left-0 right-0 z-[15] flex justify-between items-start px-6">
-          {/* Score */}
-          <div
-            className="px-4 py-2 rounded-2xl font-display font-bold"
-            style={{
-              background: "hsla(0, 0%, 100%, 0.85)",
-              backdropFilter: "blur(12px)",
-              color: "hsl(var(--foreground))",
-              boxShadow: "0 4px 20px hsla(0, 0%, 0%, 0.1)",
-            }}
+      {/* HUD — appears during active gameplay */}
+      <AnimatePresence>
+        {isActive && (
+          <motion.div
+            className="absolute top-4 left-0 right-0 z-[15] flex justify-between items-start px-6"
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.4 }}
           >
-            <div className="text-[10px] uppercase tracking-widest" style={{ color: "hsl(var(--foreground) / 0.5)" }}>
-              Score
+            <div className="px-4 py-2 rounded-2xl font-display font-bold"
+              style={{ background: "hsla(0, 0%, 100%, 0.85)", backdropFilter: "blur(12px)", color: "hsl(var(--foreground))", boxShadow: "0 4px 20px hsla(0, 0%, 0%, 0.1)" }}>
+              <div className="text-[10px] uppercase tracking-widest" style={{ color: "hsl(var(--foreground) / 0.5)" }}>Score</div>
+              <div className="text-2xl">{score.toLocaleString()} 🍕</div>
             </div>
-            <div className="text-2xl">{score.toLocaleString()} 🍕</div>
-          </div>
 
-          {/* Multiplier */}
-          <div
-            className="px-4 py-2 rounded-2xl font-display font-bold text-center"
-            style={{
-              background: multiplier > 1
-                ? "hsla(45, 100%, 50%, 0.9)"
-                : "hsla(0, 0%, 100%, 0.85)",
-              backdropFilter: "blur(12px)",
-              color: multiplier > 1 ? "hsl(30, 80%, 20%)" : "hsl(var(--foreground))",
-              boxShadow: multiplier > 1
-                ? "0 4px 20px hsla(45, 100%, 50%, 0.3)"
-                : "0 4px 20px hsla(0, 0%, 0%, 0.1)",
-            }}
-          >
-            <div className="text-[10px] uppercase tracking-widest" style={{ opacity: 0.6 }}>
-              Multiplier
+            <div className="px-4 py-2 rounded-2xl font-display font-bold text-center"
+              style={{
+                background: multiplier > 1 ? "hsla(45, 100%, 50%, 0.9)" : "hsla(0, 0%, 100%, 0.85)",
+                backdropFilter: "blur(12px)",
+                color: multiplier > 1 ? "hsl(30, 80%, 20%)" : "hsl(var(--foreground))",
+                boxShadow: multiplier > 1 ? "0 4px 20px hsla(45, 100%, 50%, 0.3)" : "0 4px 20px hsla(0, 0%, 0%, 0.1)",
+              }}>
+              <div className="text-[10px] uppercase tracking-widest" style={{ opacity: 0.6 }}>Multiplier</div>
+              <div className="text-2xl">{multiplier}x</div>
             </div>
-            <div className="text-2xl">{multiplier}x</div>
-          </div>
 
-          {/* Timer */}
-          <div
-            className="px-4 py-2 rounded-2xl font-display font-bold"
-            style={{
-              background: "hsla(0, 0%, 100%, 0.85)",
-              backdropFilter: "blur(12px)",
-              color: "hsl(var(--foreground))",
-              boxShadow: "0 4px 20px hsla(0, 0%, 0%, 0.1)",
-            }}
+            <div className="px-4 py-2 rounded-2xl font-display font-bold"
+              style={{ background: "hsla(0, 0%, 100%, 0.85)", backdropFilter: "blur(12px)", color: "hsl(var(--foreground))", boxShadow: "0 4px 20px hsla(0, 0%, 0%, 0.1)" }}>
+              <div className="text-[10px] uppercase tracking-widest" style={{ color: "hsl(var(--foreground) / 0.5)" }}>Altitude</div>
+              <div className="text-2xl">{Math.round((1 - progress) * 100)}%</div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Intro title card — brief, cinematic */}
+      <AnimatePresence>
+        {isIntro && (introPhase === "title" || introPhase === "benny-enter") && (
+          <motion.div
+            className="absolute inset-0 z-[20] flex flex-col items-center justify-center pointer-events-none"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
           >
-            <div className="text-[10px] uppercase tracking-widest" style={{ color: "hsl(var(--foreground) / 0.5)" }}>
-              Altitude
+            <motion.div
+              initial={{ scale: 0.7, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 1.1, opacity: 0, y: -30 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              className="text-center"
+            >
+              <div className="text-6xl sm:text-7xl mb-3">🪂</div>
+              <h2
+                className="font-hub-display text-3xl sm:text-5xl tracking-tight"
+                style={{ color: "hsl(0, 0%, 100%)", textShadow: "0 4px 24px hsla(0, 0%, 0%, 0.3)" }}
+              >
+                BENNY'S SKY DROP
+              </h2>
+              <p
+                className="font-display text-xs sm:text-sm mt-2 tracking-wide"
+                style={{ color: "hsla(0, 0%, 100%, 0.7)", textShadow: "0 2px 8px hsla(0, 0%, 0%, 0.2)" }}
+              >
+                Guide Benny · Collect rewards · Avoid hazards
+              </p>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Exit pizza rain */}
+      {exitRain.length > 0 && (
+        <div className="absolute inset-0 pointer-events-none z-[18]">
+          {exitRain.map(d => (
+            <div
+              key={d.id}
+              className="absolute"
+              style={{
+                left: `${d.x}%`, top: `${d.y}%`,
+                fontSize: d.size, opacity: d.opacity,
+              }}
+            >
+              🍕
             </div>
-            <div className="text-2xl">
-              {Math.round((1 - progress) * 100)}%
-            </div>
-          </div>
+          ))}
         </div>
       )}
 
-      {/* Intro overlay */}
+      {/* Score summary — centered, score animates in, rain starts immediately */}
       <AnimatePresence>
-        {isIntro && (
+        {(isScore || isOutro) && (
           <motion.div
-            className="absolute inset-0 z-[20] flex flex-col items-center justify-center"
+            className="absolute inset-0 z-[20] flex items-center justify-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.5 }}
           >
             <motion.div
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ delay: 0.3, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-              className="text-center"
-            >
-              <div className="text-7xl mb-4">🪂</div>
-              <h2
-                className="font-hub-display text-4xl sm:text-5xl tracking-tight"
-                style={{
-                  color: "hsl(0, 0%, 100%)",
-                  textShadow: "0 4px 24px hsla(0, 0%, 0%, 0.3)",
-                }}
-              >
-                BENNY'S SKY DROP
-              </h2>
-              <p
-                className="font-display text-sm sm:text-base mt-3 tracking-wide"
-                style={{
-                  color: "hsla(0, 0%, 100%, 0.8)",
-                  textShadow: "0 2px 8px hsla(0, 0%, 0%, 0.2)",
-                }}
-              >
-                Guide Benny · Collect rewards · Avoid hazards
-              </p>
-            </motion.div>
-
-            {showReady && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="mt-8 font-hub-display text-3xl"
-                style={{
-                  color: "hsl(45, 100%, 60%)",
-                  textShadow: "0 0 20px hsla(45, 100%, 50%, 0.5)",
-                }}
-              >
-                GET READY!
-              </motion.div>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Score summary */}
-      <AnimatePresence>
-        {isScore && (
-          <motion.div
-            className="absolute inset-0 z-[20] flex items-center justify-center"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <motion.div
-              initial={{ scale: 0.7, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
+              initial={{ scale: 0.7, opacity: 0, y: 30 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: -20 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="text-center px-8 py-10 rounded-3xl"
+              className="text-center px-10 py-10 rounded-3xl"
               style={{
                 background: "hsla(0, 0%, 100%, 0.92)",
                 backdropFilter: "blur(20px)",
@@ -677,38 +660,26 @@ const SkyDrop = () => {
               }}
             >
               <div className="text-5xl mb-3">🪂</div>
-              <h3
-                className="font-hub-display text-2xl sm:text-3xl mb-1"
-                style={{ color: "hsl(var(--foreground))" }}
-              >
+              <h3 className="font-hub-display text-2xl sm:text-3xl mb-1" style={{ color: "hsl(var(--foreground))" }}>
                 SKY DROP COMPLETE
               </h3>
-              <p
-                className="font-display text-sm mb-4"
-                style={{ color: "hsl(var(--foreground) / 0.5)" }}
-              >
+              <p className="font-display text-sm mb-4" style={{ color: "hsl(var(--foreground) / 0.5)" }}>
                 Benny delivered the goods!
               </p>
-              <div
+              <motion.div
                 className="font-hub-display text-5xl sm:text-6xl mb-2"
-                style={{
-                  color: "hsl(var(--primary))",
-                  textShadow: "0 2px 12px hsla(5, 85%, 50%, 0.3)",
-                }}
+                style={{ color: "hsl(var(--primary))", textShadow: "0 2px 12px hsla(5, 85%, 50%, 0.3)" }}
+                initial={{ scale: 0.5 }}
+                animate={{ scale: [0.5, 1.15, 1] }}
+                transition={{ duration: 0.6, ease: "easeOut" }}
               >
-                {score.toLocaleString()}
-              </div>
-              <div
-                className="font-display text-lg"
-                style={{ color: "hsl(var(--foreground) / 0.6)" }}
-              >
+                {displayScore.toLocaleString()}
+              </motion.div>
+              <div className="font-display text-lg" style={{ color: "hsl(var(--foreground) / 0.6)" }}>
                 pizzas collected 🍕
               </div>
               {multiplier > 1 && (
-                <div
-                  className="mt-2 font-display text-sm"
-                  style={{ color: "hsl(45, 80%, 45%)" }}
-                >
+                <div className="mt-2 font-display text-sm" style={{ color: "hsl(45, 80%, 45%)" }}>
                   Max multiplier: {multiplier}x ₿
                 </div>
               )}
@@ -719,16 +690,15 @@ const SkyDrop = () => {
 
       {/* Phase indicator */}
       {isActive && (
-        <div
+        <motion.div
           className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[15] px-4 py-1.5 rounded-full font-display text-xs tracking-widest uppercase"
-          style={{
-            background: "hsla(0, 0%, 100%, 0.7)",
-            backdropFilter: "blur(8px)",
-            color: "hsl(var(--foreground) / 0.5)",
-          }}
+          style={{ background: "hsla(0, 0%, 100%, 0.7)", backdropFilter: "blur(8px)", color: "hsl(var(--foreground) / 0.5)" }}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
         >
           {phase === "early" ? "☁️ High Altitude" : phase === "mid" ? "🌤️ Mid Sky" : "🌍 Final Approach"}
-        </div>
+        </motion.div>
       )}
     </div>
   );
