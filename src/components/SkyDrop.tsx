@@ -280,6 +280,13 @@ const SkyDrop = () => {
   const isOutro = blastState === "skydrop_outro";
   const isVisible = !isBlastMode && (isIntro || isActive || isScore || isOutro);
 
+  // Reset skydropProgress when leaving sky drop entirely
+  useEffect(() => {
+    if (!isVisible) {
+      setSkydropProgress(0);
+    }
+  }, [isVisible, setSkydropProgress]);
+
   const [bennyX, setBennyX] = useState(0.5);
   const targetXRef = useRef(0.5);
   const currentXRef = useRef(0.5);
