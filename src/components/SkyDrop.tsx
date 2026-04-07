@@ -857,16 +857,14 @@ const SkyDrop = () => {
               key={cloud.id}
               src={cloud.src}
               alt=""
-              className="absolute will-change-transform select-none"
+              className="absolute select-none will-change-transform"
               draggable={false}
               style={{
-                left: `${cloud.x + driftX}%`,
-                top: `${wrappedY}%`,
+                transform: `translate3d(${cloud.x + driftX}%, ${wrappedY}%, 0)`,
                 width: cloud.w * scaleBoost,
                 opacity: finalOpacity,
                 zIndex: zLayer,
                 filter: blurPx > 0 ? `blur(${blurPx}px)` : undefined,
-                transition: "opacity 0.6s ease",
               }}
             />
           );
