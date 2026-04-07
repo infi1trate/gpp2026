@@ -72,9 +72,9 @@ const PizzaCounterToast = () => {
 
   const liveTitle = useMemo(() => getLiveStreakTitle(state.count), [state.count]);
 
-  // Show heat bar at all times when there's a next milestone (idle, active, celebrating)
+  // Show heat bar only during active streak, not during idle
   const isBonusPhase = state.phase === "blast-announce" || state.phase === "blast-active" || state.phase === "blast-summary";
-  const showHeatBar = milestoneInfo.nextMilestone !== null && !isBonusPhase;
+  const showHeatBar = milestoneInfo.nextMilestone !== null && state.phase === "active" && !isBonusPhase;
 
   // Animate count up
   useEffect(() => {
