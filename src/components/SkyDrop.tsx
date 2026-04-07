@@ -280,6 +280,13 @@ const SkyDrop = () => {
   const isOutro = blastState === "skydrop_outro";
   const isVisible = !isBlastMode && (isIntro || isActive || isScore || isOutro);
 
+  // Reset skydropProgress when leaving sky drop entirely
+  useEffect(() => {
+    if (!isVisible) {
+      setSkydropProgress(0);
+    }
+  }, [isVisible, setSkydropProgress]);
+
   const [bennyX, setBennyX] = useState(0.5);
   const targetXRef = useRef(0.5);
   const currentXRef = useRef(0.5);
@@ -439,38 +446,34 @@ const SkyDrop = () => {
     spawnQueue = [];
     patternCooldown = 0;
 
-    let lastRenderTime = 0;
-    const RENDER_INTERVAL = 32; // ~30fps for React state, RAF stays at 60fps for refs
-
     const loop = () => {
-      const now = Date.now();
-      const elapsed = now - roundStartRef.current;
+      const elapsed = Date.now() - roundStartRef.current;
       const prog = Math.min(elapsed / ROUND_DURATION, 1);
       setProgress(prog);
       setSkydropProgress(prog);
       const currentPhase = prog < EARLY_END ? "early" : prog < MID_END ? "mid" : "final";
       setPhase(currentPhase);
 
-      // Smooth Benny X — higher ease factor for snappier response
+      // Smooth Benny X
       const currentDebuff = debuffRef.current;
       const slippery = currentDebuff === "slippery";
       const reversed = currentDebuff === "reversed";
       let target = targetXRef.current;
       if (reversed) target = 1 - target;
-      const ease = slippery ? 0.05 : 0.12;
+      const ease = slippery ? 0.03 : 0.08;
       currentXRef.current += (target - currentXRef.current) * ease;
       setBennyX(currentXRef.current);
 
       // Pattern-based spawning
-      const spawnNow = elapsed;
+      const now = elapsed;
       patternCooldown -= 16;
       if (patternCooldown <= 0 && spawnQueue.length === 0) {
-        scheduleNextPattern(currentPhase, spawnNow);
+        scheduleNextPattern(currentPhase, now);
       }
 
       // Drain spawn queue
-      const pending = spawnQueue.filter(s => s.spawnAt <= spawnNow);
-      spawnQueue = spawnQueue.filter(s => s.spawnAt > spawnNow);
+      const pending = spawnQueue.filter(s => s.spawnAt <= now);
+      spawnQueue = spawnQueue.filter(s => s.spawnAt > now);
       for (const s of pending) {
         const depth = Math.random() < 0.15 ? 2 : Math.random() < 0.35 ? 1 : 0;
         const depthSpeedMult = depth === 2 ? 0.65 : depth === 1 ? 0.82 : 1;
@@ -545,6 +548,7 @@ const SkyDrop = () => {
         if (item.y < 1.2) alive.push(item);
       }
       itemsRef.current = alive;
+      setItems([...alive]);
 
       // Particles
       const aliveP: Particle[] = [];
@@ -553,14 +557,7 @@ const SkyDrop = () => {
         if (p.life > 0) aliveP.push(p);
       }
       particlesRef.current = aliveP;
-
-      // Throttle React state updates to ~30fps to reduce reconciliation overhead
-      const shouldRender = now - lastRenderTime > RENDER_INTERVAL;
-      if (shouldRender) {
-        lastRenderTime = now;
-        setItems([...alive]);
-        setParticles([...aliveP]);
-      }
+      setParticles([...aliveP]);
 
       // Periodic HUD update
       if (Math.random() < 0.05) {
@@ -646,71 +643,56 @@ const SkyDrop = () => {
 
   const stepTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  // ── Outro cinematic sequence: score card fades → globe returns → hero restores ──
-  const [outroCardOpacity, setOutroCardOpacity] = useState(1);
-  const [outroGlobeReturn, setOutroGlobeReturn] = useState(0); // 0→1 drives globe back to hero position
-
+  // ── Outro cinematic sequence ──
   useEffect(() => {
     if (!isOutro) return;
     setOutroPhase("fade-items");
     setItems([]); itemsRef.current = [];
 
-    // Phase 1 (0–800ms): Score card fades out gracefully
-    const fadeStart = Date.now();
-    let fadeRaf: number;
-    const animateFade = () => {
-      const t = Math.min((Date.now() - fadeStart) / 800, 1);
-      setOutroCardOpacity(1 - t * t); // ease-in fade
-      if (t < 1) fadeRaf = requestAnimationFrame(animateFade);
-    };
-    fadeRaf = requestAnimationFrame(animateFade);
-
-    // Phase 2 (600–3200ms): Globe smoothly returns to hero position
-    const returnStart = setTimeout(() => {
+    // Phase 1 (300ms): Start Benny descent toward globe
+    const t1 = setTimeout(() => {
       setOutroPhase("descend");
-      const globeStart = Date.now();
-      let globeRaf: number;
-      const animateReturn = () => {
-        const elapsed = Date.now() - globeStart;
-        const t = Math.min(elapsed / 2600, 1);
-        // Smooth ease-out curve for cinematic return
-        const eased = 1 - Math.pow(1 - t, 3);
-        setOutroGlobeReturn(eased);
-        // Drive skydropProgress back toward 0 (hero position)
-        setSkydropProgress(Math.max(0, 1 - eased));
-        if (t < 1) globeRaf = requestAnimationFrame(animateReturn);
-        else setOutroPhase("done");
+      const start = performance.now();
+      const descendAnim = (now: number) => {
+        const elapsed = now - start;
+        const t = Math.min(elapsed / 1800, 1);
+        const eased = t * t * (3 - 2 * t);
+        setOutroBennyY(BENNY_Y_FRAC + eased * 0.55);
+        setOutroBennyScale(1 - eased * 0.7);
+        setSkydropProgress(Math.min(1, progress + eased * (1 - progress)));
+        if (t < 1) requestAnimationFrame(descendAnim);
+        else setOutroPhase("merge");
       };
-      globeRaf = requestAnimationFrame(animateReturn);
-      return () => cancelAnimationFrame(globeRaf);
-    }, 600);
+      requestAnimationFrame(descendAnim);
+    }, 300);
 
-    // Phase 3 (1800ms): Celebratory pizza rain during return
-    const rainTimer = setTimeout(() => {
+    // Phase 2: Pizza rain celebration
+    const t2 = setTimeout(() => {
+      setOutroPhase("rain");
       const drops: RainDrop[] = [];
-      for (let i = 0; i < 60; i++) {
-        drops.push({ id: rainId++, x: Math.random() * 100, y: -(Math.random() * 50 + 5), speed: 1 + Math.random() * 2, size: 14 + Math.random() * 18, opacity: 0.4 + Math.random() * 0.4 });
+      for (let i = 0; i < 100; i++) {
+        drops.push({ id: rainId++, x: Math.random() * 100, y: -(Math.random() * 50 + 5), speed: 1.5 + Math.random() * 3, size: 16 + Math.random() * 24, opacity: 0.5 + Math.random() * 0.5 });
       }
       setExitRain(drops);
-    }, 1200);
+    }, OUTRO_DUR * 0.75);
 
-    return () => {
-      cancelAnimationFrame(fadeRaf);
-      clearTimeout(returnStart);
-      clearTimeout(rainTimer);
-    };
+    // Phase 3 (2.5s–4.2s): Ease globe back to hero position (skydropProgress → 0)
+    const t3 = setTimeout(() => {
+      const returnStart = performance.now();
+      const RETURN_DUR = 1600;
+      const returnAnim = (now: number) => {
+        const elapsed = now - returnStart;
+        const t = Math.min(elapsed / RETURN_DUR, 1);
+        // Smooth cubic ease-out: fast start, gentle landing
+        const eased = 1 - (1 - t) * (1 - t) * (1 - t);
+        setSkydropProgress(1 - eased);
+        if (t < 1) requestAnimationFrame(returnAnim);
+      };
+      requestAnimationFrame(returnAnim);
+    }, 2500);
+
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, [isOutro]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Reset outro state when returning to hero
-  useEffect(() => {
-    if (blastState === "hero_default") {
-      setOutroCardOpacity(1);
-      setOutroGlobeReturn(0);
-      setOutroPhase("idle");
-      setOutroBennyY(BENNY_Y_FRAC);
-      setOutroBennyScale(1);
-    }
-  }, [blastState]);
 
   // Rain animation
   useEffect(() => {
@@ -857,14 +839,16 @@ const SkyDrop = () => {
               key={cloud.id}
               src={cloud.src}
               alt=""
-              className="absolute select-none will-change-transform"
+              className="absolute will-change-transform select-none"
               draggable={false}
               style={{
-                transform: `translate3d(${cloud.x + driftX}%, ${wrappedY}%, 0)`,
+                left: `${cloud.x + driftX}%`,
+                top: `${wrappedY}%`,
                 width: cloud.w * scaleBoost,
                 opacity: finalOpacity,
                 zIndex: zLayer,
                 filter: blurPx > 0 ? `blur(${blurPx}px)` : undefined,
+                transition: "opacity 0.6s ease",
               }}
             />
           );
@@ -898,66 +882,75 @@ const SkyDrop = () => {
       {showGameplay && items.map(item => {
         const isBtc = item.type === "bitcoin";
         const isDmg = isRisk(item.type);
+        // Depth-based scale: foreground=1, mid=0.75, back=0.55
         const depthScale = item.depth === 2 ? 0.55 : item.depth === 1 ? 0.75 : 1;
-        const depthBlur = item.depth === 2 ? 2 : item.depth === 1 ? 0.8 : 0;
-        const depthOpacity = item.depth === 2 ? 0.55 : item.depth === 1 ? 0.78 : 1;
+        const depthBlur = item.depth === 2 ? 2.5 : item.depth === 1 ? 1 : 0;
+        const depthOpacity = item.depth === 2 ? 0.6 : item.depth === 1 ? 0.8 : 1;
+        // Base sizes by type
         const baseSize = isBtc ? BITCOIN_SIZE_BASE : item.type === "chest" ? CHEST_SIZE_BASE : isDmg ? DAMAGE_SIZE_BASE : ITEM_SIZE_BASE;
         const size = baseSize * depthScale;
-        const wobbleRotate = Math.sin(performance.now() * 0.003 + item.wobble) * 6;
-        const btcPulse = isBtc ? 0.9 + Math.sin(performance.now() * 0.004 + item.wobble) * 0.1 : 0;
+        const now = Date.now();
+        const btcSpin = isBtc ? (now * 0.06 + item.wobble * 60) % 360 : 0;
+        const btcPulse = isBtc ? 0.85 + Math.sin(now * 0.004 + item.wobble) * 0.15 : 0;
+        const wobbleRotate = Math.sin(now * 0.003 + item.wobble) * 8;
 
         return (
-          <div key={item.id} className="absolute pointer-events-none will-change-transform" style={{
-            transform: `translate3d(${item.x * vw - size / 2}px, ${(1 - item.y) * vh - size / 2}px, 0)`,
+          <div key={item.id} className="absolute pointer-events-none" style={{
+            left: item.x * vw - size / 2,
+            top: (1 - item.y) * vh - size / 2,
             width: size, height: size,
             opacity: depthOpacity,
             zIndex: item.depth === 0 ? 4 : item.depth === 1 ? 2 : 1,
           }}>
             <img
               src={SPRITE_MAP[item.type]}
-              alt=""
+              alt={item.type}
               className="w-full h-full object-contain select-none"
               draggable={false}
               style={{
                 transform: isBtc
-                  ? `scale(${0.95 + btcPulse * 0.08}) rotate(${wobbleRotate}deg)`
+                  ? `rotateY(${btcSpin}deg) scale(${0.95 + btcPulse * 0.08})`
                   : `rotate(${wobbleRotate}deg)`,
-                filter: depthBlur > 0 ? `blur(${depthBlur}px)` : undefined,
+                filter: [
+                  depthBlur > 0 ? `blur(${depthBlur}px)` : "",
+                  isBtc
+                    ? `drop-shadow(0 0 ${10 + btcPulse * 8}px hsla(45,100%,55%,${0.5 + btcPulse * 0.3}))`
+                    : isDmg
+                    ? "drop-shadow(0 0 6px hsla(0,80%,50%,0.4))"
+                    : item.type === "chest"
+                    ? "drop-shadow(0 0 10px hsla(280,70%,50%,0.4))"
+                    : "drop-shadow(0 0 5px hsla(0,0%,100%,0.5))",
+                ].filter(Boolean).join(" "),
               }}
             />
-            {/* Glow layer — separate div to avoid expensive filter composition */}
-            {isBtc && (
-              <div className="absolute inset-[-20%] rounded-full pointer-events-none" style={{
-                background: `radial-gradient(circle, hsla(45,100%,55%,${0.15 + btcPulse * 0.1}) 0%, transparent 70%)`,
-              }} />
-            )}
           </div>
         );
       })}
 
       {/* ── Particles (colored dots, no emoji) ── */}
-      {particles.map(p => {
-        const lifeRatio = p.life / p.maxLife;
-        return (
-          <div key={p.id} className="absolute pointer-events-none rounded-full will-change-transform" style={{
-            transform: `translate3d(${p.x * vw - p.size / 2}px, ${(1 - p.y) * vh - p.size / 2}px, 0) scale(${0.5 + lifeRatio * 0.5})`,
-            width: p.size, height: p.size,
-            background: p.color,
-            opacity: lifeRatio,
-          }} />
-        );
-      })}
+      {particles.map(p => (
+        <div key={p.id} className="absolute pointer-events-none rounded-full" style={{
+          left: p.x * vw - p.size / 2, top: (1 - p.y) * vh - p.size / 2,
+          width: p.size, height: p.size,
+          background: p.color,
+          opacity: p.life / p.maxLife,
+          transform: `scale(${0.5 + (p.life / p.maxLife) * 0.5})`,
+          boxShadow: `0 0 ${p.size}px ${p.size * 0.5}px ${p.color}`,
+        }} />
+      ))}
 
       {/* ── Benny ── */}
       {showBenny && (
-        <div className="absolute pointer-events-none z-[5] will-change-transform" style={{
-          transform: `translate3d(${bennyX * vw - (BENNY_W * bennyScale) / 2}px, ${vh * BENNY_Y_FRAC - (BENNY_H * bennyScale) / 2 + bennyTopOffset}px, 0)`,
+        <div className="absolute pointer-events-none z-[5]" style={{
+          left: bennyX * vw - (BENNY_W * bennyScale) / 2,
+          top: vh * BENNY_Y_FRAC - (BENNY_H * bennyScale) / 2 + bennyTopOffset,
           width: BENNY_W * bennyScale, height: BENNY_H * bennyScale,
           opacity: bennyOpacity,
           filter: debuff ? "brightness(1.15) saturate(0.75)" : undefined,
+          transition: "top 0.1s ease-out, width 0.3s ease-out, height 0.3s ease-out, opacity 0.3s ease-out",
         }}>
           <img src={bennyChute} alt="Benny" className="w-full h-full object-contain"
-            style={{ transform: `rotate(${Math.sin(performance.now() * 0.002) * 4}deg)` }} />
+            style={{ transform: `rotate(${Math.sin(Date.now() * 0.002) * 5}deg)` }} />
           {debuff && (
             <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
               style={{ background: "hsla(0,80%,50%,0.85)", color: "hsl(0,0%,100%)" }}>
@@ -1229,14 +1222,13 @@ const SkyDrop = () => {
 
       {/* ── Score Breakdown Panel ── */}
       <AnimatePresence>
-        {((isScore && scoreMergePhase === "card") || isOutro) && breakdown && (
+        {(isScore && scoreMergePhase === "card" || isOutro) && breakdown && (
           <motion.div className="absolute inset-0 z-[20] flex items-center justify-center"
-            initial={{ opacity: 0 }} animate={{ opacity: isOutro ? outroCardOpacity : 1 }}
-            exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
             <motion.div
               initial={{ scale: 0.7, opacity: 0, y: 30 }}
-              animate={{ scale: isOutro ? 0.92 : 1, opacity: isOutro ? outroCardOpacity : 1, y: isOutro ? -20 * outroGlobeReturn : 0 }}
-              exit={{ scale: 0.85, opacity: 0, y: -30 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.9, opacity: 0, y: -20 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="w-[340px] sm:w-[400px] px-6 sm:px-8 py-8 rounded-3xl"
               style={{ background: "hsla(0,0%,100%,0.94)", backdropFilter: "blur(20px)", boxShadow: "0 20px 60px hsla(0,0%,0%,0.2)" }}
