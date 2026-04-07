@@ -148,8 +148,10 @@ const HeroSection = () => {
             className="text-center lg:text-left"
           >
 
-            <h1
-              className="font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em] select-none relative z-[1]"
+            <motion.h1
+              className="font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em] select-none relative z-[1] cursor-pointer"
+              onClick={handleHeadlineTap}
+              whileTap={{ scale: 0.98 }}
             >
               <span
                 className="block text-[3.2rem] sm:text-[4.4rem] md:text-[5rem] lg:text-[4.8rem] xl:text-[6rem] 2xl:text-[6.7rem]"
