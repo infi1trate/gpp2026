@@ -1,100 +1,38 @@
 
-Goal: perform a surgical gameplay fix only — no hero redesign, no bonus rebalance, no visual detour.
 
-Current findings
-- The milestone engine is split across three different totals in `PizzaCounterContext`: `state.count` (live streak UI), `userTotalRef` / `lifetimePizzas` (persisted total), and `projectedLifetime` (temporary milestone math). That is the core disconnect.
-- The progress bar still exists in `PizzaCounterToast`, but it only renders when `state.phase === "active"`, so it disappears during idle/transition states instead of acting like reliable system UI.
-- Bonus trigger flow is spread across `increment`, `triggerBonusBlast`, `endBlastRound`, and `endSkyDrop`, with queue state handled by refs instead of one explicit queued bonus object.
-- `HeroSection` already has no headline click behavior, so that part is a regression check, not a redesign task.
-- `skydropUsed` is currently persisted long-term, but the rule is “once per session,” so that state should not behave like a permanent unlock flag.
+## Restore: Headline tap → globe shouts + bus hover wiggle
 
-Implementation plan
-1. Create one authoritative total
-- Add `totalPizzas` to the context as the only gameplay total used for:
-  - tally display
-  - milestone checks
-  - progress fill
-  - next milestone label
-  - warning toast
-  - bonus transition start
-- Update `totalPizzas` immediately on every scoring event:
-  - box click
-  - bus click
-  - Bonus Blast payout
-  - Sky Drop payout
-- Keep the current streak/combo count as separate presentation state, but remove it from milestone math.
-- Remove double-add paths so totals are only mutated once.
+### What's missing
 
-2. Centralize milestone logic
-- Replace scattered helpers with one milestone selector that returns:
-  - previous milestone
-  - next valid milestone
-  - next bonus type
-  - progress percent
-  - label text
-  - “almost ready” flag
-- Use crossed-threshold logic only:
-  - `prevTotal < threshold && newTotal >= threshold`
-- Track consumed milestones explicitly:
-  - blast milestones in a `Set`
-  - Sky Drop in a session-scoped flag
-- Normalize persisted blast milestone state from `totalPizzas` on load so older/local data cannot desync the engine.
+1. **Headline tap → globe speech bubble**: The "GLOBAL PIZZA PARTY" h1 used to be tappable (without triggering bonuses). Each tap spawned a random animated speech bubble on the globe surface. This entire feature was removed during the bonus system refactor — no click handler, no shout state, no bubble rendering layer.
 
-3. Build an explicit queue + transition pipeline
-- Add one `queuedBonus` object, e.g. `{ type: "bonusBlast" | "skyDrop", threshold: number } | null`
-- After every score mutation, run one `checkForBonusTrigger(prevTotal, newTotal)` function
-- If a valid threshold is crossed and no bonus is already active/queued:
-  - finish the current click
-  - lock further normal scoring
-  - freeze streak/combo timeout
-  - queue the correct bonus
-  - show the 450ms bottom toast
-  - immediately start the bonus transition after the toast
-- Give Sky Drop priority at 8,000 when eligible
-- After `endBlastRound` and `endSkyDrop`, re-run the same checker so chained bonuses fire correctly.
+2. **Bus hover wiggle**: This is actually **still present** — the `whileHover` prop on HeroBus (line 201) applies a wiggle animation. If it's not working visually, it may be because `pointerEvents: "none"` on the img tag (line 188) prevents hover detection. The hover needs to target the parent wrapper that has `pointerEvents: "auto"`.
 
-4. Restore the progress / heat bar in the tally module
-- Update `PizzaCounterToast` to consume the new milestone object instead of only `milestoneProgress`
-- Keep the compact progress row visible during normal hero gameplay, not only while actively clicking
-- Add the label:
-  - “Next bonus at 1,000”
-  - “Sky Drop at 8,000”
-  - “Bonus almost ready”
-- Keep the existing premium heat behavior:
-  - yellow → orange → red
-  - pulse in the final 10–15%
-  - quick flash/fill when threshold is crossed
-- Keep it integrated into the toast card, not detached at the viewport edge.
+### Plan
 
-5. Add temporary debug visibility
-- Add one centralized dev-only logger in `PizzaCounterContext` using `import.meta.env.DEV`
-- On every score update, log:
-  - `totalPizzas`
-  - `nextMilestone`
-  - `progressPercent`
-  - `bonusActive`
-  - `queuedBonus`
-  - `skydropConsumed`
-  - `crossedMilestone`
-- Log queue/start/consume events explicitly:
-  - `QUEUE BONUS BLAST @ 1000`
-  - `QUEUE SKY DROP @ 8000`
-  - `START BONUS BLAST`
-  - `START SKY DROP`
-  - milestone consumed messages
+#### 1. Restore headline tap → globe shout (HeroSection.tsx)
 
-6. Validation after implementation
-- Verify Bonus Blast auto-triggers at 1,000
-- Verify Bonus Blast auto-triggers at 4,000
-- Verify Sky Drop auto-triggers at 8,000 once per session
-- Verify the progress bar is always visible during normal gameplay
-- Verify the bar always points to the correct next milestone
-- Verify the warning toast appears before the bonus starts
-- Verify streak/combo continuity is preserved through queue + transition
-- Verify no extra tap is required
-- Verify the headline still does nothing
+- Add an `onClick` handler to the `<h1>` element (line 111) that:
+  - Only fires during `hero_default` state (no bonus active)
+  - Does NOT trigger any bonus or scoring
+  - Calls a new `onGlobeShout` callback
+- Add a `cursor-pointer` class to the h1 and a subtle `whileTap={{ scale: 0.98 }}` for tactile feedback
+- Track shout bubbles in local state: `{ id, text, x, y }[]`
 
-Technical notes
-- Main files to update: `src/contexts/PizzaCounterContext.tsx` and `src/components/PizzaCounterToast.tsx`
-- `PizzaBlastBonus.tsx` and `SkyDrop.tsx` should stay mechanically the same; only their entry/exit wiring changes
-- This pass should tighten state flow, not change the feel of the game
+#### 2. Create globe shout bubble layer (HeroSection.tsx)
+
+- Render an overlay `div` positioned over the globe area
+- On headline tap, pick a random phrase from a pool (e.g. "Global Pizza Party!", "Pizza for everyone!", "Feed the world! 🌍", "One slice at a time 🍕", etc.)
+- Spawn a bubble at a random position within the globe bounds
+- Each bubble: fade in with scale, drift upward, fade out over ~2 seconds, then auto-remove
+- Style: soft cream background, rounded, small text, similar to the existing SpeechBubble component
+
+#### 3. Fix bus hover wiggle (HeroBus.tsx)
+
+- Move the `whileHover` wiggle from the `<motion.img>` (which has `pointerEvents: none`) to the parent `<div>` wrapper that actually receives pointer events
+- Keep `whileTap={{ scale: 0.95 }}` on the wrapper as well
+
+### Files to edit
+- `src/components/HeroSection.tsx` — add headline click handler + globe shout bubble layer
+- `src/components/HeroBus.tsx` — move hover/tap animations to the interactive wrapper
+
