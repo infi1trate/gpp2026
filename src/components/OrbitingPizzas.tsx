@@ -1,6 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect } from "react";
-import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
+import { useState } from "react";
 
 interface OrbitPizza {
   id: number;
