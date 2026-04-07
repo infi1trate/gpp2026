@@ -268,7 +268,31 @@ const HeroSection = () => {
                 ? "overflow-visible"
                 : "relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
               }
-              style={isBonusStage ? {
+              style={isSkydropTransition ? (() => {
+                // Sky Drop: globe starts lower-right, drifts to center as progress increases
+                const p = skydropProgress;
+                const startX = 68; // percent
+                const startY = 68;
+                const endX = 50;
+                const endY = 55;
+                const x = startX + (endX - startX) * p;
+                const y = startY + (endY - startY) * p;
+                // Scale: starts small, grows as Benny descends
+                const startSize = Math.min(window.innerWidth * 0.35, window.innerHeight * 0.35);
+                const endSize = Math.min(window.innerWidth * 0.7, window.innerHeight * 0.7);
+                const size = startSize + (endSize - startSize) * p;
+                return {
+                  position: "fixed" as const,
+                  left: `${x}%`,
+                  top: `${y}%`,
+                  transform: "translate(-50%, -50%)",
+                  width: size,
+                  height: size,
+                  zIndex: 11,
+                  pointerEvents: "none" as const,
+                  transition: "left 0.4s ease-out, top 0.4s ease-out, width 0.4s ease-out, height 0.4s ease-out",
+                };
+              })() : isBonusStage ? {
                 position: "fixed" as const,
                 left: "50%",
                 top: "50%",
