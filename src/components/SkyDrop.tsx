@@ -1230,13 +1230,14 @@ const SkyDrop = () => {
 
       {/* ── Score Breakdown Panel ── */}
       <AnimatePresence>
-        {(isScore && scoreMergePhase === "card" || isOutro) && breakdown && (
+        {((isScore && scoreMergePhase === "card") || isOutro) && breakdown && (
           <motion.div className="absolute inset-0 z-[20] flex items-center justify-center"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
+            initial={{ opacity: 0 }} animate={{ opacity: isOutro ? outroCardOpacity : 1 }}
+            exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
             <motion.div
               initial={{ scale: 0.7, opacity: 0, y: 30 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: -20 }}
+              animate={{ scale: isOutro ? 0.92 : 1, opacity: isOutro ? outroCardOpacity : 1, y: isOutro ? -20 * outroGlobeReturn : 0 }}
+              exit={{ scale: 0.85, opacity: 0, y: -30 }}
               transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="w-[340px] sm:w-[400px] px-6 sm:px-8 py-8 rounded-3xl"
               style={{ background: "hsla(0,0%,100%,0.94)", backdropFilter: "blur(20px)", boxShadow: "0 20px 60px hsla(0,0%,0%,0.2)" }}
