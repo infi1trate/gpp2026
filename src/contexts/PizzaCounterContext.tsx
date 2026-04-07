@@ -592,10 +592,11 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     countRef.current = restoredCount;
 
+    // Score phase owns merge + score display (~10s total)
+    // Then outro is cleanup-only (globe already returned by SkyDrop)
     setTimeout(() => {
       setGameState("skydrop_outro");
-      setState({ count: restoredCount, phase: "summary" });
-    }, 8000);
+    }, 10000);
 
     setTimeout(() => {
       setGameState("hero_default");
@@ -628,7 +629,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
           }
         }
       }, 8000);
-    }, 12000);
+    }, 11000);
   }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas]);
 
   useEffect(() => {
