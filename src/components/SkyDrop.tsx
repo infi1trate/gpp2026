@@ -364,7 +364,7 @@ const SkyDrop = () => {
       const elapsed = Date.now() - roundStartRef.current;
       const prog = Math.min(elapsed / ROUND_DURATION, 1);
       setProgress(prog);
-
+      setSkydropProgress(prog);
       const currentPhase = prog < EARLY_END ? "early" : prog < MID_END ? "mid" : "final";
       setPhase(currentPhase);
 
@@ -642,28 +642,7 @@ const SkyDrop = () => {
         </div>
       )}
 
-      {/* ── Globe at bottom — the actual hero globe is visible behind this overlay, ──
-           ── this is a subtle warm glow to show the "landing zone" growing ── */}
-      <div
-        className="absolute left-1/2 pointer-events-none"
-        style={{
-          bottom: `-${Math.max(0, (1 - progress) * 35)}%`,
-          transform: "translateX(-50%)",
-          width: `${60 + progress * 60}vw`,
-          height: `${60 + progress * 60}vw`,
-          maxWidth: 900,
-          maxHeight: 900,
-          borderRadius: "50%",
-          background: `radial-gradient(circle at 45% 35%,
-            hsla(140, 45%, 65%, ${0.08 + progress * 0.12}) 0%,
-            hsla(200, 55%, 55%, ${0.06 + progress * 0.1}) 40%,
-            hsla(210, 60%, 45%, ${0.04 + progress * 0.08}) 70%,
-            transparent 100%
-          )`,
-          boxShadow: `0 0 ${40 + progress * 80}px ${10 + progress * 30}px hsla(200, 60%, 60%, ${0.05 + progress * 0.1})`,
-          transition: "bottom 0.3s ease, width 0.3s ease, height 0.3s ease",
-        }}
-      />
+      {/* Globe is visible behind this overlay via HeroSection — no fake glow needed */}
 
       {/* ── Collectible items with sprite rendering ── */}
       {showGameplay && items.map(item => {
