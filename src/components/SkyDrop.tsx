@@ -701,7 +701,7 @@ const SkyDrop = () => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.6, ease: "easeOut" }}
+        transition={{ duration: 1.0, ease: [0.16, 1, 0.3, 1] }}
         style={{
           background: `linear-gradient(180deg,
             hsla(210, 85%, ${55 - progress * 15}%, 0.95) 0%,
