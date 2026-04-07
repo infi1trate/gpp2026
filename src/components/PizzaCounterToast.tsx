@@ -59,7 +59,7 @@ function getHeatGlow(progress: number): string {
 }
 
 const PizzaCounterToast = () => {
-  const { state, streakSummary, milestoneProgress, bonusReady } = usePizzaCounter();
+  const { state, streakSummary, milestoneProgress } = usePizzaCounter();
   const [displayCount, setDisplayCount] = useState(0);
   const [particles, setParticles] = useState<CelebrationParticle[]>([]);
   const [showBonusFlash, setShowBonusFlash] = useState(false);

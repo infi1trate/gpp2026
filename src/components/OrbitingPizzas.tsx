@@ -11,22 +11,7 @@ interface OrbitPizza {
 let orbitId = 0;
 
 const OrbitingPizzas = () => {
-  const { bonusReady } = usePizzaCounter();
-  const [pizzas, setPizzas] = useState<OrbitPizza[]>([]);
-
-  useEffect(() => {
-    if (bonusReady) {
-      const newPizzas: OrbitPizza[] = [
-        { id: ++orbitId, startAngle: Math.random() * 360, direction: 1 },
-        { id: ++orbitId, startAngle: Math.random() * 360 + 180, direction: -1 },
-      ];
-      setPizzas(newPizzas);
-      const timer = setTimeout(() => setPizzas([]), 800);
-      return () => clearTimeout(timer);
-    } else {
-      setPizzas([]);
-    }
-  }, [bonusReady]);
+  const [pizzas] = useState<OrbitPizza[]>([]);
 
   return (
     <AnimatePresence>

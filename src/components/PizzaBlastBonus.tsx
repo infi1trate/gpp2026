@@ -125,8 +125,8 @@ const PizzaBlastBonus = () => {
   const { state, endBlastRound, blastState } = usePizzaCounter();
   const isAnnounce = state.phase === "blast-announce";
   const isActive = state.phase === "blast-active";
-  const isTransitioningIn = blastState === "transitioningToBonus";
-  const isTransitioningOut = blastState === "transitioningOut";
+  const isTransitioningIn = blastState === "bonus_blast_intro";
+  const isTransitioningOut = blastState === "bonus_blast_outro";
 
   const [firing, setFiring] = useState(false);
   const [puffs, setPuffs] = useState<Puff[]>([]);

@@ -98,7 +98,7 @@ const FallingPizzaBoxes = () => {
   const [hiddenBoxes, setHiddenBoxes] = useState<Set<number>>(new Set());
   const [bursts, setBursts] = useState<Burst[]>([]);
   const burstCount = useRef(0);
-  const { increment, selectedCitySlug, state, milestoneProgress, bonusReady } = usePizzaCounter();
+  const { increment, selectedCitySlug, state, milestoneProgress } = usePizzaCounter();
   const blastActive = state.phase === "blast-announce" || state.phase === "blast-active";
   const tier = useDeviceTier();
   const reduced = usePrefersReducedMotion();
