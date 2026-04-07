@@ -7,6 +7,11 @@ import rewardBasil from "@/assets/reward-basil.png";
 import rewardPepper from "@/assets/reward-pepper.png";
 import rewardCheese from "@/assets/reward-cheese.png";
 import rewardChest from "@/assets/reward-chest.png";
+import damageShroom from "@/assets/damage-shroom.png";
+import damageBluecheese from "@/assets/damage-bluecheese.png";
+import damagePepperoni from "@/assets/damage-pepperoni.png";
+import damagePineapple from "@/assets/damage-pineapple.png";
+import damageOlives from "@/assets/damage-olives.png";
 
 // ── Config ──
 const ROUND_DURATION = 14000;
