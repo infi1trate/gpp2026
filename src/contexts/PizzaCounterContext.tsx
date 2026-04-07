@@ -206,7 +206,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       if (comboRecoveryTimeoutRef.current) clearTimeout(comboRecoveryTimeoutRef.current);
       clearAllTimeouts();
       // Continue streak normally
-    } else if (state.phase === "idle" || (state.phase !== "active" && state.phase !== "blast-active" && state.phase !== "blast-announce" && warmupRef.current < STREAK_WARMUP)) {
+    } else if (state.phase === "idle" || (state.phase !== "active" && state.phase !== "blast-active" && state.phase !== "blast-announce" && state.phase !== "skydrop-active" && state.phase !== "skydrop-announce" && warmupRef.current < STREAK_WARMUP)) {
       // WARMUP PHASE: accumulate taps but don't start the visible streak yet
       if (warmupRef.current < STREAK_WARMUP) {
         warmupRef.current += 1;
