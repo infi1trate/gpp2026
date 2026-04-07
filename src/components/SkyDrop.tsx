@@ -813,17 +813,17 @@ const SkyDrop = () => {
               style={{ background: "hsla(0,0%,100%,0.94)", backdropFilter: "blur(20px)", boxShadow: "0 20px 60px hsla(0,0%,0%,0.2)" }}
             >
               <div className="text-center mb-5">
-                <div className="text-4xl mb-1">🪂</div>
+                <img src={bennyChute} alt="Benny" className="h-10 mx-auto mb-1 object-contain" />
                 <h3 className="font-hub-display text-xl sm:text-2xl" style={{ color: "hsl(var(--foreground))" }}>SKY DROP COMPLETE</h3>
               </div>
 
               <div className="space-y-1.5 font-display text-sm">
-                <BreakdownLine step={1} current={breakdownStep} label="Survival" emoji="⏱️" detail={`${breakdown.survivalTime.toFixed(0)}s × ${SURVIVAL_PER_SEC}/s`} value={breakdown.survivalPoints} />
-                <BreakdownLine step={2} current={breakdownStep} label="Rewards" emoji="🍕" detail={`${breakdown.rewardCount} items`} value={breakdown.rewardPoints} />
-                <BreakdownLine step={3} current={breakdownStep} label="Chests" emoji="📦" detail={`${breakdown.chestCount} found`} value={breakdown.chestPoints} />
-                <BreakdownLine step={4} current={breakdownStep} label="Landing" emoji="🌍" detail="safe landing" value={breakdown.landingBonus} />
+                <BreakdownLine step={1} current={breakdownStep} label="Survival" detail={`${breakdown.survivalTime.toFixed(0)}s × ${SURVIVAL_PER_SEC}/s`} value={breakdown.survivalPoints} />
+                <BreakdownLine step={2} current={breakdownStep} label="Rewards" detail={`${breakdown.rewardCount} items`} value={breakdown.rewardPoints} />
+                <BreakdownLine step={3} current={breakdownStep} label="Chests" detail={`${breakdown.chestCount} found`} value={breakdown.chestPoints} />
+                <BreakdownLine step={4} current={breakdownStep} label="Landing" detail="safe landing" value={breakdown.landingBonus} />
                 {breakdown.damageCount > 0 && (
-                  <BreakdownLine step={5} current={breakdownStep} label="Damage" emoji="💥" detail={`${breakdown.damageCount} hits`} value={-breakdown.damagePoints} negative />
+                  <BreakdownLine step={5} current={breakdownStep} label="Damage" detail={`${breakdown.damageCount} hits`} value={-breakdown.damagePoints} negative />
                 )}
 
                 {breakdownStep >= 5 && (
@@ -840,7 +840,7 @@ const SkyDrop = () => {
                     transition={{ duration: 0.3 }}
                     className="flex justify-between items-center py-1 px-2 -mx-2 rounded-lg"
                     style={{ background: "hsla(45,100%,50%,0.12)" }}>
-                    <span style={{ color: "hsl(45,80%,40%)" }}>₿ Bitcoin ×{breakdown.bitcoinMultiplier}</span>
+                    <span style={{ color: "hsl(45,80%,40%)" }}>Bitcoin ×{breakdown.bitcoinMultiplier}</span>
                     <span className="font-bold" style={{ color: "hsl(45,80%,40%)" }}>{breakdown.afterMultiplier.toLocaleString()}</span>
                   </motion.div>
                 )}
@@ -850,7 +850,7 @@ const SkyDrop = () => {
                     transition={{ duration: 0.3 }}
                     className="flex justify-between items-center py-1 px-2 -mx-2 rounded-lg"
                     style={{ background: "hsla(280,60%,50%,0.08)" }}>
-                    <span style={{ color: "hsl(280,60%,45%)" }}>🔥 Combo ×{breakdown.comboStreak}</span>
+                    <span style={{ color: "hsl(280,60%,45%)" }}>Combo ×{breakdown.comboStreak}</span>
                     <span className="font-bold" style={{ color: "hsl(280,60%,45%)" }}>+{breakdown.comboBonus.toLocaleString()}</span>
                   </motion.div>
                 )}
@@ -869,7 +869,7 @@ const SkyDrop = () => {
                     {breakdown.finalTotal.toLocaleString()}
                   </div>
                   <div className="font-display text-base mt-1" style={{ color: "hsl(var(--foreground) / 0.5)" }}>
-                    pizzas delivered 🍕
+                    pizzas delivered
                   </div>
                 </motion.div>
               )}
@@ -883,7 +883,7 @@ const SkyDrop = () => {
         <motion.div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-[15] px-4 py-1.5 rounded-full font-display text-xs tracking-widest uppercase"
           style={{ background: "hsla(0,0%,100%,0.75)", backdropFilter: "blur(8px)", color: "hsl(var(--foreground) / 0.5)" }}
           initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
-          {phase === "early" ? "☁️ High Altitude" : phase === "mid" ? "🌤️ Mid Sky" : "🌍 Final Approach"}
+          {phase === "early" ? "High Altitude" : phase === "mid" ? "Mid Sky" : "Final Approach"}
         </motion.div>
       )}
     </div>
