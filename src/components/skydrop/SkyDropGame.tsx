@@ -8,6 +8,11 @@ import rewardBasil from "@/assets/skydrop/reward-basil.png";
 import rewardPepper from "@/assets/skydrop/reward-pepper.png";
 import rewardCheese from "@/assets/skydrop/reward-cheese.png";
 import rewardChest from "@/assets/skydrop/reward-chest.png";
+import damageShroom from "@/assets/skydrop/damage-shroom.png";
+import damageBluecheese from "@/assets/skydrop/damage-bluecheese.png";
+import damagePepperoni from "@/assets/skydrop/damage-pepperoni.png";
+import damagePineapple from "@/assets/skydrop/damage-pineapple.png";
+import damageOlives from "@/assets/skydrop/damage-olives.png";
 
 // ── Types ──
 
