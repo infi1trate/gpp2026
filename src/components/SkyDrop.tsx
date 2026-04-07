@@ -30,8 +30,9 @@ const BITCOIN_SIZE_BASE = 80;
 const DAMAGE_SIZE_BASE = 48;
 const COLLECT_RADIUS = 80;
 
-const INTRO_TITLE_DUR = 1200;
-const INTRO_BENNY_ENTER = 400;
+const INTRO_TOTAL_DUR = 500;
+const INTRO_BENNY_ENTER = 350;
+const OUTRO_DUR = 2800;
 
 // ── Scoring ──
 const SURVIVAL_PER_SEC = 35;
@@ -293,6 +294,7 @@ const SkyDrop = () => {
   endSkyDropRef.current = endSkyDrop;
 
   // ── Scoring trackers ──
+  const chuteOpenRef = useRef(false);
   const rewardCountRef = useRef(0);
   const chestCountRef = useRef(0);
   const damageCountRef = useRef(0);
@@ -304,8 +306,14 @@ const SkyDrop = () => {
   const [hudMultiplier, setHudMultiplier] = useState(1);
 
   // Intro
-  const [introPhase, setIntroPhase] = useState<"sky-shift" | "title" | "benny-enter" | "go">("sky-shift");
-  const [bennyEnterY, setBennyEnterY] = useState(-150);
+  const [introPhase, setIntroPhase] = useState<"sky-shift" | "benny-drop" | "go">("sky-shift");
+  const [bennyEnterY, setBennyEnterY] = useState(-250);
+  const [chuteOpen, setChuteOpen] = useState(false);
+
+  // Outro
+  const [outroPhase, setOutroPhase] = useState<"idle" | "fade-items" | "descend" | "merge" | "rain" | "done">("idle");
+  const [outroBennyY, setOutroBennyY] = useState(0.22);
+  const [outroBennyScale, setOutroBennyScale] = useState(1);
 
   // Score breakdown
   const [breakdown, setBreakdown] = useState<ScoreBreakdown | null>(null);
@@ -335,29 +343,38 @@ const SkyDrop = () => {
     damageCountRef.current = 0; bitcoinCountRef.current = 0;
     comboStreakRef.current = 0; maxComboRef.current = 0;
     setItems([]); itemsRef.current = [];
+    setItems([]); itemsRef.current = [];
     setParticles([]); particlesRef.current = [];
     setDebuff(null); setProgress(0); setSkydropProgress(0); setPhase("intro");
     setExitRain([]); setBreakdown(null); setBreakdownStep(0);
     currentXRef.current = 0.5; targetXRef.current = 0.5; setBennyX(0.5);
-    setBennyEnterY(-150);
+    setBennyEnterY(-250);
+    setChuteOpen(false);
+    setOutroPhase("idle"); setOutroBennyY(0.22); setOutroBennyScale(1);
 
     window.scrollTo({ top: 0, behavior: "smooth" });
     setIntroPhase("sky-shift");
-    const t1 = setTimeout(() => setIntroPhase("title"), 200);
-    const t2 = setTimeout(() => {
-      setIntroPhase("benny-enter");
+
+    // Fast intro: sky-shift → benny drops in → go
+    const t1 = setTimeout(() => {
+      setIntroPhase("benny-drop");
+      setChuteOpen(false);
       const start = Date.now();
       const animateBenny = () => {
         const elapsed = Date.now() - start;
         const t = Math.min(elapsed / INTRO_BENNY_ENTER, 1);
         const eased = 1 - (1 - t) * (1 - t) * (1 - t);
-        setBennyEnterY(-150 + eased * 150);
+        setBennyEnterY(-250 + eased * 250);
+        // Open chute at 40% through
+        if (t > 0.4 && !chuteOpenRef.current) { setChuteOpen(true); chuteOpenRef.current = true; }
         if (t < 1) requestAnimationFrame(animateBenny);
       };
+      chuteOpenRef.current = false;
       requestAnimationFrame(animateBenny);
-    }, 200 + INTRO_TITLE_DUR * 0.6);
-    const t3 = setTimeout(() => { setIntroPhase("go"); setPhase("early"); }, 200 + INTRO_TITLE_DUR);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+    }, 100);
+
+    const t2 = setTimeout(() => { setIntroPhase("go"); setPhase("early"); }, INTRO_TOTAL_DUR);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [isIntro]);
 
   // ── Background music ──
@@ -536,6 +553,42 @@ const SkyDrop = () => {
     return () => timers.forEach(clearTimeout);
   }, [isScore, breakdown]);
 
+  // ── Outro cinematic sequence ──
+  useEffect(() => {
+    if (!isOutro) return;
+    setOutroPhase("fade-items");
+    setItems([]); itemsRef.current = [];
+
+    // Phase 1 (300ms): Start Benny descent toward globe
+    const t1 = setTimeout(() => {
+      setOutroPhase("descend");
+      const start = Date.now();
+      const descendAnim = () => {
+        const elapsed = Date.now() - start;
+        const t = Math.min(elapsed / 1800, 1);
+        const eased = t * t * (3 - 2 * t);
+        setOutroBennyY(0.22 + eased * 0.53);
+        setOutroBennyScale(1 - eased * 0.7);
+        setSkydropProgress(Math.min(1, progress + eased * (1 - progress)));
+        if (t < 1) requestAnimationFrame(descendAnim);
+        else setOutroPhase("merge");
+      };
+      requestAnimationFrame(descendAnim);
+    }, 300);
+
+    // Phase 2: Pizza rain celebration
+    const t2 = setTimeout(() => {
+      setOutroPhase("rain");
+      const drops: RainDrop[] = [];
+      for (let i = 0; i < 100; i++) {
+        drops.push({ id: rainId++, x: Math.random() * 100, y: -(Math.random() * 50 + 5), speed: 1.5 + Math.random() * 3, size: 16 + Math.random() * 24, opacity: 0.5 + Math.random() * 0.5 });
+      }
+      setExitRain(drops);
+    }, OUTRO_DUR * 0.75);
+
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, [isOutro]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Rain animation
   useEffect(() => {
     if (exitRain.length === 0) return;
@@ -597,10 +650,9 @@ const SkyDrop = () => {
   const vw = typeof window !== "undefined" ? window.innerWidth : 1000;
   const vh = typeof window !== "undefined" ? window.innerHeight : 800;
 
-  const bennyTopOffset = isIntro ? bennyEnterY : 0;
-  // Benny scales down in final phase for perspective illusion of approaching Earth
-  const bennyScale = progress > MID_END ? 1 - (progress - MID_END) / (1 - MID_END) * 0.35 : 1;
-  const showBenny = isIntro ? introPhase === "benny-enter" || introPhase === "go" : (isActive || isScore);
+  const bennyTopOffset = isIntro ? bennyEnterY : isOutro ? (outroBennyY - 0.22) * vh : 0;
+  const bennyScale = isOutro ? outroBennyScale : (progress > MID_END ? 1 - (progress - MID_END) / (1 - MID_END) * 0.35 : 1);
+  const showBenny = isIntro ? introPhase === "benny-drop" || introPhase === "go" : isOutro ? (outroPhase === "fade-items" || outroPhase === "descend") : (isActive || isScore);
   const showGameplay = isActive || (isIntro && introPhase === "go");
 
   // ── Debuff screen effects ──
@@ -927,27 +979,40 @@ const SkyDrop = () => {
         )}
       </AnimatePresence>
 
-      {/* ── Intro title card ── */}
+      {/* ── Intro — subtle floating title ── */}
       <AnimatePresence>
-        {isIntro && (introPhase === "title" || introPhase === "benny-enter") && (
-          <motion.div className="absolute inset-0 z-[20] flex flex-col items-center justify-center pointer-events-none"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
-            <motion.div initial={{ scale: 0.7, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 1.1, opacity: 0, y: -30 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        {isIntro && introPhase === "benny-drop" && (
+          <motion.div className="absolute inset-0 z-[20] flex items-center justify-center pointer-events-none"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.85 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -30, scale: 1.05 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
               className="text-center">
-              <img src={bennyChute} alt="Benny" className="h-16 sm:h-20 mx-auto mb-3 object-contain" />
-              <h2 className="font-hub-display text-3xl sm:text-5xl tracking-tight"
-                style={{ color: "hsl(0,0%,100%)", textShadow: "0 4px 24px hsla(0,0%,0%,0.3)" }}>
-                BENNY'S SKY DROP
+              <h2 className="font-hub-display text-2xl sm:text-4xl tracking-tight"
+                style={{ color: "hsl(0,0%,100%)", textShadow: "0 4px 24px hsla(0,0%,0%,0.35), 0 1px 3px hsla(0,0%,0%,0.2)" }}>
+                SKY DROP BONUS
               </h2>
-              <p className="font-display text-xs sm:text-sm mt-2 tracking-wide"
-                style={{ color: "hsla(0,0%,100%,0.7)", textShadow: "0 2px 8px hsla(0,0%,0%,0.2)" }}>
-                Guide Benny · Collect rewards · Avoid hazards
-              </p>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* ── Parachute open animation on Benny ── */}
+      {showBenny && isIntro && chuteOpen && (
+        <motion.div
+          className="absolute pointer-events-none z-[6]"
+          initial={{ opacity: 0, scale: 0.3 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          style={{
+            left: bennyX * vw - (BENNY_W * bennyScale) / 2,
+            top: vh * 0.22 - (BENNY_H * bennyScale) / 2 + bennyTopOffset - 20,
+            width: BENNY_W * bennyScale,
+          }}
+        />
+      )}
 
       {/* ── Exit pizza rain ── */}
       {exitRain.length > 0 && (
