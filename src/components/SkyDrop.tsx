@@ -336,7 +336,7 @@ const SkyDrop = () => {
     return () => { window.removeEventListener("mousemove", onMouse); window.removeEventListener("touchmove", onTouch); };
   }, [isActive, isIntro]);
 
-  // ── Intro sequence ──
+  // ── Intro sequence — staged, cinematic entry ──
   useEffect(() => {
     if (!isIntro) return;
     setHudScore(0); setHudMultiplier(1);
@@ -344,38 +344,62 @@ const SkyDrop = () => {
     damageCountRef.current = 0; bitcoinCountRef.current = 0;
     comboStreakRef.current = 0; maxComboRef.current = 0;
     setItems([]); itemsRef.current = [];
-    setItems([]); itemsRef.current = [];
     setParticles([]); particlesRef.current = [];
-    setDebuff(null); setProgress(0); setSkydropProgress(0); setPhase("intro");
+    setDebuff(null); setProgress(0); setPhase("intro");
     setExitRain([]); setBreakdown(null); setBreakdownStep(0);
     currentXRef.current = 0.5; targetXRef.current = 0.5; setBennyX(0.5);
-    setBennyEnterY(-250);
+    setBennyEnterY(-350);
     setChuteOpen(false);
     setOutroPhase("idle"); setOutroBennyY(BENNY_Y_FRAC); setOutroBennyScale(1);
 
     window.scrollTo({ top: 0, behavior: "smooth" });
     setIntroPhase("sky-shift");
 
-    // Fast intro: sky-shift → benny drops in → go
+    // Phase 1 (0–400ms): Sky shift — globe eases to bottom-center via skydropProgress
+    const introStart = Date.now();
+    let introRaf: number;
+    const animateIntro = () => {
+      const elapsed = Date.now() - introStart;
+
+      // Smooth globe staging over first 600ms
+      if (elapsed < 600) {
+        const t = elapsed / 600;
+        const eased = 1 - (1 - t) * (1 - t); // ease-out quad
+        setSkydropProgress(eased * 0.05); // subtle initial position
+      }
+
+      if (elapsed < INTRO_TOTAL_DUR) {
+        introRaf = requestAnimationFrame(animateIntro);
+      }
+    };
+    introRaf = requestAnimationFrame(animateIntro);
+
+    // Phase 2 (300ms): Benny drops in from above with smooth cubic ease
     const t1 = setTimeout(() => {
       setIntroPhase("benny-drop");
       setChuteOpen(false);
+      chuteOpenRef.current = false;
       const start = Date.now();
       const animateBenny = () => {
         const elapsed = Date.now() - start;
         const t = Math.min(elapsed / INTRO_BENNY_ENTER, 1);
+        // Smooth cubic ease-out
         const eased = 1 - (1 - t) * (1 - t) * (1 - t);
-        setBennyEnterY(-250 + eased * 250);
-        // Open chute at 40% through
-        if (t > 0.4 && !chuteOpenRef.current) { setChuteOpen(true); chuteOpenRef.current = true; }
+        setBennyEnterY(-350 + eased * 350);
+        // Open chute at 45% through descent
+        if (t > 0.45 && !chuteOpenRef.current) { setChuteOpen(true); chuteOpenRef.current = true; }
         if (t < 1) requestAnimationFrame(animateBenny);
       };
-      chuteOpenRef.current = false;
       requestAnimationFrame(animateBenny);
-    }, 100);
+    }, 350);
 
+    // Phase 3: Go — gameplay begins
     const t2 = setTimeout(() => { setIntroPhase("go"); setPhase("early"); }, INTRO_TOTAL_DUR);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+
+    return () => {
+      clearTimeout(t1); clearTimeout(t2);
+      cancelAnimationFrame(introRaf);
+    };
   }, [isIntro]);
 
   // ── Background music ──
