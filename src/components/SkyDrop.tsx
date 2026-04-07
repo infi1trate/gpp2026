@@ -568,23 +568,66 @@ const SkyDrop = () => {
     return () => { if (frameRef.current) cancelAnimationFrame(frameRef.current); };
   }, [isActive, debuff]);
 
-  // ── Score breakdown animation ──
+  // ── Score transition: Benny merge → speech bubble → score card ──
   useEffect(() => {
     if (!isScore || !breakdown) return;
-    const steps = 7;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    for (let i = 1; i <= steps; i++) {
-      timers.push(setTimeout(() => setBreakdownStep(i), i * 350));
-    }
-    timers.push(setTimeout(() => {
-      const drops: RainDrop[] = [];
-      for (let i = 0; i < 80; i++) {
-        drops.push({ id: rainId++, x: Math.random() * 100, y: -(Math.random() * 40 + 5), speed: 1.5 + Math.random() * 3, size: 16 + Math.random() * 20, opacity: 0.5 + Math.random() * 0.5 });
+    // Reset merge state
+    setScoreMergePhase("descend");
+    setScoreBennyY(BENNY_Y_FRAC);
+    setScoreBennyScale(1);
+    setScoreBennyOpacity(1);
+    setItems([]); itemsRef.current = [];
+
+    // Phase 1 (0–1200ms): Benny descends toward globe, shrinks, globe rises
+    const mergeStart = Date.now();
+    let mergeRaf: number;
+    const animateMerge = () => {
+      const elapsed = Date.now() - mergeStart;
+      const t = Math.min(elapsed / 1200, 1);
+      const eased = t * t * (3 - 2 * t); // smoothstep
+      setScoreBennyY(BENNY_Y_FRAC + eased * 0.55);
+      setScoreBennyScale(1 - eased * 0.75);
+      setScoreBennyOpacity(t > 0.7 ? 1 - ((t - 0.7) / 0.3) : 1);
+      // Drive globe upward during merge
+      setSkydropProgress(Math.min(1, progress + eased * (1 - progress)));
+      if (t < 1) { mergeRaf = requestAnimationFrame(animateMerge); }
+    };
+    mergeRaf = requestAnimationFrame(animateMerge);
+
+    // Phase 2 (1200ms): Speech bubble "Molto Bene!"
+    const t1 = setTimeout(() => {
+      setScoreMergePhase("bubble");
+    }, 1200);
+
+    // Phase 3 (2200ms): Score card appears
+    const t2 = setTimeout(() => {
+      setScoreMergePhase("card");
+      setBreakdownStep(0);
+      // Stagger breakdown lines
+      const steps = 7;
+      const stepTimers: ReturnType<typeof setTimeout>[] = [];
+      for (let i = 1; i <= steps; i++) {
+        stepTimers.push(setTimeout(() => setBreakdownStep(i), i * 350));
       }
-      setExitRain(drops);
-    }, (steps + 1) * 350));
-    return () => timers.forEach(clearTimeout);
-  }, [isScore, breakdown]);
+      stepTimers.push(setTimeout(() => {
+        const drops: RainDrop[] = [];
+        for (let i = 0; i < 80; i++) {
+          drops.push({ id: rainId++, x: Math.random() * 100, y: -(Math.random() * 40 + 5), speed: 1.5 + Math.random() * 3, size: 16 + Math.random() * 20, opacity: 0.5 + Math.random() * 0.5 });
+        }
+        setExitRain(drops);
+      }, (steps + 1) * 350));
+      // Store for cleanup
+      stepTimersRef.current = stepTimers;
+    }, 2200);
+
+    return () => {
+      cancelAnimationFrame(mergeRaf);
+      clearTimeout(t1); clearTimeout(t2);
+      stepTimersRef.current.forEach(clearTimeout);
+    };
+  }, [isScore, breakdown]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const stepTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   // ── Outro cinematic sequence ──
   useEffect(() => {
