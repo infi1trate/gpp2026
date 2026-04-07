@@ -731,11 +731,35 @@ const SkyDrop = () => {
           left: bennyX * vw - BENNY_SIZE / 2,
           top: vh * 0.28 - BENNY_SIZE / 2 + bennyTopOffset,
           width: BENNY_SIZE, height: BENNY_SIZE,
-          filter: debuff ? "brightness(1.2) saturate(0.7)" : undefined,
-          transition: "top 0.1s ease-out",
+          filter: debuff ? "brightness(1.2) saturate(0.7)"
+            : activeBuff === "speed-boost" ? "brightness(1.1) hue-rotate(-10deg)"
+            : activeBuff === "magnet" ? "brightness(1.05) saturate(1.2)"
+            : undefined,
+          transition: "top 0.1s ease-out, filter 0.3s ease",
         }}>
           <img src={bennyChute} alt="Benny" className="w-full h-full object-contain"
             style={{ transform: `rotate(${Math.sin(Date.now() * 0.002) * 5}deg)` }} />
+          {/* Magnet aura */}
+          {activeBuff === "magnet" && (
+            <div className="absolute inset-[-16px] rounded-full pointer-events-none" style={{
+              border: "2px solid hsla(45,80%,60%,0.3)",
+              background: "hsla(45,70%,60%,0.06)",
+              animation: "pulse 1s ease-in-out infinite",
+            }} />
+          )}
+          {/* Buff indicator */}
+          {activeBuff && !debuff && (
+            <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
+              style={{
+                background: activeBuff === "combo-shield" ? "hsla(140,70%,40%,0.85)"
+                  : activeBuff === "speed-boost" ? "hsla(15,85%,50%,0.85)"
+                  : "hsla(45,80%,45%,0.85)",
+                color: "hsl(0,0%,100%)",
+              }}>
+              {activeBuff === "combo-shield" ? "🛡️ SHIELD" : activeBuff === "speed-boost" ? "⚡ SPEED" : "🧲 MAGNET"}
+            </div>
+          )}
+          {/* Debuff indicator */}
           {debuff && (
             <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
               style={{ background: "hsla(0,80%,50%,0.85)", color: "hsl(0,0%,100%)" }}>
