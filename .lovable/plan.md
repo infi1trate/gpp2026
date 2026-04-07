@@ -1,64 +1,100 @@
 
+Goal: perform a surgical gameplay fix only — no hero redesign, no bonus rebalance, no visual detour.
 
-## Plan: Dedicated Partner Pages
+Current findings
+- The milestone engine is split across three different totals in `PizzaCounterContext`: `state.count` (live streak UI), `userTotalRef` / `lifetimePizzas` (persisted total), and `projectedLifetime` (temporary milestone math). That is the core disconnect.
+- The progress bar still exists in `PizzaCounterToast`, but it only renders when `state.phase === "active"`, so it disappears during idle/transition states instead of acting like reliable system UI.
+- Bonus trigger flow is spread across `increment`, `triggerBonusBlast`, `endBlastRound`, and `endSkyDrop`, with queue state handled by refs instead of one explicit queued bonus object.
+- `HeroSection` already has no headline click behavior, so that part is a regression check, not a redesign task.
+- `skydropUsed` is currently persisted long-term, but the rule is “once per session,” so that state should not behave like a permanent unlock flag.
 
-### Overview
-Create a dynamic partner page system with a shared layout component and individual content for each of the 9 partners. Each page will be accessible at `/partners/:slug` and linked from the Partners section on the homepage.
+Implementation plan
+1. Create one authoritative total
+- Add `totalPizzas` to the context as the only gameplay total used for:
+  - tally display
+  - milestone checks
+  - progress fill
+  - next milestone label
+  - warning toast
+  - bonus transition start
+- Update `totalPizzas` immediately on every scoring event:
+  - box click
+  - bus click
+  - Bonus Blast payout
+  - Sky Drop payout
+- Keep the current streak/combo count as separate presentation state, but remove it from milestone math.
+- Remove double-add paths so totals are only mutated once.
 
-### Architecture
+2. Centralize milestone logic
+- Replace scattered helpers with one milestone selector that returns:
+  - previous milestone
+  - next valid milestone
+  - next bonus type
+  - progress percent
+  - label text
+  - “almost ready” flag
+- Use crossed-threshold logic only:
+  - `prevTotal < threshold && newTotal >= threshold`
+- Track consumed milestones explicitly:
+  - blast milestones in a `Set`
+  - Sky Drop in a session-scoped flag
+- Normalize persisted blast milestone state from `totalPizzas` on load so older/local data cannot desync the engine.
 
-**1. Partner data file** (`src/data/partnerPages.ts`)
-A single data file containing structured content for all 9 partners. Each entry includes:
-- slug, name, url, logo import
-- heroSubhead (short poetic line)
-- whyThisPartner (1-2 paragraphs)
-- partnerStory (narrative about the partner)
-- whyItMatters (what the partnership unlocked for PizzaDAO)
-- culturalAlignment (shared values)
+3. Build an explicit queue + transition pipeline
+- Add one `queuedBonus` object, e.g. `{ type: "bonusBlast" | "skyDrop", threshold: number } | null`
+- After every score mutation, run one `checkForBonusTrigger(prevTotal, newTotal)` function
+- If a valid threshold is crossed and no bonus is already active/queued:
+  - finish the current click
+  - lock further normal scoring
+  - freeze streak/combo timeout
+  - queue the correct bonus
+  - show the 450ms bottom toast
+  - immediately start the bonus transition after the toast
+- Give Sky Drop priority at 8,000 when eligible
+- After `endBlastRound` and `endSkyDrop`, re-run the same checker so chained bonuses fire correctly.
 
-Content will be written based on general public knowledge about each partner. No hallucinated claims.
+4. Restore the progress / heat bar in the tally module
+- Update `PizzaCounterToast` to consume the new milestone object instead of only `milestoneProgress`
+- Keep the compact progress row visible during normal hero gameplay, not only while actively clicking
+- Add the label:
+  - “Next bonus at 1,000”
+  - “Sky Drop at 8,000”
+  - “Bonus almost ready”
+- Keep the existing premium heat behavior:
+  - yellow → orange → red
+  - pulse in the final 10–15%
+  - quick flash/fill when threshold is crossed
+- Keep it integrated into the toast card, not detached at the viewport edge.
 
-**2. Partner page component** (`src/pages/PartnerPage.tsx`)
-A single dynamic page that reads the slug from the URL and renders the matching partner data. Sections:
-- Hero: "PizzaDAO x [Partner]" title + subhead + logo
-- Why This Partner
-- Partner Story
-- Why It Matters to PizzaDAO
-- Cultural Alignment
-- CTA row: Visit [Partner] / Host a Party / Learn More
-- Back link to homepage #partners
+5. Add temporary debug visibility
+- Add one centralized dev-only logger in `PizzaCounterContext` using `import.meta.env.DEV`
+- On every score update, log:
+  - `totalPizzas`
+  - `nextMilestone`
+  - `progressPercent`
+  - `bonusActive`
+  - `queuedBonus`
+  - `skydropConsumed`
+  - `crossedMilestone`
+- Log queue/start/consume events explicitly:
+  - `QUEUE BONUS BLAST @ 1000`
+  - `QUEUE SKY DROP @ 8000`
+  - `START BONUS BLAST`
+  - `START SKY DROP`
+  - milestone consumed messages
 
-Style: Clean paragraphs, warm tones, soft rounded cards, consistent with existing site typography (font-hub, font-hub-display). Uses framer-motion for scroll animations matching StorySection/PartnersSection patterns.
+6. Validation after implementation
+- Verify Bonus Blast auto-triggers at 1,000
+- Verify Bonus Blast auto-triggers at 4,000
+- Verify Sky Drop auto-triggers at 8,000 once per session
+- Verify the progress bar is always visible during normal gameplay
+- Verify the bar always points to the correct next milestone
+- Verify the warning toast appears before the bonus starts
+- Verify streak/combo continuity is preserved through queue + transition
+- Verify no extra tap is required
+- Verify the headline still does nothing
 
-**3. Route** (`src/App.tsx`)
-Add: `<Route path="/partners/:slug" element={<PartnerPage />} />`
-
-**4. Link from PartnersSection** (`src/components/PartnersSection.tsx`)
-Change each partner card's `href` from the external URL to `/partners/[slug]` using React Router `Link`. The external URL will appear on the dedicated page instead.
-
-### Partners to include
-1. Base (base) 
-2. Brave (brave)
-3. Aavegotchi (aavegotchi)
-4. Stand With Crypto (stand-with-crypto)
-5. Ethereum (ethereum)
-6. Chainlink (chainlink)
-7. Polygon (polygon)
-8. Optimism (optimism)
-9. Coinbase (coinbase)
-
-### Content approach
-- Written from PizzaDAO's perspective
-- Thoughtful, human, culturally aware tone
-- No hype, no buzzwords, no em dashes
-- Clean flowing paragraphs
-- Based on publicly known facts about each partner
-
-### Files changed
-| File | Action |
-|------|--------|
-| `src/data/partnerPages.ts` | Create - all partner page content |
-| `src/pages/PartnerPage.tsx` | Create - shared layout component |
-| `src/App.tsx` | Edit - add `/partners/:slug` route |
-| `src/components/PartnersSection.tsx` | Edit - link cards to internal pages |
-
+Technical notes
+- Main files to update: `src/contexts/PizzaCounterContext.tsx` and `src/components/PizzaCounterToast.tsx`
+- `PizzaBlastBonus.tsx` and `SkyDrop.tsx` should stay mechanically the same; only their entry/exit wiring changes
+- This pass should tighten state flow, not change the feel of the game
