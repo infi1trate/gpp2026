@@ -458,10 +458,10 @@ const SkyDrop = () => {
             } else {
               damageCountRef.current += 1;
               comboStreakRef.current = 0;
-              const debuffType = item.type === "shroom" ? "slippery" : item.type === "pineapple" ? "reversed" : "slow";
+              const debuffType = getDamageDebuff(item.type);
               setDebuff(debuffType);
               if (debuffTimeoutRef.current) clearTimeout(debuffTimeoutRef.current);
-              debuffTimeoutRef.current = setTimeout(() => setDebuff(null), 2500);
+              debuffTimeoutRef.current = setTimeout(() => setDebuff(null), debuffType === "jitter" ? 1800 : 2200);
               addFloatingScore(item.x, item.y, `-${DAMAGE_PER_HIT} 💥`, "hsl(0, 80%, 60%)");
               playCollectSound("risk");
             }
