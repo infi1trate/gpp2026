@@ -645,9 +645,9 @@ const SkyDrop = () => {
     // Phase 1 (300ms): Start Benny descent toward globe
     const t1 = setTimeout(() => {
       setOutroPhase("descend");
-      const start = Date.now();
-      const descendAnim = () => {
-        const elapsed = Date.now() - start;
+      const start = performance.now();
+      const descendAnim = (now: number) => {
+        const elapsed = now - start;
         const t = Math.min(elapsed / 1800, 1);
         const eased = t * t * (3 - 2 * t);
         setOutroBennyY(BENNY_Y_FRAC + eased * 0.55);
@@ -669,7 +669,22 @@ const SkyDrop = () => {
       setExitRain(drops);
     }, OUTRO_DUR * 0.75);
 
-    return () => { clearTimeout(t1); clearTimeout(t2); };
+    // Phase 3 (2.5s–4.2s): Ease globe back to hero position (skydropProgress → 0)
+    const t3 = setTimeout(() => {
+      const returnStart = performance.now();
+      const RETURN_DUR = 1600;
+      const returnAnim = (now: number) => {
+        const elapsed = now - returnStart;
+        const t = Math.min(elapsed / RETURN_DUR, 1);
+        // Smooth cubic ease-out: fast start, gentle landing
+        const eased = 1 - (1 - t) * (1 - t) * (1 - t);
+        setSkydropProgress(1 - eased);
+        if (t < 1) requestAnimationFrame(returnAnim);
+      };
+      requestAnimationFrame(returnAnim);
+    }, 2500);
+
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, [isOutro]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Rain animation
