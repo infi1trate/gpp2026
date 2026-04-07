@@ -228,36 +228,40 @@ interface ParallaxCloud {
 function generateClouds(): ParallaxCloud[] {
   const clouds: ParallaxCloud[] = [];
   let id = 0;
-  // High altitude — sparse, slow, large
-  for (let i = 0; i < 4; i++) {
+
+  // High altitude — sparse, slow, wispy, wide
+  for (let i = 0; i < 5; i++) {
     clouds.push({
       id: id++, src: i % 2 === 0 ? cloud1 : cloud2,
-      x: Math.random() * 110 - 10, baseY: Math.random() * 30,
-      w: 220 + Math.random() * 160, speed: 0.2 + Math.random() * 0.2,
-      opacity: 0.22 + Math.random() * 0.14, layer: "high",
-      drift: (Math.random() - 0.5) * 0.3,
+      x: Math.random() * 120 - 10, baseY: -10 + Math.random() * 40,
+      w: 260 + Math.random() * 220, speed: 0.15 + Math.random() * 0.15,
+      opacity: 0.12 + Math.random() * 0.10, layer: "high",
+      drift: (Math.random() - 0.5) * 0.25,
     });
   }
-  // Mid altitude — medium density, moderate speed
-  for (let i = 0; i < 6; i++) {
-    clouds.push({
-      id: id++, src: i % 2 === 0 ? cloud2 : cloud1,
-      x: Math.random() * 120 - 10, baseY: 25 + Math.random() * 35,
-      w: 180 + Math.random() * 200, speed: 0.4 + Math.random() * 0.3,
-      opacity: 0.28 + Math.random() * 0.17, layer: "mid",
-      drift: (Math.random() - 0.5) * 0.5,
-    });
-  }
-  // Low altitude — dense, faster, partially occluding
+
+  // Mid altitude — moderate density, layered parallax
   for (let i = 0; i < 8; i++) {
     clouds.push({
-      id: id++, src: i % 2 === 0 ? cloud1 : cloud2,
-      x: Math.random() * 130 - 15, baseY: 55 + Math.random() * 45,
-      w: 200 + Math.random() * 260, speed: 0.6 + Math.random() * 0.5,
-      opacity: 0.32 + Math.random() * 0.22, layer: "low",
-      drift: (Math.random() - 0.5) * 0.8,
+      id: id++, src: i % 2 === 0 ? cloud2 : cloud1,
+      x: Math.random() * 130 - 15, baseY: 20 + Math.random() * 40,
+      w: 200 + Math.random() * 240, speed: 0.35 + Math.random() * 0.30,
+      opacity: 0.18 + Math.random() * 0.14, layer: "mid",
+      drift: (Math.random() - 0.5) * 0.45,
     });
   }
+
+  // Low altitude — dense, fast, thick, partially occluding
+  for (let i = 0; i < 12; i++) {
+    clouds.push({
+      id: id++, src: i % 2 === 0 ? cloud1 : cloud2,
+      x: Math.random() * 140 - 20, baseY: 50 + Math.random() * 60,
+      w: 240 + Math.random() * 320, speed: 0.55 + Math.random() * 0.55,
+      opacity: 0.22 + Math.random() * 0.18, layer: "low",
+      drift: (Math.random() - 0.5) * 0.7,
+    });
+  }
+
   return clouds;
 }
 
@@ -777,17 +781,37 @@ const SkyDrop = () => {
       />
 
       {/* ── Parallax cloud layers using hero cloud assets ── */}
-      <div className="absolute inset-0 pointer-events-none" style={{ filter: screenFilter, transform: screenTransform }}>
+      <div className="absolute inset-0 pointer-events-none overflow-hidden" style={{ filter: screenFilter, transform: screenTransform }}>
         {clouds.map(cloud => {
-          const scrollY = -(progress * 140 * cloud.speed);
-          const driftX = cloud.drift * progress * 60;
+          const scrollY = -(progress * 180 * cloud.speed);
+          const driftX = cloud.drift * progress * 80;
           const y = cloud.baseY + scrollY;
-          const wrappedY = ((y % 180) - 40);
-          // Low-altitude clouds become denser + more opaque as we descend
-          const altitudeBoost = cloud.layer === "low" ? progress * 0.25 : cloud.layer === "mid" ? progress * 0.1 : 0;
-          const finalOpacity = Math.min(cloud.opacity + altitudeBoost, 0.65);
-          // Low clouds render above player for partial occlusion (z-6), others behind (z-1)
+          // Wrap clouds so they continuously scroll through viewport
+          const wrappedY = ((((y % 200) + 200) % 200) - 50);
+
+          // Progressive opacity: high-alt clouds fade as we descend, low-alt clouds intensify
+          let phaseOpacity = cloud.opacity;
+          if (cloud.layer === "high") {
+            // Visible early, fade out mid-late
+            phaseOpacity = cloud.opacity * Math.max(0, 1 - progress * 1.8);
+          } else if (cloud.layer === "mid") {
+            // Peak in mid phase
+            const midCurve = 1 - Math.abs(progress - 0.5) * 2;
+            phaseOpacity = cloud.opacity + midCurve * 0.15;
+          } else {
+            // Low: ramp up strongly in final approach
+            phaseOpacity = cloud.opacity + progress * 0.35;
+          }
+          const finalOpacity = Math.min(Math.max(phaseOpacity, 0), 0.72);
+
+          // Scale clouds slightly larger as we descend (atmospheric compression)
+          const scaleBoost = cloud.layer === "low" ? 1 + progress * 0.3 : cloud.layer === "mid" ? 1 + progress * 0.12 : 1;
+
+          // Low clouds render above player for partial occlusion (z-6), others behind
           const zLayer = cloud.layer === "low" ? 6 : cloud.layer === "mid" ? 2 : 1;
+          // Low clouds get slight blur for depth
+          const blurPx = cloud.layer === "high" ? 1.5 : cloud.layer === "mid" ? 0.5 : 0;
+
           return (
             <img
               key={cloud.id}
@@ -798,9 +822,11 @@ const SkyDrop = () => {
               style={{
                 left: `${cloud.x + driftX}%`,
                 top: `${wrappedY}%`,
-                width: cloud.w,
+                width: cloud.w * scaleBoost,
                 opacity: finalOpacity,
                 zIndex: zLayer,
+                filter: blurPx > 0 ? `blur(${blurPx}px)` : undefined,
+                transition: "opacity 0.6s ease",
               }}
             />
           );
