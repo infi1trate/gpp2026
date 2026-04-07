@@ -25,7 +25,8 @@ const HeroSection = () => {
   const [rainTrigger] = useState(0);
   const { setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState } = usePizzaCounter();
   const isBlastTransition = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active" || blastState === "bonus_blast_outro";
-  const isBonusStage = isBlastTransition || blastRoundActive;
+  const isSkydropTransition = blastState === "skydrop_intro" || blastState === "skydrop_active" || blastState === "skydrop_score" || blastState === "skydrop_outro";
+  const isBonusStage = isBlastTransition || isSkydropTransition || blastRoundActive;
 
   // Compute blast globe size to fit inside the ring porthole
   useEffect(() => {
