@@ -583,45 +583,48 @@ const SkyDrop = () => {
   }, [isActive]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Score transition: Benny merge → speech bubble → score card ──
+  // Total ~3s: 0-1800ms descend+shrink, 1600-1800ms fade at tiny size, 1800ms bubble, 2600ms card
   useEffect(() => {
     if (!isScore || !breakdown) return;
-    // Reset merge state
     setScoreMergePhase("descend");
     setScoreBennyY(BENNY_Y_FRAC);
     setScoreBennyScale(1);
     setScoreBennyOpacity(1);
     setItems([]); itemsRef.current = [];
 
-    // Phase 1 (0–1200ms): Benny descends toward globe, shrinks, globe rises
-    const mergeStart = Date.now();
+    // Benny moves toward globe center (bottom-center) and shrinks to ~16px then fades
+    const MERGE_DUR = 1800;
+    const mergeStart = performance.now();
+    const targetScale = 16 / BENNY_H; // ~16px final size
     let mergeRaf: number;
-    const animateMerge = () => {
-      const elapsed = Date.now() - mergeStart;
-      const t = Math.min(elapsed / 1200, 1);
-      const eased = t * t * (3 - 2 * t); // smoothstep
-      setScoreBennyY(BENNY_Y_FRAC + eased * 0.55);
-      setScoreBennyScale(1 - eased * 0.75);
-      setScoreBennyOpacity(t > 0.7 ? 1 - ((t - 0.7) / 0.3) : 1);
+    const animateMerge = (now: number) => {
+      const elapsed = now - mergeStart;
+      const t = Math.min(elapsed / MERGE_DUR, 1);
+      // Smooth ease-in-out for natural acceleration into globe
+      const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) * (-2 * t + 2) / 2;
+      setScoreBennyY(BENNY_Y_FRAC + eased * 0.65);
+      setScoreBennyScale(1 - eased * (1 - targetScale));
+      // Only fade out in final 15% when Benny is tiny
+      setScoreBennyOpacity(t > 0.85 ? 1 - ((t - 0.85) / 0.15) : 1);
       // Drive globe upward during merge
       setSkydropProgress(Math.min(1, progress + eased * (1 - progress)));
       if (t < 1) { mergeRaf = requestAnimationFrame(animateMerge); }
     };
     mergeRaf = requestAnimationFrame(animateMerge);
 
-    // Phase 2 (1200ms): Speech bubble "Molto Bene!"
+    // Speech bubble right after merge completes
     const t1 = setTimeout(() => {
       setScoreMergePhase("bubble");
-    }, 1200);
+    }, MERGE_DUR);
 
-    // Phase 3 (2200ms): Score card appears
+    // Score card shortly after bubble
     const t2 = setTimeout(() => {
       setScoreMergePhase("card");
       setBreakdownStep(0);
-      // Stagger breakdown lines
       const steps = 7;
       const stepTimers: ReturnType<typeof setTimeout>[] = [];
       for (let i = 1; i <= steps; i++) {
-        stepTimers.push(setTimeout(() => setBreakdownStep(i), i * 350));
+        stepTimers.push(setTimeout(() => setBreakdownStep(i), i * 300));
       }
       stepTimers.push(setTimeout(() => {
         const drops: RainDrop[] = [];
@@ -629,10 +632,9 @@ const SkyDrop = () => {
           drops.push({ id: rainId++, x: Math.random() * 100, y: -(Math.random() * 40 + 5), speed: 1.5 + Math.random() * 3, size: 16 + Math.random() * 20, opacity: 0.5 + Math.random() * 0.5 });
         }
         setExitRain(drops);
-      }, (steps + 1) * 350));
-      // Store for cleanup
+      }, (steps + 1) * 300));
       stepTimersRef.current = stepTimers;
-    }, 2200);
+    }, MERGE_DUR + 800);
 
     return () => {
       cancelAnimationFrame(mergeRaf);
