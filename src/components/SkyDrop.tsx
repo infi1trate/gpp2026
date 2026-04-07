@@ -204,7 +204,7 @@ let scoreId = 0;
 
 interface Particle {
   id: number; x: number; y: number; vx: number; vy: number;
-  life: number; maxLife: number; size: number; emoji: string;
+  life: number; maxLife: number; size: number; color: string;
 }
 let particleId = 0;
 let nextId = 0;
@@ -522,14 +522,26 @@ const SkyDrop = () => {
     setTimeout(() => setFloatingScores(prev => prev.filter(s => s.id !== id)), 1200);
   }, []);
 
-  const spawnParticles = useCallback((x: number, y: number) => {
+  const spawnParticles = useCallback((x: number, y: number, color = "hsla(45,80%,70%,0.9)") => {
     for (let i = 0; i < 5; i++) {
       particlesRef.current.push({
         id: particleId++,
         x: x + (Math.random() - 0.5) * 0.02, y: y + (Math.random() - 0.5) * 0.02,
         vx: (Math.random() - 0.5) * 0.004, vy: (Math.random() - 0.5) * 0.004,
-        life: 600, maxLife: 600, size: 10 + Math.random() * 14,
-        emoji: ["✨", "⭐", "🍕"][Math.floor(Math.random() * 3)],
+        life: 600, maxLife: 600, size: 4 + Math.random() * 6,
+        color,
+      });
+    }
+  }, []);
+
+  const spawnGlowParticles = useCallback((x: number, y: number, color: string) => {
+    for (let b = 0; b < 6; b++) {
+      particlesRef.current.push({
+        id: particleId++,
+        x: x + (Math.random() - 0.5) * 0.03, y: y + (Math.random() - 0.5) * 0.03,
+        vx: (Math.random() - 0.5) * 0.006, vy: (Math.random() - 0.5) * 0.006,
+        life: 900, maxLife: 900, size: 6 + Math.random() * 8,
+        color,
       });
     }
   }, []);
