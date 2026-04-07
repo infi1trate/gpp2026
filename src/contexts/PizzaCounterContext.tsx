@@ -59,7 +59,7 @@ export function usePizzaCounter() {
 const BLAST_MILESTONES = [1_000, 4_000, 15_000, 30_000, 50_000, 100_000];
 const SKYDROP_THRESHOLD = 8_000;
 
-const BONUS_AMOUNT = 1000;
+const _BONUS_AMOUNT = 1000;
 const SHARE_THRESHOLD = 40;
 
 const SIMULATED_BASE = 847_293;
@@ -325,50 +325,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     }, 450);
   }, [clearAllTimeouts]);
 
-  // ── Check and trigger next pending milestone (called after bonus ends) ──
-  const triggerNextPending = useCallback(() => {
-    const currentTotal = userTotalRef.current;
-
-    // Priority: Sky Drop if available and threshold crossed
-    if (shouldTriggerSkydrop(currentTotal)) {
-      setTimeout(() => {
-        bonusPendingRef.current = false;
-        triggerSkyDrop(countRef.current);
-      }, 800);
-      return true;
-    }
-
-    // Check for any unclaimed blast milestones that have been crossed
-    const unclaimed = crossedMilestones(0, currentTotal, claimedMilestonesRef.current);
-    if (unclaimed.length > 0) {
-      const next = unclaimed[0];
-      setTimeout(() => {
-        bonusPendingRef.current = false;
-        triggerBonusBlast(countRef.current, next);
-      }, 800);
-      return true;
-    }
-
-    return false;
-  }, [shouldTriggerSkydrop, triggerBonusBlast, triggerSkyDrop]);
-
-  // ── Check milestones against lifetime total ──
-  const checkMilestones = useCallback((prevLifetime: number, newLifetime: number, currentCombo: number) => {
-    const crossed = crossedMilestones(prevLifetime, newLifetime, claimedMilestonesRef.current);
-    if (crossed.length === 0) return false;
-
-    // Priority check: Sky Drop
-    if (shouldTriggerSkydrop(newLifetime)) {
-      triggerSkyDrop(currentCombo);
-      return true;
-    }
-
-    // Trigger first crossed milestone, queue the rest
-    const [first, ...rest] = crossed;
-    pendingMilestonesRef.current = rest;
-    triggerBonusBlast(currentCombo, first);
-    return true;
-  }, [shouldTriggerSkydrop, triggerBonusBlast, triggerSkyDrop]);
+  // (triggerNextPending and checkMilestones inlined into increment/endBlastRound/endSkyDrop)
 
   const increment = useCallback((amount = 1) => {
     if (gameState !== "hero_default") return;
