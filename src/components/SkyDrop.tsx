@@ -439,21 +439,25 @@ const SkyDrop = () => {
     spawnQueue = [];
     patternCooldown = 0;
 
+    let lastRenderTime = 0;
+    const RENDER_INTERVAL = 32; // ~30fps for React state, RAF stays at 60fps for refs
+
     const loop = () => {
-      const elapsed = Date.now() - roundStartRef.current;
+      const now = Date.now();
+      const elapsed = now - roundStartRef.current;
       const prog = Math.min(elapsed / ROUND_DURATION, 1);
       setProgress(prog);
       setSkydropProgress(prog);
       const currentPhase = prog < EARLY_END ? "early" : prog < MID_END ? "mid" : "final";
       setPhase(currentPhase);
 
-      // Smooth Benny X
+      // Smooth Benny X — higher ease factor for snappier response
       const currentDebuff = debuffRef.current;
       const slippery = currentDebuff === "slippery";
       const reversed = currentDebuff === "reversed";
       let target = targetXRef.current;
       if (reversed) target = 1 - target;
-      const ease = slippery ? 0.03 : 0.08;
+      const ease = slippery ? 0.05 : 0.12;
       currentXRef.current += (target - currentXRef.current) * ease;
       setBennyX(currentXRef.current);
 
