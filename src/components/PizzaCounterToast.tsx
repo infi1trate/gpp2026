@@ -121,38 +121,59 @@ const PizzaCounterToast = () => {
       <AnimatePresence>
         {showHeatBar && (
           <motion.div
-            className="fixed z-[99] flex flex-col items-center gap-1"
-            style={{ bottom: isVisible ? "5.5rem" : "1.5rem", left: "50%", x: "-50%" }}
+            className="fixed z-[99] flex flex-col items-center gap-1.5"
+            style={{ bottom: isVisible ? "6rem" : "1.8rem", left: "50%", x: "-50%" }}
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 10, opacity: 0 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.4 }}
           >
-            <span
-              className="text-[10px] font-display font-medium whitespace-nowrap"
-              style={{ color: almostReady ? getHeatColor(progress) : "hsl(var(--muted-foreground))" }}
-            >
-              {label}
-            </span>
             <div
-              className="w-40 h-2 rounded-full overflow-hidden"
-              style={{ background: "hsl(var(--border) / 0.3)" }}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl"
+              style={{
+                background: "hsla(0, 0%, 100%, 0.88)",
+                backdropFilter: "blur(8px)",
+                boxShadow: "0 2px 12px hsla(0, 0%, 0%, 0.08)",
+                border: "1px solid hsl(var(--border) / 0.3)",
+              }}
             >
-              <motion.div
-                className="h-full rounded-full transition-colors duration-300"
-                style={{
-                  background: `linear-gradient(90deg, hsl(45, 95%, 57%), ${getHeatColor(progress)})`,
-                  boxShadow: getHeatGlow(progress),
-                }}
-                animate={{
-                  width: `${Math.max(progress * 100, 2)}%`,
-                  ...(progress >= 0.9 ? { scale: [1, 1.03, 1] } : {}),
-                }}
-                transition={{
-                  width: { type: "spring", stiffness: 200, damping: 20 },
-                  scale: { repeat: Infinity, duration: 0.8, ease: "easeInOut" },
-                }}
-              />
+              <span className="text-sm">🔥</span>
+              <div className="flex flex-col gap-1">
+                <div className="flex items-center justify-between gap-3">
+                  <span
+                    className="text-[11px] sm:text-xs font-display font-semibold whitespace-nowrap"
+                    style={{ color: almostReady ? getHeatColor(progress) : "hsl(var(--foreground) / 0.6)" }}
+                  >
+                    {label}
+                  </span>
+                  <span
+                    className="text-[10px] font-display tabular-nums whitespace-nowrap"
+                    style={{ color: "hsl(var(--muted-foreground))" }}
+                  >
+                    {formatNumber(totalPizzas)} / {formatNumber(milestoneInfo.nextMilestone!)}
+                  </span>
+                </div>
+                <div
+                  className="w-44 sm:w-52 h-2.5 rounded-full overflow-hidden"
+                  style={{ background: "hsl(var(--border) / 0.25)" }}
+                >
+                  <motion.div
+                    className="h-full rounded-full transition-colors duration-300"
+                    style={{
+                      background: `linear-gradient(90deg, hsl(45, 95%, 57%), ${getHeatColor(progress)})`,
+                      boxShadow: getHeatGlow(progress),
+                    }}
+                    animate={{
+                      width: `${Math.max(progress * 100, 2)}%`,
+                      ...(progress >= 0.9 ? { scale: [1, 1.04, 1] } : {}),
+                    }}
+                    transition={{
+                      width: { type: "spring", stiffness: 200, damping: 20 },
+                      scale: { repeat: Infinity, duration: 0.8, ease: "easeInOut" },
+                    }}
+                  />
+                </div>
+              </div>
             </div>
           </motion.div>
         )}
