@@ -774,7 +774,7 @@ const SkyDrop = () => {
             <motion.div initial={{ scale: 0.7, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 1.1, opacity: 0, y: -30 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="text-center">
-              <div className="text-5xl sm:text-6xl mb-3">🪂</div>
+              <img src={bennyChute} alt="Benny" className="h-16 sm:h-20 mx-auto mb-3 object-contain" />
               <h2 className="font-hub-display text-3xl sm:text-5xl tracking-tight"
                 style={{ color: "hsl(0,0%,100%)", textShadow: "0 4px 24px hsla(0,0%,0%,0.3)" }}>
                 BENNY'S SKY DROP
