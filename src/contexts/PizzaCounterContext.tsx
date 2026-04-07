@@ -202,6 +202,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const [selectedCitySlug, setSelectedCitySlug] = useState<string | null>(null);
   const [blastRoundActive, setBlastRoundActive] = useState(false);
   const [gameState, setGameState] = useState<GameState>("hero_default");
+  const [skydropProgress, setSkydropProgress] = useState(0);
   const gameStateRef = useRef<GameState>("hero_default");
   const [frozenComboCount, setFrozenComboCount] = useState(0);
   const bonusPendingRef = useRef(false);
@@ -646,6 +647,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       isMilestoneStreak, selectedCitySlug, setSelectedCitySlug,
       blastRoundActive, endBlastRound, endSkyDrop, pinActivityLevel, blastState: gameState,
       frozenComboCount, skydropUsed, lifetimePizzas, totalPizzas,
+      skydropProgress, setSkydropProgress,
     }}>
       {children}
     </PizzaCounterContext.Provider>
