@@ -126,6 +126,11 @@ function getItemImage(type: ItemType): string | null {
     case "pepper": return rewardPepper;
     case "cheese": return rewardCheese;
     case "chest": return rewardChest;
+    case "mushroom": return damageShroom;
+    case "blue-cheese": return damageBluecheese;
+    case "pepperoni": return damagePepperoni;
+    case "pineapple": return damagePineapple;
+    case "olives": return damageOlives;
     default: return null;
   }
 }
