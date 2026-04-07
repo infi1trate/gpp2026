@@ -648,42 +648,14 @@ const SkyDrop = () => {
   // ── Outro cinematic sequence ──
   useEffect(() => {
     if (!isOutro) return;
-    setOutroPhase("fade-items");
+    setOutroPhase("done");
     setItems([]); itemsRef.current = [];
-    setExitRain([]);
     setSkydropProgress(1);
 
-    let descendRaf = 0;
     let returnRaf = 0;
 
-    // Phase 1: brief Benny settle into globe while keeping globe centered/focused
+    // Keep the completed score scene intact, then do one direct return to hero.
     const t1 = setTimeout(() => {
-      setOutroPhase("descend");
-      const start = performance.now();
-      const descendAnim = (now: number) => {
-        const elapsed = now - start;
-        const t = Math.min(elapsed / 900, 1);
-        const eased = 1 - Math.pow(1 - t, 3);
-        setOutroBennyY(BENNY_Y_FRAC + eased * 0.48);
-        setOutroBennyScale(1 - eased * 0.82);
-        if (t < 1) descendRaf = requestAnimationFrame(descendAnim);
-        else setOutroPhase("merge");
-      };
-      descendRaf = requestAnimationFrame(descendAnim);
-    }, 120);
-
-    // Phase 2: celebration/rain while globe remains locked in score focus
-    const t2 = setTimeout(() => {
-      setOutroPhase("rain");
-      const drops: RainDrop[] = [];
-      for (let i = 0; i < 100; i++) {
-        drops.push({ id: rainId++, x: Math.random() * 100, y: -(Math.random() * 50 + 5), speed: 1.5 + Math.random() * 3, size: 16 + Math.random() * 24, opacity: 0.5 + Math.random() * 0.5 });
-      }
-      setExitRain(drops);
-    }, 900);
-
-    // Phase 3: one direct smooth return from score-centered globe to hero globe
-    const t3 = setTimeout(() => {
       const returnStart = performance.now();
       const RETURN_DUR = 2200;
       const returnAnim = (now: number) => {
@@ -697,8 +669,7 @@ const SkyDrop = () => {
     }, 1500);
 
     return () => {
-      clearTimeout(t1); clearTimeout(t2); clearTimeout(t3);
-      cancelAnimationFrame(descendRaf);
+      clearTimeout(t1);
       cancelAnimationFrame(returnRaf);
     };
   }, [isOutro, setSkydropProgress]); // eslint-disable-line react-hooks/exhaustive-deps
