@@ -151,6 +151,7 @@ const HeroSection = () => {
             <motion.h1
               className="font-hub-display leading-[0.82] sm:leading-[0.85] tracking-[-0.03em] select-none relative z-[1] cursor-pointer"
               onClick={handleHeadlineTap}
+              whileHover={{ rotate: [0, -1.5, 1.5, -1, 1, 0], transition: { duration: 0.5, ease: "easeInOut" } }}
               whileTap={{ scale: 0.98 }}
             >
               <span
