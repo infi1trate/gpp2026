@@ -726,9 +726,20 @@ const SkyDrop = () => {
   const vw = typeof window !== "undefined" ? window.innerWidth : 1000;
   const vh = typeof window !== "undefined" ? window.innerHeight : 800;
 
-  const bennyTopOffset = isIntro ? bennyEnterY : isOutro ? (outroBennyY - BENNY_Y_FRAC) * vh : 0;
-  const bennyScale = isOutro ? outroBennyScale : (progress > MID_END ? 1 - (progress - MID_END) / (1 - MID_END) * 0.35 : 1);
-  const showBenny = isIntro ? introPhase === "benny-drop" || introPhase === "go" : isOutro ? (outroPhase === "fade-items" || outroPhase === "descend") : (isActive || isScore);
+  // During score merge, Benny uses scoreBennyY/Scale
+  const isScoreMerging = isScore && (scoreMergePhase === "descend");
+  const bennyTopOffset = isIntro ? bennyEnterY
+    : isOutro ? (outroBennyY - BENNY_Y_FRAC) * vh
+    : isScoreMerging ? (scoreBennyY - BENNY_Y_FRAC) * vh
+    : 0;
+  const bennyScale = isOutro ? outroBennyScale
+    : isScoreMerging ? scoreBennyScale
+    : (progress > MID_END ? 1 - (progress - MID_END) / (1 - MID_END) * 0.35 : 1);
+  const bennyOpacity = isScoreMerging ? scoreBennyOpacity : 1;
+  const showBenny = isIntro ? introPhase === "benny-drop" || introPhase === "go"
+    : isOutro ? (outroPhase === "fade-items" || outroPhase === "descend")
+    : isScoreMerging ? true
+    : (isActive);
   const showGameplay = isActive || (isIntro && introPhase === "go");
 
   // ── Debuff screen effects ──
