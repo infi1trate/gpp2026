@@ -462,7 +462,7 @@ const SkyDrop = () => {
       setBennyX(currentXRef.current);
 
       // Pattern-based spawning
-      const now = elapsed;
+      const spawnNow = elapsed;
       patternCooldown -= 16;
       if (patternCooldown <= 0 && spawnQueue.length === 0) {
         scheduleNextPattern(currentPhase, now);
