@@ -1,4 +1,5 @@
 import { createContext, useContext, useCallback, useRef, useState, useEffect, type ReactNode } from "react";
+import { toast } from "sonner";
 
 // ── Explicit game states ──
 export type GameState =
@@ -255,33 +256,40 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     clearAllTimeouts();
 
     setFrozenComboCount(currentCombo);
-    setGameState("bonus_blast_intro");
 
-    const nextCount = currentCombo + BONUS_AMOUNT;
-    countRef.current = nextCount;
+    // ── Warning toast → then transition ──
+    toast("🔥 Bonus Blast starting", { duration: 500, position: "bottom-center" });
 
-    updateLifetime(userTotalRef.current + nextCount);
-    const newGlobal = getSimulatedGlobal(userTotalRef.current);
-    setStreakSummary({
-      pizzas: nextCount,
-      title: getStreakTitle(nextCount),
-      globalTotal: newGlobal,
-    });
+    // Brief pause for toast visibility, then enter bonus
+    setTimeout(() => {
+      setGameState("bonus_blast_intro");
 
-    preBlastCountRef.current = nextCount;
-    setState({ count: nextCount, phase: "blast-announce" });
-    setBlastRoundActive(true);
+      // Keep combo count visible but don't add BONUS_AMOUNT to lifetime yet
+      // Lifetime was already updated by increment() when milestone was crossed
+      countRef.current = currentCombo;
 
-    setPinActivityLevel("burst");
-    if (activityTimeoutRef.current) clearTimeout(activityTimeoutRef.current);
-    activityTimeoutRef.current = setTimeout(() => setPinActivityLevel("idle"), 8000);
+      const newGlobal = getSimulatedGlobal(userTotalRef.current);
+      setStreakSummary({
+        pizzas: currentCombo,
+        title: getStreakTitle(currentCombo),
+        globalTotal: newGlobal,
+      });
 
-    blastStartTimeoutRef.current = setTimeout(() => {
-      countRef.current = 0;
-      setState({ count: 0, phase: "blast-active" });
-      setGameState("bonus_blast_active");
-    }, 500);
-  }, [clearAllTimeouts, updateLifetime]);
+      preBlastCountRef.current = currentCombo;
+      setState({ count: currentCombo, phase: "blast-announce" });
+      setBlastRoundActive(true);
+
+      setPinActivityLevel("burst");
+      if (activityTimeoutRef.current) clearTimeout(activityTimeoutRef.current);
+      activityTimeoutRef.current = setTimeout(() => setPinActivityLevel("idle"), 8000);
+
+      blastStartTimeoutRef.current = setTimeout(() => {
+        countRef.current = 0;
+        setState({ count: 0, phase: "blast-active" });
+        setGameState("bonus_blast_active");
+      }, 500);
+    }, 450);
+  }, [clearAllTimeouts]);
 
   // ── Trigger Sky Drop ──
   const triggerSkyDrop = useCallback((currentCombo: number) => {
@@ -293,13 +301,19 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     clearAllTimeouts();
     setFrozenComboCount(currentCombo);
     preBlastCountRef.current = currentCombo;
-    setGameState("skydrop_intro");
-    setState({ count: currentCombo, phase: "blast-announce" });
 
-    // Transition to active after brief intro (title card + Benny enter)
-    blastStartTimeoutRef.current = setTimeout(() => {
-      setGameState("skydrop_active");
-    }, 1200);
+    // ── Warning toast → then transition ──
+    toast("🪂 Sky Drop starting", { duration: 500, position: "bottom-center" });
+
+    setTimeout(() => {
+      setGameState("skydrop_intro");
+      setState({ count: currentCombo, phase: "blast-announce" });
+
+      // Transition to active after brief intro
+      blastStartTimeoutRef.current = setTimeout(() => {
+        setGameState("skydrop_active");
+      }, 1200);
+    }, 450);
   }, [clearAllTimeouts]);
 
   // ── Check and trigger next pending milestone (called after bonus ends) ──
@@ -394,11 +408,10 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       // Save the current streak to lifetime before triggering bonus
       updateLifetime(projectedLifetime);
 
-      // Priority: Sky Drop if available
+      // Priority: Sky Drop if available and threshold crossed
       if (shouldTriggerSkydrop(projectedLifetime)) {
-        setSkydropUsed(true);
-        saveSkydropUsed();
-        // TODO: Sky Drop — fall through to blast for now
+        triggerSkyDrop(nextCount);
+        return;
       }
 
       const [first, ...rest] = crossed;
@@ -413,7 +426,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         finishStreak(countRef.current, false);
       }, 1800);
     }, 3000);
-  }, [clearAllTimeouts, finishStreak, gameState, state.phase, shouldTriggerSkydrop, triggerBonusBlast, updateLifetime]);
+  }, [clearAllTimeouts, finishStreak, gameState, state.phase, shouldTriggerSkydrop, triggerBonusBlast, triggerSkyDrop, updateLifetime]);
 
   const endBlastRound = useCallback((blastPizzas: number) => {
     clearAllTimeouts();
