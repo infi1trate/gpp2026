@@ -3,28 +3,28 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useEffect, useRef, useState } from "react";
 
 const BonusReadyTag = () => {
-  const { bonusReady, skyDropReady } = usePizzaCounter();
-  const isReady = bonusReady || skyDropReady;
+  const { bonusReady } = usePizzaCounter();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [shimmerDone, setShimmerDone] = useState(false);
 
   useEffect(() => {
-    if (isReady) {
+    if (bonusReady) {
       const audio = new Audio("/sounds/power-up.mp3");
       audio.volume = 0.35;
       audio.play().catch(() => {});
       audioRef.current = audio;
+      // Reset shimmer for fresh unlock
       setShimmerDone(false);
       const timer = setTimeout(() => setShimmerDone(true), 900);
       return () => clearTimeout(timer);
     } else {
       setShimmerDone(false);
     }
-  }, [isReady]);
+  }, [bonusReady]);
 
   return (
     <AnimatePresence>
-      {isReady && (
+      {bonusReady && (
         <motion.div
           className="absolute pointer-events-none"
           style={{
@@ -60,9 +60,9 @@ const BonusReadyTag = () => {
             }}
           >
             <span className="text-[10px] sm:text-xs font-display font-bold tracking-wider" style={{ color: "hsla(38, 95%, 65%, 1)" }}>
-              {skyDropReady ? "SKY DROP" : "BONUS READY"}
+              BONUS READY
             </span>
-            <span className="text-[10px] sm:text-xs">{skyDropReady ? "🪂" : "⚡"}</span>
+            <span className="text-[10px] sm:text-xs">⚡</span>
           </motion.div>
         </motion.div>
       )}

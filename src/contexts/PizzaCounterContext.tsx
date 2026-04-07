@@ -1,6 +1,6 @@
 import { createContext, useContext, useCallback, useRef, useState, useEffect, type ReactNode } from "react";
 
-type Phase = "idle" | "active" | "celebrating" | "summary" | "share" | "blast-announce" | "blast-active" | "blast-summary" | "skydrop-announce" | "skydrop-active";
+type Phase = "idle" | "active" | "celebrating" | "summary" | "share" | "blast-announce" | "blast-active" | "blast-summary";
 
 type BlastState = "normal" | "transitioningToBonus" | "bonus" | "transitioningOut";
 
@@ -34,9 +34,6 @@ interface PizzaCounterContextValue {
   pinActivityLevel: "idle" | "active" | "burst";
   blastState: BlastState;
   frozenComboCount: number;
-  skyDropReady: boolean;
-  claimSkyDrop: () => void;
-  endSkyDrop: (pizzas: number) => void;
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
@@ -48,7 +45,6 @@ export function usePizzaCounter() {
 }
 
 const MILESTONE_INTERVAL = 1000;
-const SKYDROP_THRESHOLD = 5000;
 const BONUS_AMOUNT = 1000;
 const SHARE_THRESHOLD = 40;
 
@@ -96,7 +92,6 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const milestoneAccum = useRef(0);
   const milestoneClaimCount = useRef(0);
   const [bonusReady, setBonusReady] = useState(false);
-  const [skyDropReady, setSkyDropReady] = useState(false);
   const [milestoneProgress, setMilestoneProgress] = useState(0);
   const [isMilestoneStreak, setIsMilestoneStreak] = useState(false);
   const [selectedCitySlug, setSelectedCitySlug] = useState<string | null>(null);
@@ -105,7 +100,6 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const [frozenComboCount, setFrozenComboCount] = useState(0);
   const comboRecoveryRef = useRef(false);
   const comboRecoveryTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
-  const skyDropClaimedRef = useRef(false);
   const preBlastCountRef = useRef(0);
 
   // Warmup: streak doesn't start until 3 sequential taps
@@ -147,7 +141,6 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setBlastRoundActive(false);
     setBlastState("normal");
     setBonusReady(false);
-    setSkyDropReady(false);
     setMilestoneProgress(0);
     setIsMilestoneStreak(false);
     setState({ count: 0, phase: "idle" });
@@ -207,7 +200,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       if (comboRecoveryTimeoutRef.current) clearTimeout(comboRecoveryTimeoutRef.current);
       clearAllTimeouts();
       // Continue streak normally
-    } else if (state.phase === "idle" || (state.phase !== "active" && state.phase !== "blast-active" && state.phase !== "blast-announce" && state.phase !== "skydrop-active" && state.phase !== "skydrop-announce" && warmupRef.current < STREAK_WARMUP)) {
+    } else if (state.phase === "idle" || (state.phase !== "active" && state.phase !== "blast-active" && state.phase !== "blast-announce" && warmupRef.current < STREAK_WARMUP)) {
       // WARMUP PHASE: accumulate taps but don't start the visible streak yet
       if (warmupRef.current < STREAK_WARMUP) {
         warmupRef.current += 1;
@@ -233,12 +226,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     const prevMilestone = Math.floor(prevAccum / MILESTONE_INTERVAL);
     const newMilestone = Math.floor(milestoneAccum.current / MILESTONE_INTERVAL);
     if (newMilestone > prevMilestone) {
-      // Check if we crossed the sky drop threshold (5000)
-      if (milestoneAccum.current >= SKYDROP_THRESHOLD && prevAccum < SKYDROP_THRESHOLD && !skyDropClaimedRef.current) {
-        setSkyDropReady(true);
-      } else {
-        setBonusReady(true);
-      }
+      setBonusReady(true);
       setPinActivityLevel("burst");
       if (activityTimeoutRef.current) clearTimeout(activityTimeoutRef.current);
       activityTimeoutRef.current = setTimeout(() => setPinActivityLevel("idle"), 8000);
@@ -358,78 +346,6 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     }, 600);
   }, [clearAllTimeouts, finishStreak]);
 
-  const claimSkyDrop = useCallback(() => {
-    if (!skyDropReady) return;
-    setSkyDropReady(false);
-    skyDropClaimedRef.current = true;
-    clearAllTimeouts();
-
-    const currentCombo = countRef.current;
-    setFrozenComboCount(currentCombo);
-    setBlastState("transitioningToBonus");
-
-    // Save current streak
-    userTotalRef.current += currentCombo;
-    saveUserTotal(userTotalRef.current);
-    const newGlobal = getSimulatedGlobal(userTotalRef.current);
-    setGlobalCount(newGlobal);
-
-    preBlastCountRef.current = currentCombo;
-    setState({ count: currentCombo, phase: "skydrop-announce" });
-
-    blastStartTimeoutRef.current = setTimeout(() => {
-      countRef.current = 0;
-      setState({ count: 0, phase: "skydrop-active" });
-      setBlastState("bonus");
-    }, 1500);
-  }, [skyDropReady, clearAllTimeouts]);
-
-  const endSkyDrop = useCallback((skyDropPizzas: number) => {
-    clearAllTimeouts();
-    setBlastState("transitioningOut");
-
-    userTotalRef.current += skyDropPizzas;
-    saveUserTotal(userTotalRef.current);
-    const newGlobal = getSimulatedGlobal(userTotalRef.current);
-    setGlobalCount(newGlobal);
-
-    const summary = {
-      pizzas: skyDropPizzas,
-      title: "Benny's Sky Drop 🪂",
-      globalTotal: newGlobal,
-    };
-    setStreakSummary(summary);
-
-    const restoredCount = preBlastCountRef.current + skyDropPizzas;
-    countRef.current = restoredCount;
-
-    setTimeout(() => {
-      setBlastState("normal");
-      setState({ count: restoredCount, phase: "summary" });
-
-      summaryTimeoutRef.current = setTimeout(() => {
-        comboRecoveryRef.current = true;
-        setState({ count: restoredCount, phase: "active" });
-        setStreakSummary(null);
-
-        comboRecoveryTimeoutRef.current = setTimeout(() => {
-          if (comboRecoveryRef.current) {
-            comboRecoveryRef.current = false;
-            const finalCount = countRef.current;
-            preBlastCountRef.current = 0;
-            if (finalCount >= 8) {
-              finishStreak(finalCount, false);
-            } else {
-              countRef.current = 0;
-              setIsMilestoneStreak(false);
-              setState({ count: 0, phase: "idle" });
-            }
-          }
-        }, 10000);
-      }, 6000);
-    }, 600);
-  }, [clearAllTimeouts, finishStreak]);
-
   useEffect(() => {
     const id = setInterval(() => {
       setGlobalCount(getSimulatedGlobal(userTotalRef.current));
@@ -438,7 +354,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <PizzaCounterContext.Provider value={{ state, increment, bonusReady, claimBonus, hasParticipated, globalCount, streakSummary, dismissShare, milestoneProgress, isMilestoneStreak, selectedCitySlug, setSelectedCitySlug, blastRoundActive, endBlastRound, pinActivityLevel, blastState, frozenComboCount, skyDropReady, claimSkyDrop, endSkyDrop }}>
+    <PizzaCounterContext.Provider value={{ state, increment, bonusReady, claimBonus, hasParticipated, globalCount, streakSummary, dismissShare, milestoneProgress, isMilestoneStreak, selectedCitySlug, setSelectedCitySlug, blastRoundActive, endBlastRound, pinActivityLevel, blastState, frozenComboCount }}>
       {children}
     </PizzaCounterContext.Provider>
   );
