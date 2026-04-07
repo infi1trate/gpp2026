@@ -100,7 +100,7 @@ const FallingPizzaBoxes = () => {
   const burstCount = useRef(0);
   const { increment, selectedCitySlug, state, milestoneProgress, blastState } = usePizzaCounter();
   const blastActive = state.phase === "blast-announce" || state.phase === "blast-active";
-  const skydropActive = blastState === "skydrop_intro" || blastState === "skydrop_active" || blastState === "skydrop_score" || blastState === "skydrop_outro";
+  const bonusActive = blastState !== "hero_default";
   const tier = useDeviceTier();
   const reduced = usePrefersReducedMotion();
 
@@ -159,7 +159,7 @@ const FallingPizzaBoxes = () => {
     }, 4000);
   }, [hiddenBoxes, blastActive, increment, selectedCitySlug, tier, reduced, bubbleAssignments]);
 
-  if (skydropActive) return null;
+  if (bonusActive) return null;
 
   return (
     <>

@@ -73,7 +73,7 @@ const HeroBus = () => {
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const { increment, selectedCitySlug, state, blastState } = usePizzaCounter();
   const blastActive = state.phase === "blast-announce" || state.phase === "blast-active";
-  const skydropActive = blastState === "skydrop_intro" || blastState === "skydrop_active" || blastState === "skydrop_score" || blastState === "skydrop_outro";
+  const bonusActive = blastState !== "hero_default";
   const tier = useDeviceTier();
   const reduced = usePrefersReducedMotion();
 
@@ -132,7 +132,7 @@ const HeroBus = () => {
     }
   }, [blastActive, increment, selectedCitySlug, tier, reduced]);
 
-  if (!visible || reduced || skydropActive) return null;
+  if (!visible || reduced || bonusActive) return null;
 
   return (
     <>
