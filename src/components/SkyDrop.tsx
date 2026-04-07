@@ -553,6 +553,42 @@ const SkyDrop = () => {
     return () => timers.forEach(clearTimeout);
   }, [isScore, breakdown]);
 
+  // ── Outro cinematic sequence ──
+  useEffect(() => {
+    if (!isOutro) return;
+    setOutroPhase("fade-items");
+    setItems([]); itemsRef.current = [];
+
+    // Phase 1 (300ms): Start Benny descent toward globe
+    const t1 = setTimeout(() => {
+      setOutroPhase("descend");
+      const start = Date.now();
+      const descendAnim = () => {
+        const elapsed = Date.now() - start;
+        const t = Math.min(elapsed / 1800, 1);
+        const eased = t * t * (3 - 2 * t);
+        setOutroBennyY(0.22 + eased * 0.53);
+        setOutroBennyScale(1 - eased * 0.7);
+        setSkydropProgress(Math.min(1, progress + eased * (1 - progress)));
+        if (t < 1) requestAnimationFrame(descendAnim);
+        else setOutroPhase("merge");
+      };
+      requestAnimationFrame(descendAnim);
+    }, 300);
+
+    // Phase 2: Pizza rain celebration
+    const t2 = setTimeout(() => {
+      setOutroPhase("rain");
+      const drops: RainDrop[] = [];
+      for (let i = 0; i < 100; i++) {
+        drops.push({ id: rainId++, x: Math.random() * 100, y: -(Math.random() * 50 + 5), speed: 1.5 + Math.random() * 3, size: 16 + Math.random() * 24, opacity: 0.5 + Math.random() * 0.5 });
+      }
+      setExitRain(drops);
+    }, OUTRO_DUR * 0.75);
+
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, [isOutro]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Rain animation
   useEffect(() => {
     if (exitRain.length === 0) return;
