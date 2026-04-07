@@ -39,21 +39,64 @@ interface Collectible {
 }
 
 const REWARD_TYPES: ItemType[] = ["pizza", "basil", "pepper", "cheese"];
+const BITCOIN_SIZE = 44;
 
-function pickItem(phase: "early" | "mid" | "final"): ItemType {
+// ── Bitcoin arc spawner ──
+// Spawns bitcoins in deliberate arc/path patterns instead of random positions
+let btcArcState = { active: false, remaining: 0, baseX: 0.5, direction: 1, step: 0 };
+
+function startBtcArc() {
+  const count = 3 + Math.floor(Math.random() * 3); // 3–5 in an arc
+  btcArcState = {
+    active: true,
+    remaining: count,
+    baseX: 0.15 + Math.random() * 0.7,
+    direction: Math.random() < 0.5 ? 1 : -1,
+    step: 0,
+  };
+}
+
+function nextBtcArcX(): number | null {
+  if (!btcArcState.active || btcArcState.remaining <= 0) return null;
+  const { baseX, direction, step } = btcArcState;
+  // Arc: sweep horizontally with slight curve
+  const offset = direction * step * 0.08;
+  const x = Math.min(0.88, Math.max(0.12, baseX + offset));
+  btcArcState.step++;
+  btcArcState.remaining--;
+  if (btcArcState.remaining <= 0) btcArcState.active = false;
+  return x;
+}
+
+// Bitcoin arc trigger chance per spawn tick
+let btcArcCooldown = 0;
+
+function pickItem(phase: "early" | "mid" | "final"): { type: ItemType; x?: number } {
   const r = Math.random();
   if (phase !== "early") {
-    // Risk items
-    if (r < 0.08) return "shroom";
-    if (r < 0.14) return "pineapple";
-    if (r < 0.18) return "bluecheese";
+    if (r < 0.08) return { type: "shroom" };
+    if (r < 0.14) return { type: "pineapple" };
+    if (r < 0.18) return { type: "bluecheese" };
   }
-  // Special items
-  if (r < 0.22) return "bitcoin";
-  if (phase === "final" && r < 0.27) return "chest"; // chests more common in final
-  if (phase === "mid" && r < 0.25) return "chest";
-  // Regular rewards
-  return REWARD_TYPES[Math.floor(Math.random() * REWARD_TYPES.length)];
+
+  // Check if we're in an active bitcoin arc
+  const arcX = nextBtcArcX();
+  if (arcX !== null) return { type: "bitcoin", x: arcX };
+
+  // Start a new arc periodically
+  btcArcCooldown--;
+  if (btcArcCooldown <= 0 && r < 0.15) {
+    startBtcArc();
+    btcArcCooldown = phase === "early" ? 8 : phase === "mid" ? 5 : 4;
+    const firstX = nextBtcArcX();
+    if (firstX !== null) return { type: "bitcoin", x: firstX };
+  }
+
+  // Solo bitcoin (rarer)
+  if (r < 0.10) return { type: "bitcoin" };
+  if (phase === "final" && r < 0.18) return { type: "chest" };
+  if (phase === "mid" && r < 0.16) return { type: "chest" };
+  return { type: REWARD_TYPES[Math.floor(Math.random() * REWARD_TYPES.length)] };
 }
 
 function getEmoji(type: ItemType): string {
@@ -248,6 +291,8 @@ const SkyDrop = () => {
     if (!isActive) return;
     roundStartRef.current = Date.now();
     spawnTimerRef.current = 0;
+    btcArcState = { active: false, remaining: 0, baseX: 0.5, direction: 1, step: 0 };
+    btcArcCooldown = 0;
 
     const loop = () => {
       const elapsed = Date.now() - roundStartRef.current;
@@ -273,10 +318,12 @@ const SkyDrop = () => {
       spawnTimerRef.current += 16;
       if (spawnTimerRef.current >= spawnInterval) {
         spawnTimerRef.current = 0;
+        const picked = pickItem(currentPhase);
         itemsRef.current.push({
-          id: nextId++, type: pickItem(currentPhase),
-          x: 0.08 + Math.random() * 0.84, y: 1.1,
-          speed: 0.008 + Math.random() * 0.006, collected: false,
+          id: nextId++, type: picked.type,
+          x: picked.x ?? (0.08 + Math.random() * 0.84), y: 1.1,
+          speed: picked.type === "bitcoin" ? 0.007 + Math.random() * 0.004 : 0.008 + Math.random() * 0.006,
+          collected: false,
           wobble: Math.random() * Math.PI * 2,
         });
       }
@@ -303,8 +350,22 @@ const SkyDrop = () => {
             maxComboRef.current = Math.max(maxComboRef.current, comboStreakRef.current);
             const mult = 1 + bitcoinCountRef.current;
             setHudMultiplier(mult);
-            addFloatingScore(item.x, item.y, `${mult}x ₿`, "hsl(45, 100%, 55%)");
+            const comboLabel = comboStreakRef.current > 1 ? ` 🔥${comboStreakRef.current}` : "";
+            addFloatingScore(item.x, item.y, `${mult}x ₿${comboLabel}`, "hsl(45, 100%, 55%)");
             playCollectSound("bitcoin");
+            // Extra bitcoin burst particles
+            for (let b = 0; b < 6; b++) {
+              particlesRef.current.push({
+                id: particleId++,
+                x: item.x + (Math.random() - 0.5) * 0.03,
+                y: item.y + (Math.random() - 0.5) * 0.03,
+                vx: (Math.random() - 0.5) * 0.006,
+                vy: (Math.random() - 0.5) * 0.006,
+                life: 900, maxLife: 900,
+                size: 14 + Math.random() * 10,
+                emoji: ["₿", "✨", "⭐", "💛"][Math.floor(Math.random() * 4)],
+              });
+            }
           } else if (item.type === "chest") {
             chestCountRef.current += 1;
             addFloatingScore(item.x, item.y, `+${CHEST_POINTS} 📦`, "hsl(280, 70%, 65%)");
@@ -516,29 +577,53 @@ const SkyDrop = () => {
       }} />
 
       {/* Collectible items */}
-      {showGameplay && items.map(item => (
-        <div key={item.id} className="absolute pointer-events-none" style={{
-          left: item.x * vw - (item.type === "chest" ? CHEST_SIZE : ITEM_SIZE) / 2,
-          top: item.y * vh - (item.type === "chest" ? CHEST_SIZE : ITEM_SIZE) / 2,
-          width: item.type === "chest" ? CHEST_SIZE : ITEM_SIZE,
-          height: item.type === "chest" ? CHEST_SIZE : ITEM_SIZE,
-          fontSize: (item.type === "chest" ? CHEST_SIZE : ITEM_SIZE) * 0.75,
-          lineHeight: `${item.type === "chest" ? CHEST_SIZE : ITEM_SIZE}px`,
-          textAlign: "center",
-          filter: isRisk(item.type) ? "drop-shadow(0 0 6px hsla(0,80%,50%,0.5))"
-            : item.type === "bitcoin" ? "drop-shadow(0 0 8px hsla(45,100%,50%,0.6))"
-            : item.type === "chest" ? "drop-shadow(0 0 10px hsla(280,70%,50%,0.5))"
-            : "drop-shadow(0 0 4px hsla(0,0%,100%,0.4))",
-          transform: `rotate(${Math.sin(Date.now() * 0.003 + item.wobble) * 15}deg)`,
-        }}>
-          {item.type === "bitcoin" ? (
-            <span className="font-bold" style={{
-              fontSize: ITEM_SIZE * 0.65, color: "hsl(38,100%,55%)",
-              textShadow: "0 0 10px hsla(38,100%,50%,0.6)",
-            }}>₿</span>
-          ) : getEmoji(item.type)}
-        </div>
-      ))}
+      {showGameplay && items.map(item => {
+        const isBtc = item.type === "bitcoin";
+        const size = isBtc ? BITCOIN_SIZE : item.type === "chest" ? CHEST_SIZE : ITEM_SIZE;
+        const now = Date.now();
+        // Bitcoin: slow spin + pulse glow
+        const btcSpin = isBtc ? (now * 0.06 + item.wobble * 60) % 360 : 0;
+        const btcPulse = isBtc ? 0.85 + Math.sin(now * 0.004 + item.wobble) * 0.15 : 0;
+        return (
+          <div key={item.id} className="absolute pointer-events-none" style={{
+            left: item.x * vw - size / 2,
+            top: item.y * vh - size / 2,
+            width: size, height: size,
+            textAlign: "center",
+          }}>
+            {isBtc ? (
+              /* ── Premium Bitcoin ── */
+              <div style={{
+                width: size, height: size,
+                borderRadius: "50%",
+                background: `radial-gradient(circle at 40% 35%, hsla(45,100%,75%,${btcPulse}), hsla(38,100%,50%,0.95) 60%, hsla(30,90%,40%,0.9))`,
+                boxShadow: `0 0 ${14 + btcPulse * 10}px ${4 + btcPulse * 4}px hsla(45,100%,55%,${0.4 + btcPulse * 0.25}), inset 0 -2px 6px hsla(30,100%,30%,0.3)`,
+                display: "flex", alignItems: "center", justifyContent: "center",
+                transform: `rotateY(${btcSpin}deg) scale(${0.95 + btcPulse * 0.08})`,
+                transition: "transform 0.05s linear",
+              }}>
+                <span className="font-bold select-none" style={{
+                  fontSize: size * 0.52,
+                  color: "hsl(45,100%,95%)",
+                  textShadow: "0 0 8px hsla(45,100%,80%,0.8), 0 1px 2px hsla(0,0%,0%,0.3)",
+                  transform: `rotateY(${-btcSpin}deg)`, // counter-spin so text stays readable
+                }}>₿</span>
+              </div>
+            ) : (
+              <div style={{
+                fontSize: size * 0.75,
+                lineHeight: `${size}px`,
+                filter: isRisk(item.type) ? "drop-shadow(0 0 6px hsla(0,80%,50%,0.5))"
+                  : item.type === "chest" ? "drop-shadow(0 0 10px hsla(280,70%,50%,0.5))"
+                  : "drop-shadow(0 0 4px hsla(0,0%,100%,0.4))",
+                transform: `rotate(${Math.sin(now * 0.003 + item.wobble) * 15}deg)`,
+              }}>
+                {getEmoji(item.type)}
+              </div>
+            )}
+          </div>
+        );
+      })}
 
       {/* Particles */}
       {particles.map(p => (
@@ -597,10 +682,16 @@ const SkyDrop = () => {
                 background: hudMultiplier > 1 ? "hsla(45,100%,50%,0.9)" : "hsla(0,0%,100%,0.85)",
                 backdropFilter: "blur(12px)",
                 color: hudMultiplier > 1 ? "hsl(30,80%,20%)" : "hsl(var(--foreground))",
-                boxShadow: hudMultiplier > 1 ? "0 4px 20px hsla(45,100%,50%,0.3)" : "0 4px 20px hsla(0,0%,0%,0.1)",
+                boxShadow: hudMultiplier > 1 ? "0 0 24px 4px hsla(45,100%,55%,0.4), 0 4px 20px hsla(45,100%,50%,0.3)" : "0 4px 20px hsla(0,0%,0%,0.1)",
+                transition: "all 0.3s ease",
               }}>
-              <div className="text-[10px] uppercase tracking-widest" style={{ opacity: 0.6 }}>Multiplier</div>
+              <div className="text-[10px] uppercase tracking-widest" style={{ opacity: 0.6 }}>₿ Multiplier</div>
               <div className="text-2xl">x{hudMultiplier}</div>
+              {hudMultiplier > 1 && (
+                <div className="text-[9px] mt-0.5" style={{ opacity: 0.7 }}>
+                  {bitcoinCountRef.current}/{MAX_BITCOIN} ₿
+                </div>
+              )}
             </div>
             <div className="px-4 py-2 rounded-2xl font-display font-bold"
               style={{ background: "hsla(0,0%,100%,0.85)", backdropFilter: "blur(12px)", color: "hsl(var(--foreground))", boxShadow: "0 4px 20px hsla(0,0%,0%,0.1)" }}>
