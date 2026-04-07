@@ -291,6 +291,8 @@ const SkyDrop = () => {
     if (!isActive) return;
     roundStartRef.current = Date.now();
     spawnTimerRef.current = 0;
+    btcArcState = { active: false, remaining: 0, baseX: 0.5, direction: 1, step: 0 };
+    btcArcCooldown = 0;
 
     const loop = () => {
       const elapsed = Date.now() - roundStartRef.current;
