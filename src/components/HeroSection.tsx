@@ -45,7 +45,7 @@ const HeroSection = () => {
   const [blastGlobeSize, setBlastGlobeSize] = useState(0);
   const [shouts, setShouts] = useState<ShoutBubble[]>([]);
   const [rainTrigger] = useState(0);
-  const { setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState } = usePizzaCounter();
+  const { setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState, skydropProgress } = usePizzaCounter();
   const isBlastTransition = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active" || blastState === "bonus_blast_outro";
   const isSkydropTransition = blastState === "skydrop_intro" || blastState === "skydrop_active" || blastState === "skydrop_score" || blastState === "skydrop_outro";
   const isBonusStage = isBlastTransition || isSkydropTransition || blastRoundActive;
