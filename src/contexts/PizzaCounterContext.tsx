@@ -465,7 +465,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         }, 6000);
       }
     }, 600);
-  }, [clearAllTimeouts, finishStreak, skydropUsed, triggerBonusBlast, triggerSkyDrop, updateLifetime]);
+  }, [clearAllTimeouts, finishStreak, triggerBonusBlast, triggerSkyDrop, updateLifetime]);
 
   // ── End Sky Drop ──
   const endSkyDrop = useCallback((skyDropPizzas: number) => {
