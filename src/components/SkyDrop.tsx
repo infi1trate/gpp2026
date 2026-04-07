@@ -294,6 +294,7 @@ const SkyDrop = () => {
   endSkyDropRef.current = endSkyDrop;
 
   // ── Scoring trackers ──
+  const chuteOpenRef = useRef(false);
   const rewardCountRef = useRef(0);
   const chestCountRef = useRef(0);
   const damageCountRef = useRef(0);
@@ -613,10 +614,10 @@ const SkyDrop = () => {
   const vw = typeof window !== "undefined" ? window.innerWidth : 1000;
   const vh = typeof window !== "undefined" ? window.innerHeight : 800;
 
-  const bennyTopOffset = isIntro ? bennyEnterY : 0;
-  // Benny scales down in final phase for perspective illusion of approaching Earth
-  const bennyScale = progress > MID_END ? 1 - (progress - MID_END) / (1 - MID_END) * 0.35 : 1;
-  const showBenny = isIntro ? introPhase === "benny-enter" || introPhase === "go" : (isActive || isScore);
+  const bennyTopOffset = isIntro ? bennyEnterY : isOutro ? (outroBennyY - 0.22) * vh : 0;
+  const bennyScale = isOutro ? outroBennyScale : (progress > MID_END ? 1 - (progress - MID_END) / (1 - MID_END) * 0.35 : 1);
+  const showBenny = isIntro ? introPhase === "benny-drop" || introPhase === "go" : (isActive || isScore || isOutro);
+  const showGameplay = isActive || (isIntro && introPhase === "go");
   const showGameplay = isActive || (isIntro && introPhase === "go");
 
   // ── Debuff screen effects ──
@@ -943,27 +944,40 @@ const SkyDrop = () => {
         )}
       </AnimatePresence>
 
-      {/* ── Intro title card ── */}
+      {/* ── Intro — subtle floating title ── */}
       <AnimatePresence>
-        {isIntro && (introPhase === "title" || introPhase === "benny-enter") && (
-          <motion.div className="absolute inset-0 z-[20] flex flex-col items-center justify-center pointer-events-none"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
-            <motion.div initial={{ scale: 0.7, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 1.1, opacity: 0, y: -30 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        {isIntro && introPhase === "benny-drop" && (
+          <motion.div className="absolute inset-0 z-[20] flex items-center justify-center pointer-events-none"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.85 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -30, scale: 1.05 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
               className="text-center">
-              <img src={bennyChute} alt="Benny" className="h-16 sm:h-20 mx-auto mb-3 object-contain" />
-              <h2 className="font-hub-display text-3xl sm:text-5xl tracking-tight"
-                style={{ color: "hsl(0,0%,100%)", textShadow: "0 4px 24px hsla(0,0%,0%,0.3)" }}>
-                BENNY'S SKY DROP
+              <h2 className="font-hub-display text-2xl sm:text-4xl tracking-tight"
+                style={{ color: "hsl(0,0%,100%)", textShadow: "0 4px 24px hsla(0,0%,0%,0.35), 0 1px 3px hsla(0,0%,0%,0.2)" }}>
+                SKY DROP BONUS
               </h2>
-              <p className="font-display text-xs sm:text-sm mt-2 tracking-wide"
-                style={{ color: "hsla(0,0%,100%,0.7)", textShadow: "0 2px 8px hsla(0,0%,0%,0.2)" }}>
-                Guide Benny · Collect rewards · Avoid hazards
-              </p>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* ── Parachute open animation on Benny ── */}
+      {showBenny && isIntro && chuteOpen && (
+        <motion.div
+          className="absolute pointer-events-none z-[6]"
+          initial={{ opacity: 0, scale: 0.3 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          style={{
+            left: bennyX * vw - (BENNY_W * bennyScale) / 2,
+            top: vh * 0.22 - (BENNY_H * bennyScale) / 2 + bennyTopOffset - 20,
+            width: BENNY_W * bennyScale,
+          }}
+        />
+      )}
 
       {/* ── Exit pizza rain ── */}
       {exitRain.length > 0 && (
