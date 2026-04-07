@@ -726,16 +726,13 @@ const SkyDrop = () => {
                   style={{ filter: `drop-shadow(0 0 6px hsla(45,100%,60%,0.7))` }} />
               </div>
             ) : isRisk(item.type) ? (
-              /* ── Risk items keep emoji ── */
-              <div style={{
-                fontSize: size * 0.75,
-                lineHeight: `${size}px`,
-                textAlign: "center",
-                filter: "drop-shadow(0 0 6px hsla(0,80%,50%,0.5))",
-                transform: `rotate(${wobbleRotate}deg)`,
-              }}>
-                {getEmoji(item.type)}
-              </div>
+              /* ── Damage items with assets ── */
+              <img src={getDamageImage(item.type) || ""} alt={item.type}
+                className="w-full h-full object-contain"
+                style={{
+                  filter: "drop-shadow(0 0 6px hsla(0,80%,50%,0.5))",
+                  transform: `rotate(${wobbleRotate}deg)`,
+                }} />
             ) : itemImg ? (
               /* ── Reward items with actual assets ── */
               <img src={itemImg} alt={item.type}
