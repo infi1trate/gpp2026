@@ -468,7 +468,7 @@ const SkyDrop = () => {
         const depthSpeedMult = depth === 2 ? 0.65 : depth === 1 ? 0.82 : 1;
         itemsRef.current.push({
           id: nextId++, type: s.type,
-          x: s.x, y: 1.1,
+          x: s.x, y: -0.15,
           speed: (s.type === "bitcoin" ? 0.007 + Math.random() * 0.004 : 0.008 + Math.random() * 0.006) * depthSpeedMult,
           collected: false, wobble: Math.random() * Math.PI * 2,
           depth,
@@ -485,12 +485,12 @@ const SkyDrop = () => {
 
       for (const item of itemsRef.current) {
         if (item.collected) continue;
-        item.y -= item.speed;
+        item.y += item.speed;
         item.x += Math.sin(Date.now() * 0.003 + item.wobble) * 0.0008;
 
         // Only foreground items are collectible
         if (item.depth > 0) {
-          if (item.y > -0.1) alive.push(item);
+          if (item.y < 1.2) alive.push(item);
           continue;
         }
 
@@ -779,7 +779,7 @@ const SkyDrop = () => {
       {/* ── Parallax cloud layers using hero cloud assets ── */}
       <div className="absolute inset-0 pointer-events-none" style={{ filter: screenFilter, transform: screenTransform }}>
         {clouds.map(cloud => {
-          const scrollY = progress * 140 * cloud.speed;
+          const scrollY = -(progress * 140 * cloud.speed);
           const driftX = cloud.drift * progress * 60;
           const y = cloud.baseY + scrollY;
           const wrappedY = ((y % 180) - 40);
