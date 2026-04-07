@@ -239,7 +239,7 @@ function generateClouds(): ParallaxCloud[] {
 // ═══════════════════════════════════════════════
 
 const SkyDrop = () => {
-  const { blastState, endSkyDrop } = usePizzaCounter();
+  const { blastState, endSkyDrop, setSkydropProgress } = usePizzaCounter();
 
   // ── Strict mode ownership ──
   const isBlastMode = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active" || blastState === "bonus_blast_outro";
@@ -311,7 +311,7 @@ const SkyDrop = () => {
     comboStreakRef.current = 0; maxComboRef.current = 0;
     setItems([]); itemsRef.current = [];
     setParticles([]); particlesRef.current = [];
-    setDebuff(null); setProgress(0); setPhase("intro");
+    setDebuff(null); setProgress(0); setSkydropProgress(0); setPhase("intro");
     setExitRain([]); setBreakdown(null); setBreakdownStep(0);
     currentXRef.current = 0.5; targetXRef.current = 0.5; setBennyX(0.5);
     setBennyEnterY(-150);
@@ -364,7 +364,7 @@ const SkyDrop = () => {
       const elapsed = Date.now() - roundStartRef.current;
       const prog = Math.min(elapsed / ROUND_DURATION, 1);
       setProgress(prog);
-
+      setSkydropProgress(prog);
       const currentPhase = prog < EARLY_END ? "early" : prog < MID_END ? "mid" : "final";
       setPhase(currentPhase);
 
@@ -560,6 +560,8 @@ const SkyDrop = () => {
   const vh = typeof window !== "undefined" ? window.innerHeight : 800;
 
   const bennyTopOffset = isIntro ? bennyEnterY : 0;
+  // Benny scales down in final phase for perspective illusion of approaching Earth
+  const bennyScale = progress > MID_END ? 1 - (progress - MID_END) / (1 - MID_END) * 0.35 : 1;
   const showBenny = isIntro ? introPhase === "benny-enter" || introPhase === "go" : (isActive || isScore);
   const showGameplay = isActive || (isIntro && introPhase === "go");
 
@@ -585,11 +587,11 @@ const SkyDrop = () => {
         transition={{ duration: 0.6, ease: "easeOut" }}
         style={{
           background: `linear-gradient(180deg,
-            hsla(210, 85%, ${55 - progress * 15}%, 1) 0%,
-            hsla(205, 75%, ${68 - progress * 12}%, 1) 25%,
-            hsla(200, 65%, ${78 - progress * 10}%, 1) 50%,
-            hsla(195, 55%, ${85 - progress * 8}%, 0.95) 75%,
-            hsla(40, 50%, ${92 - progress * 12}%, 0.6) 100%
+            hsla(210, 85%, ${55 - progress * 15}%, 0.95) 0%,
+            hsla(205, 75%, ${68 - progress * 12}%, 0.9) 25%,
+            hsla(200, 65%, ${78 - progress * 10}%, 0.8) 50%,
+            hsla(195, 55%, ${85 - progress * 8}%, ${0.6 - progress * 0.3}) 75%,
+            hsla(40, 50%, ${92 - progress * 12}%, ${0.3 - progress * 0.2}) 100%
           )`,
         }}
       />
@@ -642,28 +644,7 @@ const SkyDrop = () => {
         </div>
       )}
 
-      {/* ── Globe at bottom — the actual hero globe is visible behind this overlay, ──
-           ── this is a subtle warm glow to show the "landing zone" growing ── */}
-      <div
-        className="absolute left-1/2 pointer-events-none"
-        style={{
-          bottom: `-${Math.max(0, (1 - progress) * 35)}%`,
-          transform: "translateX(-50%)",
-          width: `${60 + progress * 60}vw`,
-          height: `${60 + progress * 60}vw`,
-          maxWidth: 900,
-          maxHeight: 900,
-          borderRadius: "50%",
-          background: `radial-gradient(circle at 45% 35%,
-            hsla(140, 45%, 65%, ${0.08 + progress * 0.12}) 0%,
-            hsla(200, 55%, 55%, ${0.06 + progress * 0.1}) 40%,
-            hsla(210, 60%, 45%, ${0.04 + progress * 0.08}) 70%,
-            transparent 100%
-          )`,
-          boxShadow: `0 0 ${40 + progress * 80}px ${10 + progress * 30}px hsla(200, 60%, 60%, ${0.05 + progress * 0.1})`,
-          transition: "bottom 0.3s ease, width 0.3s ease, height 0.3s ease",
-        }}
-      />
+      {/* Globe is visible behind this overlay via HeroSection — no fake glow needed */}
 
       {/* ── Collectible items with sprite rendering ── */}
       {showGameplay && items.map(item => {
@@ -726,11 +707,11 @@ const SkyDrop = () => {
       {/* ── Benny ── */}
       {showBenny && (
         <div className="absolute pointer-events-none z-[5]" style={{
-          left: bennyX * vw - BENNY_W / 2,
-          top: vh * 0.22 - BENNY_H / 2 + bennyTopOffset,
-          width: BENNY_W, height: BENNY_H,
+          left: bennyX * vw - (BENNY_W * bennyScale) / 2,
+          top: vh * 0.22 - (BENNY_H * bennyScale) / 2 + bennyTopOffset,
+          width: BENNY_W * bennyScale, height: BENNY_H * bennyScale,
           filter: debuff ? "brightness(1.15) saturate(0.75)" : undefined,
-          transition: "top 0.1s ease-out",
+          transition: "top 0.1s ease-out, width 0.3s ease-out, height 0.3s ease-out",
         }}>
           <img src={bennyChute} alt="Benny" className="w-full h-full object-contain"
             style={{ transform: `rotate(${Math.sin(Date.now() * 0.002) * 5}deg)` }} />
