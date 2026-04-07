@@ -22,13 +22,14 @@ const ROUND_DURATION = 14000;
 const EARLY_END = 0.3;
 const MID_END = 0.7;
 
-const BENNY_W = 200;
-const BENNY_H = 240;
-const ITEM_SIZE_BASE = 56;
-const CHEST_SIZE_BASE = 72;
-const BITCOIN_SIZE_BASE = 80;
-const DAMAGE_SIZE_BASE = 48;
-const COLLECT_RADIUS = 80;
+const BENNY_W = 280;
+const BENNY_H = 336;
+const ITEM_SIZE_BASE = 72;
+const CHEST_SIZE_BASE = 96;
+const BITCOIN_SIZE_BASE = 100;
+const DAMAGE_SIZE_BASE = 64;
+const COLLECT_RADIUS = 110;
+const BENNY_Y_FRAC = 0.20; // Benny sits at 20% from top of viewport
 
 const INTRO_TOTAL_DUR = 500;
 const INTRO_BENNY_ENTER = 350;
@@ -442,8 +443,10 @@ const SkyDrop = () => {
       }
 
       // Move items + collection
+      // Benny is rendered at top: vh * BENNY_Y_FRAC
+      // In item coords (y=1 at top, y=0 at bottom), that's y = 1 - BENNY_Y_FRAC
       const bennyScreenX = currentXRef.current;
-      const bennyScreenY = 0.22;
+      const bennyScreenY = 1 - BENNY_Y_FRAC;
       const collectR = COLLECT_RADIUS / window.innerWidth;
       const alive: Collectible[] = [];
 
