@@ -894,8 +894,9 @@ const SkyDrop = () => {
           left: bennyX * vw - (BENNY_W * bennyScale) / 2,
           top: vh * BENNY_Y_FRAC - (BENNY_H * bennyScale) / 2 + bennyTopOffset,
           width: BENNY_W * bennyScale, height: BENNY_H * bennyScale,
+          opacity: bennyOpacity,
           filter: debuff ? "brightness(1.15) saturate(0.75)" : undefined,
-          transition: "top 0.1s ease-out, width 0.3s ease-out, height 0.3s ease-out",
+          transition: "top 0.1s ease-out, width 0.3s ease-out, height 0.3s ease-out, opacity 0.3s ease-out",
         }}>
           <img src={bennyChute} alt="Benny" className="w-full h-full object-contain"
             style={{ transform: `rotate(${Math.sin(Date.now() * 0.002) * 5}deg)` }} />
