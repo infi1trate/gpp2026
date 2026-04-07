@@ -1,38 +1,65 @@
 
+Goal
 
-## Restore: Headline tap → globe shouts + bus hover wiggle
+Make Sky Drop feel like one continuous globe scene:
+hero globe position -> footer gameplay position -> back to hero position,
+with no masking glitches, no extra second outro motion, and ~25% longer active play.
 
-### What's missing
+Plan
 
-1. **Headline tap → globe speech bubble**: The "GLOBAL PIZZA PARTY" h1 used to be tappable (without triggering bonuses). Each tap spawned a random animated speech bubble on the globe surface. This entire feature was removed during the bonus system refactor — no click handler, no shout state, no bubble rendering layer.
+1. Fix the globe transition source and layer
+- Cache the hero globe rect continuously while the site is in normal hero mode, instead of trying to measure it after Sky Drop has already started.
+- Move the Sky Drop globe into one clean fixed overlay layer during bonus mode so flex/container bounds and negative insets cannot clip or mask it.
+- Use the screenshots as the staging target: smooth move from the hero slot to the footer slot, no disappear/reappear frame, no left drift.
 
-2. **Bus hover wiggle**: This is actually **still present** — the `whileHover` prop on HeroBus (line 201) applies a wiggle animation. If it's not working visually, it may be because `pointerEvents: "none"` on the img tag (line 188) prevents hover detection. The hover needs to target the parent wrapper that has `pointerEvents: "auto"`.
+2. Separate globe travel from gameplay progress
+- Split the current single globe signal into two concerns:
+  - travel: hero -> footer -> hero
+  - approach/scale: gameplay progression while the globe stays anchored
+- During `skydrop_active`, lock the globe to the footer position for the full round; only allow in-place scale changes if needed.
+- Remove the current active-round rise behavior and remove any extra globe motion from `skydrop_outro`.
 
-### Plan
+3. Rebuild the end transition so the return happens before score focus
+- At gameplay end, clear/fade pickups and start one smooth globe return from footer back to the hero position.
+- Sync Benny to that same moment: move toward the globe center, scale smoothly to 0, and only fade once tiny.
+- Show a brief text-only “Molto Bene!” beat, then reveal the score card after the merge completes.
+- Keep the globe already back in its default hero position while the score is visible, so the visual outro is effectively finished before cleanup.
 
-#### 1. Restore headline tap → globe shout (HeroSection.tsx)
+4. Simplify state timing
+- Make `skydrop_score` own the full end beat: globe return, Benny merge, score reveal, hold.
+- Make `skydrop_outro` cleanup-only, or remove its globe animation entirely if the state stays.
+- Restore bus, pizza boxes, and hero UI only after the score card fades away.
 
-- Add an `onClick` handler to the `<h1>` element (line 111) that:
-  - Only fires during `hero_default` state (no bonus active)
-  - Does NOT trigger any bonus or scoring
-  - Calls a new `onGlobeShout` callback
-- Add a `cursor-pointer` class to the h1 and a subtle `whileTap={{ scale: 0.98 }}` for tactile feedback
-- Track shout bubbles in local state: `{ id, text, x, y }[]`
+5. Extend the game by about 25%
+- Increase active round time from 11s to roughly 13.75–14s.
+- Retune phase breakpoints so HIGH / MID / FINAL still match the intended visual beats.
+- Review spawn cadence and scoring rhythm so the longer round feels fuller, not slower or empty.
 
-#### 2. Create globe shout bubble layer (HeroSection.tsx)
+Technical details
 
-- Render an overlay `div` positioned over the globe area
-- On headline tap, pick a random phrase from a pool (e.g. "Global Pizza Party!", "Pizza for everyone!", "Feed the world! 🌍", "One slice at a time 🍕", etc.)
-- Spawn a bubble at a random position within the globe bounds
-- Each bubble: fade in with scale, drift upward, fade out over ~2 seconds, then auto-remove
-- Style: soft cream background, rounded, small text, similar to the existing SpeechBubble component
+Root causes found
+- The hero globe rect is currently captured too late, after Sky Drop has already switched the globe to fixed positioning.
+- The current `skydropProgress` is overloaded by intro movement, gameplay progression, score merge, and outro return, so multiple systems fight over the same transform.
 
-#### 3. Fix bus hover wiggle (HeroBus.tsx)
+Files to update
+- `src/components/HeroSection.tsx`
+  - cache hero rect ahead of time
+  - use one fixed globe transform path
+  - remove conflicting rise/return math
+  - eliminate masking from nested wrappers during bonus mode
+- `src/components/SkyDrop.tsx`
+  - stop driving globe travel from round progress
+  - retime end sequence so return happens before score reveal
+  - extend round duration and rebalance phase timing
+- `src/contexts/PizzaCounterContext.tsx`
+  - adjust Sky Drop score/outro timing so the score fully reveals and holds after the return, with no second outro replay
 
-- Move the `whileHover` wiggle from the `<motion.img>` (which has `pointerEvents: none`) to the parent `<div>` wrapper that actually receives pointer events
-- Keep `whileTap={{ scale: 0.95 }}` on the wrapper as well
-
-### Files to edit
-- `src/components/HeroSection.tsx` — add headline click handler + globe shout bubble layer
-- `src/components/HeroBus.tsx` — move hover/tap animations to the interactive wrapper
-
+Acceptance checks
+- No first-frame snap or globe disappearance.
+- One smooth move from hero position to footer gameplay position.
+- Globe stays at the footer for almost all gameplay.
+- No masking/clipping artifacts during entry or return.
+- Globe returns once, smoothly, before score focus.
+- Benny merges cleanly into globe center and disappears smoothly.
+- Score reveals only after that merge finishes.
+- Active gameplay is about 25% longer while keeping good pace.
