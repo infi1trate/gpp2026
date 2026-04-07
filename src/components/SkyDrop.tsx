@@ -313,7 +313,7 @@ const SkyDrop = () => {
 
   // Outro
   const [outroPhase, setOutroPhase] = useState<"idle" | "fade-items" | "descend" | "merge" | "rain" | "done">("idle");
-  const [outroBennyY, setOutroBennyY] = useState(0.22);
+  const [outroBennyY, setOutroBennyY] = useState(BENNY_Y_FRAC);
   const [outroBennyScale, setOutroBennyScale] = useState(1);
 
   // Score breakdown
@@ -351,7 +351,7 @@ const SkyDrop = () => {
     currentXRef.current = 0.5; targetXRef.current = 0.5; setBennyX(0.5);
     setBennyEnterY(-250);
     setChuteOpen(false);
-    setOutroPhase("idle"); setOutroBennyY(0.22); setOutroBennyScale(1);
+    setOutroPhase("idle"); setOutroBennyY(BENNY_Y_FRAC); setOutroBennyScale(1);
 
     window.scrollTo({ top: 0, behavior: "smooth" });
     setIntroPhase("sky-shift");
@@ -570,7 +570,7 @@ const SkyDrop = () => {
         const elapsed = Date.now() - start;
         const t = Math.min(elapsed / 1800, 1);
         const eased = t * t * (3 - 2 * t);
-        setOutroBennyY(0.22 + eased * 0.53);
+        setOutroBennyY(BENNY_Y_FRAC + eased * 0.55);
         setOutroBennyScale(1 - eased * 0.7);
         setSkydropProgress(Math.min(1, progress + eased * (1 - progress)));
         if (t < 1) requestAnimationFrame(descendAnim);
@@ -1011,7 +1011,7 @@ const SkyDrop = () => {
           transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
           style={{
             left: bennyX * vw - (BENNY_W * bennyScale) / 2,
-            top: vh * 0.22 - (BENNY_H * bennyScale) / 2 + bennyTopOffset - 20,
+            top: vh * BENNY_Y_FRAC - (BENNY_H * bennyScale) / 2 + bennyTopOffset - 20,
             width: BENNY_W * bennyScale,
           }}
         />
