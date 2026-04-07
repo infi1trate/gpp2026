@@ -239,7 +239,7 @@ function generateClouds(): ParallaxCloud[] {
 // ═══════════════════════════════════════════════
 
 const SkyDrop = () => {
-  const { blastState, endSkyDrop } = usePizzaCounter();
+  const { blastState, endSkyDrop, setSkydropProgress } = usePizzaCounter();
 
   // ── Strict mode ownership ──
   const isBlastMode = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active" || blastState === "bonus_blast_outro";
