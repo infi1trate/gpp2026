@@ -67,10 +67,10 @@ export function usePizzaCounter() {
 }
 
 // ── Milestone thresholds ──
-const BLAST_MILESTONES = [1_000, 4_000, 15_000, 30_000, 50_000, 100_000];
+const BLAST_MILESTONES = [1_000, 20_000, 40_000, 70_000, 110_000];
 const SKYDROP_THRESHOLD = 8_000;
 const ALL_MILESTONES_SORTED = [...BLAST_MILESTONES, SKYDROP_THRESHOLD].sort((a, b) => a - b);
-// Result: [1000, 4000, 8000, 15000, 30000, 50000, 100000]
+// Result: [1000, 8000, 20000, 40000, 70000, 110000]
 
 const SHARE_THRESHOLD = 40;
 const SIMULATED_BASE = 847_293;
