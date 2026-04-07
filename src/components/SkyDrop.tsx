@@ -891,8 +891,8 @@ const SkyDrop = () => {
 };
 
 // ── Breakdown line component ──
-function BreakdownLine({ step, current, label, emoji, detail, value, negative }: {
-  step: number; current: number; label: string; emoji: string;
+function BreakdownLine({ step, current, label, detail, value, negative }: {
+  step: number; current: number; label: string;
   detail: string; value: number; negative?: boolean;
 }) {
   if (current < step) return null;
@@ -900,7 +900,6 @@ function BreakdownLine({ step, current, label, emoji, detail, value, negative }:
     <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.25 }} className="flex justify-between items-center">
       <div className="flex items-center gap-2">
-        <span>{emoji}</span>
         <span style={{ color: "hsl(var(--foreground) / 0.7)" }}>{label}</span>
         <span className="text-[11px]" style={{ color: "hsl(var(--foreground) / 0.35)" }}>{detail}</span>
       </div>
