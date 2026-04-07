@@ -68,6 +68,7 @@ const SPRITE_MAP: Record<ItemType, string> = {
 interface Collectible {
   id: number; type: ItemType;
   x: number; y: number; speed: number; collected: boolean; wobble: number;
+  depth: number; // 0 = foreground, 1 = midground, 2 = background
 }
 
 // ── Lane system ──
@@ -390,11 +391,14 @@ const SkyDrop = () => {
       const pending = spawnQueue.filter(s => s.spawnAt <= now);
       spawnQueue = spawnQueue.filter(s => s.spawnAt > now);
       for (const s of pending) {
+        const depth = Math.random() < 0.15 ? 2 : Math.random() < 0.35 ? 1 : 0;
+        const depthSpeedMult = depth === 2 ? 0.65 : depth === 1 ? 0.82 : 1;
         itemsRef.current.push({
           id: nextId++, type: s.type,
           x: s.x, y: 1.1,
-          speed: s.type === "bitcoin" ? 0.007 + Math.random() * 0.004 : 0.008 + Math.random() * 0.006,
+          speed: (s.type === "bitcoin" ? 0.007 + Math.random() * 0.004 : 0.008 + Math.random() * 0.006) * depthSpeedMult,
           collected: false, wobble: Math.random() * Math.PI * 2,
+          depth,
         });
       }
 
@@ -655,7 +659,14 @@ const SkyDrop = () => {
       {/* ── Collectible items with sprite rendering ── */}
       {showGameplay && items.map(item => {
         const isBtc = item.type === "bitcoin";
-        const size = isBtc ? BITCOIN_SIZE : item.type === "chest" ? CHEST_SIZE : ITEM_SIZE;
+        const isDmg = isRisk(item.type);
+        // Depth-based scale: foreground=1, mid=0.75, back=0.55
+        const depthScale = item.depth === 2 ? 0.55 : item.depth === 1 ? 0.75 : 1;
+        const depthBlur = item.depth === 2 ? 2.5 : item.depth === 1 ? 1 : 0;
+        const depthOpacity = item.depth === 2 ? 0.6 : item.depth === 1 ? 0.8 : 1;
+        // Base sizes by type
+        const baseSize = isBtc ? BITCOIN_SIZE_BASE : item.type === "chest" ? CHEST_SIZE_BASE : isDmg ? DAMAGE_SIZE_BASE : ITEM_SIZE_BASE;
+        const size = baseSize * depthScale;
         const now = Date.now();
         const btcSpin = isBtc ? (now * 0.06 + item.wobble * 60) % 360 : 0;
         const btcPulse = isBtc ? 0.85 + Math.sin(now * 0.004 + item.wobble) * 0.15 : 0;
@@ -666,6 +677,8 @@ const SkyDrop = () => {
             left: item.x * vw - size / 2,
             top: (1 - item.y) * vh - size / 2,
             width: size, height: size,
+            opacity: depthOpacity,
+            zIndex: item.depth === 0 ? 4 : item.depth === 1 ? 2 : 1,
           }}>
             <img
               src={SPRITE_MAP[item.type]}
@@ -676,13 +689,16 @@ const SkyDrop = () => {
                 transform: isBtc
                   ? `rotateY(${btcSpin}deg) scale(${0.95 + btcPulse * 0.08})`
                   : `rotate(${wobbleRotate}deg)`,
-                filter: isBtc
-                  ? `drop-shadow(0 0 ${10 + btcPulse * 8}px hsla(45,100%,55%,${0.5 + btcPulse * 0.3}))`
-                  : isRisk(item.type)
-                  ? "drop-shadow(0 0 6px hsla(0,80%,50%,0.4))"
-                  : item.type === "chest"
-                  ? "drop-shadow(0 0 10px hsla(280,70%,50%,0.4))"
-                  : "drop-shadow(0 0 5px hsla(0,0%,100%,0.5))",
+                filter: [
+                  depthBlur > 0 ? `blur(${depthBlur}px)` : "",
+                  isBtc
+                    ? `drop-shadow(0 0 ${10 + btcPulse * 8}px hsla(45,100%,55%,${0.5 + btcPulse * 0.3}))`
+                    : isDmg
+                    ? "drop-shadow(0 0 6px hsla(0,80%,50%,0.4))"
+                    : item.type === "chest"
+                    ? "drop-shadow(0 0 10px hsla(280,70%,50%,0.4))"
+                    : "drop-shadow(0 0 5px hsla(0,0%,100%,0.5))",
+                ].filter(Boolean).join(" "),
               }}
             />
           </div>
