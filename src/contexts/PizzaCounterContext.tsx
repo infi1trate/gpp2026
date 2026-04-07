@@ -56,6 +56,8 @@ interface PizzaCounterContextValue {
   skydropUsed: boolean;
   lifetimePizzas: number;
   totalPizzas: number;
+  skydropProgress: number;
+  setSkydropProgress: (p: number) => void;
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
