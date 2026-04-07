@@ -316,6 +316,12 @@ const SkyDrop = () => {
   const [outroBennyY, setOutroBennyY] = useState(BENNY_Y_FRAC);
   const [outroBennyScale, setOutroBennyScale] = useState(1);
 
+  // Score merge — Benny falls into globe before score card
+  const [scoreMergePhase, setScoreMergePhase] = useState<"idle" | "descend" | "bubble" | "card">("idle");
+  const [scoreBennyY, setScoreBennyY] = useState(BENNY_Y_FRAC);
+  const [scoreBennyScale, setScoreBennyScale] = useState(1);
+  const [scoreBennyOpacity, setScoreBennyOpacity] = useState(1);
+
   // Score breakdown
   const [breakdown, setBreakdown] = useState<ScoreBreakdown | null>(null);
   const [breakdownStep, setBreakdownStep] = useState(0);
@@ -347,6 +353,7 @@ const SkyDrop = () => {
     setParticles([]); particlesRef.current = [];
     setDebuff(null); setProgress(0); setPhase("intro");
     setExitRain([]); setBreakdown(null); setBreakdownStep(0);
+    setScoreMergePhase("idle"); setScoreBennyY(BENNY_Y_FRAC); setScoreBennyScale(1); setScoreBennyOpacity(1);
     currentXRef.current = 0.5; targetXRef.current = 0.5; setBennyX(0.5);
     setBennyEnterY(-350);
     setChuteOpen(false);
@@ -562,23 +569,66 @@ const SkyDrop = () => {
     return () => { if (frameRef.current) cancelAnimationFrame(frameRef.current); };
   }, [isActive, debuff]);
 
-  // ── Score breakdown animation ──
+  // ── Score transition: Benny merge → speech bubble → score card ──
   useEffect(() => {
     if (!isScore || !breakdown) return;
-    const steps = 7;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    for (let i = 1; i <= steps; i++) {
-      timers.push(setTimeout(() => setBreakdownStep(i), i * 350));
-    }
-    timers.push(setTimeout(() => {
-      const drops: RainDrop[] = [];
-      for (let i = 0; i < 80; i++) {
-        drops.push({ id: rainId++, x: Math.random() * 100, y: -(Math.random() * 40 + 5), speed: 1.5 + Math.random() * 3, size: 16 + Math.random() * 20, opacity: 0.5 + Math.random() * 0.5 });
+    // Reset merge state
+    setScoreMergePhase("descend");
+    setScoreBennyY(BENNY_Y_FRAC);
+    setScoreBennyScale(1);
+    setScoreBennyOpacity(1);
+    setItems([]); itemsRef.current = [];
+
+    // Phase 1 (0–1200ms): Benny descends toward globe, shrinks, globe rises
+    const mergeStart = Date.now();
+    let mergeRaf: number;
+    const animateMerge = () => {
+      const elapsed = Date.now() - mergeStart;
+      const t = Math.min(elapsed / 1200, 1);
+      const eased = t * t * (3 - 2 * t); // smoothstep
+      setScoreBennyY(BENNY_Y_FRAC + eased * 0.55);
+      setScoreBennyScale(1 - eased * 0.75);
+      setScoreBennyOpacity(t > 0.7 ? 1 - ((t - 0.7) / 0.3) : 1);
+      // Drive globe upward during merge
+      setSkydropProgress(Math.min(1, progress + eased * (1 - progress)));
+      if (t < 1) { mergeRaf = requestAnimationFrame(animateMerge); }
+    };
+    mergeRaf = requestAnimationFrame(animateMerge);
+
+    // Phase 2 (1200ms): Speech bubble "Molto Bene!"
+    const t1 = setTimeout(() => {
+      setScoreMergePhase("bubble");
+    }, 1200);
+
+    // Phase 3 (2200ms): Score card appears
+    const t2 = setTimeout(() => {
+      setScoreMergePhase("card");
+      setBreakdownStep(0);
+      // Stagger breakdown lines
+      const steps = 7;
+      const stepTimers: ReturnType<typeof setTimeout>[] = [];
+      for (let i = 1; i <= steps; i++) {
+        stepTimers.push(setTimeout(() => setBreakdownStep(i), i * 350));
       }
-      setExitRain(drops);
-    }, (steps + 1) * 350));
-    return () => timers.forEach(clearTimeout);
-  }, [isScore, breakdown]);
+      stepTimers.push(setTimeout(() => {
+        const drops: RainDrop[] = [];
+        for (let i = 0; i < 80; i++) {
+          drops.push({ id: rainId++, x: Math.random() * 100, y: -(Math.random() * 40 + 5), speed: 1.5 + Math.random() * 3, size: 16 + Math.random() * 20, opacity: 0.5 + Math.random() * 0.5 });
+        }
+        setExitRain(drops);
+      }, (steps + 1) * 350));
+      // Store for cleanup
+      stepTimersRef.current = stepTimers;
+    }, 2200);
+
+    return () => {
+      cancelAnimationFrame(mergeRaf);
+      clearTimeout(t1); clearTimeout(t2);
+      stepTimersRef.current.forEach(clearTimeout);
+    };
+  }, [isScore, breakdown]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const stepTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   // ── Outro cinematic sequence ──
   useEffect(() => {
@@ -677,9 +727,20 @@ const SkyDrop = () => {
   const vw = typeof window !== "undefined" ? window.innerWidth : 1000;
   const vh = typeof window !== "undefined" ? window.innerHeight : 800;
 
-  const bennyTopOffset = isIntro ? bennyEnterY : isOutro ? (outroBennyY - BENNY_Y_FRAC) * vh : 0;
-  const bennyScale = isOutro ? outroBennyScale : (progress > MID_END ? 1 - (progress - MID_END) / (1 - MID_END) * 0.35 : 1);
-  const showBenny = isIntro ? introPhase === "benny-drop" || introPhase === "go" : isOutro ? (outroPhase === "fade-items" || outroPhase === "descend") : (isActive || isScore);
+  // During score merge, Benny uses scoreBennyY/Scale
+  const isScoreMerging = isScore && (scoreMergePhase === "descend");
+  const bennyTopOffset = isIntro ? bennyEnterY
+    : isOutro ? (outroBennyY - BENNY_Y_FRAC) * vh
+    : isScoreMerging ? (scoreBennyY - BENNY_Y_FRAC) * vh
+    : 0;
+  const bennyScale = isOutro ? outroBennyScale
+    : isScoreMerging ? scoreBennyScale
+    : (progress > MID_END ? 1 - (progress - MID_END) / (1 - MID_END) * 0.35 : 1);
+  const bennyOpacity = isScoreMerging ? scoreBennyOpacity : 1;
+  const showBenny = isIntro ? introPhase === "benny-drop" || introPhase === "go"
+    : isOutro ? (outroPhase === "fade-items" || outroPhase === "descend")
+    : isScoreMerging ? true
+    : (isActive);
   const showGameplay = isActive || (isIntro && introPhase === "go");
 
   // ── Debuff screen effects ──
@@ -834,8 +895,9 @@ const SkyDrop = () => {
           left: bennyX * vw - (BENNY_W * bennyScale) / 2,
           top: vh * BENNY_Y_FRAC - (BENNY_H * bennyScale) / 2 + bennyTopOffset,
           width: BENNY_W * bennyScale, height: BENNY_H * bennyScale,
+          opacity: bennyOpacity,
           filter: debuff ? "brightness(1.15) saturate(0.75)" : undefined,
-          transition: "top 0.1s ease-out, width 0.3s ease-out, height 0.3s ease-out",
+          transition: "top 0.1s ease-out, width 0.3s ease-out, height 0.3s ease-out, opacity 0.3s ease-out",
         }}>
           <img src={bennyChute} alt="Benny" className="w-full h-full object-contain"
             style={{ transform: `rotate(${Math.sin(Date.now() * 0.002) * 5}deg)` }} />
@@ -1052,9 +1114,35 @@ const SkyDrop = () => {
         </div>
       )}
 
+      {/* ── "Molto Bene!" speech bubble — appears briefly after Benny merge ── */}
+      <AnimatePresence>
+        {isScore && scoreMergePhase === "bubble" && (
+          <motion.div
+            className="fixed z-[22] pointer-events-none"
+            style={{ left: "50%", top: "42%", transform: "translate(-50%, -50%)" }}
+            initial={{ opacity: 0, scale: 0.5, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.85, y: -15 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div
+              className="px-5 py-3 rounded-2xl font-hub-display text-lg sm:text-xl whitespace-nowrap"
+              style={{
+                background: "hsla(40, 60%, 95%, 0.95)",
+                color: "hsl(var(--foreground))",
+                boxShadow: "0 4px 24px hsla(0, 0%, 0%, 0.15)",
+                border: "1px solid hsla(40, 40%, 80%, 0.5)",
+              }}
+            >
+              Molto Bene! 🍕
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* ── Score Breakdown Panel ── */}
       <AnimatePresence>
-        {(isScore || isOutro) && breakdown && (
+        {(isScore && scoreMergePhase === "card" || isOutro) && breakdown && (
           <motion.div className="absolute inset-0 z-[20] flex items-center justify-center"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
             <motion.div

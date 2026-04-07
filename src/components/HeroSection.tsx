@@ -269,24 +269,26 @@ const HeroSection = () => {
                 : "relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
               }
               style={isSkydropTransition ? (() => {
-                // Sky Drop: globe anchored at bottom-center, scales up as Benny descends
+                // Sky Drop: globe anchored low, only rises late in gameplay
                 const p = skydropProgress;
-                // Smooth ease-out curve for less chunky interpolation
-                const ep = 1 - (1 - p) * (1 - p) * (1 - p);
-                // Start: bottom-center, slightly peeking. End: center-low, dominant.
-                const startX = 50;
-                const startY = 92;
-                const endX = 50;
-                const endY = 58;
-                const x = startX + (endX - startX) * ep;
-                const y = startY + (endY - startY) * ep;
-                // Scale: starts at ~45% of viewport, grows to ~80%
+                // Custom curve: stays low for 0–0.7, then rises for 0.7–1.0
+                // This keeps the globe at the foot of viewport during most of gameplay
+                const risePhase = Math.max(0, (p - 0.65) / 0.35); // 0 until 65%, then 0→1
+                const riseEased = risePhase * risePhase; // ease-in for gradual start
+                // Scale curve: gradual growth, accelerating in final approach
+                const scalePhase = p * p; // quadratic — slow early, fast late
                 const vw = window.innerWidth;
                 const vh = window.innerHeight;
                 const vmin = Math.min(vw, vh);
-                const startSize = vmin * 0.55;
-                const endSize = vmin * 0.95;
-                const size = startSize + (endSize - startSize) * ep;
+                // Position: stays at bottom, rises toward center-low only in final phase
+                const x = 50;
+                const startY = 94; // nearly at foot of viewport
+                const endY = 50;   // centered when run completes
+                const y = startY + (endY - startY) * riseEased;
+                // Size: starts modest, grows significantly in final approach
+                const startSize = vmin * 0.5;
+                const endSize = vmin * 1.1;
+                const size = startSize + (endSize - startSize) * scalePhase;
                 return {
                   position: "fixed" as const,
                   left: `${x}%`,
@@ -296,8 +298,7 @@ const HeroSection = () => {
                   height: size,
                   zIndex: 61,
                   pointerEvents: "none" as const,
-                  // Use will-change for GPU compositing, no CSS transition — driven by RAF
-                  willChange: "left, top, width, height",
+                  willChange: "top, width, height",
                 };
               })() : isBonusStage ? {
                 position: "fixed" as const,
