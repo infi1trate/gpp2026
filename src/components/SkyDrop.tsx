@@ -330,9 +330,10 @@ const SkyDrop = () => {
       // Smooth Benny X
       const slippery = debuff === "slippery";
       const reversed = debuff === "reversed";
+      const speedBoosted = activeBuff === "speed-boost";
       let target = targetXRef.current;
       if (reversed) target = 1 - target;
-      const ease = slippery ? 0.03 : 0.08;
+      const ease = slippery ? 0.03 : speedBoosted ? 0.18 : 0.08;
       currentXRef.current += (target - currentXRef.current) * ease;
       setBennyX(currentXRef.current);
 
@@ -355,13 +356,27 @@ const SkyDrop = () => {
       // Move items + collection
       const bennyScreenX = currentXRef.current;
       const bennyScreenY = 0.28;
-      const collectR = COLLECT_RADIUS / window.innerWidth;
+      const magnetActive = activeBuff === "magnet";
+      const baseCollectR = COLLECT_RADIUS / window.innerWidth;
+      const collectR = magnetActive ? baseCollectR * 2.2 : baseCollectR;
       const alive: Collectible[] = [];
 
       for (const item of itemsRef.current) {
         if (item.collected) continue;
         item.y -= item.speed;
         item.x += Math.sin(Date.now() * 0.003 + item.wobble) * 0.0008;
+
+        // Magnet: pull items toward Benny
+        if (magnetActive && !isRisk(item.type)) {
+          const mdx = bennyScreenX - item.x;
+          const mdy = bennyScreenY - item.y;
+          const dist = Math.sqrt(mdx * mdx + mdy * mdy);
+          if (dist < baseCollectR * 4 && dist > 0.001) {
+            const pull = 0.015 / Math.max(dist, 0.02);
+            item.x += mdx * pull;
+            item.y += mdy * pull;
+          }
+        }
 
         const dx = item.x - bennyScreenX;
         const dy = item.y - bennyScreenY;
@@ -377,7 +392,6 @@ const SkyDrop = () => {
             const comboLabel = comboStreakRef.current > 1 ? ` 🔥${comboStreakRef.current}` : "";
             addFloatingScore(item.x, item.y, `${mult}x ₿${comboLabel}`, "hsl(45, 100%, 55%)");
             playCollectSound("bitcoin");
-            // Extra bitcoin burst particles
             for (let b = 0; b < 6; b++) {
               particlesRef.current.push({
                 id: particleId++,
@@ -392,20 +406,61 @@ const SkyDrop = () => {
             }
           } else if (item.type === "chest") {
             chestCountRef.current += 1;
-            addFloatingScore(item.x, item.y, `+${CHEST_POINTS} 📦`, "hsl(280, 70%, 65%)");
+            addFloatingScore(item.x, item.y, `+${CHEST_POINTS}`, "hsl(280, 70%, 65%)");
             playCollectSound("bitcoin");
           } else if (isRisk(item.type)) {
-            damageCountRef.current += 1;
-            comboStreakRef.current = 0; // break combo
-            const debuffType = item.type === "shroom" ? "slippery" : item.type === "pineapple" ? "reversed" : "slow";
-            setDebuff(debuffType);
-            if (debuffTimeoutRef.current) clearTimeout(debuffTimeoutRef.current);
-            debuffTimeoutRef.current = setTimeout(() => setDebuff(null), 2500);
-            addFloatingScore(item.x, item.y, `-${DAMAGE_PER_HIT} 💥`, "hsl(0, 80%, 60%)");
-            playCollectSound("risk");
-          } else {
+            // Check combo shield (basil protection)
+            if (comboShieldRef.current) {
+              comboShieldRef.current = false;
+              setActiveBuff(null);
+              addFloatingScore(item.x, item.y, "SHIELDED 🛡️", "hsl(140, 70%, 50%)");
+              playCollectSound("collect");
+            } else {
+              damageCountRef.current += 1;
+              comboStreakRef.current = 0;
+              const debuffType = item.type === "shroom" ? "slippery" : item.type === "pineapple" ? "reversed" : "slow";
+              setDebuff(debuffType);
+              if (debuffTimeoutRef.current) clearTimeout(debuffTimeoutRef.current);
+              debuffTimeoutRef.current = setTimeout(() => setDebuff(null), 2500);
+              addFloatingScore(item.x, item.y, `-${DAMAGE_PER_HIT} 💥`, "hsl(0, 80%, 60%)");
+              playCollectSound("risk");
+            }
+          } else if (item.type === "basil") {
+            // Basil: combo shield — protects combo for next damage OR 2s
             rewardCountRef.current += 1;
-            addFloatingScore(item.x, item.y, `+${REWARD_POINTS}`, "hsl(140, 70%, 50%)");
+            comboShieldRef.current = true;
+            setActiveBuff("combo-shield");
+            if (buffTimeoutRef.current) clearTimeout(buffTimeoutRef.current);
+            buffTimeoutRef.current = setTimeout(() => {
+              comboShieldRef.current = false;
+              setActiveBuff(prev => prev === "combo-shield" ? null : prev);
+            }, 2000);
+            addFloatingScore(item.x, item.y, "+75 🛡️", "hsl(140, 65%, 45%)");
+            playCollectSound("collect");
+          } else if (item.type === "pepper") {
+            // Pepper: speed boost for 1.5s
+            rewardCountRef.current += 1;
+            setActiveBuff("speed-boost");
+            if (buffTimeoutRef.current) clearTimeout(buffTimeoutRef.current);
+            buffTimeoutRef.current = setTimeout(() => {
+              setActiveBuff(prev => prev === "speed-boost" ? null : prev);
+            }, 1500);
+            addFloatingScore(item.x, item.y, "+75 ⚡", "hsl(15, 85%, 55%)");
+            playCollectSound("collect");
+          } else if (item.type === "cheese") {
+            // Cheese: magnet for 2s
+            rewardCountRef.current += 1;
+            setActiveBuff("magnet");
+            if (buffTimeoutRef.current) clearTimeout(buffTimeoutRef.current);
+            buffTimeoutRef.current = setTimeout(() => {
+              setActiveBuff(prev => prev === "magnet" ? null : prev);
+            }, 2000);
+            addFloatingScore(item.x, item.y, "+75 🧲", "hsl(45, 70%, 55%)");
+            playCollectSound("collect");
+          } else {
+            // Pizza (coin) — standard +75
+            rewardCountRef.current += 1;
+            addFloatingScore(item.x, item.y, `+${REWARD_POINTS}`, "hsl(45, 80%, 55%)");
             playCollectSound("collect");
           }
           spawnParticles(item.x, item.y);
