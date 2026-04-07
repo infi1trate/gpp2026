@@ -2,6 +2,11 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import bennyChute from "@/assets/benny-chute.png";
+import rewardCoin from "@/assets/reward-coin.png";
+import rewardBasil from "@/assets/reward-basil.png";
+import rewardPepper from "@/assets/reward-pepper.png";
+import rewardCheese from "@/assets/reward-cheese.png";
+import rewardChest from "@/assets/reward-chest.png";
 
 // ── Config ──
 const ROUND_DURATION = 14000;
@@ -32,6 +37,9 @@ const MAX_COMBO_BONUS = 400;
 
 // ── Collectible types ──
 type ItemType = "pizza" | "bitcoin" | "basil" | "pepper" | "cheese" | "chest" | "shroom" | "pineapple" | "bluecheese";
+
+// Buff types: basil = combo shield, pepper = speed boost, cheese = magnet
+type BuffType = "combo-shield" | "speed-boost" | "magnet";
 
 interface Collectible {
   id: number; type: ItemType;
@@ -104,6 +112,18 @@ function getEmoji(type: ItemType): string {
     case "pizza": return "🍕"; case "basil": return "🌿"; case "pepper": return "🌶️";
     case "cheese": return "🧀"; case "bitcoin": return "₿"; case "chest": return "📦";
     case "shroom": return "🍄"; case "pineapple": return "🍍"; case "bluecheese": return "🫕";
+  }
+}
+
+function getItemImage(type: ItemType): string | null {
+  switch (type) {
+    case "pizza": return rewardCoin;
+    case "basil": return rewardBasil;
+    case "pepper": return rewardPepper;
+    case "cheese": return rewardCheese;
+    case "chest": return rewardChest;
+    case "bitcoin": return rewardCoin; // bitcoin uses its own render
+    default: return null; // risk items keep emoji
   }
 }
 
@@ -193,6 +213,9 @@ const SkyDrop = () => {
   const particlesRef = useRef<Particle[]>([]);
   const [debuff, setDebuff] = useState<string | null>(null);
   const debuffTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const [activeBuff, setActiveBuff] = useState<BuffType | null>(null);
+  const buffTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const comboShieldRef = useRef(false); // basil: absorb next damage
   const [phase, setPhase] = useState<"intro" | "early" | "mid" | "final">("intro");
   const [globeScale, setGlobeScale] = useState(0.3);
   const roundStartRef = useRef(0);
@@ -244,7 +267,8 @@ const SkyDrop = () => {
     comboStreakRef.current = 0; maxComboRef.current = 0;
     setItems([]); itemsRef.current = [];
     setParticles([]); particlesRef.current = [];
-    setDebuff(null); setProgress(0); setPhase("intro");
+    setDebuff(null); setActiveBuff(null); comboShieldRef.current = false;
+    setProgress(0); setPhase("intro");
     setGlobeScale(0.3); setExitRain([]); setBreakdown(null); setBreakdownStep(0);
     currentXRef.current = 0.5; targetXRef.current = 0.5; setBennyX(0.5);
     setBennyEnterY(-150);
@@ -306,9 +330,10 @@ const SkyDrop = () => {
       // Smooth Benny X
       const slippery = debuff === "slippery";
       const reversed = debuff === "reversed";
+      const speedBoosted = activeBuff === "speed-boost";
       let target = targetXRef.current;
       if (reversed) target = 1 - target;
-      const ease = slippery ? 0.03 : 0.08;
+      const ease = slippery ? 0.03 : speedBoosted ? 0.18 : 0.08;
       currentXRef.current += (target - currentXRef.current) * ease;
       setBennyX(currentXRef.current);
 
@@ -331,13 +356,27 @@ const SkyDrop = () => {
       // Move items + collection
       const bennyScreenX = currentXRef.current;
       const bennyScreenY = 0.28;
-      const collectR = COLLECT_RADIUS / window.innerWidth;
+      const magnetActive = activeBuff === "magnet";
+      const baseCollectR = COLLECT_RADIUS / window.innerWidth;
+      const collectR = magnetActive ? baseCollectR * 2.2 : baseCollectR;
       const alive: Collectible[] = [];
 
       for (const item of itemsRef.current) {
         if (item.collected) continue;
         item.y -= item.speed;
         item.x += Math.sin(Date.now() * 0.003 + item.wobble) * 0.0008;
+
+        // Magnet: pull items toward Benny
+        if (magnetActive && !isRisk(item.type)) {
+          const mdx = bennyScreenX - item.x;
+          const mdy = bennyScreenY - item.y;
+          const dist = Math.sqrt(mdx * mdx + mdy * mdy);
+          if (dist < baseCollectR * 4 && dist > 0.001) {
+            const pull = 0.015 / Math.max(dist, 0.02);
+            item.x += mdx * pull;
+            item.y += mdy * pull;
+          }
+        }
 
         const dx = item.x - bennyScreenX;
         const dy = item.y - bennyScreenY;
@@ -353,7 +392,6 @@ const SkyDrop = () => {
             const comboLabel = comboStreakRef.current > 1 ? ` 🔥${comboStreakRef.current}` : "";
             addFloatingScore(item.x, item.y, `${mult}x ₿${comboLabel}`, "hsl(45, 100%, 55%)");
             playCollectSound("bitcoin");
-            // Extra bitcoin burst particles
             for (let b = 0; b < 6; b++) {
               particlesRef.current.push({
                 id: particleId++,
@@ -368,20 +406,61 @@ const SkyDrop = () => {
             }
           } else if (item.type === "chest") {
             chestCountRef.current += 1;
-            addFloatingScore(item.x, item.y, `+${CHEST_POINTS} 📦`, "hsl(280, 70%, 65%)");
+            addFloatingScore(item.x, item.y, `+${CHEST_POINTS}`, "hsl(280, 70%, 65%)");
             playCollectSound("bitcoin");
           } else if (isRisk(item.type)) {
-            damageCountRef.current += 1;
-            comboStreakRef.current = 0; // break combo
-            const debuffType = item.type === "shroom" ? "slippery" : item.type === "pineapple" ? "reversed" : "slow";
-            setDebuff(debuffType);
-            if (debuffTimeoutRef.current) clearTimeout(debuffTimeoutRef.current);
-            debuffTimeoutRef.current = setTimeout(() => setDebuff(null), 2500);
-            addFloatingScore(item.x, item.y, `-${DAMAGE_PER_HIT} 💥`, "hsl(0, 80%, 60%)");
-            playCollectSound("risk");
-          } else {
+            // Check combo shield (basil protection)
+            if (comboShieldRef.current) {
+              comboShieldRef.current = false;
+              setActiveBuff(null);
+              addFloatingScore(item.x, item.y, "SHIELDED 🛡️", "hsl(140, 70%, 50%)");
+              playCollectSound("collect");
+            } else {
+              damageCountRef.current += 1;
+              comboStreakRef.current = 0;
+              const debuffType = item.type === "shroom" ? "slippery" : item.type === "pineapple" ? "reversed" : "slow";
+              setDebuff(debuffType);
+              if (debuffTimeoutRef.current) clearTimeout(debuffTimeoutRef.current);
+              debuffTimeoutRef.current = setTimeout(() => setDebuff(null), 2500);
+              addFloatingScore(item.x, item.y, `-${DAMAGE_PER_HIT} 💥`, "hsl(0, 80%, 60%)");
+              playCollectSound("risk");
+            }
+          } else if (item.type === "basil") {
+            // Basil: combo shield — protects combo for next damage OR 2s
             rewardCountRef.current += 1;
-            addFloatingScore(item.x, item.y, `+${REWARD_POINTS}`, "hsl(140, 70%, 50%)");
+            comboShieldRef.current = true;
+            setActiveBuff("combo-shield");
+            if (buffTimeoutRef.current) clearTimeout(buffTimeoutRef.current);
+            buffTimeoutRef.current = setTimeout(() => {
+              comboShieldRef.current = false;
+              setActiveBuff(prev => prev === "combo-shield" ? null : prev);
+            }, 2000);
+            addFloatingScore(item.x, item.y, "+75 🛡️", "hsl(140, 65%, 45%)");
+            playCollectSound("collect");
+          } else if (item.type === "pepper") {
+            // Pepper: speed boost for 1.5s
+            rewardCountRef.current += 1;
+            setActiveBuff("speed-boost");
+            if (buffTimeoutRef.current) clearTimeout(buffTimeoutRef.current);
+            buffTimeoutRef.current = setTimeout(() => {
+              setActiveBuff(prev => prev === "speed-boost" ? null : prev);
+            }, 1500);
+            addFloatingScore(item.x, item.y, "+75 ⚡", "hsl(15, 85%, 55%)");
+            playCollectSound("collect");
+          } else if (item.type === "cheese") {
+            // Cheese: magnet for 2s
+            rewardCountRef.current += 1;
+            setActiveBuff("magnet");
+            if (buffTimeoutRef.current) clearTimeout(buffTimeoutRef.current);
+            buffTimeoutRef.current = setTimeout(() => {
+              setActiveBuff(prev => prev === "magnet" ? null : prev);
+            }, 2000);
+            addFloatingScore(item.x, item.y, "+75 🧲", "hsl(45, 70%, 55%)");
+            playCollectSound("collect");
+          } else {
+            // Pizza (coin) — standard +75
+            rewardCountRef.current += 1;
+            addFloatingScore(item.x, item.y, `+${REWARD_POINTS}`, "hsl(45, 80%, 55%)");
             playCollectSound("collect");
           }
           spawnParticles(item.x, item.y);
@@ -448,7 +527,7 @@ const SkyDrop = () => {
 
     frameRef.current = requestAnimationFrame(loop);
     return () => { if (frameRef.current) cancelAnimationFrame(frameRef.current); };
-  }, [isActive, debuff]);
+  }, [isActive, debuff, activeBuff]);
 
   // ── Score phase: animated breakdown sequence ──
   useEffect(() => {
@@ -579,44 +658,56 @@ const SkyDrop = () => {
       {/* Collectible items */}
       {showGameplay && items.map(item => {
         const isBtc = item.type === "bitcoin";
-        const size = isBtc ? BITCOIN_SIZE : item.type === "chest" ? CHEST_SIZE : ITEM_SIZE;
+        const isChest = item.type === "chest";
+        const size = isBtc ? BITCOIN_SIZE : isChest ? CHEST_SIZE : ITEM_SIZE;
         const now = Date.now();
-        // Bitcoin: slow spin + pulse glow
         const btcSpin = isBtc ? (now * 0.06 + item.wobble * 60) % 360 : 0;
         const btcPulse = isBtc ? 0.85 + Math.sin(now * 0.004 + item.wobble) * 0.15 : 0;
+        const itemImg = getItemImage(item.type);
+        const wobbleRotate = Math.sin(now * 0.003 + item.wobble) * 12;
         return (
           <div key={item.id} className="absolute pointer-events-none" style={{
             left: item.x * vw - size / 2,
             top: item.y * vh - size / 2,
             width: size, height: size,
-            textAlign: "center",
           }}>
             {isBtc ? (
-              /* ── Premium Bitcoin ── */
+              /* ── Premium Bitcoin with coin asset ── */
               <div style={{
                 width: size, height: size,
                 borderRadius: "50%",
-                background: `radial-gradient(circle at 40% 35%, hsla(45,100%,75%,${btcPulse}), hsla(38,100%,50%,0.95) 60%, hsla(30,90%,40%,0.9))`,
-                boxShadow: `0 0 ${14 + btcPulse * 10}px ${4 + btcPulse * 4}px hsla(45,100%,55%,${0.4 + btcPulse * 0.25}), inset 0 -2px 6px hsla(30,100%,30%,0.3)`,
-                display: "flex", alignItems: "center", justifyContent: "center",
-                transform: `rotateY(${btcSpin}deg) scale(${0.95 + btcPulse * 0.08})`,
+                boxShadow: `0 0 ${14 + btcPulse * 10}px ${4 + btcPulse * 4}px hsla(45,100%,55%,${0.4 + btcPulse * 0.25})`,
+                transform: `scale(${0.95 + btcPulse * 0.08})`,
                 transition: "transform 0.05s linear",
               }}>
-                <span className="font-bold select-none" style={{
-                  fontSize: size * 0.52,
-                  color: "hsl(45,100%,95%)",
-                  textShadow: "0 0 8px hsla(45,100%,80%,0.8), 0 1px 2px hsla(0,0%,0%,0.3)",
-                  transform: `rotateY(${-btcSpin}deg)`, // counter-spin so text stays readable
-                }}>₿</span>
+                <img src={rewardCoin} alt="₿" className="w-full h-full object-contain"
+                  style={{ filter: `drop-shadow(0 0 6px hsla(45,100%,60%,0.7))` }} />
               </div>
-            ) : (
+            ) : isRisk(item.type) ? (
+              /* ── Risk items keep emoji ── */
               <div style={{
                 fontSize: size * 0.75,
                 lineHeight: `${size}px`,
-                filter: isRisk(item.type) ? "drop-shadow(0 0 6px hsla(0,80%,50%,0.5))"
-                  : item.type === "chest" ? "drop-shadow(0 0 10px hsla(280,70%,50%,0.5))"
-                  : "drop-shadow(0 0 4px hsla(0,0%,100%,0.4))",
-                transform: `rotate(${Math.sin(now * 0.003 + item.wobble) * 15}deg)`,
+                textAlign: "center",
+                filter: "drop-shadow(0 0 6px hsla(0,80%,50%,0.5))",
+                transform: `rotate(${wobbleRotate}deg)`,
+              }}>
+                {getEmoji(item.type)}
+              </div>
+            ) : itemImg ? (
+              /* ── Reward items with actual assets ── */
+              <img src={itemImg} alt={item.type}
+                className="w-full h-full object-contain"
+                style={{
+                  filter: isChest
+                    ? "drop-shadow(0 0 10px hsla(45,90%,50%,0.5))"
+                    : "drop-shadow(0 0 4px hsla(0,0%,100%,0.5))",
+                  transform: `rotate(${wobbleRotate}deg)`,
+                }} />
+            ) : (
+              <div style={{
+                fontSize: size * 0.75, lineHeight: `${size}px`, textAlign: "center",
+                transform: `rotate(${wobbleRotate}deg)`,
               }}>
                 {getEmoji(item.type)}
               </div>
@@ -640,11 +731,35 @@ const SkyDrop = () => {
           left: bennyX * vw - BENNY_SIZE / 2,
           top: vh * 0.28 - BENNY_SIZE / 2 + bennyTopOffset,
           width: BENNY_SIZE, height: BENNY_SIZE,
-          filter: debuff ? "brightness(1.2) saturate(0.7)" : undefined,
-          transition: "top 0.1s ease-out",
+          filter: debuff ? "brightness(1.2) saturate(0.7)"
+            : activeBuff === "speed-boost" ? "brightness(1.1) hue-rotate(-10deg)"
+            : activeBuff === "magnet" ? "brightness(1.05) saturate(1.2)"
+            : undefined,
+          transition: "top 0.1s ease-out, filter 0.3s ease",
         }}>
           <img src={bennyChute} alt="Benny" className="w-full h-full object-contain"
             style={{ transform: `rotate(${Math.sin(Date.now() * 0.002) * 5}deg)` }} />
+          {/* Magnet aura */}
+          {activeBuff === "magnet" && (
+            <div className="absolute inset-[-16px] rounded-full pointer-events-none" style={{
+              border: "2px solid hsla(45,80%,60%,0.3)",
+              background: "hsla(45,70%,60%,0.06)",
+              animation: "pulse 1s ease-in-out infinite",
+            }} />
+          )}
+          {/* Buff indicator */}
+          {activeBuff && !debuff && (
+            <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
+              style={{
+                background: activeBuff === "combo-shield" ? "hsla(140,70%,40%,0.85)"
+                  : activeBuff === "speed-boost" ? "hsla(15,85%,50%,0.85)"
+                  : "hsla(45,80%,45%,0.85)",
+                color: "hsl(0,0%,100%)",
+              }}>
+              {activeBuff === "combo-shield" ? "🛡️ SHIELD" : activeBuff === "speed-boost" ? "⚡ SPEED" : "🧲 MAGNET"}
+            </div>
+          )}
+          {/* Debuff indicator */}
           {debuff && (
             <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
               style={{ background: "hsla(0,80%,50%,0.85)", color: "hsl(0,0%,100%)" }}>
