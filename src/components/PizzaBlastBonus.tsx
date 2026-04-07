@@ -279,6 +279,26 @@ const PizzaBlastBonus = () => {
     }
   }, [isAnnounce, isActive, isTransitioningIn, isTransitioningOut]);
 
+  // ── FORCED TEARDOWN when another mode takes ownership ──
+  useEffect(() => {
+    const isSkydropMode = blastState === "skydrop_intro" || blastState === "skydrop_active" || blastState === "skydrop_score" || blastState === "skydrop_outro";
+    if (isSkydropMode) {
+      console.log("[MODE] PizzaBlastBonus: forced teardown — skydrop owns screen");
+      setShowEntryRings(false);
+      setShowExitRain(false);
+      setShowExitSummary(false);
+      setExiting(false);
+      setEntryPhase("idle");
+      setBonusCount(0);
+      setTimeLeft(ROUND_DURATION);
+      emojisRef.current = [];
+      if (bgMusicRef.current) {
+        bgMusicRef.current.pause();
+        bgMusicRef.current = null;
+      }
+    }
+  }, [blastState]);
+
   // Round timer
   useEffect(() => {
     if (!isActive) return;
