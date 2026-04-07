@@ -527,7 +527,7 @@ const SkyDrop = () => {
 
     frameRef.current = requestAnimationFrame(loop);
     return () => { if (frameRef.current) cancelAnimationFrame(frameRef.current); };
-  }, [isActive, debuff]);
+  }, [isActive, debuff, activeBuff]);
 
   // ── Score phase: animated breakdown sequence ──
   useEffect(() => {
