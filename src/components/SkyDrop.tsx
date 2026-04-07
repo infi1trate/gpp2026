@@ -741,7 +741,7 @@ const SkyDrop = () => {
             <div className="px-3 py-2 rounded-2xl font-display font-bold"
               style={{ background: "hsla(0,0%,100%,0.88)", backdropFilter: "blur(12px)", color: "hsl(var(--foreground))", boxShadow: "0 4px 20px hsla(0,0%,0%,0.1)" }}>
               <div className="text-[10px] uppercase tracking-widest" style={{ color: "hsl(var(--foreground) / 0.5)" }}>Score</div>
-              <div className="text-xl sm:text-2xl">{hudScore.toLocaleString()} 🍕</div>
+              <div className="text-xl sm:text-2xl">{hudScore.toLocaleString()}</div>
             </div>
             <div className="px-3 py-2 rounded-2xl font-display font-bold text-center"
               style={{
@@ -751,10 +751,10 @@ const SkyDrop = () => {
                 boxShadow: hudMultiplier > 1 ? "0 0 24px 4px hsla(45,100%,55%,0.4)" : "0 4px 20px hsla(0,0%,0%,0.1)",
                 transition: "all 0.3s ease",
               }}>
-              <div className="text-[10px] uppercase tracking-widest" style={{ opacity: 0.6 }}>₿ Multiplier</div>
+              <div className="text-[10px] uppercase tracking-widest" style={{ opacity: 0.6 }}>BTC Multiplier</div>
               <div className="text-xl sm:text-2xl">x{hudMultiplier}</div>
               {hudMultiplier > 1 && (
-                <div className="text-[9px] mt-0.5" style={{ opacity: 0.7 }}>{bitcoinCountRef.current}/{MAX_BITCOIN} ₿</div>
+                <div className="text-[9px] mt-0.5" style={{ opacity: 0.7 }}>{bitcoinCountRef.current}/{MAX_BITCOIN} BTC</div>
               )}
             </div>
             <div className="px-3 py-2 rounded-2xl font-display font-bold"
