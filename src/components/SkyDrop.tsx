@@ -213,6 +213,9 @@ const SkyDrop = () => {
   const particlesRef = useRef<Particle[]>([]);
   const [debuff, setDebuff] = useState<string | null>(null);
   const debuffTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const [activeBuff, setActiveBuff] = useState<BuffType | null>(null);
+  const buffTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const comboShieldRef = useRef(false); // basil: absorb next damage
   const [phase, setPhase] = useState<"intro" | "early" | "mid" | "final">("intro");
   const [globeScale, setGlobeScale] = useState(0.3);
   const roundStartRef = useRef(0);
