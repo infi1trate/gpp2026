@@ -650,25 +650,29 @@ const SkyDrop = () => {
     if (!isOutro) return;
     setOutroPhase("fade-items");
     setItems([]); itemsRef.current = [];
+    setExitRain([]);
+    setSkydropProgress(1);
 
-    // Phase 1 (300ms): Start Benny descent toward globe
+    let descendRaf = 0;
+    let returnRaf = 0;
+
+    // Phase 1: brief Benny settle into globe while keeping globe centered/focused
     const t1 = setTimeout(() => {
       setOutroPhase("descend");
       const start = performance.now();
       const descendAnim = (now: number) => {
         const elapsed = now - start;
-        const t = Math.min(elapsed / 1800, 1);
-        const eased = t * t * (3 - 2 * t);
-        setOutroBennyY(BENNY_Y_FRAC + eased * 0.55);
-        setOutroBennyScale(1 - eased * 0.7);
-        setSkydropProgress(Math.min(1, progress + eased * (1 - progress)));
-        if (t < 1) requestAnimationFrame(descendAnim);
+        const t = Math.min(elapsed / 900, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        setOutroBennyY(BENNY_Y_FRAC + eased * 0.48);
+        setOutroBennyScale(1 - eased * 0.82);
+        if (t < 1) descendRaf = requestAnimationFrame(descendAnim);
         else setOutroPhase("merge");
       };
-      requestAnimationFrame(descendAnim);
-    }, 300);
+      descendRaf = requestAnimationFrame(descendAnim);
+    }, 120);
 
-    // Phase 2: Pizza rain celebration
+    // Phase 2: celebration/rain while globe remains locked in score focus
     const t2 = setTimeout(() => {
       setOutroPhase("rain");
       const drops: RainDrop[] = [];
@@ -676,25 +680,28 @@ const SkyDrop = () => {
         drops.push({ id: rainId++, x: Math.random() * 100, y: -(Math.random() * 50 + 5), speed: 1.5 + Math.random() * 3, size: 16 + Math.random() * 24, opacity: 0.5 + Math.random() * 0.5 });
       }
       setExitRain(drops);
-    }, OUTRO_DUR * 0.75);
+    }, 900);
 
-    // Phase 3 (2.5s–4.2s): Ease globe back to hero position (skydropProgress → 0)
+    // Phase 3: one direct smooth return from score-centered globe to hero globe
     const t3 = setTimeout(() => {
       const returnStart = performance.now();
-      const RETURN_DUR = 1600;
+      const RETURN_DUR = 2200;
       const returnAnim = (now: number) => {
         const elapsed = now - returnStart;
         const t = Math.min(elapsed / RETURN_DUR, 1);
-        // Smooth cubic ease-out: fast start, gentle landing
-        const eased = 1 - (1 - t) * (1 - t) * (1 - t);
+        const eased = 1 - Math.pow(1 - t, 4);
         setSkydropProgress(1 - eased);
-        if (t < 1) requestAnimationFrame(returnAnim);
+        if (t < 1) returnRaf = requestAnimationFrame(returnAnim);
       };
-      requestAnimationFrame(returnAnim);
-    }, 2500);
+      returnRaf = requestAnimationFrame(returnAnim);
+    }, 1500);
 
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
-  }, [isOutro]); // eslint-disable-line react-hooks/exhaustive-deps
+    return () => {
+      clearTimeout(t1); clearTimeout(t2); clearTimeout(t3);
+      cancelAnimationFrame(descendRaf);
+      cancelAnimationFrame(returnRaf);
+    };
+  }, [isOutro, setSkydropProgress]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Rain animation
   useEffect(() => {
