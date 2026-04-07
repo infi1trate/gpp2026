@@ -113,7 +113,7 @@ const HeroSection = () => {
         }}
       />
 
-      {heroInView && !isBlastTransition && !blastRoundActive && <HeroBus />}
+      {heroInView && !isBlastTransition && !isSkydropTransition && !blastRoundActive && <HeroBus />}
 
       <div
         className={`w-full flex flex-col lg:flex-row relative z-[10] min-h-[100dvh] items-stretch overflow-visible`}
