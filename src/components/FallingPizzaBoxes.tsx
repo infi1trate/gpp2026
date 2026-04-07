@@ -159,6 +159,8 @@ const FallingPizzaBoxes = () => {
     }, 4000);
   }, [hiddenBoxes, blastActive, increment, selectedCitySlug, tier, reduced, bubbleAssignments]);
 
+  if (skydropActive) return null;
+
   return (
     <>
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-[45]" aria-hidden="true">
