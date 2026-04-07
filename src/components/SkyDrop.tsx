@@ -465,7 +465,7 @@ const SkyDrop = () => {
       const spawnNow = elapsed;
       patternCooldown -= 16;
       if (patternCooldown <= 0 && spawnQueue.length === 0) {
-        scheduleNextPattern(currentPhase, now);
+        scheduleNextPattern(currentPhase, spawnNow);
       }
 
       // Drain spawn queue
