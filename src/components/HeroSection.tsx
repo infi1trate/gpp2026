@@ -42,19 +42,6 @@ const HeroSection = () => {
     return () => window.removeEventListener("resize", update);
   }, [isBonusStage]);
 
-  const playSound = useCallback(() => {
-    const audio = new Audio("/sounds/globalpizzaparty.ogg");
-    audio.volume = 0.3;
-    audio.play().catch(() => {});
-  }, []);
-
-  const handleTitleClick = useCallback(() => {
-    playSound();
-    const pos = SHOUT_POSITIONS[Math.floor(Math.random() * SHOUT_POSITIONS.length)];
-    const shout = { id: ++shoutIdCounter, ...pos };
-    setGlobeShouts(prev => [...prev.slice(-2), shout]);
-    setTimeout(() => setGlobeShouts(prev => prev.filter(s => s.id !== shout.id)), 2000);
-  }, [playSound]);
 
   const handleSelectCity = useCallback((city: GlobeCity) => {
     if (blastState !== "hero_default") return;
