@@ -587,11 +587,11 @@ const SkyDrop = () => {
         transition={{ duration: 0.6, ease: "easeOut" }}
         style={{
           background: `linear-gradient(180deg,
-            hsla(210, 85%, ${55 - progress * 15}%, 1) 0%,
-            hsla(205, 75%, ${68 - progress * 12}%, 1) 25%,
-            hsla(200, 65%, ${78 - progress * 10}%, 1) 50%,
-            hsla(195, 55%, ${85 - progress * 8}%, 0.95) 75%,
-            hsla(40, 50%, ${92 - progress * 12}%, 0.6) 100%
+            hsla(210, 85%, ${55 - progress * 15}%, 0.95) 0%,
+            hsla(205, 75%, ${68 - progress * 12}%, 0.9) 25%,
+            hsla(200, 65%, ${78 - progress * 10}%, 0.8) 50%,
+            hsla(195, 55%, ${85 - progress * 8}%, ${0.6 - progress * 0.3}) 75%,
+            hsla(40, 50%, ${92 - progress * 12}%, ${0.3 - progress * 0.2}) 100%
           )`,
         }}
       />
