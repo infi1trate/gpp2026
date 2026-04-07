@@ -348,8 +348,22 @@ const SkyDrop = () => {
             maxComboRef.current = Math.max(maxComboRef.current, comboStreakRef.current);
             const mult = 1 + bitcoinCountRef.current;
             setHudMultiplier(mult);
-            addFloatingScore(item.x, item.y, `${mult}x ₿`, "hsl(45, 100%, 55%)");
+            const comboLabel = comboStreakRef.current > 1 ? ` 🔥${comboStreakRef.current}` : "";
+            addFloatingScore(item.x, item.y, `${mult}x ₿${comboLabel}`, "hsl(45, 100%, 55%)");
             playCollectSound("bitcoin");
+            // Extra bitcoin burst particles
+            for (let b = 0; b < 6; b++) {
+              particlesRef.current.push({
+                id: particleId++,
+                x: item.x + (Math.random() - 0.5) * 0.03,
+                y: item.y + (Math.random() - 0.5) * 0.03,
+                vx: (Math.random() - 0.5) * 0.006,
+                vy: (Math.random() - 0.5) * 0.006,
+                life: 900, maxLife: 900,
+                size: 14 + Math.random() * 10,
+                emoji: ["₿", "✨", "⭐", "💛"][Math.floor(Math.random() * 4)],
+              });
+            }
           } else if (item.type === "chest") {
             chestCountRef.current += 1;
             addFloatingScore(item.x, item.y, `+${CHEST_POINTS} 📦`, "hsl(280, 70%, 65%)");
