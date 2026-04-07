@@ -352,7 +352,7 @@ const SkyDrop = () => {
     comboStreakRef.current = 0; maxComboRef.current = 0;
     setItems([]); itemsRef.current = [];
     setParticles([]); particlesRef.current = [];
-    setDebuff(null); setProgress(0); setPhase("intro");
+    setDebuff(null); debuffRef.current = null; setProgress(0); setPhase("intro");
     setExitRain([]); setBreakdown(null); setBreakdownStep(0);
     setScoreMergePhase("idle"); setScoreBennyY(BENNY_Y_FRAC); setScoreBennyScale(1); setScoreBennyOpacity(1);
     currentXRef.current = 0.5; targetXRef.current = 0.5; setBennyX(0.5);
@@ -444,8 +444,9 @@ const SkyDrop = () => {
       setPhase(currentPhase);
 
       // Smooth Benny X
-      const slippery = debuff === "slippery";
-      const reversed = debuff === "reversed";
+      const currentDebuff = debuffRef.current;
+      const slippery = currentDebuff === "slippery";
+      const reversed = currentDebuff === "reversed";
       let target = targetXRef.current;
       if (reversed) target = 1 - target;
       const ease = slippery ? 0.03 : 0.08;
@@ -516,9 +517,9 @@ const SkyDrop = () => {
             damageCountRef.current += 1;
             comboStreakRef.current = 0;
             const debuffType = item.type === "shroom" ? "slow" : item.type === "pineapple" ? "reversed" : item.type === "bluecheese" ? "slippery" : item.type === "pepperoni" ? "jitter" : "haze";
-            setDebuff(debuffType);
+            setDebuff(debuffType); debuffRef.current = debuffType;
             if (debuffTimeoutRef.current) clearTimeout(debuffTimeoutRef.current);
-            debuffTimeoutRef.current = setTimeout(() => setDebuff(null), 2500);
+            debuffTimeoutRef.current = setTimeout(() => { setDebuff(null); debuffRef.current = null; }, 2500);
             addFloatingScore(item.x, item.y, `-${DAMAGE_PER_HIT}`, "hsl(0, 80%, 60%)");
             playCollectSound("risk");
           } else {
