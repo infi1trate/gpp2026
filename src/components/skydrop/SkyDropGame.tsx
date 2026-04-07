@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { getDeviceTier } from "@/hooks/use-performance";
@@ -157,7 +157,7 @@ const SkyDropGame = () => {
   const [hasShield, setHasShield] = useState(false);
   const [hasSpeedBoost, setHasSpeedBoost] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
-  const [entryPhase, setEntryPhase] = useState<"idle" | "announce" | "ready">("idle");
+  const [, setEntryPhase] = useState<"idle" | "announce" | "ready">("idle");
   const [skyProgress, setSkyProgress] = useState(0);
 
   const playerXRef = useRef(0.5);
