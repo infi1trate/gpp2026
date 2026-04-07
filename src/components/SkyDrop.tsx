@@ -700,13 +700,16 @@ const SkyDrop = () => {
         );
       })}
 
-      {/* ── Particles ── */}
+      {/* ── Particles (colored dots, no emoji) ── */}
       {particles.map(p => (
-        <div key={p.id} className="absolute pointer-events-none" style={{
-          left: p.x * vw, top: (1 - p.y) * vh, fontSize: p.size,
+        <div key={p.id} className="absolute pointer-events-none rounded-full" style={{
+          left: p.x * vw - p.size / 2, top: (1 - p.y) * vh - p.size / 2,
+          width: p.size, height: p.size,
+          background: p.color,
           opacity: p.life / p.maxLife,
           transform: `scale(${0.5 + (p.life / p.maxLife) * 0.5})`,
-        }}>{p.emoji}</div>
+          boxShadow: `0 0 ${p.size}px ${p.size * 0.5}px ${p.color}`,
+        }} />
       ))}
 
       {/* ── Benny ── */}
@@ -723,7 +726,7 @@ const SkyDrop = () => {
           {debuff && (
             <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
               style={{ background: "hsla(0,80%,50%,0.85)", color: "hsl(0,0%,100%)" }}>
-              {debuff === "slippery" ? "🧊 SLIPPERY" : debuff === "reversed" ? "🔄 REVERSED" : debuff === "slow" ? "🐌 SLOW" : debuff === "jitter" ? "🌶️ JITTER" : "🫒 HAZE"}
+              {debuff === "slippery" ? "SLIPPERY" : debuff === "reversed" ? "REVERSED" : debuff === "slow" ? "SLOW" : debuff === "jitter" ? "JITTER" : "HAZE"}
             </div>
           )}
         </div>
