@@ -2,6 +2,11 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import bennyChute from "@/assets/benny-chute.png";
+import rewardCoin from "@/assets/reward-coin.png";
+import rewardBasil from "@/assets/reward-basil.png";
+import rewardPepper from "@/assets/reward-pepper.png";
+import rewardCheese from "@/assets/reward-cheese.png";
+import rewardChest from "@/assets/reward-chest.png";
 
 // ── Config ──
 const ROUND_DURATION = 14000;
