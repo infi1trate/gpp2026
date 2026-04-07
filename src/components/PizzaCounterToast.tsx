@@ -44,7 +44,6 @@ function getLiveStreakTitle(pizzas: number): string {
   return "";
 }
 
-/** Heat meter color based on progress 0→1 */
 function getHeatColor(progress: number): string {
   if (progress >= 0.9) return "hsl(0, 90%, 48%)";
   if (progress >= 0.7) return "hsl(5, 85%, 50%)";
@@ -64,7 +63,6 @@ const PizzaCounterToast = () => {
   const [particles, setParticles] = useState<CelebrationParticle[]>([]);
   const prevCount = useRef(0);
 
-  // Show the toast for active gameplay + celebrations + summary, hide during bonus modes
   const isCountingPhase = state.phase === "active" || state.phase === "celebrating" || state.phase === "summary";
   const isVisible = isCountingPhase && state.phase !== "share" && state.phase !== "blast-announce" && state.phase !== "blast-active" && state.phase !== "blast-summary";
   const isCelebrating = state.phase === "celebrating";
@@ -72,7 +70,6 @@ const PizzaCounterToast = () => {
 
   const liveTitle = useMemo(() => getLiveStreakTitle(state.count), [state.count]);
 
-  // Show heat bar only during active streak, not during idle
   const isBonusPhase = state.phase === "blast-announce" || state.phase === "blast-active" || state.phase === "blast-summary";
   const showHeatBar = milestoneInfo.nextMilestone !== null && state.phase === "active" && !isBonusPhase;
 
@@ -116,123 +113,61 @@ const PizzaCounterToast = () => {
   const { progress, label, almostReady } = milestoneInfo;
 
   return (
-    <>
-      {/* ── Persistent heat bar (always visible when there's a next milestone) ── */}
-      <AnimatePresence>
-        {showHeatBar && (
-          <motion.div
-            className="fixed z-[99] flex flex-col items-center gap-1.5"
-            style={{ bottom: isVisible ? "6rem" : "1.8rem", left: "50%", x: "-50%" }}
-            initial={{ y: 20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: 10, opacity: 0 }}
-            transition={{ duration: 0.4 }}
-          >
-            <div
-              className="flex items-center gap-2 px-4 py-2 rounded-xl"
-              style={{
-                background: "hsla(0, 0%, 100%, 0.88)",
-                backdropFilter: "blur(8px)",
-                boxShadow: "0 2px 12px hsla(0, 0%, 0%, 0.08)",
-                border: "1px solid hsl(var(--border) / 0.3)",
-              }}
-            >
-              <span className="text-sm">🔥</span>
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center justify-between gap-3">
-                  <span
-                    className="text-[11px] sm:text-xs font-display font-semibold whitespace-nowrap"
-                    style={{ color: almostReady ? getHeatColor(progress) : "hsl(var(--foreground) / 0.6)" }}
-                  >
-                    {label}
-                  </span>
-                  <span
-                    className="text-[10px] font-display tabular-nums whitespace-nowrap"
-                    style={{ color: "hsl(var(--muted-foreground))" }}
-                  >
-                    {formatNumber(totalPizzas)} / {formatNumber(milestoneInfo.nextMilestone!)}
-                  </span>
-                </div>
-                <div
-                  className="w-44 sm:w-52 h-2.5 rounded-full overflow-hidden"
-                  style={{ background: "hsl(var(--border) / 0.25)" }}
-                >
-                  <motion.div
-                    className="h-full rounded-full transition-colors duration-300"
-                    style={{
-                      background: `linear-gradient(90deg, hsl(45, 95%, 57%), ${getHeatColor(progress)})`,
-                      boxShadow: getHeatGlow(progress),
-                    }}
-                    animate={{
-                      width: `${Math.max(progress * 100, 2)}%`,
-                      ...(progress >= 0.9 ? { scale: [1, 1.04, 1] } : {}),
-                    }}
-                    transition={{
-                      width: { type: "spring", stiffness: 200, damping: 20 },
-                      scale: { repeat: Infinity, duration: 0.8, ease: "easeInOut" },
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+    <AnimatePresence>
+      {isVisible && (
+        <motion.div
+          className="fixed z-[100] flex items-center justify-center"
+          style={{ bottom: "2rem", left: "50%", x: "-50%" }}
+          initial={{ y: 80, opacity: 0, scale: 0.7 }}
+          animate={{ y: 0, opacity: 1, scale: 1 }}
+          exit={{ y: 40, opacity: 0, scale: 0.8 }}
+          transition={{ type: "spring", stiffness: 400, damping: 25 }}
+        >
+          {/* Celebration particles */}
+          <AnimatePresence>
+            {particles.map((p) => (
+              <motion.span
+                key={p.id}
+                className="absolute pointer-events-none text-lg"
+                initial={{ x: 0, y: 0, opacity: 1, scale: 1, rotate: 0 }}
+                animate={{
+                  x: p.dx,
+                  y: p.dy - 40,
+                  opacity: 0,
+                  scale: 0.4,
+                  rotate: p.rot,
+                }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 1.2, ease: "easeOut" }}
+              >
+                {p.emoji}
+              </motion.span>
+            ))}
+          </AnimatePresence>
 
-      {/* ── Score toast ── */}
-      <AnimatePresence>
-        {isVisible && (
+          {/* Toast body */}
           <motion.div
-            className="fixed z-[100] flex items-center justify-center"
-            style={{ bottom: "2rem", left: "50%", x: "-50%" }}
-            initial={{ y: 80, opacity: 0, scale: 0.7 }}
-            animate={{ y: 0, opacity: 1, scale: 1 }}
-            exit={{ y: 40, opacity: 0, scale: 0.8 }}
-            transition={{ type: "spring", stiffness: 400, damping: 25 }}
+            className="relative flex flex-col rounded-2xl shadow-lg border overflow-hidden"
+            style={{
+              background: "hsla(0, 0%, 100%, 0.92)",
+              borderColor: "hsl(var(--border))",
+              backdropFilter: "blur(12px)",
+              boxShadow: "0 4px 16px hsla(0, 0%, 0%, 0.1)",
+            }}
+            animate={
+              isCelebrating
+                ? { scale: [1, 1.08, 1.02, 1.06, 1], rotate: [0, -2, 2, -1, 0] }
+                : { scale: 1, rotate: 0 }
+            }
+            transition={
+              isCelebrating
+                ? { duration: 0.6, ease: "easeInOut" }
+                : { type: "spring", stiffness: 300, damping: 20 }
+            }
+            layout
           >
-            {/* Celebration particles */}
-            <AnimatePresence>
-              {particles.map((p) => (
-                <motion.span
-                  key={p.id}
-                  className="absolute pointer-events-none text-lg"
-                  initial={{ x: 0, y: 0, opacity: 1, scale: 1, rotate: 0 }}
-                  animate={{
-                    x: p.dx,
-                    y: p.dy - 40,
-                    opacity: 0,
-                    scale: 0.4,
-                    rotate: p.rot,
-                  }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 1.2, ease: "easeOut" }}
-                >
-                  {p.emoji}
-                </motion.span>
-              ))}
-            </AnimatePresence>
-
-            {/* Toast body */}
-            <motion.div
-              className="relative flex items-center gap-3 px-5 py-3 rounded-2xl shadow-lg border"
-              style={{
-                background: "hsla(0, 0%, 100%, 0.92)",
-                borderColor: "hsl(var(--border))",
-                backdropFilter: "blur(12px)",
-                boxShadow: "0 4px 16px hsla(0, 0%, 0%, 0.1)",
-              }}
-              animate={
-                isCelebrating
-                  ? { scale: [1, 1.08, 1.02, 1.06, 1], rotate: [0, -2, 2, -1, 0] }
-                  : { scale: 1, rotate: 0 }
-              }
-              transition={
-                isCelebrating
-                  ? { duration: 0.6, ease: "easeInOut" }
-                  : { type: "spring", stiffness: 300, damping: 20 }
-              }
-              layout
-            >
+            {/* Main content row */}
+            <div className="flex items-center gap-3 px-5 py-3">
               <AnimatePresence mode="wait">
                 {isSummary && streakSummary ? (
                   <motion.div
@@ -315,11 +250,61 @@ const PizzaCounterToast = () => {
                   </motion.div>
                 )}
               </AnimatePresence>
-            </motion.div>
+            </div>
+
+            {/* Integrated heat bar — renders inside the toast when active */}
+            <AnimatePresence>
+              {showHeatBar && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  className="overflow-hidden"
+                >
+                  <div className="px-4 pb-3 pt-0">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span
+                        className="text-[10px] sm:text-[11px] font-display font-semibold whitespace-nowrap"
+                        style={{ color: almostReady ? getHeatColor(progress) : "hsl(var(--foreground) / 0.6)" }}
+                      >
+                        {label}
+                      </span>
+                      <span
+                        className="text-[10px] font-display tabular-nums whitespace-nowrap"
+                        style={{ color: "hsl(var(--muted-foreground))" }}
+                      >
+                        {formatNumber(totalPizzas)} / {formatNumber(milestoneInfo.nextMilestone!)}
+                      </span>
+                    </div>
+                    <div
+                      className="w-full h-2 rounded-full overflow-hidden"
+                      style={{ background: "hsl(var(--border) / 0.25)" }}
+                    >
+                      <motion.div
+                        className="h-full rounded-full transition-colors duration-300"
+                        style={{
+                          background: `linear-gradient(90deg, hsl(45, 95%, 57%), ${getHeatColor(progress)})`,
+                          boxShadow: getHeatGlow(progress),
+                        }}
+                        animate={{
+                          width: `${Math.max(progress * 100, 2)}%`,
+                          ...(progress >= 0.9 ? { scale: [1, 1.04, 1] } : {}),
+                        }}
+                        transition={{
+                          width: { type: "spring", stiffness: 200, damping: 20 },
+                          scale: { repeat: Infinity, duration: 0.8, ease: "easeInOut" },
+                        }}
+                      />
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };
 
