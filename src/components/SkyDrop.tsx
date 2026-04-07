@@ -7,6 +7,11 @@ import rewardBasil from "@/assets/reward-basil.png";
 import rewardPepper from "@/assets/reward-pepper.png";
 import rewardCheese from "@/assets/reward-cheese.png";
 import rewardChest from "@/assets/reward-chest.png";
+import damageShroom from "@/assets/damage-shroom.png";
+import damageBluecheese from "@/assets/damage-bluecheese.png";
+import damagePepperoni from "@/assets/damage-pepperoni.png";
+import damagePineapple from "@/assets/damage-pineapple.png";
+import damageOlives from "@/assets/damage-olives.png";
 
 // ── Config ──
 const ROUND_DURATION = 14000;
@@ -36,10 +41,10 @@ const COMBO_PER_BTC = 40;
 const MAX_COMBO_BONUS = 400;
 
 // ── Collectible types ──
-type ItemType = "pizza" | "bitcoin" | "basil" | "pepper" | "cheese" | "chest" | "shroom" | "pineapple" | "bluecheese";
+type ItemType = "pizza" | "bitcoin" | "basil" | "pepper" | "cheese" | "chest" | "shroom" | "pineapple" | "bluecheese" | "pepperoni" | "olives";
 
-// Buff types: basil = combo shield, pepper = speed boost, cheese = magnet
 type BuffType = "combo-shield" | "speed-boost" | "magnet";
+const DAMAGE_ITEMS: ItemType[] = ["shroom", "bluecheese", "pepperoni", "pineapple", "olives"];
 
 interface Collectible {
   id: number; type: ItemType;
@@ -82,9 +87,11 @@ let btcArcCooldown = 0;
 function pickItem(phase: "early" | "mid" | "final"): { type: ItemType; x?: number } {
   const r = Math.random();
   if (phase !== "early") {
-    if (r < 0.08) return { type: "shroom" };
-    if (r < 0.14) return { type: "pineapple" };
-    if (r < 0.18) return { type: "bluecheese" };
+    const dmgRoll = Math.random();
+    if (dmgRoll < 0.20) {
+      // Pick a random damage item
+      return { type: DAMAGE_ITEMS[Math.floor(Math.random() * DAMAGE_ITEMS.length)] };
+    }
   }
 
   // Check if we're in an active bitcoin arc
@@ -128,7 +135,40 @@ function getItemImage(type: ItemType): string | null {
 }
 
 function isRisk(type: ItemType): boolean {
-  return type === "shroom" || type === "pineapple" || type === "bluecheese";
+  return type === "shroom" || type === "pineapple" || type === "bluecheese" || type === "pepperoni" || type === "olives";
+}
+
+function getDamageImage(type: ItemType): string | null {
+  switch (type) {
+    case "shroom": return damageShroom;
+    case "bluecheese": return damageBluecheese;
+    case "pepperoni": return damagePepperoni;
+    case "pineapple": return damagePineapple;
+    case "olives": return damageOlives;
+    default: return null;
+  }
+}
+
+function getDamageDebuff(type: ItemType): string {
+  switch (type) {
+    case "shroom": return "slow";
+    case "bluecheese": return "slippery";
+    case "pepperoni": return "jitter";
+    case "pineapple": return "reversed";
+    case "olives": return "haze";
+    default: return "slow";
+  }
+}
+
+function getDebuffLabel(debuff: string): string {
+  switch (debuff) {
+    case "slow": return "🐌 SLOW";
+    case "slippery": return "🧊 SLIPPERY";
+    case "jitter": return "🌶️ JITTER";
+    case "reversed": return "🔄 REVERSED";
+    case "haze": return "🫒 HAZE";
+    default: return "💥 HIT";
+  }
 }
 
 interface FloatingScore { id: number; x: number; y: number; text: string; color: string; }
@@ -330,12 +370,14 @@ const SkyDrop = () => {
       // Smooth Benny X
       const slippery = debuff === "slippery";
       const reversed = debuff === "reversed";
+      const jitter = debuff === "jitter";
       const speedBoosted = activeBuff === "speed-boost";
       let target = targetXRef.current;
       if (reversed) target = 1 - target;
-      const ease = slippery ? 0.03 : speedBoosted ? 0.18 : 0.08;
+      if (jitter) target += (Math.sin(Date.now() * 0.02) * 0.04); // rapid micro-oscillation
+      const ease = slippery ? 0.03 : speedBoosted ? 0.18 : debuff === "slow" ? 0.04 : 0.08;
       currentXRef.current += (target - currentXRef.current) * ease;
-      setBennyX(currentXRef.current);
+      setBennyX(Math.min(0.95, Math.max(0.05, currentXRef.current)));
 
       // Spawn items
       const spawnInterval = currentPhase === "early" ? SPAWN_INTERVAL_EARLY
@@ -418,10 +460,10 @@ const SkyDrop = () => {
             } else {
               damageCountRef.current += 1;
               comboStreakRef.current = 0;
-              const debuffType = item.type === "shroom" ? "slippery" : item.type === "pineapple" ? "reversed" : "slow";
+              const debuffType = getDamageDebuff(item.type);
               setDebuff(debuffType);
               if (debuffTimeoutRef.current) clearTimeout(debuffTimeoutRef.current);
-              debuffTimeoutRef.current = setTimeout(() => setDebuff(null), 2500);
+              debuffTimeoutRef.current = setTimeout(() => setDebuff(null), debuffType === "jitter" ? 1800 : 2200);
               addFloatingScore(item.x, item.y, `-${DAMAGE_PER_HIT} 💥`, "hsl(0, 80%, 60%)");
               playCollectSound("risk");
             }
@@ -684,16 +726,13 @@ const SkyDrop = () => {
                   style={{ filter: `drop-shadow(0 0 6px hsla(45,100%,60%,0.7))` }} />
               </div>
             ) : isRisk(item.type) ? (
-              /* ── Risk items keep emoji ── */
-              <div style={{
-                fontSize: size * 0.75,
-                lineHeight: `${size}px`,
-                textAlign: "center",
-                filter: "drop-shadow(0 0 6px hsla(0,80%,50%,0.5))",
-                transform: `rotate(${wobbleRotate}deg)`,
-              }}>
-                {getEmoji(item.type)}
-              </div>
+              /* ── Damage items with assets ── */
+              <img src={getDamageImage(item.type) || ""} alt={item.type}
+                className="w-full h-full object-contain"
+                style={{
+                  filter: "drop-shadow(0 0 6px hsla(0,80%,50%,0.5))",
+                  transform: `rotate(${wobbleRotate}deg)`,
+                }} />
             ) : itemImg ? (
               /* ── Reward items with actual assets ── */
               <img src={itemImg} alt={item.type}
@@ -731,7 +770,8 @@ const SkyDrop = () => {
           left: bennyX * vw - BENNY_SIZE / 2,
           top: vh * 0.28 - BENNY_SIZE / 2 + bennyTopOffset,
           width: BENNY_SIZE, height: BENNY_SIZE,
-          filter: debuff ? "brightness(1.2) saturate(0.7)"
+          filter: debuff === "jitter" ? "brightness(1.1) saturate(0.6) hue-rotate(10deg)"
+            : debuff ? "brightness(1.2) saturate(0.7)"
             : activeBuff === "speed-boost" ? "brightness(1.1) hue-rotate(-10deg)"
             : activeBuff === "magnet" ? "brightness(1.05) saturate(1.2)"
             : undefined,
@@ -763,13 +803,20 @@ const SkyDrop = () => {
           {debuff && (
             <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
               style={{ background: "hsla(0,80%,50%,0.85)", color: "hsl(0,0%,100%)" }}>
-              {debuff === "slippery" ? "🧊 SLIPPERY" : debuff === "reversed" ? "🔄 REVERSED" : "🐌 SLOW"}
+              {getDebuffLabel(debuff)}
             </div>
           )}
         </div>
       )}
 
-      {/* Floating scores */}
+      {/* Haze overlay (olives debuff) */}
+      {debuff === "haze" && showGameplay && (
+        <div className="absolute inset-0 pointer-events-none z-[8]" style={{
+          background: "radial-gradient(ellipse at center, transparent 30%, hsla(60,20%,30%,0.35) 100%)",
+          transition: "opacity 0.4s ease",
+        }} />
+      )}
+
       <AnimatePresence>
         {floatingScores.map(s => (
           <motion.div key={s.id} className="absolute pointer-events-none z-[10] font-bold text-lg"
