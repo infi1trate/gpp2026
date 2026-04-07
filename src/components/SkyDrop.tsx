@@ -781,36 +781,148 @@ const SkyDrop = () => {
         ))}
       </AnimatePresence>
 
-      {/* ── HUD ── */}
+      {/* ── Arcade HUD ── */}
       <AnimatePresence>
         {isActive && (
-          <motion.div className="absolute top-4 left-0 right-0 z-[15] flex justify-between items-start px-4 sm:px-6"
-            initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.4 }}>
-            <div className="px-3 py-2 rounded-2xl font-display font-bold"
-              style={{ background: "hsla(0,0%,100%,0.88)", backdropFilter: "blur(12px)", color: "hsl(var(--foreground))", boxShadow: "0 4px 20px hsla(0,0%,0%,0.1)" }}>
-              <div className="text-[10px] uppercase tracking-widest" style={{ color: "hsl(var(--foreground) / 0.5)" }}>Score</div>
-              <div className="text-xl sm:text-2xl">{hudScore.toLocaleString()}</div>
+          <motion.div className="absolute top-0 left-0 right-0 z-[15] pointer-events-none"
+            initial={{ opacity: 0, y: -30 }} animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -30 }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
+
+            {/* Top bar */}
+            <div className="flex justify-between items-start px-3 sm:px-5 pt-3 sm:pt-4 gap-2">
+
+              {/* ── Score — Top Left ── */}
+              <motion.div
+                className="flex flex-col items-start px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl font-display min-w-[90px] sm:min-w-[110px]"
+                style={{
+                  background: "hsla(0,0%,100%,0.82)",
+                  backdropFilter: "blur(16px)",
+                  boxShadow: "0 4px 24px hsla(0,0%,0%,0.08), inset 0 1px 0 hsla(0,0%,100%,0.5)",
+                  border: "1px solid hsla(0,0%,100%,0.3)",
+                }}>
+                <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.15em] font-semibold"
+                  style={{ color: "hsl(var(--foreground) / 0.4)" }}>Score</span>
+                <motion.span
+                  key={hudScore}
+                  className="text-xl sm:text-2xl font-bold tabular-nums leading-tight"
+                  style={{ color: "hsl(var(--foreground))" }}
+                  initial={{ scale: 1.15 }}
+                  animate={{ scale: 1 }}
+                  transition={{ duration: 0.2, ease: "easeOut" }}>
+                  {hudScore.toLocaleString()}
+                </motion.span>
+              </motion.div>
+
+              {/* ── Bitcoin Multiplier — Top Center ── */}
+              <motion.div
+                className="flex flex-col items-center px-3 sm:px-5 py-2 sm:py-2.5 rounded-2xl font-display min-w-[100px] sm:min-w-[130px] relative overflow-hidden"
+                animate={{
+                  scale: hudMultiplier > 1 ? [1, 1.04, 1] : 1,
+                }}
+                transition={{ duration: 0.4, ease: "easeOut" }}
+                style={{
+                  background: hudMultiplier > 1
+                    ? "hsla(45,100%,50%,0.88)"
+                    : "hsla(0,0%,100%,0.82)",
+                  backdropFilter: "blur(16px)",
+                  boxShadow: hudMultiplier > 1
+                    ? "0 0 28px 6px hsla(45,100%,55%,0.35), inset 0 1px 0 hsla(45,100%,80%,0.5)"
+                    : "0 4px 24px hsla(0,0%,0%,0.08), inset 0 1px 0 hsla(0,0%,100%,0.5)",
+                  border: hudMultiplier > 1
+                    ? "1px solid hsla(45,80%,60%,0.5)"
+                    : "1px solid hsla(0,0%,100%,0.3)",
+                  transition: "background 0.3s ease, box-shadow 0.3s ease, border 0.3s ease",
+                }}>
+                {/* Shimmer sweep on active multiplier */}
+                {hudMultiplier > 1 && (
+                  <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
+                    <div className="absolute inset-0" style={{
+                      background: "linear-gradient(105deg, transparent 40%, hsla(45,100%,90%,0.4) 50%, transparent 60%)",
+                      animation: "shimmer-sweep 3s ease-in-out infinite",
+                    }} />
+                  </div>
+                )}
+                <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.15em] font-semibold relative z-[1]"
+                  style={{ color: hudMultiplier > 1 ? "hsl(30,80%,22%)" : "hsl(var(--foreground) / 0.4)" }}>
+                  Bitcoin Multiplier
+                </span>
+                <motion.span
+                  key={hudMultiplier}
+                  className="text-2xl sm:text-3xl font-bold leading-tight relative z-[1]"
+                  style={{ color: hudMultiplier > 1 ? "hsl(30,80%,18%)" : "hsl(var(--foreground))" }}
+                  initial={{ scale: 1.3, rotate: -3 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 15 }}>
+                  ×{hudMultiplier}
+                </motion.span>
+                {hudMultiplier > 1 && (
+                  <div className="flex items-center gap-1 mt-0.5 relative z-[1]">
+                    <div className="flex gap-0.5">
+                      {Array.from({ length: MAX_BITCOIN }).map((_, i) => (
+                        <div key={i} className="rounded-full" style={{
+                          width: 5, height: 5,
+                          background: i < bitcoinCountRef.current
+                            ? "hsl(30,80%,25%)"
+                            : "hsla(30,50%,40%,0.3)",
+                          transition: "background 0.2s ease",
+                        }} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+
+              {/* ── Altitude — Top Right ── */}
+              <motion.div
+                className="flex flex-col items-end px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl font-display min-w-[90px] sm:min-w-[110px]"
+                style={{
+                  background: "hsla(0,0%,100%,0.82)",
+                  backdropFilter: "blur(16px)",
+                  boxShadow: "0 4px 24px hsla(0,0%,0%,0.08), inset 0 1px 0 hsla(0,0%,100%,0.5)",
+                  border: "1px solid hsla(0,0%,100%,0.3)",
+                }}>
+                <span className="text-[9px] sm:text-[10px] uppercase tracking-[0.15em] font-semibold"
+                  style={{ color: "hsl(var(--foreground) / 0.4)" }}>Altitude</span>
+                <div className="flex items-baseline gap-1.5">
+                  <motion.span
+                    className="text-xl sm:text-2xl font-bold tabular-nums leading-tight"
+                    style={{ color: "hsl(var(--foreground))" }}>
+                    {Math.round((1 - progress) * 100)}%
+                  </motion.span>
+                </div>
+                {/* Altitude label */}
+                <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.2em] font-bold mt-0.5"
+                  style={{
+                    color: phase === "early"
+                      ? "hsl(200,70%,50%)"
+                      : phase === "mid"
+                      ? "hsl(45,80%,45%)"
+                      : "hsl(0,70%,50%)",
+                  }}>
+                  {phase === "early" ? "HIGH" : phase === "mid" ? "MID" : "LOW"}
+                </span>
+              </motion.div>
             </div>
-            <div className="px-3 py-2 rounded-2xl font-display font-bold text-center"
-              style={{
-                background: hudMultiplier > 1 ? "hsla(45,100%,50%,0.92)" : "hsla(0,0%,100%,0.88)",
-                backdropFilter: "blur(12px)",
-                color: hudMultiplier > 1 ? "hsl(30,80%,20%)" : "hsl(var(--foreground))",
-                boxShadow: hudMultiplier > 1 ? "0 0 24px 4px hsla(45,100%,55%,0.4)" : "0 4px 20px hsla(0,0%,0%,0.1)",
-                transition: "all 0.3s ease",
-              }}>
-              <div className="text-[10px] uppercase tracking-widest" style={{ opacity: 0.6 }}>BTC Multiplier</div>
-              <div className="text-xl sm:text-2xl">x{hudMultiplier}</div>
-              {hudMultiplier > 1 && (
-                <div className="text-[9px] mt-0.5" style={{ opacity: 0.7 }}>{bitcoinCountRef.current}/{MAX_BITCOIN} BTC</div>
-              )}
-            </div>
-            <div className="px-3 py-2 rounded-2xl font-display font-bold"
-              style={{ background: "hsla(0,0%,100%,0.88)", backdropFilter: "blur(12px)", color: "hsl(var(--foreground))", boxShadow: "0 4px 20px hsla(0,0%,0%,0.1)" }}>
-              <div className="text-[10px] uppercase tracking-widest" style={{ color: "hsl(var(--foreground) / 0.5)" }}>Altitude</div>
-              <div className="text-xl sm:text-2xl">{Math.round((1 - progress) * 100)}%</div>
-            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ── Mid-screen combo indicator ── */}
+      <AnimatePresence>
+        {isActive && comboStreakRef.current >= 3 && (
+          <motion.div
+            key={`combo-${comboStreakRef.current}`}
+            className="absolute left-1/2 top-[38%] -translate-x-1/2 z-[16] pointer-events-none font-hub-display text-center"
+            initial={{ opacity: 0, scale: 0.5, y: 10 }}
+            animate={{ opacity: 1, scale: [0.5, 1.15, 1], y: 0 }}
+            exit={{ opacity: 0, scale: 0.8, y: -20 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+            style={{
+              color: "hsl(45,100%,60%)",
+              textShadow: "0 0 20px hsla(45,100%,55%,0.6), 0 4px 16px hsla(0,0%,0%,0.3)",
+              fontSize: "clamp(1.5rem, 4vw, 2.5rem)",
+            }}>
+            {comboStreakRef.current}× COMBO
           </motion.div>
         )}
       </AnimatePresence>
