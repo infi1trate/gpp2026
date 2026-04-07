@@ -162,6 +162,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const comboRecoveryTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const preBlastCountRef = useRef(0);
   const [skydropUsed, setSkydropUsed] = useState(loadSkydropUsed);
+  const skydropUsedRef = useRef(loadSkydropUsed());
   const bonusPendingRef = useRef(false);
 
   // Queue of pending milestones to trigger after current bonus ends
