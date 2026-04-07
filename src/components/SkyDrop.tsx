@@ -18,12 +18,12 @@ import sprPineapple from "@/assets/damage-pineapple.png";
 import sprOlives from "@/assets/damage-olives.png";
 
 // ── Config ──
-const ROUND_DURATION = 14000;
+const ROUND_DURATION = 11000;
 const EARLY_END = 0.3;
 const MID_END = 0.7;
 
-const BENNY_W = 480;
-const BENNY_H = 576;
+const BENNY_W = 360;
+const BENNY_H = 432;
 const ITEM_SIZE_BASE = 120;
 const CHEST_SIZE_BASE = 160;
 const BITCOIN_SIZE_BASE = 170;
@@ -480,7 +480,7 @@ const SkyDrop = () => {
         itemsRef.current.push({
           id: nextId++, type: s.type,
           x: s.x, y: -0.15,
-          speed: (s.type === "bitcoin" ? 0.007 + Math.random() * 0.004 : 0.008 + Math.random() * 0.006) * depthSpeedMult,
+          speed: (s.type === "bitcoin" ? 0.009 + Math.random() * 0.005 : 0.010 + Math.random() * 0.007) * depthSpeedMult,
           collected: false, wobble: Math.random() * Math.PI * 2,
           depth,
         });
