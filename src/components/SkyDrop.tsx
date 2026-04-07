@@ -22,13 +22,13 @@ const ROUND_DURATION = 14000;
 const EARLY_END = 0.3;
 const MID_END = 0.7;
 
-const BENNY_W = 280;
-const BENNY_H = 336;
-const ITEM_SIZE_BASE = 72;
-const CHEST_SIZE_BASE = 96;
-const BITCOIN_SIZE_BASE = 100;
-const DAMAGE_SIZE_BASE = 64;
-const COLLECT_RADIUS = 110;
+const BENNY_W = 480;
+const BENNY_H = 576;
+const ITEM_SIZE_BASE = 120;
+const CHEST_SIZE_BASE = 160;
+const BITCOIN_SIZE_BASE = 170;
+const DAMAGE_SIZE_BASE = 110;
+const COLLECT_RADIUS = 180;
 const BENNY_Y_FRAC = 0.20; // Benny sits at 20% from top of viewport
 
 const INTRO_TOTAL_DUR = 1200;
@@ -233,8 +233,8 @@ function generateClouds(): ParallaxCloud[] {
     clouds.push({
       id: id++, src: i % 2 === 0 ? cloud1 : cloud2,
       x: Math.random() * 110 - 10, baseY: Math.random() * 30,
-      w: 140 + Math.random() * 100, speed: 0.2 + Math.random() * 0.2,
-      opacity: 0.2 + Math.random() * 0.12, layer: "high",
+      w: 220 + Math.random() * 160, speed: 0.2 + Math.random() * 0.2,
+      opacity: 0.22 + Math.random() * 0.14, layer: "high",
       drift: (Math.random() - 0.5) * 0.3,
     });
   }
@@ -243,8 +243,8 @@ function generateClouds(): ParallaxCloud[] {
     clouds.push({
       id: id++, src: i % 2 === 0 ? cloud2 : cloud1,
       x: Math.random() * 120 - 10, baseY: 25 + Math.random() * 35,
-      w: 100 + Math.random() * 120, speed: 0.4 + Math.random() * 0.3,
-      opacity: 0.25 + Math.random() * 0.15, layer: "mid",
+      w: 180 + Math.random() * 200, speed: 0.4 + Math.random() * 0.3,
+      opacity: 0.28 + Math.random() * 0.17, layer: "mid",
       drift: (Math.random() - 0.5) * 0.5,
     });
   }
@@ -253,8 +253,8 @@ function generateClouds(): ParallaxCloud[] {
     clouds.push({
       id: id++, src: i % 2 === 0 ? cloud1 : cloud2,
       x: Math.random() * 130 - 15, baseY: 55 + Math.random() * 45,
-      w: 120 + Math.random() * 160, speed: 0.6 + Math.random() * 0.5,
-      opacity: 0.3 + Math.random() * 0.2, layer: "low",
+      w: 200 + Math.random() * 260, speed: 0.6 + Math.random() * 0.5,
+      opacity: 0.32 + Math.random() * 0.22, layer: "low",
       drift: (Math.random() - 0.5) * 0.8,
     });
   }
