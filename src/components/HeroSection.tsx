@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
 import GlobeCanvas from "./globe/GlobeCanvas";
 import CityCard from "./CityCard";
@@ -11,6 +11,28 @@ import { GlobeCity } from "./globe/globeData";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useInViewport } from "@/hooks/use-performance";
+
+const SHOUT_PHRASES = [
+  "Global Pizza Party!",
+  "Pizza for everyone! 🍕",
+  "Feed the world! 🌍",
+  "One slice at a time 🍕",
+  "Pizza unites us! 🤝",
+  "Slice, slice, baby!",
+  "Molto bene! 🇮🇹",
+  "Pizza power! ⚡",
+  "Share the love 💛",
+  "Cheesy goodness! 🧀",
+];
+
+interface ShoutBubble {
+  id: number;
+  text: string;
+  x: number;
+  y: number;
+}
+
+let shoutId = 0;
 
 
 const HeroSection = () => {

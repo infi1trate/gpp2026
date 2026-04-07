@@ -154,7 +154,7 @@ const HeroBus = () => {
         onAnimationComplete={handleAnimationComplete}
       >
         {/* Enlarged invisible hit area for easier mobile tapping */}
-        <div
+        <motion.div
           className="relative inline-block"
           style={{
             pointerEvents: inFront ? "auto" : "none",
@@ -164,6 +164,11 @@ const HeroBus = () => {
             WebkitUserSelect: "none",
           }}
           onPointerDown={inFront ? handleBusTap : undefined}
+          whileHover={inFront ? {
+            rotate: [0, -6, 5, -4, 3, -1, 0],
+            transition: { duration: 0.5 },
+          } : undefined}
+          whileTap={inFront ? { scale: 0.95 } : undefined}
         >
           {/* Invisible expanded tap target */}
           {inFront && (
@@ -198,13 +203,8 @@ const HeroBus = () => {
               repeat: Infinity,
               ease: "easeInOut",
             }}
-            whileHover={inFront ? {
-              rotate: [0, -6, 5, -4, 3, -1, 0],
-              transition: { duration: 0.5 },
-            } : undefined}
-            whileTap={inFront ? { scale: 0.95 } : undefined}
           />
-        </div>
+        </motion.div>
       </motion.div>
 
       {/* Bus burst effects */}
