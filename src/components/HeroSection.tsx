@@ -318,38 +318,53 @@ const HeroSection = () => {
               }
               style={isSkydropTransition ? (() => {
                 const p = skydropProgress;
-                const risePhase = Math.max(0, (p - 0.65) / 0.35);
-                const riseEased = risePhase * risePhase;
-                const scalePhase = p * p;
                 const vw = window.innerWidth;
                 const vh = window.innerHeight;
                 const vmin = Math.min(vw, vh);
-
-                // Target position (gameplay)
-                const targetX = vw / 2; // center X in px
-                const targetY = vh * 0.94; // near foot
-                const targetSize = vmin * 0.5 + (vmin * 1.1 - vmin * 0.5) * scalePhase;
-
-                // During gameplay, rise toward center
-                const gameY = targetY + (vh * 0.5 - targetY) * riseEased;
-
-                // If we have a hero rect and entry animation is still running, lerp from hero → target
                 const hero = heroRectRef.current;
+
+                // Outro: move directly from the centered score globe back into the hero globe rect.
+                // This keeps the return as one continuous motion instead of dipping to the foot first.
+                if (blastState === "skydrop_outro" && hero) {
+                  const returnT = 1 - p;
+                  const startX = vw / 2;
+                  const startY = vh * 0.5;
+                  const startSize = vmin * 1.1;
+
+                  const finalX = startX + (hero.cx - startX) * returnT;
+                  const finalY = startY + (hero.cy - startY) * returnT;
+                  const finalSize = startSize + (hero.size - startSize) * returnT;
+
+                  return {
+                    position: "fixed" as const,
+                    left: 0,
+                    top: 0,
+                    transform: `translate3d(${finalX - finalSize / 2}px, ${finalY - finalSize / 2}px, 0)`,
+                    width: finalSize,
+                    height: finalSize,
+                    zIndex: 61,
+                    pointerEvents: "none" as const,
+                    willChange: "transform, width, height",
+                  };
+                }
+
+                const risePhase = Math.max(0, (p - 0.65) / 0.35);
+                const riseEased = risePhase * risePhase;
+                const scalePhase = p * p;
+                const targetX = vw / 2;
+                const targetY = vh * 0.94;
+                const targetSize = vmin * 0.5 + (vmin * 1.1 - vmin * 0.5) * scalePhase;
+                const gameY = targetY + (vh * 0.5 - targetY) * riseEased;
                 const t = skydropEntryT;
 
-                let finalX: number;
-                let finalY: number;
-                let finalSize: number;
+                let finalX = targetX;
+                let finalY = gameY;
+                let finalSize = targetSize;
 
                 if (hero && t < 1) {
-                  // Interpolate from captured hero position to skydrop target
                   finalX = hero.cx + (targetX - hero.cx) * t;
                   finalY = hero.cy + (gameY - hero.cy) * t;
                   finalSize = hero.size + (targetSize - hero.size) * t;
-                } else {
-                  finalX = targetX;
-                  finalY = gameY;
-                  finalSize = targetSize;
                 }
 
                 return {
