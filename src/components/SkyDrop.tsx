@@ -663,39 +663,27 @@ const SkyDrop = () => {
         return (
           <div key={item.id} className="absolute pointer-events-none" style={{
             left: item.x * vw - size / 2,
-            top: (1 - item.y) * vh - size / 2, // items fall from top (y=1.1) toward bottom (y=0)
+            top: (1 - item.y) * vh - size / 2,
             width: size, height: size,
           }}>
-            {isBtc ? (
-              <div style={{
-                width: size, height: size, borderRadius: "50%",
-                background: `radial-gradient(circle at 40% 35%, hsla(45,100%,75%,${btcPulse}), hsla(38,100%,50%,0.95) 60%, hsla(30,90%,40%,0.9))`,
-                boxShadow: `0 0 ${14 + btcPulse * 10}px ${4 + btcPulse * 4}px hsla(45,100%,55%,${0.4 + btcPulse * 0.25}), inset 0 -2px 6px hsla(30,100%,30%,0.3)`,
-                display: "flex", alignItems: "center", justifyContent: "center",
-                transform: `rotateY(${btcSpin}deg) scale(${0.95 + btcPulse * 0.08})`,
-              }}>
-                <span className="font-bold select-none" style={{
-                  fontSize: size * 0.52, color: "hsl(45,100%,95%)",
-                  textShadow: "0 0 8px hsla(45,100%,80%,0.8), 0 1px 2px hsla(0,0%,0%,0.3)",
-                  transform: `rotateY(${-btcSpin}deg)`,
-                }}>₿</span>
-              </div>
-            ) : (
-              <img
-                src={SPRITE_MAP[item.type]}
-                alt={item.type}
-                className="w-full h-full object-contain select-none"
-                draggable={false}
-                style={{
-                  transform: `rotate(${wobbleRotate}deg)`,
-                  filter: isRisk(item.type)
-                    ? "drop-shadow(0 0 6px hsla(0,80%,50%,0.4))"
-                    : item.type === "chest"
-                    ? "drop-shadow(0 0 10px hsla(280,70%,50%,0.4))"
-                    : "drop-shadow(0 0 5px hsla(0,0%,100%,0.5))",
-                }}
-              />
-            )}
+            <img
+              src={SPRITE_MAP[item.type]}
+              alt={item.type}
+              className="w-full h-full object-contain select-none"
+              draggable={false}
+              style={{
+                transform: isBtc
+                  ? `rotateY(${btcSpin}deg) scale(${0.95 + btcPulse * 0.08})`
+                  : `rotate(${wobbleRotate}deg)`,
+                filter: isBtc
+                  ? `drop-shadow(0 0 ${10 + btcPulse * 8}px hsla(45,100%,55%,${0.5 + btcPulse * 0.3}))`
+                  : isRisk(item.type)
+                  ? "drop-shadow(0 0 6px hsla(0,80%,50%,0.4))"
+                  : item.type === "chest"
+                  ? "drop-shadow(0 0 10px hsla(280,70%,50%,0.4))"
+                  : "drop-shadow(0 0 5px hsla(0,0%,100%,0.5))",
+              }}
+            />
           </div>
         );
       })}
