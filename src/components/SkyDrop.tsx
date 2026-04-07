@@ -2,25 +2,13 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import bennyChute from "@/assets/benny-chute.png";
-import rewardCoin from "@/assets/reward-coin.png";
-import rewardBasil from "@/assets/reward-basil.png";
-import rewardPepper from "@/assets/reward-pepper.png";
-import rewardCheese from "@/assets/reward-cheese.png";
-import rewardChest from "@/assets/reward-chest.png";
-import damageShroom from "@/assets/damage-shroom.png";
-import damageBluecheese from "@/assets/damage-bluecheese.png";
-import damagePepperoni from "@/assets/damage-pepperoni.png";
-import damagePineapple from "@/assets/damage-pineapple.png";
-import damageOlives from "@/assets/damage-olives.png";
 
 // ── Config ──
 const ROUND_DURATION = 14000;
 const EARLY_END = 0.3;
 const MID_END = 0.7;
 
-const SPAWN_INTERVAL_EARLY = 600;
-const SPAWN_INTERVAL_MID = 350;
-const SPAWN_INTERVAL_FINAL = 280;
+// Spawn intervals removed — using pattern-based spawning
 
 const BENNY_SIZE = 110;
 const ITEM_SIZE = 38;
@@ -41,10 +29,7 @@ const COMBO_PER_BTC = 40;
 const MAX_COMBO_BONUS = 400;
 
 // ── Collectible types ──
-type ItemType = "pizza" | "bitcoin" | "basil" | "pepper" | "cheese" | "chest" | "shroom" | "pineapple" | "bluecheese" | "pepperoni" | "olives";
-
-type BuffType = "combo-shield" | "speed-boost" | "magnet";
-const DAMAGE_ITEMS: ItemType[] = ["shroom", "bluecheese", "pepperoni", "pineapple", "olives"];
+type ItemType = "pizza" | "bitcoin" | "basil" | "pepper" | "cheese" | "chest" | "shroom" | "pineapple" | "bluecheese";
 
 interface Collectible {
   id: number; type: ItemType;
@@ -54,64 +39,159 @@ interface Collectible {
 const REWARD_TYPES: ItemType[] = ["pizza", "basil", "pepper", "cheese"];
 const BITCOIN_SIZE = 44;
 
-// ── Bitcoin arc spawner ──
-// Spawns bitcoins in deliberate arc/path patterns instead of random positions
-let btcArcState = { active: false, remaining: 0, baseX: 0.5, direction: 1, step: 0 };
+// ── Lane-based spawn system ──
+// 5 lanes across the screen for structured placement
+const LANES = [0.15, 0.30, 0.50, 0.70, 0.85];
+const LANE_JITTER = 0.04; // slight variation within lane
 
-function startBtcArc() {
-  const count = 3 + Math.floor(Math.random() * 3); // 3–5 in an arc
-  btcArcState = {
-    active: true,
-    remaining: count,
-    baseX: 0.15 + Math.random() * 0.7,
-    direction: Math.random() < 0.5 ? 1 : -1,
-    step: 0,
-  };
+function laneX(lane: number): number {
+  return LANES[lane] + (Math.random() - 0.5) * LANE_JITTER * 2;
 }
 
-function nextBtcArcX(): number | null {
-  if (!btcArcState.active || btcArcState.remaining <= 0) return null;
-  const { baseX, direction, step } = btcArcState;
-  // Arc: sweep horizontally with slight curve
-  const offset = direction * step * 0.08;
-  const x = Math.min(0.88, Math.max(0.12, baseX + offset));
-  btcArcState.step++;
-  btcArcState.remaining--;
-  if (btcArcState.remaining <= 0) btcArcState.active = false;
-  return x;
+// ── Spawn patterns ──
+// Each pattern is a sequence of { type, lane, delay } relative to pattern start
+interface SpawnEntry { type: ItemType; lane: number; delay: number; }
+
+// Bitcoin arc: sweeps across 3-4 lanes
+function btcArcPattern(startLane: number, dir: 1 | -1): SpawnEntry[] {
+  const count = 3 + Math.floor(Math.random() * 2); // 3-4
+  const entries: SpawnEntry[] = [];
+  for (let i = 0; i < count; i++) {
+    const lane = Math.min(4, Math.max(0, startLane + dir * i));
+    entries.push({ type: "bitcoin", lane, delay: i * 180 });
+  }
+  return entries;
 }
 
-// Bitcoin arc trigger chance per spawn tick
-let btcArcCooldown = 0;
+// Reward cluster: 2-3 rewards in adjacent lanes
+function rewardCluster(): SpawnEntry[] {
+  const center = 1 + Math.floor(Math.random() * 3); // lanes 1-3
+  const types = REWARD_TYPES;
+  return [
+    { type: types[Math.floor(Math.random() * types.length)], lane: center - 1, delay: 0 },
+    { type: types[Math.floor(Math.random() * types.length)], lane: center, delay: 100 },
+    { type: types[Math.floor(Math.random() * types.length)], lane: center + 1, delay: 200 },
+  ].filter(e => e.lane >= 0 && e.lane <= 4);
+}
 
-function pickItem(phase: "early" | "mid" | "final"): { type: ItemType; x?: number } {
+// Risk corridor: damage items flanking a reward lane
+function riskCorridor(): SpawnEntry[] {
+  const RISK_TYPES: ItemType[] = ["shroom", "pineapple", "bluecheese"];
+  const safeLane = 1 + Math.floor(Math.random() * 3);
+  const entries: SpawnEntry[] = [
+    { type: "bitcoin", lane: safeLane, delay: 0 },
+  ];
+  if (safeLane > 0) entries.push({ type: RISK_TYPES[Math.floor(Math.random() * RISK_TYPES.length)], lane: safeLane - 1, delay: 50 });
+  if (safeLane < 4) entries.push({ type: RISK_TYPES[Math.floor(Math.random() * RISK_TYPES.length)], lane: safeLane + 1, delay: 50 });
+  return entries;
+}
+
+// Chest reward: single chest with flanking rewards
+function chestPattern(): SpawnEntry[] {
+  const lane = 1 + Math.floor(Math.random() * 3);
+  const entries: SpawnEntry[] = [{ type: "chest", lane, delay: 0 }];
+  if (lane > 0) entries.push({ type: "pizza", lane: lane - 1, delay: 80 });
+  if (lane < 4) entries.push({ type: "pizza", lane: lane + 1, delay: 80 });
+  return entries;
+}
+
+// Gauntlet: alternating risk and reward across lanes (late game)
+function gauntlet(): SpawnEntry[] {
+  const RISK_TYPES: ItemType[] = ["shroom", "pineapple", "bluecheese"];
+  const entries: SpawnEntry[] = [];
+  const safeIdx = Math.floor(Math.random() * 5);
+  for (let i = 0; i < 5; i++) {
+    entries.push({
+      type: i === safeIdx ? "bitcoin" : (Math.random() < 0.5 ? RISK_TYPES[Math.floor(Math.random() * 3)] : REWARD_TYPES[Math.floor(Math.random() * 4)]),
+      lane: i,
+      delay: 0,
+    });
+  }
+  return entries;
+}
+
+// ── Pattern queue ──
+interface QueuedSpawn { type: ItemType; x: number; spawnAt: number; }
+let spawnQueue: QueuedSpawn[] = [];
+let patternCooldown = 0;
+
+function enqueuePattern(pattern: SpawnEntry[], now: number) {
+  for (const entry of pattern) {
+    spawnQueue.push({
+      type: entry.type,
+      x: laneX(entry.lane),
+      spawnAt: now + entry.delay,
+    });
+  }
+}
+
+// Select and enqueue the next pattern based on phase
+function scheduleNextPattern(phase: "early" | "mid" | "final", now: number, bitcoinsSoFar: number) {
   const r = Math.random();
-  if (phase !== "early") {
-    const dmgRoll = Math.random();
-    if (dmgRoll < 0.20) {
-      // Pick a random damage item
-      return { type: DAMAGE_ITEMS[Math.floor(Math.random() * DAMAGE_ITEMS.length)] };
+
+  if (phase === "early") {
+    // Reward-heavy, gentle bitcoin arcs
+    if (r < 0.30) {
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const start = dir === 1 ? Math.floor(Math.random() * 2) : 3 + Math.floor(Math.random() * 2);
+      enqueuePattern(btcArcPattern(start, dir as 1 | -1), now);
+      patternCooldown = 900;
+    } else if (r < 0.70) {
+      enqueuePattern(rewardCluster(), now);
+      patternCooldown = 700;
+    } else {
+      // Solo reward in random lane
+      const lane = Math.floor(Math.random() * 5);
+      enqueuePattern([{ type: REWARD_TYPES[Math.floor(Math.random() * 4)], lane, delay: 0 }], now);
+      patternCooldown = 500;
+    }
+  } else if (phase === "mid") {
+    // Balanced: introduce risk corridors
+    if (r < 0.22) {
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const start = dir === 1 ? Math.floor(Math.random() * 2) : 3 + Math.floor(Math.random() * 2);
+      enqueuePattern(btcArcPattern(start, dir as 1 | -1), now);
+      patternCooldown = 800;
+    } else if (r < 0.42) {
+      enqueuePattern(riskCorridor(), now);
+      patternCooldown = 700;
+    } else if (r < 0.52) {
+      enqueuePattern(chestPattern(), now);
+      patternCooldown = 900;
+    } else if (r < 0.75) {
+      enqueuePattern(rewardCluster(), now);
+      patternCooldown = 600;
+    } else {
+      const lane = Math.floor(Math.random() * 5);
+      const isRisk = Math.random() < 0.3;
+      const RISK_TYPES: ItemType[] = ["shroom", "pineapple", "bluecheese"];
+      enqueuePattern([{
+        type: isRisk ? RISK_TYPES[Math.floor(Math.random() * 3)] : REWARD_TYPES[Math.floor(Math.random() * 4)],
+        lane, delay: 0,
+      }], now);
+      patternCooldown = 400;
+    }
+  } else {
+    // Final: tighter, more rewarding, gauntlets
+    if (r < 0.20) {
+      enqueuePattern(gauntlet(), now);
+      patternCooldown = 700;
+    } else if (r < 0.40) {
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const start = dir === 1 ? 0 : 4;
+      enqueuePattern(btcArcPattern(start, dir as 1 | -1), now);
+      patternCooldown = 700;
+    } else if (r < 0.55) {
+      enqueuePattern(riskCorridor(), now);
+      patternCooldown = 500;
+    } else if (r < 0.68) {
+      enqueuePattern(chestPattern(), now);
+      patternCooldown = 800;
+    } else {
+      enqueuePattern(rewardCluster(), now);
+      patternCooldown = 500;
     }
   }
-
-  // Check if we're in an active bitcoin arc
-  const arcX = nextBtcArcX();
-  if (arcX !== null) return { type: "bitcoin", x: arcX };
-
-  // Start a new arc periodically
-  btcArcCooldown--;
-  if (btcArcCooldown <= 0 && r < 0.15) {
-    startBtcArc();
-    btcArcCooldown = phase === "early" ? 8 : phase === "mid" ? 5 : 4;
-    const firstX = nextBtcArcX();
-    if (firstX !== null) return { type: "bitcoin", x: firstX };
-  }
-
-  // Solo bitcoin (rarer)
-  if (r < 0.10) return { type: "bitcoin" };
-  if (phase === "final" && r < 0.18) return { type: "chest" };
-  if (phase === "mid" && r < 0.16) return { type: "chest" };
-  return { type: REWARD_TYPES[Math.floor(Math.random() * REWARD_TYPES.length)] };
 }
 
 function getEmoji(type: ItemType): string {
@@ -122,53 +202,8 @@ function getEmoji(type: ItemType): string {
   }
 }
 
-function getItemImage(type: ItemType): string | null {
-  switch (type) {
-    case "pizza": return rewardCoin;
-    case "basil": return rewardBasil;
-    case "pepper": return rewardPepper;
-    case "cheese": return rewardCheese;
-    case "chest": return rewardChest;
-    case "bitcoin": return rewardCoin; // bitcoin uses its own render
-    default: return null; // risk items keep emoji
-  }
-}
-
 function isRisk(type: ItemType): boolean {
-  return type === "shroom" || type === "pineapple" || type === "bluecheese" || type === "pepperoni" || type === "olives";
-}
-
-function getDamageImage(type: ItemType): string | null {
-  switch (type) {
-    case "shroom": return damageShroom;
-    case "bluecheese": return damageBluecheese;
-    case "pepperoni": return damagePepperoni;
-    case "pineapple": return damagePineapple;
-    case "olives": return damageOlives;
-    default: return null;
-  }
-}
-
-function getDamageDebuff(type: ItemType): string {
-  switch (type) {
-    case "shroom": return "slow";
-    case "bluecheese": return "slippery";
-    case "pepperoni": return "jitter";
-    case "pineapple": return "reversed";
-    case "olives": return "haze";
-    default: return "slow";
-  }
-}
-
-function getDebuffLabel(debuff: string): string {
-  switch (debuff) {
-    case "slow": return "🐌 SLOW";
-    case "slippery": return "🧊 SLIPPERY";
-    case "jitter": return "🌶️ JITTER";
-    case "reversed": return "🔄 REVERSED";
-    case "haze": return "🫒 HAZE";
-    default: return "💥 HIT";
-  }
+  return type === "shroom" || type === "pineapple" || type === "bluecheese";
 }
 
 interface FloatingScore { id: number; x: number; y: number; text: string; color: string; }
@@ -253,9 +288,6 @@ const SkyDrop = () => {
   const particlesRef = useRef<Particle[]>([]);
   const [debuff, setDebuff] = useState<string | null>(null);
   const debuffTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
-  const [activeBuff, setActiveBuff] = useState<BuffType | null>(null);
-  const buffTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
-  const comboShieldRef = useRef(false); // basil: absorb next damage
   const [phase, setPhase] = useState<"intro" | "early" | "mid" | "final">("intro");
   const [globeScale, setGlobeScale] = useState(0.3);
   const roundStartRef = useRef(0);
@@ -307,8 +339,7 @@ const SkyDrop = () => {
     comboStreakRef.current = 0; maxComboRef.current = 0;
     setItems([]); itemsRef.current = [];
     setParticles([]); particlesRef.current = [];
-    setDebuff(null); setActiveBuff(null); comboShieldRef.current = false;
-    setProgress(0); setPhase("intro");
+    setDebuff(null); setProgress(0); setPhase("intro");
     setGlobeScale(0.3); setExitRain([]); setBreakdown(null); setBreakdownStep(0);
     currentXRef.current = 0.5; targetXRef.current = 0.5; setBennyX(0.5);
     setBennyEnterY(-150);
@@ -355,8 +386,8 @@ const SkyDrop = () => {
     if (!isActive) return;
     roundStartRef.current = Date.now();
     spawnTimerRef.current = 0;
-    btcArcState = { active: false, remaining: 0, baseX: 0.5, direction: 1, step: 0 };
-    btcArcCooldown = 0;
+    spawnQueue = [];
+    patternCooldown = 0;
 
     const loop = () => {
       const elapsed = Date.now() - roundStartRef.current;
@@ -370,26 +401,27 @@ const SkyDrop = () => {
       // Smooth Benny X
       const slippery = debuff === "slippery";
       const reversed = debuff === "reversed";
-      const jitter = debuff === "jitter";
-      const speedBoosted = activeBuff === "speed-boost";
       let target = targetXRef.current;
       if (reversed) target = 1 - target;
-      if (jitter) target += (Math.sin(Date.now() * 0.02) * 0.04); // rapid micro-oscillation
-      const ease = slippery ? 0.03 : speedBoosted ? 0.18 : debuff === "slow" ? 0.04 : 0.08;
+      const ease = slippery ? 0.03 : 0.08;
       currentXRef.current += (target - currentXRef.current) * ease;
-      setBennyX(Math.min(0.95, Math.max(0.05, currentXRef.current)));
+      setBennyX(currentXRef.current);
 
-      // Spawn items
-      const spawnInterval = currentPhase === "early" ? SPAWN_INTERVAL_EARLY
-        : currentPhase === "mid" ? SPAWN_INTERVAL_MID : SPAWN_INTERVAL_FINAL;
-      spawnTimerRef.current += 16;
-      if (spawnTimerRef.current >= spawnInterval) {
-        spawnTimerRef.current = 0;
-        const picked = pickItem(currentPhase);
+      // Pattern-based spawning
+      const now = elapsed;
+      patternCooldown -= 16;
+      if (patternCooldown <= 0 && spawnQueue.length === 0) {
+        scheduleNextPattern(currentPhase, now, bitcoinCountRef.current);
+      }
+
+      // Drain spawn queue
+      const pending = spawnQueue.filter(s => s.spawnAt <= now);
+      spawnQueue = spawnQueue.filter(s => s.spawnAt > now);
+      for (const s of pending) {
         itemsRef.current.push({
-          id: nextId++, type: picked.type,
-          x: picked.x ?? (0.08 + Math.random() * 0.84), y: 1.1,
-          speed: picked.type === "bitcoin" ? 0.007 + Math.random() * 0.004 : 0.008 + Math.random() * 0.006,
+          id: nextId++, type: s.type,
+          x: s.x, y: 1.1,
+          speed: s.type === "bitcoin" ? 0.007 + Math.random() * 0.004 : 0.008 + Math.random() * 0.006,
           collected: false,
           wobble: Math.random() * Math.PI * 2,
         });
@@ -398,27 +430,13 @@ const SkyDrop = () => {
       // Move items + collection
       const bennyScreenX = currentXRef.current;
       const bennyScreenY = 0.28;
-      const magnetActive = activeBuff === "magnet";
-      const baseCollectR = COLLECT_RADIUS / window.innerWidth;
-      const collectR = magnetActive ? baseCollectR * 2.2 : baseCollectR;
+      const collectR = COLLECT_RADIUS / window.innerWidth;
       const alive: Collectible[] = [];
 
       for (const item of itemsRef.current) {
         if (item.collected) continue;
         item.y -= item.speed;
         item.x += Math.sin(Date.now() * 0.003 + item.wobble) * 0.0008;
-
-        // Magnet: pull items toward Benny
-        if (magnetActive && !isRisk(item.type)) {
-          const mdx = bennyScreenX - item.x;
-          const mdy = bennyScreenY - item.y;
-          const dist = Math.sqrt(mdx * mdx + mdy * mdy);
-          if (dist < baseCollectR * 4 && dist > 0.001) {
-            const pull = 0.015 / Math.max(dist, 0.02);
-            item.x += mdx * pull;
-            item.y += mdy * pull;
-          }
-        }
 
         const dx = item.x - bennyScreenX;
         const dy = item.y - bennyScreenY;
@@ -434,6 +452,7 @@ const SkyDrop = () => {
             const comboLabel = comboStreakRef.current > 1 ? ` 🔥${comboStreakRef.current}` : "";
             addFloatingScore(item.x, item.y, `${mult}x ₿${comboLabel}`, "hsl(45, 100%, 55%)");
             playCollectSound("bitcoin");
+            // Extra bitcoin burst particles
             for (let b = 0; b < 6; b++) {
               particlesRef.current.push({
                 id: particleId++,
@@ -448,61 +467,20 @@ const SkyDrop = () => {
             }
           } else if (item.type === "chest") {
             chestCountRef.current += 1;
-            addFloatingScore(item.x, item.y, `+${CHEST_POINTS}`, "hsl(280, 70%, 65%)");
+            addFloatingScore(item.x, item.y, `+${CHEST_POINTS} 📦`, "hsl(280, 70%, 65%)");
             playCollectSound("bitcoin");
           } else if (isRisk(item.type)) {
-            // Check combo shield (basil protection)
-            if (comboShieldRef.current) {
-              comboShieldRef.current = false;
-              setActiveBuff(null);
-              addFloatingScore(item.x, item.y, "SHIELDED 🛡️", "hsl(140, 70%, 50%)");
-              playCollectSound("collect");
-            } else {
-              damageCountRef.current += 1;
-              comboStreakRef.current = 0;
-              const debuffType = getDamageDebuff(item.type);
-              setDebuff(debuffType);
-              if (debuffTimeoutRef.current) clearTimeout(debuffTimeoutRef.current);
-              debuffTimeoutRef.current = setTimeout(() => setDebuff(null), debuffType === "jitter" ? 1800 : 2200);
-              addFloatingScore(item.x, item.y, `-${DAMAGE_PER_HIT} 💥`, "hsl(0, 80%, 60%)");
-              playCollectSound("risk");
-            }
-          } else if (item.type === "basil") {
-            // Basil: combo shield — protects combo for next damage OR 2s
-            rewardCountRef.current += 1;
-            comboShieldRef.current = true;
-            setActiveBuff("combo-shield");
-            if (buffTimeoutRef.current) clearTimeout(buffTimeoutRef.current);
-            buffTimeoutRef.current = setTimeout(() => {
-              comboShieldRef.current = false;
-              setActiveBuff(prev => prev === "combo-shield" ? null : prev);
-            }, 2000);
-            addFloatingScore(item.x, item.y, "+75 🛡️", "hsl(140, 65%, 45%)");
-            playCollectSound("collect");
-          } else if (item.type === "pepper") {
-            // Pepper: speed boost for 1.5s
-            rewardCountRef.current += 1;
-            setActiveBuff("speed-boost");
-            if (buffTimeoutRef.current) clearTimeout(buffTimeoutRef.current);
-            buffTimeoutRef.current = setTimeout(() => {
-              setActiveBuff(prev => prev === "speed-boost" ? null : prev);
-            }, 1500);
-            addFloatingScore(item.x, item.y, "+75 ⚡", "hsl(15, 85%, 55%)");
-            playCollectSound("collect");
-          } else if (item.type === "cheese") {
-            // Cheese: magnet for 2s
-            rewardCountRef.current += 1;
-            setActiveBuff("magnet");
-            if (buffTimeoutRef.current) clearTimeout(buffTimeoutRef.current);
-            buffTimeoutRef.current = setTimeout(() => {
-              setActiveBuff(prev => prev === "magnet" ? null : prev);
-            }, 2000);
-            addFloatingScore(item.x, item.y, "+75 🧲", "hsl(45, 70%, 55%)");
-            playCollectSound("collect");
+            damageCountRef.current += 1;
+            comboStreakRef.current = 0; // break combo
+            const debuffType = item.type === "shroom" ? "slippery" : item.type === "pineapple" ? "reversed" : "slow";
+            setDebuff(debuffType);
+            if (debuffTimeoutRef.current) clearTimeout(debuffTimeoutRef.current);
+            debuffTimeoutRef.current = setTimeout(() => setDebuff(null), 2500);
+            addFloatingScore(item.x, item.y, `-${DAMAGE_PER_HIT} 💥`, "hsl(0, 80%, 60%)");
+            playCollectSound("risk");
           } else {
-            // Pizza (coin) — standard +75
             rewardCountRef.current += 1;
-            addFloatingScore(item.x, item.y, `+${REWARD_POINTS}`, "hsl(45, 80%, 55%)");
+            addFloatingScore(item.x, item.y, `+${REWARD_POINTS}`, "hsl(140, 70%, 50%)");
             playCollectSound("collect");
           }
           spawnParticles(item.x, item.y);
@@ -569,7 +547,7 @@ const SkyDrop = () => {
 
     frameRef.current = requestAnimationFrame(loop);
     return () => { if (frameRef.current) cancelAnimationFrame(frameRef.current); };
-  }, [isActive, debuff, activeBuff]);
+  }, [isActive, debuff]);
 
   // ── Score phase: animated breakdown sequence ──
   useEffect(() => {
@@ -700,53 +678,44 @@ const SkyDrop = () => {
       {/* Collectible items */}
       {showGameplay && items.map(item => {
         const isBtc = item.type === "bitcoin";
-        const isChest = item.type === "chest";
-        const size = isBtc ? BITCOIN_SIZE : isChest ? CHEST_SIZE : ITEM_SIZE;
+        const size = isBtc ? BITCOIN_SIZE : item.type === "chest" ? CHEST_SIZE : ITEM_SIZE;
         const now = Date.now();
+        // Bitcoin: slow spin + pulse glow
         const btcSpin = isBtc ? (now * 0.06 + item.wobble * 60) % 360 : 0;
         const btcPulse = isBtc ? 0.85 + Math.sin(now * 0.004 + item.wobble) * 0.15 : 0;
-        const itemImg = getItemImage(item.type);
-        const wobbleRotate = Math.sin(now * 0.003 + item.wobble) * 12;
         return (
           <div key={item.id} className="absolute pointer-events-none" style={{
             left: item.x * vw - size / 2,
             top: item.y * vh - size / 2,
             width: size, height: size,
+            textAlign: "center",
           }}>
             {isBtc ? (
-              /* ── Premium Bitcoin with coin asset ── */
+              /* ── Premium Bitcoin ── */
               <div style={{
                 width: size, height: size,
                 borderRadius: "50%",
-                boxShadow: `0 0 ${14 + btcPulse * 10}px ${4 + btcPulse * 4}px hsla(45,100%,55%,${0.4 + btcPulse * 0.25})`,
-                transform: `scale(${0.95 + btcPulse * 0.08})`,
+                background: `radial-gradient(circle at 40% 35%, hsla(45,100%,75%,${btcPulse}), hsla(38,100%,50%,0.95) 60%, hsla(30,90%,40%,0.9))`,
+                boxShadow: `0 0 ${14 + btcPulse * 10}px ${4 + btcPulse * 4}px hsla(45,100%,55%,${0.4 + btcPulse * 0.25}), inset 0 -2px 6px hsla(30,100%,30%,0.3)`,
+                display: "flex", alignItems: "center", justifyContent: "center",
+                transform: `rotateY(${btcSpin}deg) scale(${0.95 + btcPulse * 0.08})`,
                 transition: "transform 0.05s linear",
               }}>
-                <img src={rewardCoin} alt="₿" className="w-full h-full object-contain"
-                  style={{ filter: `drop-shadow(0 0 6px hsla(45,100%,60%,0.7))` }} />
+                <span className="font-bold select-none" style={{
+                  fontSize: size * 0.52,
+                  color: "hsl(45,100%,95%)",
+                  textShadow: "0 0 8px hsla(45,100%,80%,0.8), 0 1px 2px hsla(0,0%,0%,0.3)",
+                  transform: `rotateY(${-btcSpin}deg)`, // counter-spin so text stays readable
+                }}>₿</span>
               </div>
-            ) : isRisk(item.type) ? (
-              /* ── Damage items with assets ── */
-              <img src={getDamageImage(item.type) || ""} alt={item.type}
-                className="w-full h-full object-contain"
-                style={{
-                  filter: "drop-shadow(0 0 6px hsla(0,80%,50%,0.5))",
-                  transform: `rotate(${wobbleRotate}deg)`,
-                }} />
-            ) : itemImg ? (
-              /* ── Reward items with actual assets ── */
-              <img src={itemImg} alt={item.type}
-                className="w-full h-full object-contain"
-                style={{
-                  filter: isChest
-                    ? "drop-shadow(0 0 10px hsla(45,90%,50%,0.5))"
-                    : "drop-shadow(0 0 4px hsla(0,0%,100%,0.5))",
-                  transform: `rotate(${wobbleRotate}deg)`,
-                }} />
             ) : (
               <div style={{
-                fontSize: size * 0.75, lineHeight: `${size}px`, textAlign: "center",
-                transform: `rotate(${wobbleRotate}deg)`,
+                fontSize: size * 0.75,
+                lineHeight: `${size}px`,
+                filter: isRisk(item.type) ? "drop-shadow(0 0 6px hsla(0,80%,50%,0.5))"
+                  : item.type === "chest" ? "drop-shadow(0 0 10px hsla(280,70%,50%,0.5))"
+                  : "drop-shadow(0 0 4px hsla(0,0%,100%,0.4))",
+                transform: `rotate(${Math.sin(now * 0.003 + item.wobble) * 15}deg)`,
               }}>
                 {getEmoji(item.type)}
               </div>
@@ -770,53 +739,21 @@ const SkyDrop = () => {
           left: bennyX * vw - BENNY_SIZE / 2,
           top: vh * 0.28 - BENNY_SIZE / 2 + bennyTopOffset,
           width: BENNY_SIZE, height: BENNY_SIZE,
-          filter: debuff === "jitter" ? "brightness(1.1) saturate(0.6) hue-rotate(10deg)"
-            : debuff ? "brightness(1.2) saturate(0.7)"
-            : activeBuff === "speed-boost" ? "brightness(1.1) hue-rotate(-10deg)"
-            : activeBuff === "magnet" ? "brightness(1.05) saturate(1.2)"
-            : undefined,
-          transition: "top 0.1s ease-out, filter 0.3s ease",
+          filter: debuff ? "brightness(1.2) saturate(0.7)" : undefined,
+          transition: "top 0.1s ease-out",
         }}>
           <img src={bennyChute} alt="Benny" className="w-full h-full object-contain"
             style={{ transform: `rotate(${Math.sin(Date.now() * 0.002) * 5}deg)` }} />
-          {/* Magnet aura */}
-          {activeBuff === "magnet" && (
-            <div className="absolute inset-[-16px] rounded-full pointer-events-none" style={{
-              border: "2px solid hsla(45,80%,60%,0.3)",
-              background: "hsla(45,70%,60%,0.06)",
-              animation: "pulse 1s ease-in-out infinite",
-            }} />
-          )}
-          {/* Buff indicator */}
-          {activeBuff && !debuff && (
-            <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
-              style={{
-                background: activeBuff === "combo-shield" ? "hsla(140,70%,40%,0.85)"
-                  : activeBuff === "speed-boost" ? "hsla(15,85%,50%,0.85)"
-                  : "hsla(45,80%,45%,0.85)",
-                color: "hsl(0,0%,100%)",
-              }}>
-              {activeBuff === "combo-shield" ? "🛡️ SHIELD" : activeBuff === "speed-boost" ? "⚡ SPEED" : "🧲 MAGNET"}
-            </div>
-          )}
-          {/* Debuff indicator */}
           {debuff && (
             <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
               style={{ background: "hsla(0,80%,50%,0.85)", color: "hsl(0,0%,100%)" }}>
-              {getDebuffLabel(debuff)}
+              {debuff === "slippery" ? "🧊 SLIPPERY" : debuff === "reversed" ? "🔄 REVERSED" : "🐌 SLOW"}
             </div>
           )}
         </div>
       )}
 
-      {/* Haze overlay (olives debuff) */}
-      {debuff === "haze" && showGameplay && (
-        <div className="absolute inset-0 pointer-events-none z-[8]" style={{
-          background: "radial-gradient(ellipse at center, transparent 30%, hsla(60,20%,30%,0.35) 100%)",
-          transition: "opacity 0.4s ease",
-        }} />
-      )}
-
+      {/* Floating scores */}
       <AnimatePresence>
         {floatingScores.map(s => (
           <motion.div key={s.id} className="absolute pointer-events-none z-[10] font-bold text-lg"
