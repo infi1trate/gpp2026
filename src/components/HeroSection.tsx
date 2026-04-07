@@ -298,63 +298,34 @@ const HeroSection = () => {
                 : "relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
               }
               style={isSkydropTransition ? (() => {
-                const p = skydropProgress;
+                const t = skydropProgress; // 0 = hero position, 1 = footer position
                 const vw = window.innerWidth;
                 const vh = window.innerHeight;
                 const vmin = Math.min(vw, vh);
-                const hero = heroRectRef.current;
+                const hero = cachedHeroRectRef.current;
 
-                // Outro: move directly from the centered score globe back into the hero globe rect.
-                // This keeps the return as one continuous motion instead of dipping to the foot first.
-                if (blastState === "skydrop_outro" && hero) {
-                  const returnT = 1 - p;
-                  const startX = vw / 2;
-                  const startY = vh * 0.5;
-                  const startSize = vmin * 1.1;
+                // Footer gameplay target
+                const footerX = vw / 2;
+                const footerY = vh * 0.88;
+                const footerSize = vmin * 0.55;
 
-                  const finalX = startX + (hero.cx - startX) * returnT;
-                  const finalY = startY + (hero.cy - startY) * returnT;
-                  const finalSize = startSize + (hero.size - startSize) * returnT;
+                // Use cached hero rect or sensible defaults
+                const hx = hero ? hero.cx : vw * 0.65;
+                const hy = hero ? hero.cy : vh * 0.5;
+                const hs = hero ? hero.size : vmin * 0.45;
 
-                  return {
-                    position: "fixed" as const,
-                    left: 0,
-                    top: 0,
-                    transform: `translate3d(${finalX - finalSize / 2}px, ${finalY - finalSize / 2}px, 0)`,
-                    width: finalSize,
-                    height: finalSize,
-                    zIndex: 61,
-                    pointerEvents: "none" as const,
-                    willChange: "transform, width, height",
-                  };
-                }
-
-                const risePhase = Math.max(0, (p - 0.65) / 0.35);
-                const riseEased = risePhase * risePhase;
-                const scalePhase = p * p;
-                const targetX = vw / 2;
-                const targetY = vh * 0.94;
-                const targetSize = vmin * 0.5 + (vmin * 1.1 - vmin * 0.5) * scalePhase;
-                const gameY = targetY + (vh * 0.5 - targetY) * riseEased;
-                const t = skydropEntryT;
-
-                let finalX = targetX;
-                let finalY = gameY;
-                let finalSize = targetSize;
-
-                if (hero && t < 1) {
-                  finalX = hero.cx + (targetX - hero.cx) * t;
-                  finalY = hero.cy + (gameY - hero.cy) * t;
-                  finalSize = hero.size + (targetSize - hero.size) * t;
-                }
+                // Simple smooth interpolation: hero(0) ↔ footer(1)
+                const cx = hx + (footerX - hx) * t;
+                const cy = hy + (footerY - hy) * t;
+                const size = hs + (footerSize - hs) * t;
 
                 return {
                   position: "fixed" as const,
                   left: 0,
                   top: 0,
-                  transform: `translate3d(${finalX - finalSize / 2}px, ${finalY - finalSize / 2}px, 0)`,
-                  width: finalSize,
-                  height: finalSize,
+                  transform: `translate3d(${cx - size / 2}px, ${cy - size / 2}px, 0)`,
+                  width: size,
+                  height: size,
                   zIndex: 61,
                   pointerEvents: "none" as const,
                   willChange: "transform, width, height",
