@@ -289,26 +289,6 @@ const PizzaCounterToast = () => {
                 )}
               </motion.div>
             )}
-
-            {/* Bonus ready glow indicator */}
-            {bonusReady && state.phase === "active" && (
-              <motion.div
-                className="absolute -bottom-3 left-3 right-3 h-2 rounded-full overflow-hidden"
-                style={{ background: "hsl(var(--border) / 0.3)" }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-              >
-                <motion.div
-                  className="h-full rounded-full w-full"
-                  style={{
-                    background: "linear-gradient(90deg, hsl(45, 95%, 57%), hsl(0, 90%, 48%))",
-                    boxShadow: "0 0 12px hsla(0, 90%, 50%, 0.7)",
-                  }}
-                  animate={{ opacity: [0.8, 1, 0.8], scale: [1, 1.04, 1] }}
-                  transition={{ repeat: Infinity, duration: 0.6, ease: "easeInOut" }}
-                />
-              </motion.div>
-            )}
           </motion.div>
         </motion.div>
       )}
