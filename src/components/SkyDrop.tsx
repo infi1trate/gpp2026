@@ -534,7 +534,7 @@ const SkyDrop = () => {
           setHudScore(rough.finalTotal);
           continue;
         }
-        if (item.y > -0.1) alive.push(item);
+        if (item.y < 1.2) alive.push(item);
       }
       itemsRef.current = alive;
       setItems([...alive]);
