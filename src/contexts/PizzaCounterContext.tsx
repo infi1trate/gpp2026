@@ -408,11 +408,10 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       // Save the current streak to lifetime before triggering bonus
       updateLifetime(projectedLifetime);
 
-      // Priority: Sky Drop if available
+      // Priority: Sky Drop if available and threshold crossed
       if (shouldTriggerSkydrop(projectedLifetime)) {
-        setSkydropUsed(true);
-        saveSkydropUsed();
-        // TODO: Sky Drop — fall through to blast for now
+        triggerSkyDrop(nextCount);
+        return;
       }
 
       const [first, ...rest] = crossed;
