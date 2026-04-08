@@ -277,6 +277,7 @@ const StreakLeaderboard = () => {
           onClick={toggleExpand}
         >
           <div className="overflow-hidden" style={{ ...CARD_STYLE_DARK, minWidth: "220px", maxWidth: "260px" }}>
+           <div style={INNER_STYLE_DARK}>
             {/* Header */}
             <div
               className="flex items-center justify-between px-4 py-2.5"
@@ -316,6 +317,7 @@ const StreakLeaderboard = () => {
                 Tap to see full leaderboard
               </span>
             </div>
+           </div>
           </div>
         </motion.div>
       ) : (
@@ -330,6 +332,7 @@ const StreakLeaderboard = () => {
             className="overflow-hidden flex flex-col"
             style={{ ...CARD_STYLE_DARK, minWidth: "280px", maxWidth: "320px", maxHeight: "420px" }}
           >
+           <div className="flex flex-col overflow-hidden" style={{ ...INNER_STYLE_DARK, maxHeight: "408px" }}>
             {/* Header */}
             <button
               className="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
@@ -369,10 +372,11 @@ const StreakLeaderboard = () => {
               className="px-4 py-2.5 text-center"
               style={{ borderTop: "1px solid hsla(0, 0%, 100%, 0.06)" }}
             >
-              <span className="font-hub-display font-bold text-xs" style={{ color: "hsla(45, 90%, 65%, 0.9)" }}>
+              <span className="font-data-lg text-xs" style={{ color: "hsla(45, 90%, 65%, 0.9)" }}>
                 You're #{userRank} 🌍
               </span>
             </div>
+           </div>
           </div>
         </motion.div>
       )}
