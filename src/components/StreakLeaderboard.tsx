@@ -102,12 +102,29 @@ function buildDisplayEntries(
   return { entries, userRank: result.rank, top3, userEntry };
 }
 
+/* ── Shared card animation config ── */
+const CARD_ANIM = {
+  initial: { y: 20, opacity: 0, scale: 0.96 },
+  animate: { y: 0, opacity: 1, scale: 1 },
+  exit: { y: 12, opacity: 0, scale: 0.96 },
+  transition: { duration: 0.26, ease: [0.25, 0.46, 0.45, 0.94] as const },
+};
+
+const CARD_STYLE_DARK = {
+  borderRadius: "var(--radius-modal)",
+  background: "hsla(220, 25%, 10%, 0.92)",
+  backdropFilter: "blur(24px)",
+  WebkitBackdropFilter: "blur(24px)",
+  border: "1px solid hsla(0, 0%, 100%, 0.08)",
+  boxShadow: "0 12px 48px hsla(0, 0%, 0%, 0.35), 0 4px 16px hsla(0, 0%, 0%, 0.15)",
+} as const;
+
 /* ── Compact Row ── */
 const CompactRow = ({ entry, index }: { entry: DisplayEntry; index: number }) => {
   const medals = ["🥇", "🥈", "🥉"];
   return (
     <motion.div
-      className="flex items-center gap-2 px-2 py-1 rounded-lg"
+      className="flex items-center gap-2 px-3 py-1.5 rounded-xl"
       style={{
         background: entry.isUser ? "hsla(45, 90%, 55%, 0.12)" : "transparent",
       }}
@@ -126,7 +143,7 @@ const CompactRow = ({ entry, index }: { entry: DisplayEntry; index: number }) =>
         {entry.isUser ? "You" : entry.name}
       </span>
       <span
-        className="font-display font-bold text-xs tabular-nums"
+        className="font-hub-display font-bold text-xs tabular-nums"
         style={{ color: entry.isUser ? "hsla(45, 90%, 70%, 1)" : "hsla(0, 0%, 100%, 0.55)" }}
       >
         {entry.score.toLocaleString()}
@@ -138,7 +155,7 @@ const CompactRow = ({ entry, index }: { entry: DisplayEntry; index: number }) =>
 /* ── Full Row (expanded view) ── */
 const FullRow = ({ entry, index }: { entry: DisplayEntry; index: number }) => (
   <motion.div
-    className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg"
+    className="flex items-center gap-2 px-3 py-2 rounded-xl"
     style={{
       background: entry.isUser ? "hsla(45, 90%, 55%, 0.12)" : "transparent",
       borderLeft: entry.isUser ? "2px solid hsla(45, 90%, 55%, 0.6)" : "2px solid transparent",
@@ -148,7 +165,7 @@ const FullRow = ({ entry, index }: { entry: DisplayEntry; index: number }) => (
     transition={{ delay: index * 0.04 + 0.05, duration: 0.2 }}
   >
     <span
-      className="font-display font-bold text-[11px] tabular-nums w-5 text-right"
+      className="font-hub-display font-bold text-[11px] tabular-nums w-5 text-right"
       style={{ color: "hsla(0, 0%, 100%, 0.35)" }}
     >
       {entry.rank}
@@ -156,7 +173,7 @@ const FullRow = ({ entry, index }: { entry: DisplayEntry; index: number }) => (
     <div className="flex flex-col flex-1 min-w-0">
       <div className="flex items-center gap-1.5">
         {entry.isUser && (
-          <span className="text-[10px] font-bold px-1 py-px rounded" style={{ background: "hsla(45, 90%, 55%, 0.25)", color: "hsla(45, 90%, 65%, 1)" }}>
+          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "hsla(45, 90%, 55%, 0.25)", color: "hsla(45, 90%, 65%, 1)" }}>
             YOU
           </span>
         )}
@@ -173,7 +190,7 @@ const FullRow = ({ entry, index }: { entry: DisplayEntry; index: number }) => (
       </span>
     </div>
     <span
-      className="font-display font-bold text-sm tabular-nums"
+      className="font-hub-display font-bold text-sm tabular-nums"
       style={{ color: entry.isUser ? "hsla(45, 90%, 70%, 1)" : "hsla(0, 0%, 100%, 0.6)" }}
     >
       {entry.score.toLocaleString()}
@@ -233,31 +250,18 @@ const StreakLeaderboard = () => {
   return (
     <AnimatePresence mode="wait">
       {!expanded ? (
-        /* ── Compact Card: Top 3 + User ── */
+        /* ── Compact Card ── */
         <motion.div
           key="compact"
           className="fixed z-[95] flex flex-col cursor-pointer"
           style={{ bottom: "5.5rem", right: "1rem" }}
-          initial={{ y: 40, opacity: 0, scale: 0.95 }}
-          animate={{ y: 0, opacity: 1, scale: 1 }}
-          exit={{ y: 20, opacity: 0, scale: 0.95 }}
-          transition={{ type: "spring", stiffness: 350, damping: 28 }}
+          {...CARD_ANIM}
           onClick={toggleExpand}
         >
-          <motion.div
-            className="rounded-2xl border overflow-hidden"
-            style={{
-              background: "hsla(220, 25%, 10%, 0.92)",
-              borderColor: "hsla(0, 0%, 100%, 0.08)",
-              backdropFilter: "blur(20px)",
-              boxShadow: "0 8px 32px hsla(0, 0%, 0%, 0.4), 0 2px 8px hsla(0, 0%, 0%, 0.2)",
-              minWidth: "220px",
-              maxWidth: "260px",
-            }}
-          >
+          <div className="overflow-hidden" style={{ ...CARD_STYLE_DARK, minWidth: "220px", maxWidth: "260px" }}>
             {/* Header */}
             <div
-              className="flex items-center justify-between px-3 py-2"
+              className="flex items-center justify-between px-4 py-2.5"
               style={{ borderBottom: "1px solid hsla(0, 0%, 100%, 0.06)" }}
             >
               <div className="flex items-center gap-2">
@@ -267,7 +271,7 @@ const StreakLeaderboard = () => {
                   animate={{ opacity: [1, 0.4, 1] }}
                   transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
                 />
-                <span className="font-display font-bold text-[11px] tracking-wide" style={{ color: "hsla(0, 0%, 100%, 0.85)" }}>
+                <span className="font-hub-display font-bold text-[11px] tracking-wide" style={{ color: "hsla(0, 0%, 100%, 0.85)" }}>
                   {header}
                 </span>
               </div>
@@ -275,60 +279,48 @@ const StreakLeaderboard = () => {
             </div>
 
             {/* Top 3 */}
-            <div className="flex flex-col px-1 py-1 gap-0.5">
+            <div className="flex flex-col px-1.5 py-1.5 gap-0.5">
               {top3.map((entry, i) => (
                 <CompactRow key={entry.id} entry={entry} index={i} />
               ))}
 
-              {/* User placement if not in top 3 */}
               {!userInTop3 && (
                 <>
-                  <div className="mx-2 my-0.5" style={{ borderTop: "1px dashed hsla(0, 0%, 100%, 0.1)" }} />
+                  <div className="mx-3 my-1" style={{ borderTop: "1px dashed hsla(0, 0%, 100%, 0.1)" }} />
                   <CompactRow entry={userEntry} index={3} />
                 </>
               )}
             </div>
 
             {/* Tap hint */}
-            <div className="px-3 py-1.5 text-center" style={{ borderTop: "1px solid hsla(0, 0%, 100%, 0.04)" }}>
-              <span className="text-[10px] font-body" style={{ color: "hsla(0, 0%, 100%, 0.3)" }}>
+            <div className="px-4 py-2 text-center" style={{ borderTop: "1px solid hsla(0, 0%, 100%, 0.04)" }}>
+              <span className="text-[10px] font-display tracking-wide" style={{ color: "hsla(0, 0%, 100%, 0.3)" }}>
                 Tap to see full leaderboard
               </span>
             </div>
-          </motion.div>
+          </div>
         </motion.div>
       ) : (
-        /* ── Expanded Card: Full scrollable leaderboard ── */
+        /* ── Expanded Card ── */
         <motion.div
           key="expanded"
           className="fixed z-[95] flex flex-col"
           style={{ bottom: "5.5rem", right: "1rem" }}
-          initial={{ y: 20, opacity: 0, scale: 0.95 }}
-          animate={{ y: 0, opacity: 1, scale: 1 }}
-          exit={{ y: 20, opacity: 0, scale: 0.95 }}
-          transition={{ type: "spring", stiffness: 350, damping: 28 }}
+          {...CARD_ANIM}
         >
-          <motion.div
-            className="rounded-2xl border overflow-hidden flex flex-col"
-            style={{
-              background: "hsla(220, 25%, 10%, 0.95)",
-              borderColor: "hsla(0, 0%, 100%, 0.08)",
-              backdropFilter: "blur(20px)",
-              boxShadow: "0 12px 48px hsla(0, 0%, 0%, 0.5), 0 4px 12px hsla(0, 0%, 0%, 0.3)",
-              minWidth: "280px",
-              maxWidth: "320px",
-              maxHeight: "420px",
-            }}
+          <div
+            className="overflow-hidden flex flex-col"
+            style={{ ...CARD_STYLE_DARK, minWidth: "280px", maxWidth: "320px", maxHeight: "420px" }}
           >
             {/* Header */}
             <button
-              className="flex items-center justify-between px-3.5 py-2.5 w-full cursor-pointer"
+              className="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
               style={{ borderBottom: "1px solid hsla(0, 0%, 100%, 0.06)" }}
               onClick={toggleExpand}
             >
               <div className="flex items-center gap-2">
                 <Trophy className="w-3.5 h-3.5" style={{ color: "hsla(45, 90%, 65%, 0.9)" }} />
-                <span className="font-display font-bold text-sm tracking-wide" style={{ color: "hsla(0, 0%, 100%, 0.85)" }}>
+                <span className="font-hub-display font-bold text-sm tracking-wide" style={{ color: "hsla(0, 0%, 100%, 0.85)" }}>
                   {header}
                 </span>
               </div>
@@ -345,7 +337,7 @@ const StreakLeaderboard = () => {
                   return (
                     <div
                       key="sep"
-                      className="mx-2.5 my-1"
+                      className="mx-3 my-1.5"
                       style={{ borderTop: "1px dashed hsla(0, 0%, 100%, 0.1)" }}
                     />
                   );
@@ -356,14 +348,14 @@ const StreakLeaderboard = () => {
 
             {/* User rank footer */}
             <div
-              className="px-3 py-2 text-center"
+              className="px-4 py-2.5 text-center"
               style={{ borderTop: "1px solid hsla(0, 0%, 100%, 0.06)" }}
             >
-              <span className="font-display font-bold text-xs" style={{ color: "hsla(45, 90%, 65%, 0.9)" }}>
+              <span className="font-hub-display font-bold text-xs" style={{ color: "hsla(45, 90%, 65%, 0.9)" }}>
                 You're #{userRank} 🌍
               </span>
             </div>
-          </motion.div>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

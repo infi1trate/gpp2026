@@ -57,6 +57,23 @@ function getHeatGlow(progress: number): string {
   return "none";
 }
 
+/* ── Shared card style ── */
+const CARD_STYLE = {
+  borderRadius: "var(--radius-modal)",
+  background: "hsla(var(--glass-bg))",
+  backdropFilter: "blur(24px)",
+  WebkitBackdropFilter: "blur(24px)",
+  border: "1px solid hsla(var(--glass-border))",
+  boxShadow: "var(--glass-shadow)",
+} as const;
+
+const CARD_ANIM = {
+  initial: { y: 20, opacity: 0, scale: 0.96 },
+  animate: { y: 0, opacity: 1, scale: 1 },
+  exit: { y: 12, opacity: 0, scale: 0.96 },
+  transition: { duration: 0.26, ease: [0.25, 0.46, 0.45, 0.94] as const },
+};
+
 const PizzaCounterToast = () => {
   const { state, streakSummary, milestoneInfo, totalPizzas } = usePizzaCounter();
   const [displayCount, setDisplayCount] = useState(0);
@@ -118,10 +135,7 @@ const PizzaCounterToast = () => {
         <motion.div
           className="fixed z-[100] flex items-center justify-center"
           style={{ bottom: "2rem", left: "50%", x: "-50%" }}
-          initial={{ y: 80, opacity: 0, scale: 0.7 }}
-          animate={{ y: 0, opacity: 1, scale: 1 }}
-          exit={{ y: 40, opacity: 0, scale: 0.8 }}
-          transition={{ type: "spring", stiffness: 400, damping: 25 }}
+          {...CARD_ANIM}
         >
           {/* Celebration particles */}
           <AnimatePresence>
@@ -147,27 +161,22 @@ const PizzaCounterToast = () => {
 
           {/* Toast body */}
           <motion.div
-            className="relative flex flex-col rounded-2xl shadow-lg border overflow-hidden"
-            style={{
-              background: "hsla(0, 0%, 100%, 0.92)",
-              borderColor: "hsl(var(--border))",
-              backdropFilter: "blur(12px)",
-              boxShadow: "0 4px 16px hsla(0, 0%, 0%, 0.1)",
-            }}
+            className="relative flex flex-col overflow-hidden"
+            style={CARD_STYLE}
             animate={
               isCelebrating
-                ? { scale: [1, 1.08, 1.02, 1.06, 1], rotate: [0, -2, 2, -1, 0] }
+                ? { scale: [1, 1.06, 1.02, 1.04, 1], rotate: [0, -1.5, 1.5, -0.5, 0] }
                 : { scale: 1, rotate: 0 }
             }
             transition={
               isCelebrating
-                ? { duration: 0.6, ease: "easeInOut" }
+                ? { duration: 0.5, ease: "easeInOut" }
                 : { type: "spring", stiffness: 300, damping: 20 }
             }
             layout
           >
             {/* Main content row */}
-            <div className="flex items-center gap-3 px-5 py-3">
+            <div className="flex items-center gap-3 px-5 py-3.5">
               <AnimatePresence mode="wait">
                 {isSummary && streakSummary ? (
                   <motion.div
@@ -176,17 +185,17 @@ const PizzaCounterToast = () => {
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.3 }}
+                    transition={{ duration: 0.26 }}
                   >
                     <span className="text-2xl">🍕</span>
                     <div className="flex flex-col items-start leading-tight">
-                      <span className="font-display font-bold text-sm text-foreground">
+                      <span className="font-hub-display font-bold text-sm" style={{ color: "hsl(var(--foreground))" }}>
                         {streakSummary.title}
                       </span>
-                      <span className="font-display font-bold text-lg text-foreground tabular-nums">
+                      <span className="font-hub-display font-bold text-lg tabular-nums" style={{ color: "hsl(var(--foreground))" }}>
                         +{streakSummary.pizzas.toLocaleString()}
                       </span>
-                      <span className="text-[10px] font-body text-muted-foreground whitespace-nowrap">
+                      <span className="text-[10px] font-display" style={{ color: "hsl(var(--muted-foreground))" }}>
                         {formatNumber(streakSummary.globalTotal)} pizzas dropped worldwide 🌍
                       </span>
                     </div>
@@ -198,7 +207,7 @@ const PizzaCounterToast = () => {
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.3 }}
+                    transition={{ duration: 0.26 }}
                   >
                     <motion.span
                       className="text-2xl"
@@ -213,7 +222,7 @@ const PizzaCounterToast = () => {
                     </motion.span>
 
                     <div className="flex flex-col items-start leading-tight">
-                      <span className="font-display font-bold text-xl text-foreground tabular-nums">
+                      <span className="font-hub-display font-bold text-xl tabular-nums" style={{ color: "hsl(var(--foreground))" }}>
                         <motion.span
                           key={displayCount}
                           initial={{ y: -8, opacity: 0 }}
@@ -226,11 +235,12 @@ const PizzaCounterToast = () => {
                       <AnimatePresence mode="wait">
                         <motion.span
                           key={liveTitle || "base"}
-                          className="text-[10px] font-display text-muted-foreground whitespace-nowrap"
+                          className="text-[10px] font-display whitespace-nowrap"
+                          style={{ color: "hsl(var(--muted-foreground))" }}
                           initial={{ opacity: 0, y: 4 }}
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -4 }}
-                          transition={{ duration: 0.25 }}
+                          transition={{ duration: 0.22 }}
                         >
                           {liveTitle || "free pizzas dropped!"}
                         </motion.span>
@@ -252,17 +262,17 @@ const PizzaCounterToast = () => {
               </AnimatePresence>
             </div>
 
-            {/* Integrated heat bar — renders inside the toast when active */}
+            {/* Integrated heat bar */}
             <AnimatePresence>
               {showHeatBar && (
                 <motion.div
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  transition={{ duration: 0.26, ease: "easeOut" }}
                   className="overflow-hidden"
                 >
-                  <div className="px-4 pb-3 pt-0">
+                  <div className="px-5 pb-3.5 pt-0">
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span
                         className="text-[10px] sm:text-[11px] font-display font-semibold whitespace-nowrap"
