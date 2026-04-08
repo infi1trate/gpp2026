@@ -969,7 +969,7 @@ const PizzaBlastBonus = () => {
                       style={{ color: "hsl(var(--pizza-yellow))" }}>
                       🍕 BONUS COMPLETE
                     </div>
-                    <div className="font-display text-xl sm:text-2xl font-bold tabular-nums"
+                    <div className="font-data-xl text-3xl sm:text-4xl"
                       style={{ color: "hsla(0, 0%, 100%, 0.95)" }}>
                       +{bonusCount.toLocaleString()} pizzas
                     </div>
@@ -984,7 +984,7 @@ const PizzaBlastBonus = () => {
                       style={{ color: "hsl(var(--primary))" }}>
                       🌧️ PIZZA RAIN BONUS
                     </div>
-                    <motion.div className="font-display text-2xl sm:text-3xl font-bold tabular-nums"
+                    <motion.div className="font-data-xl text-3xl sm:text-4xl"
                       style={{ color: "hsl(var(--pizza-yellow))" }}
                       animate={{ scale: [1, 1.08, 1] }}
                       transition={{ repeat: Infinity, duration: 0.6 }}
@@ -1005,7 +1005,7 @@ const PizzaBlastBonus = () => {
                       style={{ color: "hsl(var(--pizza-yellow))", textShadow: "0 0 24px hsla(45, 95%, 57%, 0.5)" }}>
                       🏆 TOTAL BONUS
                     </div>
-                    <motion.div className="font-display text-3xl sm:text-4xl font-bold tabular-nums"
+                    <motion.div className="font-data-xl text-4xl sm:text-5xl"
                       style={{ color: "hsla(0, 0%, 100%, 0.95)" }}
                       initial={{ scale: 1.3 }} animate={{ scale: 1 }}
                       transition={{ type: "spring", stiffness: 250, damping: 15 }}
@@ -1234,7 +1234,7 @@ const PizzaBlastBonus = () => {
             }}
           >
             <span
-              className="font-display font-bold text-3xl sm:text-4xl tabular-nums"
+              className="font-data-xl text-4xl sm:text-5xl"
               style={{ color: "hsl(var(--pizza-yellow))" }}
             >
               +{bonusCount}
@@ -1255,7 +1255,7 @@ const PizzaBlastBonus = () => {
                 transition={{ duration: 0.1 }}
               />
             </div>
-            <span className="text-xs font-display tabular-nums" style={{ color: "hsla(0, 0%, 100%, 0.5)" }}>
+            <span className="font-data text-xs" style={{ color: "hsla(0, 0%, 100%, 0.5)" }}>
               {(timeLeft / 1000).toFixed(1)}s
             </span>
           </div>
