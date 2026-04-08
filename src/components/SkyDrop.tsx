@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
+import { useModalSlot } from "@/contexts/ModalOrchestratorContext";
 import bennyChute from "@/assets/benny-chute.png";
 import cloud1 from "@/assets/cloud1.png";
 import cloud2 from "@/assets/cloud2.png";

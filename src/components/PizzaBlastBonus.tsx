@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
+import { useModalSlot } from "@/contexts/ModalOrchestratorContext";
 import cannonDefault from "@/assets/cannon-default.png";
 import cannonOn from "@/assets/cannon-on.png";
 import DeliveryRegions, { type DeliveryRegionsRef } from "./blast/DeliveryRegions";
