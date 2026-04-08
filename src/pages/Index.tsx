@@ -42,14 +42,8 @@ const Index = () => {
           {/* Stats — centered, compact */}
           <StatsSection />
 
-          {/* About — left-aligned editorial block */}
+          {/* About — unified cinematic narrative block */}
           <AboutSection />
-
-          {/* Pull quote — centered breathing room */}
-          <PullQuote
-            quote="10,000 BTC for two pizzas. The most expensive meal in history became the most generous movement on Earth."
-            attribution="The Bitcoin Pizza Legend"
-          />
 
           {/* Story timeline — wide */}
           <StorySection />
