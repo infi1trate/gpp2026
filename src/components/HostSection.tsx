@@ -1,173 +1,110 @@
 import { motion } from "framer-motion";
-import { Globe, MapPin, Sparkles, Users, Pizza, Megaphone, BookOpen, Heart } from "lucide-react";
+import { Megaphone } from "lucide-react";
 
 const whatHostsDo = [
-  { icon: Users, label: "Bring people together" },
-  { icon: MapPin, label: "Pick a location" },
-  { icon: Sparkles, label: "Create the vibe" },
-  { icon: Globe, label: "Be part of a global event" },
+  "Bring people together",
+  "Pick a location",
+  "Create the vibe",
+  "Be part of a global event",
 ];
 
 const howWeSupport = [
-  { icon: Pizza, label: "Pizza funding", sub: "when available" },
-  { icon: Globe, label: "Promotion on global map" },
-  { icon: BookOpen, label: "Hosting resources" },
-  { icon: Heart, label: "Community support" },
+  "Pizza funding (when available)",
+  "Promotion on global map",
+  "Hosting resources & guides",
+  "Community support",
 ];
-
-const floatVariants = {
-  animate: (i: number) => ({
-    y: [0, -8, 0],
-    transition: { duration: 3 + i * 0.4, repeat: Infinity, ease: "easeInOut" as const },
-  }),
-};
 
 const HostSection = () => {
   return (
     <section
       id="host"
-      className="relative py-24 md:py-36 overflow-hidden"
+      className="relative py-28 sm:py-36 md:py-44 overflow-hidden"
       style={{
         background:
           "linear-gradient(180deg, hsl(var(--sky-light)) 0%, hsl(30 60% 96%) 40%, hsl(35 70% 94%) 100%)",
       }}
     >
-      {/* Floating pizza boxes decorative */}
-      {["🍕", "📦", "🎉", "🍕", "🌍"].map((emoji, i) => (
-        <motion.div
-          key={i}
-          custom={i}
-          variants={floatVariants}
-          animate="animate"
-          className="absolute text-2xl sm:text-3xl opacity-[0.12] pointer-events-none select-none"
-          style={{
-            top: `${12 + i * 18}%`,
-            left: i % 2 === 0 ? `${4 + i * 3}%` : undefined,
-            right: i % 2 !== 0 ? `${4 + i * 3}%` : undefined,
-          }}
-        >
-          {emoji}
-        </motion.div>
-      ))}
-
-      <div className="container mx-auto px-4 sm:px-6 relative z-10">
-        {/* Header */}
+      <div className="max-w-3xl mx-auto px-5 sm:px-6 relative z-10">
+        {/* Header — left-aligned */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ type: "spring", stiffness: 100, damping: 18 }}
-          className="text-center max-w-2xl mx-auto mb-12 md:mb-16"
+          className="max-w-xl mb-16 sm:mb-20"
         >
-          <h2 className="font-hub-display text-3xl sm:text-4xl md:text-5xl text-foreground mb-6 sm:mb-8">
-            Host a Pizza Party in Your City 🍕
+          <div className="w-10 h-[2px] rounded-full bg-primary/30 mb-8" />
+          <h2 className="font-hub-display text-3xl sm:text-4xl md:text-5xl text-foreground mb-6">
+            Host a Pizza Party in Your City
           </h2>
-          <p className="font-body text-lg sm:text-xl text-muted-foreground leading-[1.8] max-w-lg mx-auto">
-            Bring people together. We help you make it happen.
-          </p>
-          <p className="font-body text-sm text-muted-foreground/70 mt-3">
-            Join hundreds of hosts around the world celebrating Bitcoin Pizza Day.
+          <p className="prose-editorial text-muted-foreground">
+            Bring people together. We help you make it happen. Join hundreds
+            of hosts around the world celebrating Bitcoin Pizza Day.
           </p>
         </motion.div>
 
-        {/* Two columns */}
-        <div className="grid md:grid-cols-2 gap-6 md:gap-8 max-w-4xl mx-auto mb-12 md:mb-16">
-          {/* What Hosts Do */}
+        {/* Two-column editorial list — no boxes */}
+        <div className="grid sm:grid-cols-2 gap-12 sm:gap-16 mb-16 sm:mb-20">
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ type: "spring", stiffness: 100, damping: 18, delay: 0.1 }}
-            className="rounded-3xl p-6 sm:p-8"
-            style={{
-              background: "hsla(0, 0%, 100%, 0.55)",
-              boxShadow:
-                "0 8px 32px hsla(30, 40%, 30%, 0.06), inset 0 1px 0 hsla(0, 0%, 100%, 0.7)",
-              border: "1px solid hsla(30, 30%, 80%, 0.3)",
-            }}
+            transition={{ delay: 0.1, type: "spring", stiffness: 100, damping: 18 }}
           >
-            <h3 className="font-hub-display text-xl sm:text-2xl text-foreground mb-5">
+            <h3 className="font-hub-display text-lg sm:text-xl text-foreground mb-5">
               What hosts do
             </h3>
-            <div className="space-y-4">
+            <ul className="space-y-3">
               {whatHostsDo.map((item, i) => (
-                <motion.div
-                  key={item.label}
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                <motion.li
+                  key={item}
+                  className="flex items-center gap-3 font-body text-base text-foreground/80"
+                  initial={{ opacity: 0, x: -8 }}
+                  whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: 0.15 + i * 0.07 }}
-                  className="flex items-center gap-3"
+                  transition={{ delay: 0.15 + i * 0.06 }}
                 >
-                  <div
-                    className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
-                    style={{
-                      background: "linear-gradient(135deg, hsl(var(--accent) / 0.2), hsl(var(--pizza-yellow) / 0.12))",
-                    }}
-                  >
-                    <item.icon className="w-5 h-5 text-primary" />
-                  </div>
-                  <span className="font-body text-base text-foreground/85">{item.label}</span>
-                </motion.div>
+                  <span className="w-1.5 h-1.5 rounded-full bg-primary/50 shrink-0" />
+                  {item}
+                </motion.li>
               ))}
-            </div>
+            </ul>
           </motion.div>
 
-          {/* How We Support */}
           <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ type: "spring", stiffness: 100, damping: 18, delay: 0.2 }}
-            className="rounded-3xl p-6 sm:p-8"
-            style={{
-              background: "hsla(0, 0%, 100%, 0.55)",
-              boxShadow:
-                "0 8px 32px hsla(30, 40%, 30%, 0.06), inset 0 1px 0 hsla(0, 0%, 100%, 0.7)",
-              border: "1px solid hsla(30, 30%, 80%, 0.3)",
-            }}
+            transition={{ delay: 0.2, type: "spring", stiffness: 100, damping: 18 }}
           >
-            <h3 className="font-hub-display text-xl sm:text-2xl text-foreground mb-5">
+            <h3 className="font-hub-display text-lg sm:text-xl text-foreground mb-5">
               How we support you
             </h3>
-            <div className="space-y-4">
+            <ul className="space-y-3">
               {howWeSupport.map((item, i) => (
-                <motion.div
-                  key={item.label}
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                <motion.li
+                  key={item}
+                  className="flex items-center gap-3 font-body text-base text-foreground/80"
+                  initial={{ opacity: 0, x: -8 }}
+                  whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: 0.2 + i * 0.07 }}
-                  className="flex items-center gap-3"
+                  transition={{ delay: 0.25 + i * 0.06 }}
                 >
-                  <div
-                    className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
-                    style={{
-                      background: "linear-gradient(135deg, hsl(var(--pizza-green) / 0.18), hsl(var(--accent) / 0.1))",
-                    }}
-                  >
-                    <item.icon className="w-5 h-5 text-pizza-green" />
-                  </div>
-                  <div>
-                    <span className="font-body text-base text-foreground/85">{item.label}</span>
-                    {item.sub && (
-                      <span className="font-body text-xs text-muted-foreground ml-1.5">
-                        ({item.sub})
-                      </span>
-                    )}
-                  </div>
-                </motion.div>
+                  <span className="w-1.5 h-1.5 rounded-full bg-pizza-green/60 shrink-0" />
+                  {item}
+                </motion.li>
               ))}
-            </div>
+            </ul>
           </motion.div>
         </div>
 
-        {/* CTA */}
+        {/* CTA — centered */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ type: "spring", stiffness: 100, damping: 18, delay: 0.3 }}
+          transition={{ delay: 0.3, type: "spring", stiffness: 100, damping: 18 }}
           className="text-center"
         >
           <motion.a
@@ -188,8 +125,6 @@ const HostSection = () => {
           <p className="font-body text-sm text-muted-foreground mt-3">
             Takes ~2 minutes to create your event
           </p>
-
-          {/* Secondary CTA */}
           <motion.button
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
