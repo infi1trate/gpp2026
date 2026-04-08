@@ -15,7 +15,7 @@ import { preloadAudio } from "@/lib/audioPreloader";
 import StatsSection from "@/components/StatsSection";
 import StorySection from "@/components/StorySection";
 import PullQuote from "@/components/editorial/PullQuote";
-import FullWidthEmphasis from "@/components/editorial/FullWidthEmphasis";
+
 import CityFinder from "@/components/CityFinder";
 import GalleryPreviewSection from "@/components/GalleryPreviewSection";
 import PartnersSection from "@/components/PartnersSection";
