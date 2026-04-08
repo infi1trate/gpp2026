@@ -29,8 +29,8 @@ const Index = () => {
   }, []);
 
   return (
-    <PizzaCounterProvider>
-      <ModalOrchestratorProvider>
+    <ModalOrchestratorProvider>
+      <PizzaCounterProvider>
         <div className="min-h-screen bg-background relative overflow-x-hidden">
           <FloatingClouds />
           <FallingPizzaBoxes />
@@ -50,8 +50,8 @@ const Index = () => {
           <SkyDrop />
           <StreakLeaderboard />
         </div>
-      </ModalOrchestratorProvider>
-    </PizzaCounterProvider>
+      </PizzaCounterProvider>
+    </ModalOrchestratorProvider>
   );
 };
 
