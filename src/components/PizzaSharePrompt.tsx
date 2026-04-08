@@ -3,7 +3,7 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useModalSlot } from "@/contexts/ModalOrchestratorContext";
 import { X } from "lucide-react";
 import { StatBlock } from "@/components/ui/stat-block";
-import { useState, useEffect, useRef } from "react";
+import { CountUp } from "@/components/ui/count-up";
 
 function formatNumber(n: number): string {
   if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
