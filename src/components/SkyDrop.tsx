@@ -472,8 +472,8 @@ const SkyDrop = () => {
       const pending = spawnQueue.filter(s => s.spawnAt <= now);
       spawnQueue = spawnQueue.filter(s => s.spawnAt > now);
       for (const s of pending) {
-        const depth = Math.random() < 0.15 ? 2 : Math.random() < 0.35 ? 1 : 0;
-        const depthSpeedMult = depth === 2 ? 0.65 : depth === 1 ? 0.82 : 1;
+        const depth = 0; // All items foreground-only for clarity
+        const depthSpeedMult = 1;
         itemsRef.current.push({
           id: nextId++, type: s.type,
           x: s.x, y: -0.15,
@@ -848,10 +848,9 @@ const SkyDrop = () => {
       {showGameplay && items.map(item => {
         const isBtc = item.type === "bitcoin";
         const isDmg = isRisk(item.type);
-        // Depth-based scale: foreground=1, mid=0.75, back=0.55
-        const depthScale = item.depth === 2 ? 0.55 : item.depth === 1 ? 0.75 : 1;
-        const depthBlur = item.depth === 2 ? 2.5 : item.depth === 1 ? 1 : 0;
-        const depthOpacity = item.depth === 2 ? 0.6 : item.depth === 1 ? 0.8 : 1;
+        const depthScale = 1;
+        const depthBlur = 0;
+        const depthOpacity = 1;
         // Base sizes by type
         const baseSize = isBtc ? BITCOIN_SIZE_BASE : item.type === "chest" ? CHEST_SIZE_BASE : isDmg ? DAMAGE_SIZE_BASE : ITEM_SIZE_BASE;
         const size = baseSize * depthScale;
