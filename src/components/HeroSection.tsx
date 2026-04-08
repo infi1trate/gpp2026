@@ -60,6 +60,45 @@ const HeroSection = () => {
   const isSkydropTransition = blastState === "skydrop_intro" || blastState === "skydrop_active" || blastState === "skydrop_score" || blastState === "skydrop_outro";
   const isBonusStage = isBlastTransition || isSkydropTransition || blastRoundActive;
 
+  // ── Smooth blast progress interpolation (0 = hero, 1 = center) ──
+  const [blastProgress, setBlastProgress] = useState(0);
+  const blastAnimRef = useRef<number>(0);
+  const blastProgressRef = useRef(0);
+
+  useEffect(() => {
+    if (blastAnimRef.current) cancelAnimationFrame(blastAnimRef.current);
+
+    const isBlastActive = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active";
+    const isBlastOutro = blastState === "bonus_blast_outro";
+    const target = isBlastActive ? 1 : isBlastOutro ? 0 : 0;
+
+    // If we're going to hero_default and already at 0, skip
+    if (!isBlastActive && !isBlastOutro && blastProgressRef.current === 0) return;
+
+    const duration = 800;
+    const start = performance.now();
+    const from = blastProgressRef.current;
+
+    const animate = (now: number) => {
+      const elapsed = now - start;
+      const raw = Math.min(elapsed / duration, 1);
+      // ease-out cubic
+      const eased = 1 - Math.pow(1 - raw, 3);
+      const val = from + (target - from) * eased;
+      blastProgressRef.current = val;
+      setBlastProgress(val);
+
+      if (raw < 1) {
+        blastAnimRef.current = requestAnimationFrame(animate);
+      }
+    };
+
+    blastAnimRef.current = requestAnimationFrame(animate);
+    return () => { if (blastAnimRef.current) cancelAnimationFrame(blastAnimRef.current); };
+  }, [blastState]);
+
+  const isBlastAnimating = blastProgress > 0.001;
+
   // ── Continuously cache the hero globe rect while in default mode ──
   const cachedHeroRectRef = useRef<{ cx: number; cy: number; size: number } | null>(null);
 
@@ -68,8 +107,8 @@ const HeroSection = () => {
     if (!el) return;
 
     const measure = () => {
-      // Only update cache while NOT in skydrop (globe is in normal flow)
-      if (isSkydropTransition) return;
+      // Only update cache while globe is in normal flow
+      if (isSkydropTransition || isBlastAnimating) return;
       const rect = el.getBoundingClientRect();
       cachedHeroRectRef.current = {
         cx: rect.left + rect.width / 2,
