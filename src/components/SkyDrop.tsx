@@ -1217,7 +1217,7 @@ const SkyDrop = () => {
       <AnimatePresence>
         {(isScore && scoreMergePhase === "card" || isOutro) && breakdown && (
           <motion.div className="absolute inset-0 z-[20] flex items-center justify-center"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.8, ease: "easeInOut" }}>
             <BonusRewardCard
               title="SKY DROP COMPLETE"
               titleIcon="🪂"
