@@ -118,6 +118,13 @@ const CARD_STYLE_DARK = {
   WebkitBackdropFilter: "blur(28px)",
   border: "1px solid hsla(0, 0%, 100%, 0.06)",
   boxShadow: "var(--glass-shadow)",
+  padding: "6px",
+} as const;
+
+const INNER_STYLE_DARK = {
+  borderRadius: "var(--radius-modal-inner)",
+  background: "hsla(0, 0%, 100%, 0.04)",
+  border: "1px solid hsla(0, 0%, 100%, 0.06)",
 } as const;
 
 /* ── Compact Row ── */
@@ -135,7 +142,7 @@ const CompactRow = ({ entry, index }: { entry: DisplayEntry; index: number }) =>
       transition={{ delay: index * 0.07 + 0.08, duration: 0.28, ease: [0.25, 0.46, 0.45, 0.94] as const }}
     >
       <span className="text-sm w-5 text-center">
-        {entry.rank <= 3 ? medals[entry.rank - 1] : <span className="text-[11px] font-hub-display" style={{ color: "hsla(0,0%,100%,0.35)" }}>{entry.rank}</span>}
+        {entry.rank <= 3 ? medals[entry.rank - 1] : <span className="font-data text-[11px]" style={{ color: "hsla(0,0%,100%,0.35)" }}>{entry.rank}</span>}
       </span>
       <span className="text-[12px]">{entry.flag}</span>
       <span
@@ -145,7 +152,7 @@ const CompactRow = ({ entry, index }: { entry: DisplayEntry; index: number }) =>
         {entry.isUser ? "You" : entry.name}
       </span>
       <span
-        className="font-hub-display font-bold text-[13px] tabular-nums"
+        className="font-data-lg text-[14px]"
         style={{ color: entry.isUser ? "hsla(45, 90%, 72%, 1)" : "hsla(0, 0%, 100%, 0.5)" }}
       >
         {entry.score.toLocaleString()}
@@ -169,7 +176,7 @@ const FullRow = ({ entry, index }: { entry: DisplayEntry; index: number }) => (
     transition={{ delay: index * 0.05 + 0.06, duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] as const }}
   >
     <span
-      className="font-hub-display font-bold text-[12px] tabular-nums w-6 text-right"
+      className="font-data text-[12px] w-6 text-right"
       style={{ color: "hsla(0, 0%, 100%, 0.3)" }}
     >
       {entry.rank}
@@ -197,7 +204,7 @@ const FullRow = ({ entry, index }: { entry: DisplayEntry; index: number }) => (
       </span>
     </div>
     <span
-      className="font-hub-display font-bold text-sm tabular-nums"
+      className="font-data-lg text-sm"
       style={{ color: entry.isUser ? "hsla(45, 90%, 72%, 1)" : "hsla(0, 0%, 100%, 0.5)" }}
     >
       {entry.score.toLocaleString()}
@@ -270,6 +277,7 @@ const StreakLeaderboard = () => {
           onClick={toggleExpand}
         >
           <div className="overflow-hidden" style={{ ...CARD_STYLE_DARK, minWidth: "220px", maxWidth: "260px" }}>
+           <div style={INNER_STYLE_DARK}>
             {/* Header */}
             <div
               className="flex items-center justify-between px-4 py-2.5"
@@ -309,6 +317,7 @@ const StreakLeaderboard = () => {
                 Tap to see full leaderboard
               </span>
             </div>
+           </div>
           </div>
         </motion.div>
       ) : (
@@ -323,6 +332,7 @@ const StreakLeaderboard = () => {
             className="overflow-hidden flex flex-col"
             style={{ ...CARD_STYLE_DARK, minWidth: "280px", maxWidth: "320px", maxHeight: "420px" }}
           >
+           <div className="flex flex-col overflow-hidden" style={{ ...INNER_STYLE_DARK, maxHeight: "408px" }}>
             {/* Header */}
             <button
               className="flex items-center justify-between px-4 py-3 w-full cursor-pointer"
@@ -362,10 +372,11 @@ const StreakLeaderboard = () => {
               className="px-4 py-2.5 text-center"
               style={{ borderTop: "1px solid hsla(0, 0%, 100%, 0.06)" }}
             >
-              <span className="font-hub-display font-bold text-xs" style={{ color: "hsla(45, 90%, 65%, 0.9)" }}>
+              <span className="font-data-lg text-xs" style={{ color: "hsla(45, 90%, 65%, 0.9)" }}>
                 You're #{userRank} 🌍
               </span>
             </div>
+           </div>
           </div>
         </motion.div>
       )}

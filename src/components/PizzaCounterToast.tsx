@@ -58,14 +58,21 @@ function getHeatGlow(progress: number): string {
   return "none";
 }
 
-/* ── Shared card style ── */
+/* ── Shared card style — layered reward panel ── */
 const CARD_STYLE = {
   borderRadius: "var(--radius-modal)",
   background: "hsla(var(--glass-bg))",
-  backdropFilter: "blur(24px)",
-  WebkitBackdropFilter: "blur(24px)",
+  backdropFilter: "blur(28px)",
+  WebkitBackdropFilter: "blur(28px)",
   border: "1px solid hsla(var(--glass-border))",
   boxShadow: "var(--glass-shadow)",
+  padding: "5px",
+} as const;
+
+const INNER_STYLE = {
+  borderRadius: "var(--radius-modal-inner)",
+  background: "hsla(0, 0%, 100%, 0.5)",
+  border: "1px solid hsla(0, 0%, 100%, 0.6)",
 } as const;
 
 const CARD_ANIM = {
@@ -161,9 +168,9 @@ const PizzaCounterToast = () => {
             ))}
           </AnimatePresence>
 
-          {/* Toast body */}
+          {/* Toast body — outer shell */}
           <motion.div
-            className="relative flex flex-col overflow-hidden"
+            className="relative overflow-hidden"
             style={CARD_STYLE}
             animate={
               isCelebrating
@@ -177,6 +184,8 @@ const PizzaCounterToast = () => {
             }
             layout
           >
+            {/* Inner panel */}
+            <div className="flex flex-col overflow-hidden" style={INNER_STYLE}>
             {/* Main content row */}
             <div className="flex items-center gap-3 px-5 py-3.5">
               <AnimatePresence mode="wait">
@@ -194,10 +203,10 @@ const PizzaCounterToast = () => {
                       <span className="font-hub-display font-bold text-sm" style={{ color: "hsl(var(--foreground))" }}>
                         {streakSummary.title}
                       </span>
-                      <span className="font-hub-display font-bold text-lg tabular-nums" style={{ color: "hsl(var(--foreground))" }}>
+                      <span className="font-data-xl text-2xl" style={{ color: "hsl(var(--foreground))" }}>
                         +{streakSummary.pizzas.toLocaleString()}
                       </span>
-                      <span className="text-[10px] font-display" style={{ color: "hsl(var(--muted-foreground))" }}>
+                      <span className="font-data text-[10px]" style={{ color: "hsl(var(--muted-foreground))" }}>
                         {formatNumber(streakSummary.globalTotal)} pizzas dropped worldwide 🌍
                       </span>
                     </div>
@@ -224,7 +233,7 @@ const PizzaCounterToast = () => {
                     </motion.span>
 
                     <div className="flex flex-col items-start leading-tight">
-                      <span className="font-hub-display font-bold text-xl tabular-nums" style={{ color: "hsl(var(--foreground))" }}>
+                      <span className="font-data-xl text-2xl" style={{ color: "hsl(var(--foreground))" }}>
                         <motion.span
                           key={displayCount}
                           initial={{ y: -8, opacity: 0 }}
@@ -277,13 +286,13 @@ const PizzaCounterToast = () => {
                   <div className="px-5 pb-3.5 pt-0">
                     <div className="flex items-center justify-between gap-2 mb-1">
                       <span
-                        className="text-[10px] sm:text-[11px] font-display font-semibold whitespace-nowrap"
+                        className="font-data text-[10px] sm:text-[11px] font-semibold whitespace-nowrap"
                         style={{ color: almostReady ? getHeatColor(progress) : "hsl(var(--foreground) / 0.6)" }}
                       >
                         {label}
                       </span>
                       <span
-                        className="text-[10px] font-display tabular-nums whitespace-nowrap"
+                        className="font-data text-[10px] whitespace-nowrap"
                         style={{ color: "hsl(var(--muted-foreground))" }}
                       >
                         {formatNumber(totalPizzas)} / {formatNumber(milestoneInfo.nextMilestone!)}
@@ -313,11 +322,11 @@ const PizzaCounterToast = () => {
                 </motion.div>
               )}
             </AnimatePresence>
+            </div>
           </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
   );
 };
-
 export default PizzaCounterToast;

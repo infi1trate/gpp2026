@@ -39,7 +39,7 @@ const CardModalContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        "fixed left-[50%] top-[50%] z-50 grid w-full max-w-md translate-x-[-50%] translate-y-[-50%] gap-4 p-6 sm:p-8",
+        "fixed left-[50%] top-[50%] z-50 grid w-full max-w-md translate-x-[-50%] translate-y-[-50%]",
         "duration-250 ease-out",
         "data-[state=open]:animate-in data-[state=closed]:animate-out",
         "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
@@ -49,14 +49,25 @@ const CardModalContent = React.forwardRef<
       style={{
         borderRadius: "var(--radius-modal)",
         background: "hsla(var(--glass-bg))",
-        backdropFilter: "blur(24px)",
-        WebkitBackdropFilter: "blur(24px)",
+        backdropFilter: "blur(28px)",
+        WebkitBackdropFilter: "blur(28px)",
         border: "1px solid hsla(var(--glass-border))",
         boxShadow: "var(--glass-shadow)",
+        padding: "6px",
       }}
       {...props}
     >
-      {children}
+      {/* Inner content panel */}
+      <div
+        className="p-6 sm:p-8 grid gap-4"
+        style={{
+          borderRadius: "var(--radius-modal-inner)",
+          background: "hsla(0, 0%, 100%, 0.5)",
+          border: "1px solid hsla(0, 0%, 100%, 0.6)",
+        }}
+      >
+        {children}
+      </div>
       <DialogPrimitive.Close className="absolute right-5 top-5 rounded-full p-1.5 opacity-50 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>

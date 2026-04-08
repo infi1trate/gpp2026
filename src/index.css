@@ -67,10 +67,11 @@
     --ring: 5 85% 50%;
 
     --radius: 1rem;
-    --radius-modal: 32px;
+    --radius-modal: 36px;
+    --radius-modal-inner: 24px;
     --glass-bg: 0 0% 100% / 0.85;
     --glass-border: 0 0% 100% / 0.45;
-    --glass-shadow: 0 12px 48px hsla(220, 25%, 10%, 0.08), 0 4px 16px hsla(220, 25%, 10%, 0.04);
+    --glass-shadow: 0 16px 56px hsla(220, 25%, 10%, 0.1), 0 6px 20px hsla(220, 25%, 10%, 0.05), inset 0 1px 0 hsla(0, 0%, 100%, 0.4);
 
     --sky-light: 199 78% 88%;
     --sky-mid: 199 78% 82%;
@@ -140,7 +141,58 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Fredoka', sans-serif;
-  }
+}
+
+/* ── Data/numeric typography: Inter with tabular numbers for scannable stats ── */
+.font-data {
+  font-family: 'Inter', sans-serif;
+  font-feature-settings: 'tnum' 1, 'cv01' 1;
+  font-variant-numeric: tabular-nums;
+}
+.font-data-lg {
+  font-family: 'Inter', sans-serif;
+  font-feature-settings: 'tnum' 1, 'cv01' 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+.font-data-xl {
+  font-family: 'Inter', sans-serif;
+  font-feature-settings: 'tnum' 1, 'cv01' 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+/* ── Game reward panel layered structure ── */
+.modal-reward-shell {
+  border-radius: var(--radius-modal);
+  background: hsla(var(--glass-bg));
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid hsla(var(--glass-border));
+  box-shadow: var(--glass-shadow);
+  padding: 6px;
+}
+.modal-reward-inner {
+  border-radius: var(--radius-modal-inner);
+  background: hsla(0, 0%, 100%, 0.5);
+  border: 1px solid hsla(0, 0%, 100%, 0.6);
+}
+.modal-reward-shell-dark {
+  border-radius: var(--radius-modal);
+  background: hsla(220, 20%, 12%, 0.88);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid hsla(0, 0%, 100%, 0.06);
+  box-shadow: var(--glass-shadow);
+  padding: 6px;
+}
+.modal-reward-inner-dark {
+  border-radius: var(--radius-modal-inner);
+  background: hsla(0, 0%, 100%, 0.04);
+  border: 1px solid hsla(0, 0%, 100%, 0.06);
+}
 }
 
 /* Respect reduced motion globally */
