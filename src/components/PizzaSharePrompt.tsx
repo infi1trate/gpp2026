@@ -107,37 +107,26 @@ const PizzaSharePrompt = () => {
               </button>
 
               {/* Header */}
-              <div className="flex items-center gap-2 pt-1">
-                <span className="text-2xl">{isMilestone ? "🏆" : "🍕"}</span>
-                <span className="font-hub-display font-bold text-base" style={{ color: "hsl(var(--foreground))" }}>
-                  {isMilestone ? "Legendary Pizza Run!" : "Nice streak!"}
+              <div className="flex items-center gap-1.5 pt-1">
+                <span className="text-lg">{isMilestone ? "🏆" : "🍕"}</span>
+                <span className="font-hub-display font-bold text-xs tracking-wide uppercase" style={{ color: "hsl(var(--muted-foreground))" }}>
+                  {isMilestone ? "Legendary Run" : "Nice streak!"}
                 </span>
-                {isMilestone && <span className="text-2xl">🏆</span>}
+                {isMilestone && <span className="text-lg">🏆</span>}
               </div>
 
-              {/* Stats — using data font for numbers */}
-              <div className="flex items-center gap-4 text-center">
-                <div className="flex flex-col items-center">
-                  <span className="font-data-xl text-3xl" style={{ color: "hsl(var(--foreground))" }}>
-                    {streakSummary.pizzas.toLocaleString()}
-                  </span>
-                  <span className="font-data text-[10px] tracking-wider uppercase" style={{ color: "hsl(var(--muted-foreground))" }}>
-                    pizzas
-                  </span>
-                </div>
-                <div className="w-px h-10 rounded-full" style={{ background: "hsl(var(--border))" }} />
-                <div className="flex flex-col items-center">
-                  <span className="font-data-xl text-3xl" style={{ color: "hsl(var(--foreground))" }}>
-                    {formatNumber(streakSummary.globalTotal)}
-                  </span>
-                  <span className="font-data text-[10px] tracking-wider uppercase" style={{ color: "hsl(var(--muted-foreground))" }}>
-                    worldwide
-                  </span>
-                </div>
+              {/* Primary stat */}
+              <div className="flex flex-col items-center gap-0.5 py-1">
+                <span className="font-data-xl text-5xl leading-none" style={{ color: "hsl(var(--foreground))" }}>
+                  {streakSummary.pizzas.toLocaleString()}
+                </span>
+                <span className="font-data text-[10px] tracking-wider uppercase" style={{ color: "hsl(var(--muted-foreground))" }}>
+                  pizzas dropped
+                </span>
               </div>
 
-              <span className="text-[11px] font-display" style={{ color: "hsl(var(--muted-foreground))" }}>
-                {streakSummary.title}
+              <span className="font-data text-[10px]" style={{ color: "hsl(var(--muted-foreground))" }}>
+                {formatNumber(streakSummary.globalTotal)} worldwide 🌍
               </span>
 
               {/* Share on X button */}
