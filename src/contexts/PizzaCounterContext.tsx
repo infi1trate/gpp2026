@@ -323,6 +323,24 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => () => clearAllTimeouts(), [clearAllTimeouts]);
 
+  // Safety valve: if game state gets stuck in a non-default state for > 30s, force reset
+  useEffect(() => {
+    if (gameState === "hero_default") return;
+    const safetyTimer = setTimeout(() => {
+      console.warn("[SAFETY] Game state stuck in", gameState, "— forcing reset to hero_default");
+      clearAllTimeouts();
+      bonusPendingRef.current = false;
+      queuedBonusRef.current = null;
+      comboRecoveryRef.current = false;
+      setBlastRoundActive(false);
+      setGameState("hero_default");
+      setStreakSummary(null);
+      setIsMilestoneStreak(false);
+      setState((prev) => ({ count: prev.count, phase: "idle" }));
+    }, 30_000);
+    return () => clearTimeout(safetyTimer);
+  }, [gameState, clearAllTimeouts]);
+
   const dismissShare = useCallback(() => {
     clearAllTimeouts();
     resetToIdle();
