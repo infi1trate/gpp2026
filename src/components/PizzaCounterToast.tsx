@@ -327,6 +327,6 @@ const PizzaCounterToast = () => {
         </motion.div>
       )}
     </AnimatePresence>
+  );
 };
-
 export default PizzaCounterToast;
