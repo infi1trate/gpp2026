@@ -1254,7 +1254,7 @@ const SkyDrop = () => {
                   className="text-center mt-5 pt-4"
                   style={{ borderTop: "2px solid hsla(0,0%,0%,0.08)" }}
                 >
-                  <div className="font-hub-display text-4xl sm:text-5xl"
+                  <div className="font-data-xl text-5xl sm:text-6xl"
                     style={{ color: "hsl(var(--primary))", textShadow: "0 2px 12px hsla(5,85%,50%,0.3)" }}>
                     {breakdown.finalTotal.toLocaleString()}
                   </div>
@@ -1293,7 +1293,7 @@ function BreakdownLine({ step, current, label, detail, value, negative }: {
         <span style={{ color: "hsl(var(--foreground) / 0.7)" }}>{label}</span>
         <span className="text-[11px]" style={{ color: "hsl(var(--foreground) / 0.35)" }}>{detail}</span>
       </div>
-      <span className="font-bold tabular-nums" style={{ color: negative ? "hsl(0,70%,50%)" : "hsl(var(--foreground))" }}>
+      <span className="font-data-lg tabular-nums" style={{ color: negative ? "hsl(0,70%,50%)" : "hsl(var(--foreground))" }}>
         {negative ? "" : "+"}{value.toLocaleString()}
       </span>
     </motion.div>
