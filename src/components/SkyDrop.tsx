@@ -710,12 +710,11 @@ const SkyDrop = () => {
   const playCollectSound = useCallback((type: "collect" | "bitcoin" | "risk") => {
     try {
       const audio = new Audio(
-        type === "bitcoin" ? "/sounds/pizza-explosion.mp3"
+        type === "bitcoin" ? "/sounds/bitcoin-collect.mp3"
           : type === "risk" ? "/sounds/globalpizzaparty.ogg"
           : "/sounds/pizza-box-open.mp3"
       );
-      audio.volume = type === "bitcoin" ? 0.2 : type === "risk" ? 0.15 : 0.12;
-      if (type === "bitcoin") audio.playbackRate = 1.5;
+      audio.volume = type === "bitcoin" ? 0.35 : type === "risk" ? 0.15 : 0.12;
       audio.play().catch(() => {});
     } catch {}
   }, []);
