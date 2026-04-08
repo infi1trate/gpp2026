@@ -350,7 +350,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       } else {
         resetToIdle();
       }
-    }, wasMilestone ? 4500 : 3500);
+    }, wasMilestone ? 5000 : 4000); // Increased breathing room for result display
   }, [commitVisibleProgress, resetToIdle]);
 
   const triggerBonusBlast = useCallback((currentCombo: number, milestone: number) => {
@@ -370,8 +370,9 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setFrozenComboCount(currentCombo);
     clearP2Queue(); // Dismiss all contextual modals before bonus
 
-    toast("🔥 Bonus Blast starting", { duration: 1200, position: "bottom-center" });
+    toast("🔥 Bonus Blast starting", { duration: 1400, position: "bottom-center" });
 
+    // 1.2s intentional delay before entering bonus mode
     setTimeout(() => {
       debugLog("START BONUS BLAST", { milestone, totalPizzas: totalPizzasRef.current });
       setGameState("bonus_blast_intro");
@@ -398,7 +399,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         setState({ count: 0, phase: "blast-active" });
         setGameState("bonus_blast_active");
       }, 500);
-    }, 450);
+    }, 1200); // 1.2s pre-bonus breathing
   }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
 
   const triggerSkyDrop = useCallback((currentCombo: number) => {
