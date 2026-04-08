@@ -65,8 +65,8 @@ const StatsSection = () => {
   const isMobile = useIsMobile();
 
   return (
-    <section className="relative py-10 sm:py-14 md:py-18 overflow-hidden">
-      <div className="w-full max-w-3xl mx-auto px-5 sm:px-6">
+    <section className="relative py-14 sm:py-20 md:py-24 overflow-hidden">
+      <div className="w-full max-w-3xl mx-auto px-5 sm:px-8 md:px-12">
         <div
           ref={ref}
           className="flex flex-col gap-4 md:grid md:grid-cols-3 md:gap-6"

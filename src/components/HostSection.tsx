@@ -26,7 +26,7 @@ const HostSection = () => {
   return (
     <section
       id="host"
-      className="relative py-20 md:py-28 overflow-hidden"
+      className="relative py-24 md:py-36 overflow-hidden"
       style={{
         background:
           "linear-gradient(180deg, hsl(var(--sky-light)) 0%, hsl(30 60% 96%) 40%, hsl(35 70% 94%) 100%)",

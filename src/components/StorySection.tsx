@@ -39,8 +39,8 @@ const StorySection = () => {
   const isMobile = useIsMobile();
 
   return (
-    <section id="about" className="relative py-14 sm:py-20 md:py-24 overflow-hidden">
-      <div className="w-full max-w-4xl mx-auto px-5 sm:px-6">
+    <section className="relative py-16 sm:py-24 md:py-32 overflow-hidden">
+      <div className="w-full max-w-4xl mx-auto px-5 sm:px-8 md:px-12">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
