@@ -9,6 +9,7 @@ import PizzaBlastBonus from "@/components/PizzaBlastBonus";
 import SkyDrop from "@/components/SkyDrop";
 import StreakLeaderboard from "@/components/StreakLeaderboard";
 import { PizzaCounterProvider } from "@/contexts/PizzaCounterContext";
+import { ModalOrchestratorProvider } from "@/contexts/ModalOrchestratorContext";
 import { preloadAudio } from "@/lib/audioPreloader";
 
 import StatsSection from "@/components/StatsSection";
@@ -29,25 +30,27 @@ const Index = () => {
 
   return (
     <PizzaCounterProvider>
-      <div className="min-h-screen bg-background relative overflow-x-hidden">
-        <FloatingClouds />
-        <FallingPizzaBoxes />
-        <Header />
-        <HeroSection />
-        
-        <StatsSection />
-        <StorySection />
-        <CityFinder />
-        <GalleryPreviewSection />
-        <HostSection />
-        <PartnersSection />
-        <Footer />
-        <PizzaCounterToast />
-        <PizzaSharePrompt />
-        <PizzaBlastBonus />
-        <SkyDrop />
-        <StreakLeaderboard />
-      </div>
+      <ModalOrchestratorProvider>
+        <div className="min-h-screen bg-background relative overflow-x-hidden">
+          <FloatingClouds />
+          <FallingPizzaBoxes />
+          <Header />
+          <HeroSection />
+          
+          <StatsSection />
+          <StorySection />
+          <CityFinder />
+          <GalleryPreviewSection />
+          <HostSection />
+          <PartnersSection />
+          <Footer />
+          <PizzaCounterToast />
+          <PizzaSharePrompt />
+          <PizzaBlastBonus />
+          <SkyDrop />
+          <StreakLeaderboard />
+        </div>
+      </ModalOrchestratorProvider>
     </PizzaCounterProvider>
   );
 };

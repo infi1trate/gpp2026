@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
+import { useModalSlot } from "@/contexts/ModalOrchestratorContext";
 import cannonDefault from "@/assets/cannon-default.png";
 import cannonOn from "@/assets/cannon-on.png";
 import DeliveryRegions, { type DeliveryRegionsRef } from "./blast/DeliveryRegions";
@@ -130,6 +131,9 @@ const PizzaBlastBonus = () => {
   const isActive = isBlastOwned && state.phase === "blast-active";
   const isTransitioningIn = blastState === "bonus_blast_intro";
   const isTransitioningOut = blastState === "bonus_blast_outro";
+
+  // Register as P3 (critical) with the modal orchestrator
+  useModalSlot("bonus-blast", 3, isBlastOwned);
 
   const [firing, setFiring] = useState(false);
   const [puffs, setPuffs] = useState<Puff[]>([]);
