@@ -67,6 +67,10 @@
     --ring: 5 85% 50%;
 
     --radius: 1rem;
+    --radius-modal: 32px;
+    --glass-bg: 0 0% 100% / 0.85;
+    --glass-border: 0 0% 100% / 0.45;
+    --glass-shadow: 0 12px 48px hsla(220, 25%, 10%, 0.08), 0 4px 16px hsla(220, 25%, 10%, 0.04);
 
     --sky-light: 199 78% 88%;
     --sky-mid: 199 78% 82%;
