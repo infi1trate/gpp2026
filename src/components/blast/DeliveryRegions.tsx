@@ -175,25 +175,6 @@ const DeliveryRegions = forwardRef<DeliveryRegionsRef, { active: boolean }>(({ a
                 }}
               />
 
-              {/* Crosshair lines */}
-              <div
-                className="absolute"
-                style={{
-                  top: "50%", left: "15%", right: "15%",
-                  height: "1px",
-                  background: `hsla(${hue}, 60%, 65%, 0.25)`,
-                  transform: "translateY(-0.5px)",
-                }}
-              />
-              <div
-                className="absolute"
-                style={{
-                  left: "50%", top: "15%", bottom: "15%",
-                  width: "1px",
-                  background: `hsla(${hue}, 60%, 65%, 0.25)`,
-                  transform: "translateX(-0.5px)",
-                }}
-              />
 
               {/* Center dot */}
               <div
