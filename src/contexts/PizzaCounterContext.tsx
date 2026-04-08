@@ -172,6 +172,7 @@ function debugLog(event: string, data?: Record<string, unknown>) {
 }
 
 export function PizzaCounterProvider({ children }: { children: ReactNode }) {
+  const { clearP2Queue, beginPostBonusWindow } = useModalOrchestrator();
   const [state, setState] = useState<PizzaCounterState>({ count: 0, phase: "idle" });
   const countRef = useRef(0);
   const [hasParticipated, setHasParticipated] = useState(false);
