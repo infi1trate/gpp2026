@@ -607,9 +607,10 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       setGameState("skydrop_outro");
     }, 10000);
 
+    // 12s total before hero return — 1.2s extra breathing after score
     setTimeout(() => {
       setGameState("hero_default");
-      beginPostBonusWindow(); // Only one P2 modal allowed after bonus
+      beginPostBonusWindow();
       setStreakSummary(null);
       setIsMilestoneStreak(false);
       bonusPendingRef.current = false;
