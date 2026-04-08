@@ -222,36 +222,6 @@ const DeliveryRegions = forwardRef<DeliveryRegionsRef, { active: boolean }>(({ a
               </AnimatePresence>
 
               {/* City label — always visible */}
-              <motion.div
-                className="absolute whitespace-nowrap pointer-events-none"
-                style={{
-                  top: "100%",
-                  left: "50%",
-                  transform: "translate(-50%, 6px)",
-                }}
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2, duration: 0.3 }}
-              >
-                <span
-                  className="font-display text-[10px] sm:text-xs font-bold tracking-wide uppercase"
-                  style={{
-                    color: `hsla(${hue}, 60%, 75%, 0.9)`,
-                    textShadow: "0 1px 6px hsla(0, 0%, 0%, 0.6)",
-                    letterSpacing: "0.08em",
-                  }}
-                >
-                  📍 {region.label}
-                </span>
-                {fills > 0 && (
-                  <span
-                    className="ml-1 text-[9px] font-semibold"
-                    style={{ color: `hsla(${hue}, 70%, 70%, 0.7)` }}
-                  >
-                    ×{fills}
-                  </span>
-                )}
-              </motion.div>
             </motion.div>
           );
         })}
