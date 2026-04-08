@@ -253,7 +253,7 @@ const StreakLeaderboard = () => {
     if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
   }, []);
 
-  if (!isOrchestratorVisible) return null;
+  if (!isOrchestratorVisible || !displayData) return null;
 
   const { top3, userEntry, entries, userRank } = displayData;
   const userInTop3 = top3.some(e => e.isUser);
