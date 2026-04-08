@@ -641,9 +641,9 @@ const SkyDrop = () => {
       // Staged reveal: card internals animate first (title 0.1s, number 0.3s, label 0.7s)
       // Then modifiers at 1s intervals, then rain after all modifiers
       const modCount = [
-        bd.bitcoinCount > 0,
-        bd.comboBonus > 0,
-        bd.landingBonus > 0,
+        breakdown!.bitcoinCount > 0,
+        breakdown!.comboBonus > 0,
+        breakdown!.landingBonus > 0,
       ].filter(Boolean).length;
 
       const stepTimers: ReturnType<typeof setTimeout>[] = [];
