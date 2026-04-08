@@ -1,4 +1,5 @@
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
 
 const steps = [
   {
@@ -24,8 +25,17 @@ const steps = [
 const spring = { type: "spring" as const, stiffness: 100, damping: 18 };
 
 const StorySection = () => {
+  const quoteRef = useRef<HTMLQuoteElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: quoteRef,
+    offset: ["start end", "end start"],
+  });
+
+  const quoteScale = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0.92, 1, 1, 0.97]);
+  const quoteY = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [30, 0, 0, -10]);
+
   return (
-    <section id="about" className="py-16 sm:py-20 md:py-28">
+    <section id="about" className="py-16 sm:py-20 md:py-28 overflow-hidden">
       <div className="max-w-2xl mx-auto px-5 sm:px-6">
         {/* ── Label ── */}
         <motion.span
@@ -38,13 +48,11 @@ const StorySection = () => {
           Calling All Earthlings 🌍
         </motion.span>
 
-        {/* ── Central statement ── */}
+        {/* ── Central statement with scroll-driven scale ── */}
         <motion.blockquote
+          ref={quoteRef}
           className="relative text-center"
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ ...spring, delay: 0.05 }}
+          style={{ scale: quoteScale, y: quoteY }}
         >
           <span
             className="absolute -top-8 left-1/2 -translate-x-1/2 font-hub-display text-[6rem] sm:text-[8rem] leading-none text-primary/[0.04] select-none pointer-events-none"
@@ -71,17 +79,27 @@ const StorySection = () => {
         </motion.p>
 
         {/* ── Divider ── */}
-        <div className="mx-auto my-10 sm:my-14 w-10 h-px bg-border" />
+        <motion.div
+          className="mx-auto my-10 sm:my-14 w-10 h-px bg-border"
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+        />
 
         {/* ── Timeline ── */}
         <div className="relative">
-          {/* Spine */}
-          <div
-            className="absolute top-0 bottom-0 left-[19px] sm:left-[23px] w-px"
+          {/* Animated spine */}
+          <motion.div
+            className="absolute top-0 bottom-0 left-[19px] sm:left-[23px] w-px origin-top"
             style={{
               background:
                 "linear-gradient(to bottom, transparent, hsl(var(--border)), hsl(var(--border)), transparent)",
             }}
+            initial={{ scaleY: 0 }}
+            whileInView={{ scaleY: 1 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ duration: 0.8, ease: "easeOut" }}
           />
 
           <div className="flex flex-col gap-10 sm:gap-12">
@@ -89,19 +107,23 @@ const StorySection = () => {
               <motion.div
                 key={step.year}
                 className="relative flex items-start gap-6 sm:gap-8"
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ delay: 0.15 + i * 0.08, ...spring }}
+                initial={{ opacity: 0, x: -16, y: 16 }}
+                whileInView={{ opacity: 1, x: 0, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ delay: 0.25 + i * 0.15, ...spring }}
               >
-                {/* Node */}
+                {/* Node with pulse on entry */}
                 <div className="relative shrink-0 flex flex-col items-center z-10">
-                  <div
+                  <motion.div
                     className="w-[10px] h-[10px] sm:w-3 sm:h-3 rounded-full border-[2.5px] border-card"
                     style={{
                       background: step.accent,
                       boxShadow: `0 0 12px ${step.accent.replace(/[\d.]+\)$/, "0.4)")}`,
                     }}
+                    initial={{ scale: 0 }}
+                    whileInView={{ scale: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.2 + i * 0.15, type: "spring", stiffness: 300, damping: 15 }}
                   />
                 </div>
 
