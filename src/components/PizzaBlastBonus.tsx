@@ -352,13 +352,14 @@ const PizzaBlastBonus = () => {
         clearInterval(timer);
         const blastScore = bonusCountRef.current;
 
-        // Staged reveal timeline:
-        // 0ms    – card appears (title + number animate internally)
-        // 1000ms – modifier 1 (Pizza Rain badge)
+        // Staged reveal timeline — continuous flow:
+        // 0ms    – card appears (internal animations: title, number, label)
+        // 1000ms – modifier badge
         // 1600ms – total revealed
-        // 2200ms – pizza rain begins
-        // 3800ms – end blast round
-        // 4800ms – hide summary
+        // 2200ms – pizza rain starts (modal still visible)
+        // 3400ms – modal begins fading out (rain continues)
+        // 4200ms – end blast round (rain still falling)
+        // 5000ms – cleanup (rain fades naturally)
 
         setExitRevealStep(0);
         setShowExitSummary(true);
@@ -370,19 +371,26 @@ const PizzaBlastBonus = () => {
           setExitRevealStep(2);
         }, 1600);
 
+        // Rain starts while modal is still fully visible
         setTimeout(() => {
           setShowExitRain(true);
         }, 2200);
 
-        setTimeout(() => {
-          endBlastRoundRef.current(blastScore + 500);
-          setShowExitRain(false);
-        }, 3800);
-
+        // Modal fades out — rain continues behind it
         setTimeout(() => {
           setShowExitSummary(false);
           setExitRevealStep(0);
-        }, 4800);
+        }, 3400);
+
+        // End blast round after modal is gone — state transition is invisible
+        setTimeout(() => {
+          endBlastRoundRef.current(blastScore + 500);
+        }, 4200);
+
+        // Let rain finish naturally
+        setTimeout(() => {
+          setShowExitRain(false);
+        }, 5000);
       }
     }, 100);
 
@@ -936,8 +944,8 @@ const PizzaBlastBonus = () => {
             className="fixed inset-0 z-[190] flex items-center justify-center pointer-events-none"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.35 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.8, ease: "easeInOut" }}
           >
             <BonusRewardCard
               title="BONUS COMPLETE"
