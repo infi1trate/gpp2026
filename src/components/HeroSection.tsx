@@ -126,7 +126,7 @@ const HeroSection = () => {
       ro.disconnect();
       window.removeEventListener("scroll", measure);
     };
-  }, [isSkydropTransition]);
+  }, [isSkydropTransition, isBlastAnimating]);
 
   // Compute blast globe size to fit inside the ring porthole
   useEffect(() => {
@@ -379,17 +379,36 @@ const HeroSection = () => {
                   pointerEvents: "none" as const,
                   willChange: "transform, width, height",
                 };
-              })() : isBonusStage ? {
-                position: "fixed" as const,
-                left: "50%",
-                top: "50%",
-                transform: "translate(-50%, -50%)",
-                width: blastGlobeSize || "80vmin",
-                height: blastGlobeSize || "80vmin",
-                zIndex: 11,
-                pointerEvents: "none" as const,
-                transition: "width 0.8s cubic-bezier(0.16, 1, 0.3, 1), height 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
-              } : {}}
+              })() : isBlastAnimating ? (() => {
+                const t = blastProgress;
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                const hero = cachedHeroRectRef.current;
+
+                const hx = hero ? hero.cx : vw * 0.65;
+                const hy = hero ? hero.cy : vh * 0.5;
+                const hs = hero ? hero.size : Math.min(vw, vh) * 0.45;
+
+                const targetSize = blastGlobeSize || Math.min(vw, vh) * 0.8;
+                const targetX = vw / 2;
+                const targetY = vh / 2;
+
+                const cx = hx + (targetX - hx) * t;
+                const cy = hy + (targetY - hy) * t;
+                const size = hs + (targetSize - hs) * t;
+
+                return {
+                  position: "fixed" as const,
+                  left: 0,
+                  top: 0,
+                  transform: `translate3d(${cx - size / 2}px, ${cy - size / 2}px, 0)`,
+                  width: size,
+                  height: size,
+                  zIndex: 11,
+                  pointerEvents: "none" as const,
+                  willChange: "transform, width, height",
+                };
+              })() : {}}
             >
               <div
                 className="absolute inset-[-15%] pointer-events-none transition-all duration-700"
