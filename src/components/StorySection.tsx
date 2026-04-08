@@ -1,53 +1,38 @@
 import { motion } from "framer-motion";
-import { Scroll, Rocket, PartyPopper } from "lucide-react";
-import { useIsMobile } from "@/hooks/use-mobile";
 
-const stories = [
+const steps = [
   {
-    icon: Scroll,
-    title: "The Origin",
     year: "2010",
+    title: "The Origin",
     body: "Laszlo Hanyecz bought two pizzas for 10,000 BTC — the first real-world Bitcoin transaction. Bitcoin Pizza Day was born.",
-    iconTint: "hsla(5, 85%, 50%, 0.08)",
-    iconColor: "text-primary",
-    cardTint: "hsla(5, 85%, 50%, 0.04)",
-    rotate: -1,
+    accent: "hsla(5, 85%, 50%, 0.8)",
   },
   {
-    icon: Rocket,
-    title: "The Movement",
     year: "2021",
+    title: "The Movement",
     body: "PizzaDAO rallied a global community around one mission: free pizza for everyone. From a handful of cities to 500+, the movement keeps growing.",
-    iconTint: "hsla(45, 95%, 57%, 0.12)",
-    iconColor: "text-accent-foreground",
-    cardTint: "hsla(45, 95%, 57%, 0.05)",
-    rotate: 0.8,
+    accent: "hsla(45, 95%, 57%, 0.9)",
   },
   {
-    icon: PartyPopper,
-    title: "The Party",
     year: "2026",
+    title: "The Party",
     body: "Every May 22, thousands gather worldwide to celebrate with free pizza, live music, and community vibes. The biggest decentralized party on Earth.",
-    iconTint: "hsla(145, 55%, 45%, 0.08)",
-    iconColor: "text-pizza-green",
-    cardTint: "hsla(145, 55%, 45%, 0.04)",
-    rotate: 1.2,
+    accent: "hsla(145, 55%, 45%, 0.8)",
   },
 ];
 
 const StorySection = () => {
-  const isMobile = useIsMobile();
-
   return (
-    <section className="relative py-16 sm:py-24 md:py-32 overflow-hidden">
-      <div className="w-full max-w-4xl mx-auto px-5 sm:px-8 md:px-12">
+    <section className="relative py-20 sm:py-28 md:py-36 overflow-hidden">
+      <div className="max-w-2xl mx-auto px-5 sm:px-6">
+        {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-10 sm:mb-16"
+          className="text-center mb-16 sm:mb-20"
         >
-          <span className="font-hub text-[10px] tracking-[0.3em] text-muted-foreground mb-3 sm:mb-4 block">
+          <span className="font-hub text-[10px] tracking-[0.3em] text-muted-foreground mb-3 block">
             How it started
           </span>
           <h2 className="font-hub-display text-2xl sm:text-3xl md:text-[2.5rem] text-foreground">
@@ -55,74 +40,48 @@ const StorySection = () => {
           </h2>
         </motion.div>
 
+        {/* Vertical timeline */}
         <div className="relative">
-          {/* Dotted connector line — desktop only */}
-          <div className="hidden md:block absolute top-1/2 left-[8%] right-[8%] -translate-y-1/2 z-0">
-            <svg width="100%" height="2" className="overflow-visible">
-              <line
-                x1="0" y1="1" x2="100%" y2="1"
-                stroke="hsl(var(--border))"
-                strokeWidth="1.5"
-                strokeDasharray="5 6"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
+          {/* Timeline spine */}
+          <div
+            className="absolute top-0 bottom-0 left-[19px] sm:left-[23px] w-px"
+            style={{ background: "linear-gradient(to bottom, transparent, hsl(var(--border)), hsl(var(--border)), transparent)" }}
+          />
 
-          {/* Vertical timeline connector — mobile only */}
-          <div className="block md:hidden absolute top-4 bottom-4 left-3 z-0">
-            <svg width="2" height="100%" className="overflow-visible">
-              <line
-                x1="1" y1="0" x2="1" y2="100%"
-                stroke="hsl(var(--border))"
-                strokeWidth="1.5"
-                strokeDasharray="5 6"
-                strokeLinecap="round"
-              />
-            </svg>
-          </div>
-
-          <div className="flex flex-col gap-5 md:grid md:grid-cols-3 md:gap-7 relative z-10">
-            {stories.map((story, i) => (
+          <div className="flex flex-col gap-14 sm:gap-20">
+            {steps.map((step, i) => (
               <motion.div
-                key={story.title}
-                initial={{ opacity: 0, y: 28, rotate: 0 }}
-                whileInView={{ opacity: 1, y: 0, rotate: !isMobile ? story.rotate : 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.14, type: "spring", stiffness: 120, damping: 16 }}
-                whileHover={!isMobile ? {
-                  y: -4,
-                  boxShadow: "0 12px 36px hsla(220, 30%, 15%, 0.10), 0 2px 8px hsla(220, 30%, 15%, 0.04)",
-                } : undefined}
-                className="relative flex items-start md:flex-col md:items-center md:text-center group cursor-default"
+                key={step.year}
+                className="relative flex items-start gap-6 sm:gap-8"
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ delay: i * 0.1, type: "spring", stiffness: 100, damping: 18 }}
               >
-                {/* Connector dot */}
-                <div className="hidden md:block w-2.5 h-2.5 rounded-full bg-primary border-2 border-card shadow-sm mb-4" />
-                <div className="block md:hidden shrink-0 w-2.5 h-2.5 rounded-full bg-primary border-2 border-card shadow-sm mt-8 mr-3 relative z-10" style={{ marginLeft: "5px" }} />
-
-                <div
-                  className="rounded-2xl px-5 py-6 sm:px-7 sm:py-8 flex-1 min-w-0 transition-all duration-300"
-                  style={{
-                    background: `linear-gradient(135deg, ${story.cardTint}, hsla(0, 0%, 100%, 0.5))`,
-                    border: "1px solid hsl(var(--border) / 0.2)",
-                    boxShadow: "0 4px 20px hsla(220, 30%, 15%, 0.05), 0 1px 4px hsla(220, 30%, 15%, 0.02)",
-                  }}
-                >
+                {/* Node */}
+                <div className="relative shrink-0 flex flex-col items-center z-10">
                   <div
-                    className="flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-xl md:mx-auto mb-3 sm:mb-4 transition-transform duration-200 group-hover:scale-105"
-                    style={{ background: story.iconTint }}
-                  >
-                    <story.icon className={`w-5 h-5 sm:w-6 sm:h-6 ${story.iconColor}`} strokeWidth={1.8} />
-                  </div>
+                    className="w-[10px] h-[10px] sm:w-3 sm:h-3 rounded-full border-[2.5px] border-card"
+                    style={{
+                      background: step.accent,
+                      boxShadow: `0 0 12px ${step.accent.replace(/[\d.]+\)$/, "0.4)")}`,
+                    }}
+                  />
+                </div>
 
-                  <span className="font-hub text-[9px] text-muted-foreground/60 tracking-[0.2em] block">
-                    {story.year}
+                {/* Content */}
+                <div className="min-w-0 pb-1">
+                  <span
+                    className="font-data-lg text-xs sm:text-sm font-bold tabular-nums tracking-widest"
+                    style={{ color: step.accent }}
+                  >
+                    {step.year}
                   </span>
-                  <h3 className="font-hub-display text-lg sm:text-xl text-foreground mt-1.5 mb-3 sm:mb-4">
-                    {story.title}
+                  <h3 className="font-hub-display text-xl sm:text-2xl text-foreground mt-1 mb-2.5">
+                    {step.title}
                   </h3>
-                  <p className="font-body text-[0.9375rem] sm:text-base text-muted-foreground leading-[1.75]">
-                    {story.body}
+                  <p className="prose-editorial text-muted-foreground leading-[1.8]">
+                    {step.body}
                   </p>
                 </div>
               </motion.div>
