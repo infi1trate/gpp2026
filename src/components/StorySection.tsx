@@ -25,11 +25,11 @@ const spring = { type: "spring" as const, stiffness: 100, damping: 18 };
 
 const StorySection = () => {
   return (
-    <section id="about" className="py-24 sm:py-32 md:py-40">
+    <section id="about" className="py-16 sm:py-20 md:py-28">
       <div className="max-w-2xl mx-auto px-5 sm:px-6">
         {/* ── Label ── */}
         <motion.span
-          className="block text-center font-hub text-[9px] tracking-[0.35em] uppercase text-muted-foreground/60 mb-10"
+          className="block text-center font-hub text-[9px] tracking-[0.35em] uppercase text-muted-foreground/60 mb-5"
           initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -60,7 +60,7 @@ const StorySection = () => {
 
         {/* ── Supporting paragraph ── */}
         <motion.p
-          className="prose-editorial text-muted-foreground text-center mt-8 max-w-lg mx-auto"
+          className="prose-editorial text-muted-foreground text-center mt-5 max-w-lg mx-auto"
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -71,7 +71,7 @@ const StorySection = () => {
         </motion.p>
 
         {/* ── Divider ── */}
-        <div className="mx-auto my-14 sm:my-20 w-10 h-px bg-border" />
+        <div className="mx-auto my-10 sm:my-14 w-10 h-px bg-border" />
 
         {/* ── Timeline ── */}
         <div className="relative">
@@ -84,7 +84,7 @@ const StorySection = () => {
             }}
           />
 
-          <div className="flex flex-col gap-14 sm:gap-18">
+          <div className="flex flex-col gap-10 sm:gap-12">
             {steps.map((step, i) => (
               <motion.div
                 key={step.year}
@@ -113,7 +113,7 @@ const StorySection = () => {
                   >
                     {step.year}
                   </span>
-                  <h3 className="font-hub-display text-xl sm:text-2xl text-foreground mt-1 mb-2.5">
+                  <h3 className="font-hub-display text-xl sm:text-2xl text-foreground mt-0.5 mb-1.5">
                     {step.title}
                   </h3>
                   <p className="prose-editorial text-muted-foreground leading-[1.8]">
