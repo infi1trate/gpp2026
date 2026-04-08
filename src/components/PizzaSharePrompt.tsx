@@ -22,6 +22,23 @@ function getShareUrl(text: string): string {
   return `https://x.com/intent/tweet?text=${encodeURIComponent(text)}`;
 }
 
+/* ── Shared card animation config ── */
+const CARD_ANIM = {
+  initial: { y: 20, opacity: 0, scale: 0.96 },
+  animate: { y: 0, opacity: 1, scale: 1 },
+  exit: { y: 12, opacity: 0, scale: 0.96 },
+  transition: { duration: 0.26, ease: [0.25, 0.46, 0.45, 0.94] },
+};
+
+const CARD_STYLE = {
+  borderRadius: "var(--radius-modal)",
+  background: "hsla(var(--glass-bg))",
+  backdropFilter: "blur(24px)",
+  WebkitBackdropFilter: "blur(24px)",
+  border: "1px solid hsla(var(--glass-border))",
+  boxShadow: "var(--glass-shadow)",
+} as const;
+
 const PizzaSharePrompt = () => {
   const { state, streakSummary, dismissShare, isMilestoneStreak } = usePizzaCounter();
 
@@ -42,73 +59,68 @@ const PizzaSharePrompt = () => {
         <motion.div
           className="fixed z-[101] flex items-center justify-center"
           style={{ bottom: "2rem", left: "50%", x: "-50%" }}
-          initial={{ y: 30, opacity: 0, scale: 0.9 }}
-          animate={{ y: 0, opacity: 1, scale: 1 }}
-          exit={{ y: 20, opacity: 0, scale: 0.95 }}
-          transition={{ type: "spring", stiffness: 380, damping: 26 }}
+          {...CARD_ANIM}
         >
           <motion.div
-            className="relative flex flex-col items-center gap-2 px-5 py-4 rounded-2xl shadow-lg border overflow-hidden"
+            className="relative flex flex-col items-center gap-3 px-6 py-5 overflow-hidden"
             style={{
-              background: isMilestone
-                ? "linear-gradient(180deg, hsla(45, 95%, 97%, 0.98) 0%, hsla(0, 0%, 100%, 0.96) 100%)"
-                : "hsla(0, 0%, 100%, 0.95)",
-              borderColor: isMilestone ? "hsla(45, 95%, 55%, 0.4)" : "hsl(var(--border))",
-              backdropFilter: "blur(16px)",
+              ...CARD_STYLE,
               minWidth: "280px",
               maxWidth: "340px",
-              boxShadow: isMilestone
-                ? "0 8px 32px hsla(45, 95%, 55%, 0.2), 0 2px 8px hsla(220, 30%, 10%, 0.08)"
-                : undefined,
+              ...(isMilestone ? {
+                background: "linear-gradient(180deg, hsla(45, 95%, 97%, 0.92) 0%, hsla(var(--glass-bg)) 100%)",
+                border: "1px solid hsla(45, 80%, 70%, 0.35)",
+              } : {}),
             }}
             animate={isMilestone ? {
               boxShadow: [
-                "0 8px 32px hsla(45, 95%, 55%, 0.15), 0 2px 8px hsla(220, 30%, 10%, 0.08)",
-                "0 8px 40px hsla(45, 95%, 55%, 0.35), 0 2px 8px hsla(220, 30%, 10%, 0.08)",
-                "0 8px 32px hsla(45, 95%, 55%, 0.15), 0 2px 8px hsla(220, 30%, 10%, 0.08)",
+                "0 12px 48px hsla(45, 95%, 55%, 0.12), 0 4px 16px hsla(220, 25%, 10%, 0.06)",
+                "0 12px 48px hsla(45, 95%, 55%, 0.28), 0 4px 16px hsla(220, 25%, 10%, 0.06)",
+                "0 12px 48px hsla(45, 95%, 55%, 0.12), 0 4px 16px hsla(220, 25%, 10%, 0.06)",
               ],
             } : {}}
-            transition={isMilestone ? { duration: 2, repeat: Infinity, ease: "easeInOut" } : {}}
+            transition={isMilestone ? { duration: 2.2, repeat: Infinity, ease: "easeInOut" } : {}}
           >
             {/* Dismiss */}
             <button
               onClick={dismissShare}
-              className="absolute top-2 right-2 w-6 h-6 flex items-center justify-center rounded-full transition-colors"
-              style={{ color: "hsl(var(--muted-foreground))" }}
+              className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-full transition-all duration-200 hover:scale-110"
+              style={{ background: "hsla(var(--foreground) / 0.06)", color: "hsl(var(--muted-foreground))" }}
             >
               <X className="w-3.5 h-3.5" />
             </button>
 
             {/* Header */}
-            <div className="flex items-center gap-2">
-              <span className="text-xl">{isMilestone ? "🏆" : "🍕"}</span>
-              <span className="font-display font-bold text-sm text-foreground">
+            <div className="flex items-center gap-2 pt-1">
+              <span className="text-2xl">{isMilestone ? "🏆" : "🍕"}</span>
+              <span className="font-hub-display font-bold text-base" style={{ color: "hsl(var(--foreground))" }}>
                 {isMilestone ? "Legendary Pizza Run!" : "Nice streak!"}
               </span>
-              {isMilestone && <span className="text-xl">🏆</span>}
+              {isMilestone && <span className="text-2xl">🏆</span>}
             </div>
 
             {/* Stats */}
-            <div className="flex items-center gap-3 text-center">
+            <div className="flex items-center gap-4 text-center">
               <div className="flex flex-col items-center">
-                <span className="font-display font-bold text-lg text-foreground tabular-nums">
+                <span className="font-hub-display font-bold text-xl tabular-nums" style={{ color: "hsl(var(--foreground))" }}>
                   {streakSummary.pizzas.toLocaleString()}
                 </span>
-                <span className="text-[10px] text-muted-foreground">pizzas</span>
+                <span className="text-[10px] font-display tracking-wider uppercase" style={{ color: "hsl(var(--muted-foreground))" }}>
+                  pizzas
+                </span>
               </div>
-              <div
-                className="w-px h-6"
-                style={{ background: "hsl(var(--border))" }}
-              />
+              <div className="w-px h-8 rounded-full" style={{ background: "hsl(var(--border))" }} />
               <div className="flex flex-col items-center">
-                <span className="font-display font-bold text-lg text-foreground tabular-nums">
+                <span className="font-hub-display font-bold text-xl tabular-nums" style={{ color: "hsl(var(--foreground))" }}>
                   {formatNumber(streakSummary.globalTotal)}
                 </span>
-                <span className="text-[10px] text-muted-foreground">worldwide</span>
+                <span className="text-[10px] font-display tracking-wider uppercase" style={{ color: "hsl(var(--muted-foreground))" }}>
+                  worldwide
+                </span>
               </div>
             </div>
 
-            <span className="text-[11px] font-display text-muted-foreground">
+            <span className="text-[11px] font-display" style={{ color: "hsl(var(--muted-foreground))" }}>
               {streakSummary.title}
             </span>
 
@@ -117,27 +129,24 @@ const PizzaSharePrompt = () => {
               href={getShareUrl(tweetText)}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => {
-                // Dismiss after a short delay so the link opens
-                setTimeout(dismissShare, 300);
-              }}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl font-display font-bold text-sm transition-all duration-200 hover:scale-105 active:scale-95 mt-1"
+              onClick={() => setTimeout(dismissShare, 300)}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-full font-hub-display font-bold text-sm transition-all duration-200 hover:scale-[1.04] active:scale-[0.97]"
               style={{
                 background: "hsl(var(--foreground))",
                 color: "hsl(var(--background))",
               }}
             >
-              {/* X logo */}
               <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current">
                 <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
               </svg>
               Share on X
             </a>
 
-            {/* Skip text */}
+            {/* Skip */}
             <button
               onClick={dismissShare}
-              className="text-[10px] text-muted-foreground font-body hover:underline"
+              className="text-[10px] font-display tracking-wide uppercase transition-opacity hover:opacity-70"
+              style={{ color: "hsl(var(--muted-foreground))" }}
             >
               skip
             </button>
