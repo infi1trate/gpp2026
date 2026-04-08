@@ -13,16 +13,26 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useInViewport } from "@/hooks/use-performance";
 
 const SHOUT_PHRASES = [
-  "Global Pizza Party!",
-  "Pizza for everyone! 🍕",
+  "Global Pizza Party! 🍕",
+  "Pizza for everyone!",
   "Feed the world! 🌍",
-  "One slice at a time 🍕",
-  "Pizza unites us! 🤝",
-  "Slice, slice, baby!",
   "Molto bene! 🇮🇹",
+  "¡Viva la pizza! 🇪🇸",
+  "Pizza unites us! 🤝",
+  "おいしい! 🇯🇵",
+  "Miam miam! 🇫🇷",
+  "맛있다! 🇰🇷",
+  "Lecker! 🇩🇪",
+  "Gostoso! 🇧🇷",
+  "Вкусно! 🇷🇺",
+  "好吃! 🇨🇳",
+  "Buonissimo! 🇮🇹",
+  "Lezzetli! 🇹🇷",
   "Pizza power! ⚡",
-  "Share the love 💛",
+  "One slice at a time 🍕",
   "Cheesy goodness! 🧀",
+  "Share the love 💛",
+  "Slice, slice, baby!",
 ];
 
 interface ShoutBubble {
@@ -403,16 +413,30 @@ const HeroSection = () => {
             exit={{ opacity: 0, scale: 0.85, y: -40 }}
             transition={{ duration: 0.5, ease: "easeOut" }}
           >
-            <div
-              className="px-3 py-1.5 rounded-xl font-display text-[11px] sm:text-xs font-semibold whitespace-nowrap"
-              style={{
-                background: "hsla(40, 60%, 95%, 0.95)",
-                color: "hsl(var(--foreground))",
-                boxShadow: "0 2px 10px hsla(0, 0%, 0%, 0.12)",
-                border: "1px solid hsla(40, 40%, 80%, 0.5)",
-              }}
-            >
-              {s.text}
+            <div className="relative">
+              <div
+                className="px-3 py-1.5 rounded-xl font-display text-[11px] sm:text-xs font-semibold whitespace-nowrap"
+                style={{
+                  background: "hsla(40, 60%, 95%, 0.95)",
+                  color: "hsl(var(--foreground))",
+                  boxShadow: "0 2px 10px hsla(0, 0%, 0%, 0.12)",
+                  border: "1px solid hsla(40, 40%, 80%, 0.5)",
+                }}
+              >
+                {s.text}
+              </div>
+              {/* Speech bubble tail */}
+              <span
+                className="absolute left-1/2 -translate-x-1/2"
+                style={{
+                  bottom: "-6px",
+                  width: 0,
+                  height: 0,
+                  borderLeft: "6px solid transparent",
+                  borderRight: "6px solid transparent",
+                  borderTop: "6px solid hsla(40, 60%, 95%, 0.95)",
+                }}
+              />
             </div>
           </motion.div>
         ))}
