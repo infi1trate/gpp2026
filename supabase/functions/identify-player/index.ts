@@ -1,31 +1,10 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { generateName } from "../_shared/namePool.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
-
-const DESCRIPTORS = [
-  "Pizza","Saucy","Crispy","Turbo","Cosmic","Lucky","Phantom","Supreme",
-  "Chaotic","Cheesy","Mozzarella","Pepperoni","Dough","Baked","Glitched",
-  "Spicy","Mega","Ultra","Blazing","Frozen","Shadow","Neon","Mystic","Ancient",
-];
-const NOUNS = [
-  "Alien","Goblin","Wizard","Pirate","Oracle","Gremlin","Bandit","Beast",
-  "Entity","Phantom","Droid","Thief","Runner","Captain","Mutant",
-  "Knight","Ninja","Hawk","Yeti","Chef","Signal",
-];
-
-function generateName(hash: string, attempt = 0): string {
-  const val = parseInt(hash.slice(attempt, attempt + 8), 16) || 0;
-  const d = DESCRIPTORS[val % DESCRIPTORS.length];
-  const n = NOUNS[Math.floor(val / DESCRIPTORS.length) % NOUNS.length];
-  if (attempt > 0) {
-    const suffix = (val % 99) + 1;
-    return `${d} ${n} ${suffix}`;
-  }
-  return `${d} ${n}`;
-}
 
 async function hashIP(ip: string): Promise<string> {
   const encoder = new TextEncoder();
