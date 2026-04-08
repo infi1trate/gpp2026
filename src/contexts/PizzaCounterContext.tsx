@@ -633,10 +633,12 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       setIsMilestoneStreak(false);
       bonusPendingRef.current = false;
 
-      const queuedNextBonus = checkBonusTrigger(prevTotal, totalPizzasRef.current, restoredCount, true);
-      if (queuedNextBonus) {
-        debugLog("CHAINED BONUS AFTER SKY DROP", { totalPizzas: totalPizzasRef.current });
-        return;
+      // Auto-claim all blast milestones already passed to prevent cascading bonus chains
+      const currentTotal = totalPizzasRef.current;
+      for (const m of BLAST_MILESTONES) {
+        if (currentTotal >= m && !claimedRef.current.has(m)) {
+          claimMilestone(m);
+        }
       }
 
       comboRecoveryRef.current = true;
