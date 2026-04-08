@@ -136,8 +136,8 @@ const StorySection = () => {
                   />
                 </div>
 
-                {/* Content */}
-                <div className="min-w-0 pb-1">
+                {/* Content — micro card */}
+                <div className="min-w-0 rounded-xl px-4 py-3 bg-card/40 border border-border/30 backdrop-blur-[6px]">
                   <span
                     className="font-data-lg text-xs sm:text-sm font-bold tabular-nums tracking-widest"
                     style={{ color: step.accent }}
