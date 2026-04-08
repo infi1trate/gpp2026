@@ -3,20 +3,20 @@ import { motion } from "framer-motion";
 const steps = [
   {
     year: "2010",
-    title: "The Origin",
-    body: "Laszlo Hanyecz bought two pizzas for 10,000 BTC — the first real-world Bitcoin transaction. Bitcoin Pizza Day was born.",
+    title: "The Transaction",
+    body: "Two pizzas. 10,000 BTC. The moment cryptocurrency left the screen and entered the real world.",
     accent: "hsla(5, 85%, 50%, 0.8)",
   },
   {
     year: "2021",
     title: "The Movement",
-    body: "PizzaDAO rallied a global community around one mission: free pizza for everyone. From a handful of cities to 500+, the movement keeps growing.",
+    body: "A handful of crypto believers launched PizzaDAO with one rule: free pizza for everyone. The first Global Pizza Party spanned dozens of cities overnight.",
     accent: "hsla(45, 95%, 57%, 0.9)",
   },
   {
     year: "2026",
     title: "The Party",
-    body: "Every May 22, thousands gather worldwide to celebrate with free pizza, live music, and community vibes. The biggest decentralized party on Earth.",
+    body: "Six years in. 500+ cities. 25,000+ people. What started as homage became the biggest decentralized celebration on Earth.",
     accent: "hsla(145, 55%, 45%, 0.8)",
   },
 ];
