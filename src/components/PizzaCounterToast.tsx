@@ -193,13 +193,24 @@ const PizzaCounterToast = () => {
                 {isSummary && streakSummary ? (
                   <motion.div
                     key="summary"
-                    className="flex flex-col items-center gap-2 py-1 w-full"
+                    className="relative flex flex-col items-center gap-2 py-1 w-full"
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.26 }}
                   >
-                    <span className="font-data-xl text-[2.75rem]" style={{ color: "hsl(var(--foreground))" }}>
+                    {/* Soft glow behind number */}
+                    <div
+                      className="absolute pointer-events-none"
+                      style={{
+                        width: 100, height: 50,
+                        top: "4px", left: "50%",
+                        transform: "translateX(-50%)",
+                        background: "radial-gradient(ellipse at center, hsla(45, 95%, 60%, 0.2) 0%, transparent 70%)",
+                        filter: "blur(10px)",
+                      }}
+                    />
+                    <span className="font-data-xl text-[2.75rem] relative" style={{ color: "hsl(var(--foreground))" }}>
                       +{streakSummary.pizzas.toLocaleString()}
                     </span>
                     <span className="font-data text-[10px] tracking-wider uppercase" style={{ color: "hsl(var(--muted-foreground))" }}>
