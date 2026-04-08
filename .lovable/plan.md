@@ -1,65 +1,38 @@
 
-Goal
 
-Make Sky Drop feel like one continuous globe scene:
-hero globe position -> footer gameplay position -> back to hero position,
-with no masking glitches, no extra second outro motion, and ~25% longer active play.
+## Smooth Blast Mode Globe Transitions
 
-Plan
+### Problem
+The globe jumps instantly between its hero layout position and the blast center position because:
+- On entry, the CSS class changes and `position: fixed; left:50%; top:50%` is applied in the same frame
+- On return, `hero_default` removes fixed positioning and the globe snaps back to layout flow
 
-1. Fix the globe transition source and layer
-- Cache the hero globe rect continuously while the site is in normal hero mode, instead of trying to measure it after Sky Drop has already started.
-- Move the Sky Drop globe into one clean fixed overlay layer during bonus mode so flex/container bounds and negative insets cannot clip or mask it.
-- Use the screenshots as the staging target: smooth move from the hero slot to the footer slot, no disappear/reappear frame, no left drift.
+### Solution
+Use the same `cachedHeroRectRef` approach already working for Sky Drop. Instead of toggling between layout flow and fixed center, always use fixed positioning during blast with a smooth animated interpolation.
 
-2. Separate globe travel from gameplay progress
-- Split the current single globe signal into two concerns:
-  - travel: hero -> footer -> hero
-  - approach/scale: gameplay progression while the globe stays anchored
-- During `skydrop_active`, lock the globe to the footer position for the full round; only allow in-place scale changes if needed.
-- Remove the current active-round rise behavior and remove any extra globe motion from `skydrop_outro`.
+### Changes
 
-3. Rebuild the end transition so the return happens before score focus
-- At gameplay end, clear/fade pickups and start one smooth globe return from footer back to the hero position.
-- Sync Benny to that same moment: move toward the globe center, scale smoothly to 0, and only fade once tiny.
-- Show a brief text-only “Molto Bene!” beat, then reveal the score card after the merge completes.
-- Keep the globe already back in its default hero position while the score is visible, so the visual outro is effectively finished before cleanup.
+**`src/components/HeroSection.tsx`**
 
-4. Simplify state timing
-- Make `skydrop_score` own the full end beat: globe return, Benny merge, score reveal, hold.
-- Make `skydrop_outro` cleanup-only, or remove its globe animation entirely if the state stays.
-- Restore bus, pizza boxes, and hero UI only after the score card fades away.
+1. Add a `blastProgress` state (0 = hero position, 1 = center position) that animates smoothly using `requestAnimationFrame`.
 
-5. Extend the game by about 25%
-- Increase active round time from 11s to roughly 13.75–14s.
-- Retune phase breakpoints so HIGH / MID / FINAL still match the intended visual beats.
-- Review spawn cadence and scoring rhythm so the longer round feels fuller, not slower or empty.
+2. On `bonus_blast_intro`: start animating `blastProgress` from 0 → 1 over ~800ms with an ease-out curve.
 
-Technical details
+3. On `bonus_blast_outro`: animate `blastProgress` from 1 → 0 over ~800ms, then let `hero_default` take over once the animation completes.
 
-Root causes found
-- The hero globe rect is currently captured too late, after Sky Drop has already switched the globe to fixed positioning.
-- The current `skydropProgress` is overloaded by intro movement, gameplay progression, score merge, and outro return, so multiple systems fight over the same transform.
+4. Replace the current blast `isBonusStage` style block with interpolated positioning:
+   - Use `cachedHeroRectRef` for the source position (same cache already maintained)
+   - Target: viewport center at the computed `blastGlobeSize`
+   - Interpolate `cx`, `cy`, and `size` using `blastProgress`, same as the Sky Drop pattern
 
-Files to update
-- `src/components/HeroSection.tsx`
-  - cache hero rect ahead of time
-  - use one fixed globe transform path
-  - remove conflicting rise/return math
-  - eliminate masking from nested wrappers during bonus mode
-- `src/components/SkyDrop.tsx`
-  - stop driving globe travel from round progress
-  - retime end sequence so return happens before score reveal
-  - extend round duration and rebalance phase timing
-- `src/contexts/PizzaCounterContext.tsx`
-  - adjust Sky Drop score/outro timing so the score fully reveals and holds after the return, with no second outro replay
+5. During the outro animation, keep the globe in fixed mode until `blastProgress` reaches 0, then release to layout flow — preventing the snap.
 
-Acceptance checks
-- No first-frame snap or globe disappearance.
-- One smooth move from hero position to footer gameplay position.
-- Globe stays at the footer for almost all gameplay.
-- No masking/clipping artifacts during entry or return.
-- Globe returns once, smoothly, before score focus.
-- Benny merges cleanly into globe center and disappears smoothly.
-- Score reveals only after that merge finishes.
-- Active gameplay is about 25% longer while keeping good pace.
+**`src/contexts/PizzaCounterContext.tsx`**
+
+6. Increase the `bonus_blast_outro` → `hero_default` delay from the current instant/fast timeout to ~900ms, giving the globe animation time to complete before the layout flow takes over.
+
+### Result
+- Entry: one smooth movement from hero position to viewport center
+- Return: one smooth movement from viewport center back to hero position
+- No className-driven layout jumps, no intermediate snaps
+
