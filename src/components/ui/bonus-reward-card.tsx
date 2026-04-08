@@ -100,25 +100,34 @@ const BonusRewardCard: React.FC<BonusRewardCardProps> = ({
         {title}
       </div>
 
-      {/* Primary stat */}
-      <div className="flex flex-col items-center mt-1">
+      {/* Primary stat – hero reward number */}
+      <div className="flex flex-col items-center mt-2">
         <motion.div
-          className="font-data-xl text-5xl sm:text-6xl md:text-7xl tabular-nums"
+          className="font-data-xl text-7xl sm:text-8xl md:text-9xl font-extrabold tabular-nums leading-none"
           style={{
-            color: primaryColor,
-            textShadow: isDark
-              ? "0 0 24px hsla(45, 95%, 57%, 0.3)"
-              : `0 2px 12px hsla(5, 85%, 50%, 0.25)`,
+            color: "hsla(45, 95%, 57%, 1)",
+            textShadow:
+              "0 0 32px hsla(45, 95%, 57%, 0.5), 0 0 64px hsla(45, 95%, 57%, 0.25), 0 4px 12px hsla(0, 0%, 0%, 0.4)",
+          }}
+          initial={{ scale: 0.4, opacity: 0 }}
+          animate={{ scale: [0.4, 1.08, 0.97, 1], opacity: 1 }}
+          transition={{
+            duration: 0.7,
+            ease: [0.16, 1, 0.3, 1],
+            scale: { duration: 0.8, times: [0, 0.5, 0.75, 1] },
           }}
         >
           +<CountUp target={primaryValue} duration={600} />
         </motion.div>
-        <div
-          className="font-display text-sm tracking-wide uppercase mt-0.5"
+        <motion.div
+          className="font-hub-display text-base sm:text-lg tracking-widest uppercase mt-1"
           style={{ color: labelColor }}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3, duration: 0.4 }}
         >
           {primaryLabel}
-        </div>
+        </motion.div>
       </div>
 
       {/* Modifier stack – badge style with staggered scale-in */}
