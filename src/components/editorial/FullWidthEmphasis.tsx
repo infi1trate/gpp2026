@@ -9,16 +9,22 @@ interface FullWidthEmphasisProps {
 const FullWidthEmphasis = ({ headline, body, accent }: FullWidthEmphasisProps) => {
   return (
     <section
-      className="relative py-20 sm:py-28 md:py-36 overflow-hidden"
+      className="relative py-16 sm:py-24 md:py-32 overflow-hidden"
       style={{
-        background: "linear-gradient(180deg, hsl(var(--primary) / 0.04) 0%, hsl(var(--accent) / 0.06) 50%, transparent 100%)",
+        background: "linear-gradient(180deg, transparent 0%, hsl(var(--secondary) / 0.35) 30%, hsl(var(--secondary) / 0.45) 70%, transparent 100%)",
       }}
     >
-      {/* Subtle radial glow */}
+      {/* Top edge: faint tonal divider */}
+      <div
+        className="absolute top-0 left-[10%] right-[10%] h-px"
+        style={{ background: "linear-gradient(90deg, transparent, hsl(var(--border) / 0.25), transparent)" }}
+      />
+
+      {/* Subtle directional glow — warm, focused */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
-          background: "radial-gradient(ellipse 70% 50% at 50% 40%, hsl(var(--primary) / 0.05), transparent)",
+          background: "radial-gradient(ellipse 50% 40% at 50% 45%, hsl(var(--primary) / 0.04), transparent)",
         }}
       />
 
@@ -28,7 +34,7 @@ const FullWidthEmphasis = ({ headline, body, accent }: FullWidthEmphasisProps) =
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="font-hub text-xs uppercase tracking-[0.3em] text-primary/60 mb-4 sm:mb-5 block"
+            className="font-hub text-[11px] uppercase tracking-[0.3em] text-primary/70 mb-3 sm:mb-4 block"
           >
             {accent}
           </motion.span>
@@ -39,7 +45,8 @@ const FullWidthEmphasis = ({ headline, body, accent }: FullWidthEmphasisProps) =
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ type: "spring", stiffness: 80, damping: 18 }}
-          className="font-hub-display text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] text-foreground leading-[1.15] mb-6 sm:mb-8"
+          className="font-hub-display text-3xl sm:text-4xl md:text-5xl lg:text-[3.5rem] text-foreground leading-[1.15] mb-5 sm:mb-7"
+          style={{ textShadow: "0 1px 2px hsl(var(--foreground) / 0.04)" }}
         >
           {headline}
         </motion.h2>
@@ -49,11 +56,17 @@ const FullWidthEmphasis = ({ headline, body, accent }: FullWidthEmphasisProps) =
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.1, type: "spring", stiffness: 80, damping: 18 }}
-          className="font-body text-lg sm:text-xl text-muted-foreground leading-[1.8] max-w-2xl mx-auto"
+          className="font-body text-lg sm:text-xl text-muted-foreground/90 leading-[1.75] max-w-2xl mx-auto tracking-[-0.01em]"
         >
           {body}
         </motion.p>
       </div>
+
+      {/* Bottom edge: faint tonal divider */}
+      <div
+        className="absolute bottom-0 left-[10%] right-[10%] h-px"
+        style={{ background: "linear-gradient(90deg, transparent, hsl(var(--border) / 0.2), transparent)" }}
+      />
     </section>
   );
 };
