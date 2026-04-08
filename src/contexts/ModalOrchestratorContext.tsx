@@ -8,12 +8,11 @@ import { createContext, useContext, useCallback, useRef, useState, useEffect, ty
  *   2 = contextual (streak counter, leaderboard, share prompt) — strictly one at a time
  *   3 = critical (bonus modes, results) — overrides all lower priorities
  *
- * Strict conflict rules:
- *   - NEVER two P2 modals simultaneously — new P2 forcefully deactivates old ones
- *   - P3 blocks ALL P2 modals and clears the queue
- *   - Post-bonus: only ONE P2 modal allowed (first to activate wins, rest blocked)
- *   - Same-priority modals replace each other instantly
- *   - Gameplay modes (P3) block everything below
+ * Timing & pacing:
+ *   - P2 transitions have a 600ms cooldown to prevent flickering
+ *   - Post-bonus breathing room: 1.2s delay before any P2 can appear
+ *   - P3→P2 transition includes a settling period
+ *   - Rapid-fire P2 activations are debounced
  */
 
 export type ModalPriority = 1 | 2 | 3;
@@ -25,13 +24,14 @@ interface ModalSlot {
   registeredAt: number;
 }
 
-// The single visible P2 modal ID — source of truth for conflict prevention
 type OrchestratorState = {
   visibleP2Id: string | null;
   visibleP3Id: string | null;
   postBonusActive: boolean;
   postBonusClaimed: string | null;
-  revision: number; // bump to force re-render
+  /** P2 modals are frozen (invisible) until this timestamp */
+  p2CooldownUntil: number;
+  revision: number;
 };
 
 interface ModalOrchestratorContextValue {
@@ -45,6 +45,11 @@ interface ModalOrchestratorContextValue {
 }
 
 const ModalOrchestratorContext = createContext<ModalOrchestratorContextValue | null>(null);
+
+// ── Timing constants ──
+const P2_TRANSITION_COOLDOWN = 600;   // ms between P2 modal switches
+const POST_BONUS_BREATHING = 1200;    // ms delay before P2 appears after P3 ends
+const POST_BONUS_WINDOW_TTL = 15000;  // ms post-bonus exclusive window
 
 export function useModalOrchestrator() {
   const ctx = useContext(ModalOrchestratorContext);
@@ -74,18 +79,20 @@ export function useModalSlot(id: string, priority: ModalPriority, wantsToShow: b
 export function ModalOrchestratorProvider({ children }: { children: ReactNode }) {
   const slotsRef = useRef<Map<string, ModalSlot>>(new Map());
   const postBonusTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  const cooldownTimerRef = useRef<ReturnType<typeof setTimeout>>();
 
-  // Single state object drives all visibility — prevents stale closures
   const [orchState, setOrchState] = useState<OrchestratorState>({
     visibleP2Id: null,
     visibleP3Id: null,
     postBonusActive: false,
     postBonusClaimed: null,
+    p2CooldownUntil: 0,
     revision: 0,
   });
 
   const recompute = useCallback(() => {
     const slots = slotsRef.current;
+    const now = Date.now();
 
     // Find active P3 (latest wins)
     let visibleP3: ModalSlot | null = null;
@@ -115,30 +122,62 @@ export function ModalOrchestratorProvider({ children }: { children: ReactNode })
         visibleP3Id: visibleP3?.id ?? null,
         postBonusActive: prev.postBonusActive,
         postBonusClaimed: prev.postBonusClaimed,
+        p2CooldownUntil: prev.p2CooldownUntil,
         revision: prev.revision + 1,
       };
 
-      // Post-bonus enforcement: once a P2 is claimed, block others
+      // Cooldown: if we're within the cooldown window, suppress P2 changes
+      if (now < prev.p2CooldownUntil && !visibleP3) {
+        // Keep the previous P2 visible (or null if it was cleared)
+        next.visibleP2Id = prev.visibleP2Id;
+        // But if the previous P2 is no longer active, allow the transition
+        if (prev.visibleP2Id) {
+          const prevSlot = slots.get(prev.visibleP2Id);
+          if (!prevSlot || !prevSlot.active) {
+            next.visibleP2Id = null; // old one dismissed, but don't show new one yet (cooldown)
+          }
+        }
+      }
+
+      // Post-bonus enforcement: first P2 to activate claims the slot
       if (next.postBonusActive && visibleP2) {
         if (prev.postBonusClaimed === null) {
-          // First P2 to activate claims the slot
           next.postBonusClaimed = visibleP2.id;
           next.visibleP2Id = visibleP2.id;
         } else {
           // Only the claimed modal is visible
-          next.visibleP2Id = prev.postBonusClaimed;
-          // Verify the claimed modal is still active
           const claimed = slots.get(prev.postBonusClaimed);
-          if (!claimed || !claimed.active) {
+          if (claimed && claimed.active) {
+            next.visibleP2Id = prev.postBonusClaimed;
+          } else {
             next.visibleP2Id = null;
             next.postBonusClaimed = null;
           }
         }
       }
 
+      // P2 transition cooldown: when visible P2 changes, set cooldown
+      if (next.visibleP2Id !== prev.visibleP2Id && next.visibleP2Id !== null && prev.visibleP2Id !== null) {
+        next.p2CooldownUntil = now + P2_TRANSITION_COOLDOWN;
+      }
+
       return next;
     });
   }, []);
+
+  // Schedule a delayed recompute when cooldown expires
+  const schedulePostCooldownRecompute = useCallback((cooldownEnd: number) => {
+    if (cooldownTimerRef.current) clearTimeout(cooldownTimerRef.current);
+    const delay = Math.max(0, cooldownEnd - Date.now());
+    cooldownTimerRef.current = setTimeout(() => recompute(), delay + 50);
+  }, [recompute]);
+
+  // Watch for cooldown state and schedule recompute
+  useEffect(() => {
+    if (orchState.p2CooldownUntil > Date.now()) {
+      schedulePostCooldownRecompute(orchState.p2CooldownUntil);
+    }
+  }, [orchState.p2CooldownUntil, schedulePostCooldownRecompute]);
 
   const register = useCallback((id: string, priority: ModalPriority) => {
     if (!slotsRef.current.has(id)) {
@@ -166,11 +205,11 @@ export function ModalOrchestratorProvider({ children }: { children: ReactNode })
           s.active = false;
         }
       }
-      // Reset post-bonus window
       setOrchState(prev => ({
         ...prev,
         postBonusActive: false,
         postBonusClaimed: null,
+        p2CooldownUntil: 0,
       }));
       if (postBonusTimerRef.current) clearTimeout(postBonusTimerRef.current);
     }
@@ -191,7 +230,11 @@ export function ModalOrchestratorProvider({ children }: { children: ReactNode })
     const slot = slotsRef.current.get(id);
     if (!slot || !slot.active) return false;
     if (slot.priority === 1) return true;
-    if (slot.priority === 2) return orchState.visibleP2Id === id;
+    if (slot.priority === 2) {
+      // Block during cooldown from post-bonus breathing
+      if (orchState.p2CooldownUntil > Date.now() && orchState.visibleP2Id !== id) return false;
+      return orchState.visibleP2Id === id;
+    }
     if (slot.priority === 3) return orchState.visibleP3Id === id;
     return false;
   }, [orchState]);
@@ -204,11 +247,16 @@ export function ModalOrchestratorProvider({ children }: { children: ReactNode })
   }, [recompute]);
 
   const beginPostBonusWindow = useCallback(() => {
+    const breathingEnd = Date.now() + POST_BONUS_BREATHING;
     setOrchState(prev => ({
       ...prev,
       postBonusActive: true,
       postBonusClaimed: null,
+      p2CooldownUntil: breathingEnd, // Enforce breathing room
     }));
+
+    // Schedule recompute after breathing room
+    schedulePostCooldownRecompute(breathingEnd);
 
     if (postBonusTimerRef.current) clearTimeout(postBonusTimerRef.current);
     postBonusTimerRef.current = setTimeout(() => {
@@ -217,8 +265,8 @@ export function ModalOrchestratorProvider({ children }: { children: ReactNode })
         postBonusActive: false,
         postBonusClaimed: null,
       }));
-    }, 15000);
-  }, []);
+    }, POST_BONUS_WINDOW_TTL);
+  }, [schedulePostCooldownRecompute]);
 
   const hasActiveP3 = useCallback((): boolean => {
     return orchState.visibleP3Id !== null;
