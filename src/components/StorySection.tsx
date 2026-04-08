@@ -61,7 +61,11 @@ const StorySection = () => {
         <motion.blockquote
           ref={quoteRef}
           className="relative text-center"
-          style={{ scale: quoteScale, y: quoteY }}
+          style={{
+            scale: quoteScale,
+            y: quoteY,
+            filter: "drop-shadow(0 0 48px hsla(45, 95%, 57%, 0.08)) drop-shadow(0 4px 24px hsla(220, 30%, 15%, 0.06))",
+          }}
         >
           <span
             className="absolute -top-8 left-1/2 -translate-x-1/2 font-hub-display text-[6rem] sm:text-[8rem] leading-none text-primary/[0.04] select-none pointer-events-none"
