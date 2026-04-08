@@ -137,10 +137,13 @@
     @apply bg-background text-foreground font-body;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    font-size: 1.0625rem; /* 17px base */
+    line-height: 1.75;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Fredoka', sans-serif;
+    line-height: 1.2;
 }
 
 /* ── Data/numeric typography: Inter with tabular numbers for scannable stats ── */

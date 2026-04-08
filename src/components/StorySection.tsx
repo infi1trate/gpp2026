@@ -47,7 +47,7 @@ const StorySection = () => {
           viewport={{ once: true }}
           className="text-center mb-8 sm:mb-14"
         >
-          <span className="font-hub text-[10px] uppercase tracking-[0.3em] text-muted-foreground mb-2 sm:mb-3 block">
+          <span className="font-hub text-[10px] uppercase tracking-[0.3em] text-muted-foreground mb-3 sm:mb-4 block">
             How it started
           </span>
           <h2 className="font-hub-display text-2xl sm:text-3xl md:text-[2.5rem] text-foreground">
@@ -118,10 +118,10 @@ const StorySection = () => {
                   <span className="font-hub text-[9px] text-muted-foreground/60 tracking-[0.2em] uppercase block">
                     {story.year}
                   </span>
-                  <h3 className="font-hub-display text-lg sm:text-xl text-foreground mt-1.5 mb-2 sm:mb-3">
+                  <h3 className="font-hub-display text-lg sm:text-xl text-foreground mt-1.5 mb-3 sm:mb-4">
                     {story.title}
                   </h3>
-                  <p className="font-body text-sm sm:text-[13px] text-muted-foreground leading-relaxed">
+                  <p className="font-body text-sm sm:text-base text-muted-foreground">
                     {story.body}
                   </p>
                 </div>
