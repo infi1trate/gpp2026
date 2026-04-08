@@ -573,7 +573,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         }, 10000);
       }, 3000);
     }, 900);
-  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas]);
+  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
 
   const endSkyDrop = useCallback((skyDropPizzas: number) => {
     clearAllTimeouts();
