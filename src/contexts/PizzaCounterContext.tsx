@@ -636,7 +636,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         }
       }, 8000);
     }, 11000);
-  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas]);
+  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
 
   useEffect(() => {
     const id = setInterval(() => {
