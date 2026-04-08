@@ -112,11 +112,11 @@ const CARD_ANIM = {
 
 const CARD_STYLE_DARK = {
   borderRadius: "var(--radius-modal)",
-  background: "hsla(220, 25%, 10%, 0.92)",
-  backdropFilter: "blur(24px)",
-  WebkitBackdropFilter: "blur(24px)",
-  border: "1px solid hsla(0, 0%, 100%, 0.08)",
-  boxShadow: "0 12px 48px hsla(0, 0%, 0%, 0.35), 0 4px 16px hsla(0, 0%, 0%, 0.15)",
+  background: "hsla(220, 20%, 12%, 0.88)",
+  backdropFilter: "blur(28px)",
+  WebkitBackdropFilter: "blur(28px)",
+  border: "1px solid hsla(0, 0%, 100%, 0.06)",
+  boxShadow: "var(--glass-shadow)",
 } as const;
 
 /* ── Compact Row ── */
@@ -124,27 +124,28 @@ const CompactRow = ({ entry, index }: { entry: DisplayEntry; index: number }) =>
   const medals = ["🥇", "🥈", "🥉"];
   return (
     <motion.div
-      className="flex items-center gap-2 px-3 py-1.5 rounded-xl"
+      className="flex items-center gap-2.5 px-3 py-2 rounded-2xl"
       style={{
-        background: entry.isUser ? "hsla(45, 90%, 55%, 0.12)" : "transparent",
+        background: entry.isUser ? "hsla(45, 90%, 55%, 0.1)" : "transparent",
+        boxShadow: entry.isUser ? "0 0 12px hsla(45, 90%, 55%, 0.08), inset 0 0 0 1px hsla(45, 90%, 55%, 0.12)" : "none",
       }}
-      initial={{ opacity: 0, x: 8 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ delay: index * 0.06 + 0.05, duration: 0.2 }}
+      initial={{ opacity: 0, y: 6, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ delay: index * 0.07 + 0.08, duration: 0.28, ease: [0.25, 0.46, 0.45, 0.94] as const }}
     >
-      <span className="text-xs w-5 text-center">
-        {entry.rank <= 3 ? medals[entry.rank - 1] : entry.rank}
+      <span className="text-sm w-5 text-center">
+        {entry.rank <= 3 ? medals[entry.rank - 1] : <span className="text-[11px] font-hub-display" style={{ color: "hsla(0,0%,100%,0.35)" }}>{entry.rank}</span>}
       </span>
-      <span className="text-[11px]">{entry.flag}</span>
+      <span className="text-[12px]">{entry.flag}</span>
       <span
-        className="font-display text-xs font-semibold truncate flex-1"
-        style={{ color: entry.isUser ? "hsla(45, 90%, 75%, 1)" : "hsla(0, 0%, 100%, 0.75)" }}
+        className="font-display text-[13px] font-semibold truncate flex-1"
+        style={{ color: entry.isUser ? "hsla(45, 90%, 80%, 1)" : "hsla(0, 0%, 100%, 0.7)" }}
       >
         {entry.isUser ? "You" : entry.name}
       </span>
       <span
-        className="font-hub-display font-bold text-xs tabular-nums"
-        style={{ color: entry.isUser ? "hsla(45, 90%, 70%, 1)" : "hsla(0, 0%, 100%, 0.55)" }}
+        className="font-hub-display font-bold text-[13px] tabular-nums"
+        style={{ color: entry.isUser ? "hsla(45, 90%, 72%, 1)" : "hsla(0, 0%, 100%, 0.5)" }}
       >
         {entry.score.toLocaleString()}
       </span>
@@ -155,43 +156,48 @@ const CompactRow = ({ entry, index }: { entry: DisplayEntry; index: number }) =>
 /* ── Full Row (expanded view) ── */
 const FullRow = ({ entry, index }: { entry: DisplayEntry; index: number }) => (
   <motion.div
-    className="flex items-center gap-2 px-3 py-2 rounded-xl"
+    className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl"
     style={{
-      background: entry.isUser ? "hsla(45, 90%, 55%, 0.12)" : "transparent",
-      borderLeft: entry.isUser ? "2px solid hsla(45, 90%, 55%, 0.6)" : "2px solid transparent",
+      background: entry.isUser ? "hsla(45, 90%, 55%, 0.1)" : "transparent",
+      boxShadow: entry.isUser
+        ? "0 0 16px hsla(45, 90%, 55%, 0.1), inset 0 0 0 1px hsla(45, 90%, 55%, 0.15)"
+        : "none",
     }}
-    initial={{ opacity: 0, x: 10 }}
-    animate={{ opacity: 1, x: 0 }}
-    transition={{ delay: index * 0.04 + 0.05, duration: 0.2 }}
+    initial={{ opacity: 0, y: 8, scale: 0.96 }}
+    animate={{ opacity: 1, y: 0, scale: 1 }}
+    transition={{ delay: index * 0.05 + 0.06, duration: 0.3, ease: [0.25, 0.46, 0.45, 0.94] as const }}
   >
     <span
-      className="font-hub-display font-bold text-[11px] tabular-nums w-5 text-right"
-      style={{ color: "hsla(0, 0%, 100%, 0.35)" }}
+      className="font-hub-display font-bold text-[12px] tabular-nums w-6 text-right"
+      style={{ color: "hsla(0, 0%, 100%, 0.3)" }}
     >
       {entry.rank}
     </span>
     <div className="flex flex-col flex-1 min-w-0">
       <div className="flex items-center gap-1.5">
         {entry.isUser && (
-          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: "hsla(45, 90%, 55%, 0.25)", color: "hsla(45, 90%, 65%, 1)" }}>
-            YOU
+          <span
+            className="text-[9px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wider"
+            style={{ background: "hsla(45, 90%, 55%, 0.2)", color: "hsla(45, 90%, 70%, 1)" }}
+          >
+            You
           </span>
         )}
         <span
-          className="font-display text-xs font-semibold truncate"
-          style={{ color: entry.isUser ? "hsla(45, 90%, 75%, 1)" : "hsla(0, 0%, 100%, 0.75)" }}
+          className="font-display text-[13px] font-semibold truncate"
+          style={{ color: entry.isUser ? "hsla(45, 90%, 80%, 1)" : "hsla(0, 0%, 100%, 0.7)" }}
         >
           {entry.name}
         </span>
-        <span className="text-[11px]">{entry.flag}</span>
+        <span className="text-[12px]">{entry.flag}</span>
       </div>
-      <span className="text-[10px] font-body" style={{ color: "hsla(0, 0%, 100%, 0.3)" }}>
+      <span className="text-[10px] font-body" style={{ color: "hsla(0, 0%, 100%, 0.25)" }}>
         {entry.maskedId}
       </span>
     </div>
     <span
       className="font-hub-display font-bold text-sm tabular-nums"
-      style={{ color: entry.isUser ? "hsla(45, 90%, 70%, 1)" : "hsla(0, 0%, 100%, 0.6)" }}
+      style={{ color: entry.isUser ? "hsla(45, 90%, 72%, 1)" : "hsla(0, 0%, 100%, 0.5)" }}
     >
       {entry.score.toLocaleString()}
     </span>
