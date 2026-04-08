@@ -636,10 +636,11 @@ const SkyDrop = () => {
     const t2 = setTimeout(() => {
       setScoreMergePhase("card");
       setBreakdownStep(0);
-      const steps = 7;
+      // Reveal modifiers sequentially: step 1 = bitcoin, step 2 = combo, step 3 = total
+      const totalSteps = 3;
       const stepTimers: ReturnType<typeof setTimeout>[] = [];
-      for (let i = 1; i <= steps; i++) {
-        stepTimers.push(setTimeout(() => setBreakdownStep(i), i * 300));
+      for (let i = 1; i <= totalSteps; i++) {
+        stepTimers.push(setTimeout(() => setBreakdownStep(i), i * 500));
       }
       stepTimers.push(setTimeout(() => {
         const drops: RainDrop[] = [];
@@ -647,7 +648,7 @@ const SkyDrop = () => {
           drops.push({ id: rainId++, x: Math.random() * 100, y: -(Math.random() * 40 + 5), speed: 1.5 + Math.random() * 3, size: 16 + Math.random() * 20, opacity: 0.5 + Math.random() * 0.5 });
         }
         setExitRain(drops);
-      }, (steps + 1) * 300));
+      }, (totalSteps + 1) * 500));
       stepTimersRef.current = stepTimers;
     }, MERGE_DUR + 800);
 
