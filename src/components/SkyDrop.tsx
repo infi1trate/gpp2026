@@ -709,6 +709,7 @@ const SkyDrop = () => {
 
   const playCollectSound = useCallback((type: "collect" | "bitcoin" | "risk") => {
     try {
+      if (localStorage.getItem("gpp-sound") === "off") return;
       const audio = new Audio(
         type === "bitcoin" ? "/sounds/bitcoin-collect.mp3"
           : type === "risk" ? "/sounds/globalpizzaparty.ogg"
