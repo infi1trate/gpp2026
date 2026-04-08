@@ -40,11 +40,11 @@ const BonusRewardCard: React.FC<BonusRewardCardProps> = ({
   const isDark = variant === "dark";
 
   const cardBg = isDark
-    ? "hsla(220, 30%, 6%, 0.88)"
-    : "hsla(0, 0%, 100%, 0.94)";
+    ? "linear-gradient(165deg, hsla(220, 35%, 8%, 0.95) 0%, hsla(240, 30%, 4%, 0.97) 50%, hsla(260, 25%, 6%, 0.95) 100%)"
+    : "linear-gradient(165deg, hsla(0, 0%, 100%, 0.96) 0%, hsla(40, 20%, 97%, 0.98) 50%, hsla(0, 0%, 100%, 0.96) 100%)";
   const cardShadow = isDark
-    ? "0 8px 48px hsla(0, 0%, 0%, 0.5), 0 0 40px hsla(45, 95%, 57%, 0.2), 0 0 0 1px hsla(0, 0%, 100%, 0.06)"
-    : "0 20px 60px hsla(0, 0%, 0%, 0.2)";
+    ? "0 12px 64px hsla(0, 0%, 0%, 0.7), 0 0 80px hsla(45, 95%, 57%, 0.15), 0 0 120px hsla(45, 95%, 50%, 0.08), inset 0 1px 0 hsla(0, 0%, 100%, 0.08), 0 0 0 1px hsla(0, 0%, 100%, 0.05)"
+    : "0 24px 80px hsla(0, 0%, 0%, 0.25), 0 0 60px hsla(45, 80%, 50%, 0.1), inset 0 1px 0 hsla(0, 0%, 100%, 0.6)";
   const titleColor = isDark
     ? "hsl(var(--pizza-yellow))"
     : "hsl(var(--foreground))";
@@ -59,13 +59,22 @@ const BonusRewardCard: React.FC<BonusRewardCardProps> = ({
 
   return (
     <motion.div
-      className="flex flex-col items-center gap-2 px-10 sm:px-14 py-8 sm:py-10 rounded-[32px]"
-      style={{ background: cardBg, backdropFilter: "blur(20px)", boxShadow: cardShadow }}
+      className="relative flex flex-col items-center gap-2 px-10 sm:px-14 py-8 sm:py-10 rounded-[36px] overflow-hidden"
+      style={{ background: cardBg, backdropFilter: "blur(24px)", boxShadow: cardShadow }}
       initial={{ scale: 0.6, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       exit={{ scale: 0.92, opacity: 0, y: -24 }}
       transition={{ type: "spring", stiffness: 260, damping: 22 }}
     >
+      {/* Halo glow behind card content */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: isDark
+            ? "radial-gradient(ellipse 60% 50% at 50% 35%, hsla(45, 95%, 57%, 0.08) 0%, transparent 70%)"
+            : "radial-gradient(ellipse 60% 50% at 50% 35%, hsla(45, 80%, 60%, 0.06) 0%, transparent 70%)",
+        }}
+      />
       {/* Title — fades in first */}
       <motion.div
         className="font-hub-display text-xl sm:text-2xl md:text-3xl font-bold text-center"
