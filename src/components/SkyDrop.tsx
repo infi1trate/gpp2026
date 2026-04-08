@@ -1205,17 +1205,19 @@ const SkyDrop = () => {
             <BonusRewardCard
               title="SKY DROP COMPLETE"
               titleIcon="🪂"
-              primaryValue={breakdown.subtotal}
-              primaryLabel="base score"
+              primaryValue={breakdown.finalTotal}
+              primaryLabel="pizzas delivered"
               modifiers={[
                 ...(breakdown.bitcoinCount > 0
-                  ? [{ icon: "₿", label: "Bitcoin", value: breakdown.bitcoinMultiplier, isMultiplier: true, color: "hsl(45, 80%, 40%)" }]
+                  ? [{ icon: "₿", label: `Bitcoin ×${breakdown.bitcoinMultiplier}`, value: breakdown.afterMultiplier - breakdown.subtotal, color: "hsl(45, 80%, 40%)" }]
                   : []),
                 ...(breakdown.comboBonus > 0
-                  ? [{ icon: "⚡", label: "Combo", value: breakdown.comboBonus, color: "hsl(280, 60%, 45%)" }]
+                  ? [{ icon: "⚡", label: `Combo ×${breakdown.comboStreak}`, value: breakdown.comboBonus, color: "hsl(280, 60%, 45%)" }]
+                  : []),
+                ...(breakdown.landingBonus > 0
+                  ? [{ icon: "🎯", label: "Perfect Landing", value: breakdown.landingBonus, color: "hsl(150, 60%, 38%)" }]
                   : []),
               ]}
-              finalTotal={breakdown.finalTotal}
               revealStep={breakdownStep}
               variant="light"
             />
