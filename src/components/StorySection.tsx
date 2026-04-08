@@ -35,8 +35,17 @@ const StorySection = () => {
   const quoteY = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [30, 0, 0, -10]);
 
   return (
-    <section id="about" className="py-16 sm:py-20 md:py-28 overflow-hidden">
-      <div className="max-w-2xl mx-auto px-5 sm:px-6">
+    <section id="about" className="relative py-16 sm:py-20 md:py-28 overflow-hidden">
+      {/* Subtle radial glow behind content */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        aria-hidden
+        style={{
+          background:
+            "radial-gradient(ellipse 60% 50% at 50% 40%, hsla(199,78%,82%,0.25) 0%, transparent 70%), radial-gradient(ellipse 40% 35% at 50% 65%, hsla(45,95%,57%,0.06) 0%, transparent 60%)",
+        }}
+      />
+      <div className="relative max-w-2xl mx-auto px-5 sm:px-6">
         {/* ── Label ── */}
         <motion.span
           className="block text-center font-hub text-[9px] tracking-[0.35em] uppercase text-muted-foreground/60 mb-5"
