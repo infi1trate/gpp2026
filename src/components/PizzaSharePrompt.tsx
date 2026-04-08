@@ -117,8 +117,8 @@ const PizzaSharePrompt = () => {
               </div>
 
               {/* Primary stat */}
-              <div className="flex flex-col items-center gap-0.5 py-1">
-                <span className="font-data-xl text-5xl leading-none" style={{ color: "hsl(var(--foreground))" }}>
+              <div className="flex flex-col items-center gap-1 py-2">
+                <span className="font-data-xl text-[3.25rem]" style={{ color: "hsl(var(--foreground))" }}>
                   {streakSummary.pizzas.toLocaleString()}
                 </span>
                 <span className="font-data text-[10px] tracking-wider uppercase" style={{ color: "hsl(var(--muted-foreground))" }}>

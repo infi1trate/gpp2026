@@ -160,8 +160,9 @@
   font-family: 'Inter', sans-serif;
   font-feature-settings: 'tnum' 1, 'cv01' 1;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
   font-weight: 800;
+  line-height: 1;
 }
 
 /* ── Game reward panel layered structure ── */
