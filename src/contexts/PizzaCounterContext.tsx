@@ -601,13 +601,13 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     countRef.current = restoredCount;
 
-    // Score phase owns merge + score display (~10s total)
+    // Score phase: merge (1.8s) + bubble (0.8s) + card breakdown (7×300ms=2.1s + 0.3s rain) ≈ 5s
     // Then outro is cleanup-only (globe already returned by SkyDrop)
     setTimeout(() => {
       setGameState("skydrop_outro");
-    }, 10000);
+    }, 5500);
 
-    // 12s total before hero return — 1.2s extra breathing after score
+    // 6.5s total before hero return — brief breathing after score
     setTimeout(() => {
       setGameState("hero_default");
       beginPostBonusWindow();
@@ -640,7 +640,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
           }
         }
       }, 8000);
-    }, 12000); // Increased from 11000 — extra breathing after sky drop score
+    }, 6500);
   }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
 
   useEffect(() => {
