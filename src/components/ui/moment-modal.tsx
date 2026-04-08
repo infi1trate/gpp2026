@@ -50,10 +50,10 @@ const MomentModal: React.FC<MomentModalProps> = ({
             transition={{ duration: 0.2 }}
           />
 
-          {/* Card */}
+          {/* Outer shell */}
           <motion.div
             className={cn(
-              "relative w-full max-w-sm mx-4 p-6 sm:p-8 flex flex-col items-center text-center",
+              "relative w-full max-w-sm mx-4",
               className,
             )}
             style={{
@@ -63,13 +63,24 @@ const MomentModal: React.FC<MomentModalProps> = ({
               WebkitBackdropFilter: "blur(28px)",
               border: "1px solid hsla(var(--glass-border))",
               boxShadow: "var(--glass-shadow)",
+              padding: "6px",
             }}
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ duration: 0.26, ease: [0.25, 0.46, 0.45, 0.94] }}
           >
-            {children}
+            {/* Inner content panel */}
+            <div
+              className="p-6 sm:p-8 flex flex-col items-center text-center"
+              style={{
+                borderRadius: "var(--radius-modal-inner)",
+                background: "hsla(0, 0%, 100%, 0.5)",
+                border: "1px solid hsla(0, 0%, 100%, 0.6)",
+              }}
+            >
+              {children}
+            </div>
           </motion.div>
         </motion.div>
       )}
