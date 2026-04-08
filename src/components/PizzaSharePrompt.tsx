@@ -34,10 +34,17 @@ const CARD_ANIM = {
 const CARD_STYLE = {
   borderRadius: "var(--radius-modal)",
   background: "hsla(var(--glass-bg))",
-  backdropFilter: "blur(24px)",
-  WebkitBackdropFilter: "blur(24px)",
+  backdropFilter: "blur(28px)",
+  WebkitBackdropFilter: "blur(28px)",
   border: "1px solid hsla(var(--glass-border))",
   boxShadow: "var(--glass-shadow)",
+  padding: "6px",
+} as const;
+
+const INNER_STYLE = {
+  borderRadius: "var(--radius-modal-inner)",
+  background: "hsla(0, 0%, 100%, 0.5)",
+  border: "1px solid hsla(0, 0%, 100%, 0.6)",
 } as const;
 
 const PizzaSharePrompt = () => {
@@ -64,11 +71,9 @@ const PizzaSharePrompt = () => {
           {...CARD_ANIM}
         >
           <motion.div
-            className="relative flex flex-col items-center gap-3 px-6 py-5 overflow-hidden"
+            className="relative overflow-hidden"
             style={{
               ...CARD_STYLE,
-              minWidth: "280px",
-              maxWidth: "340px",
               ...(isMilestone ? {
                 background: "linear-gradient(180deg, hsla(45, 95%, 97%, 0.92) 0%, hsla(var(--glass-bg)) 100%)",
                 border: "1px solid hsla(45, 80%, 70%, 0.35)",
