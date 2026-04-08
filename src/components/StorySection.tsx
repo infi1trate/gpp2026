@@ -21,34 +21,70 @@ const steps = [
   },
 ];
 
+const spring = { type: "spring" as const, stiffness: 100, damping: 18 };
+
 const StorySection = () => {
   return (
-    <section className="relative py-20 sm:py-28 md:py-36 overflow-hidden">
+    <section id="about" className="py-24 sm:py-32 md:py-40">
       <div className="max-w-2xl mx-auto px-5 sm:px-6">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
+        {/* ── Label ── */}
+        <motion.span
+          className="block text-center font-hub text-[10px] tracking-[0.3em] text-muted-foreground mb-6"
+          initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-16 sm:mb-20"
+          transition={spring}
         >
-          <span className="font-hub text-[10px] tracking-[0.3em] text-muted-foreground mb-3 block">
-            How it started
-          </span>
-          <h2 className="font-hub-display text-2xl sm:text-3xl md:text-[2.5rem] text-foreground">
-            The Story
-          </h2>
-        </motion.div>
+          Calling All Earthlings 🌍
+        </motion.span>
 
-        {/* Vertical timeline */}
+        {/* ── Central statement ── */}
+        <motion.blockquote
+          className="relative text-center"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ ...spring, delay: 0.05 }}
+        >
+          <span
+            className="absolute -top-6 left-1/2 -translate-x-1/2 font-hub-display text-[5rem] sm:text-[7rem] leading-none text-primary/[0.06] select-none pointer-events-none"
+            aria-hidden
+          >
+            "
+          </span>
+          <p className="font-hub-display text-2xl sm:text-3xl md:text-[2.25rem] text-foreground leading-[1.35]">
+            10,000 BTC for two pizzas. The most expensive meal in history became
+            the most generous movement on Earth.
+          </p>
+        </motion.blockquote>
+
+        {/* ── Supporting paragraph ── */}
+        <motion.p
+          className="prose-editorial text-muted-foreground text-center mt-8 max-w-lg mx-auto"
+          initial={{ opacity: 0, y: 12 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ ...spring, delay: 0.1 }}
+        >
+          One day a year, the world throws a pizza party. No tickets. No borders.
+          Just people, pizza, and the spirit of the most legendary transaction ever made.
+        </motion.p>
+
+        {/* ── Divider ── */}
+        <div className="mx-auto my-14 sm:my-20 w-10 h-px bg-border" />
+
+        {/* ── Timeline ── */}
         <div className="relative">
-          {/* Timeline spine */}
+          {/* Spine */}
           <div
             className="absolute top-0 bottom-0 left-[19px] sm:left-[23px] w-px"
-            style={{ background: "linear-gradient(to bottom, transparent, hsl(var(--border)), hsl(var(--border)), transparent)" }}
+            style={{
+              background:
+                "linear-gradient(to bottom, transparent, hsl(var(--border)), hsl(var(--border)), transparent)",
+            }}
           />
 
-          <div className="flex flex-col gap-14 sm:gap-20">
+          <div className="flex flex-col gap-14 sm:gap-18">
             {steps.map((step, i) => (
               <motion.div
                 key={step.year}
@@ -56,7 +92,7 @@ const StorySection = () => {
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
-                transition={{ delay: i * 0.1, type: "spring", stiffness: 100, damping: 18 }}
+                transition={{ delay: 0.15 + i * 0.08, ...spring }}
               >
                 {/* Node */}
                 <div className="relative shrink-0 flex flex-col items-center z-10">

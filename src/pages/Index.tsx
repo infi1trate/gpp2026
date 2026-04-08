@@ -13,7 +13,6 @@ import { ModalOrchestratorProvider } from "@/contexts/ModalOrchestratorContext";
 import { preloadAudio } from "@/lib/audioPreloader";
 
 import StatsSection from "@/components/StatsSection";
-import AboutSection from "@/components/AboutSection";
 import StorySection from "@/components/StorySection";
 import PullQuote from "@/components/editorial/PullQuote";
 import FullWidthEmphasis from "@/components/editorial/FullWidthEmphasis";
@@ -42,10 +41,7 @@ const Index = () => {
           {/* Stats — centered, compact */}
           <StatsSection />
 
-          {/* About — unified cinematic narrative block */}
-          <AboutSection />
-
-          {/* Story timeline — wide */}
+          {/* Unified story — narrative + timeline */}
           <StorySection />
 
           {/* Full-width emphasis — the mission statement */}
