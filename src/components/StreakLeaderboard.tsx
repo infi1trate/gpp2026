@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
+import { useModalSlot } from "@/contexts/ModalOrchestratorContext";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { submitScore, type ScoreSubmissionResult } from "@/lib/leaderboardApi";
 import { ChevronUp, ChevronDown, Trophy } from "lucide-react";

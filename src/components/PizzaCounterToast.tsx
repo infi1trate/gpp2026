@@ -1,4 +1,5 @@
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
+import { useModalSlot } from "@/contexts/ModalOrchestratorContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useRef, useMemo } from "react";
 
@@ -81,7 +82,8 @@ const PizzaCounterToast = () => {
   const prevCount = useRef(0);
 
   const isCountingPhase = state.phase === "active" || state.phase === "celebrating" || state.phase === "summary";
-  const isVisible = isCountingPhase && state.phase !== "share" && state.phase !== "blast-announce" && state.phase !== "blast-active" && state.phase !== "blast-summary";
+  const wantsToShow = isCountingPhase && state.phase !== "share" && state.phase !== "blast-announce" && state.phase !== "blast-active" && state.phase !== "blast-summary";
+  const isVisible = useModalSlot("streak-counter", 2, wantsToShow);
   const isCelebrating = state.phase === "celebrating";
   const isSummary = state.phase === "summary";
 

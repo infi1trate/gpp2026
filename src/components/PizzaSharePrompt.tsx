@@ -1,5 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
+import { useModalSlot } from "@/contexts/ModalOrchestratorContext";
 import { X } from "lucide-react";
 
 function formatNumber(n: number): string {
