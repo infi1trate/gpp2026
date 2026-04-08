@@ -72,6 +72,46 @@ const PizzaSharePrompt = () => {
           style={{ bottom: "2rem", left: "50%", x: "-50%" }}
           {...CARD_ANIM}
         >
+          {/* Soft radial glow behind card */}
+          <motion.div
+            className="absolute pointer-events-none"
+            style={{
+              width: 360, height: 280,
+              background: "radial-gradient(ellipse at center, hsla(45, 90%, 70%, 0.18) 0%, transparent 70%)",
+              filter: "blur(20px)",
+            }}
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.15 }}
+          />
+
+          {/* Gentle drifting particles */}
+          {Array.from({ length: 6 }).map((_, i) => (
+            <motion.span
+              key={`drift-${i}`}
+              className="absolute pointer-events-none text-xs select-none"
+              style={{ opacity: 0 }}
+              initial={{
+                x: (i % 2 === 0 ? -1 : 1) * (30 + i * 18),
+                y: 20 + i * 8,
+                opacity: 0,
+                scale: 0.6,
+              }}
+              animate={{
+                y: -(40 + i * 20),
+                opacity: [0, 0.5, 0],
+                scale: [0.6, 0.9, 0.5],
+                rotate: (i % 2 === 0 ? 1 : -1) * 30,
+              }}
+              transition={{
+                duration: 2.5 + i * 0.3,
+                delay: 0.3 + i * 0.2,
+                ease: "easeOut",
+              }}
+            >
+              {["🍕", "✨", "🎉", "🍕", "✨", "🎊"][i]}
+            </motion.span>
+          ))}
           <motion.div
             className="relative overflow-hidden"
             style={{
@@ -117,9 +157,20 @@ const PizzaSharePrompt = () => {
                 {isMilestone && <span className="text-lg">🏆</span>}
               </div>
 
-              {/* Primary stat */}
-              <div className="flex flex-col items-center gap-1 py-2">
-                <span className="font-data-xl text-[3.25rem]" style={{ color: "hsl(var(--foreground))" }}>
+              {/* Primary stat with glow */}
+              <div className="relative flex flex-col items-center gap-1 py-2">
+                {/* Soft glow behind number */}
+                <div
+                  className="absolute pointer-events-none"
+                  style={{
+                    width: 120, height: 60,
+                    top: "50%", left: "50%",
+                    transform: "translate(-50%, -55%)",
+                    background: "radial-gradient(ellipse at center, hsla(45, 95%, 60%, 0.22) 0%, transparent 70%)",
+                    filter: "blur(12px)",
+                  }}
+                />
+                <span className="font-data-xl text-[3.25rem] relative" style={{ color: "hsl(var(--foreground))" }}>
                   <CountUp target={streakSummary.pizzas} duration={600} />
                 </span>
                 <span className="font-data text-[10px] tracking-wider uppercase" style={{ color: "hsl(var(--muted-foreground))" }}>
