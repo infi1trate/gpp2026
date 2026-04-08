@@ -1,5 +1,6 @@
 import { createContext, useContext, useCallback, useRef, useState, useEffect, type ReactNode } from "react";
 import { toast } from "sonner";
+import { useModalOrchestrator } from "@/contexts/ModalOrchestratorContext";
 
 // ── Explicit game states ──
 export type GameState =
@@ -171,6 +172,7 @@ function debugLog(event: string, data?: Record<string, unknown>) {
 }
 
 export function PizzaCounterProvider({ children }: { children: ReactNode }) {
+  const { clearP2Queue, beginPostBonusWindow } = useModalOrchestrator();
   const [state, setState] = useState<PizzaCounterState>({ count: 0, phase: "idle" });
   const countRef = useRef(0);
   const [hasParticipated, setHasParticipated] = useState(false);
@@ -366,8 +368,9 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setIsMilestoneStreak(true);
     clearAllTimeouts();
     setFrozenComboCount(currentCombo);
+    clearP2Queue(); // Dismiss all contextual modals before bonus
 
-    toast("🔥 Bonus Blast starting", { duration: 500, position: "bottom-center" });
+    toast("🔥 Bonus Blast starting", { duration: 1200, position: "bottom-center" });
 
     setTimeout(() => {
       debugLog("START BONUS BLAST", { milestone, totalPizzas: totalPizzasRef.current });
@@ -396,7 +399,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         setGameState("bonus_blast_active");
       }, 500);
     }, 450);
-  }, [claimMilestone, clearAllTimeouts]);
+  }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
 
   const triggerSkyDrop = useCallback((currentCombo: number) => {
     if (bonusPendingRef.current) return;
@@ -416,8 +419,9 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     clearAllTimeouts();
     setFrozenComboCount(currentCombo);
     preBlastCountRef.current = currentCombo;
+    clearP2Queue(); // Dismiss all contextual modals before bonus
 
-    toast("🪂 Sky Drop starting", { duration: 500, position: "bottom-center" });
+    toast("🪂 Sky Drop starting", { duration: 1200, position: "bottom-center" });
 
     setTimeout(() => {
       debugLog("START SKY DROP", { totalPizzas: totalPizzasRef.current });
@@ -429,7 +433,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         setGameState("skydrop_active");
       }, 1200);
     }, 450);
-  }, [claimMilestone, clearAllTimeouts]);
+  }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
 
   const checkBonusTrigger = useCallback((prevTotal: number, newTotal: number, currentCombo: number, force = false) => {
     if (bonusPendingRef.current || gameStateRef.current !== "hero_default") return false;
@@ -536,6 +540,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     setTimeout(() => {
       setGameState("hero_default");
+      beginPostBonusWindow(); // Only one P2 modal allowed after bonus
       setState({ count: restoredCount, phase: "summary" });
 
       summaryTimeoutRef.current = setTimeout(() => {
@@ -568,7 +573,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         }, 10000);
       }, 3000);
     }, 900);
-  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas]);
+  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
 
   const endSkyDrop = useCallback((skyDropPizzas: number) => {
     clearAllTimeouts();
@@ -600,6 +605,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     setTimeout(() => {
       setGameState("hero_default");
+      beginPostBonusWindow(); // Only one P2 modal allowed after bonus
       setStreakSummary(null);
       setIsMilestoneStreak(false);
       bonusPendingRef.current = false;
@@ -630,7 +636,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         }
       }, 8000);
     }, 11000);
-  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas]);
+  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
 
   useEffect(() => {
     const id = setInterval(() => {
