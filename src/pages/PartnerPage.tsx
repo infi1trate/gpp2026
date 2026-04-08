@@ -322,36 +322,70 @@ const SectionCard = ({
   children,
   delay = 0,
   brandColor,
+  index = 0,
 }: {
   title: string;
   children: React.ReactNode;
   delay?: number;
   brandColor: string;
-}) => (
-  <motion.section
-    {...fadeUp}
-    transition={{ delay, type: "spring", stiffness: 100, damping: 20 }}
-    className="relative"
-  >
-    {/* Thin accent rule */}
-    <div
-      className="w-10 h-[2px] rounded-full mb-5"
-      style={{ background: `hsla(${brandColor}, 0.4)` }}
-    />
-    <h2
-      className="font-hub-display text-xl sm:text-2xl mb-4"
-      style={{
-        color: "hsl(var(--foreground))",
-        letterSpacing: "-0.01em",
-      }}
+  index?: number;
+}) => {
+  const isEven = index % 2 === 0;
+
+  return (
+    <motion.section
+      {...fadeUp}
+      transition={{ delay, type: "spring", stiffness: 100, damping: 20 }}
+      className="relative"
     >
-      {title}
-    </h2>
-    <div className="font-body text-base sm:text-lg leading-[1.8] space-y-5" style={{ color: "hsl(var(--muted-foreground))" }}>
-      {children}
-    </div>
-  </motion.section>
-);
+      {/* Top divider — alternates between brand-tinted and neutral */}
+      <div className="flex items-center gap-3 mb-6">
+        <div
+          className="h-[2px] rounded-full"
+          style={{
+            width: isEven ? "2.5rem" : "3.5rem",
+            background: isEven
+              ? `hsla(${brandColor}, 0.35)`
+              : `hsl(var(--border) / 0.4)`,
+          }}
+        />
+        {/* Small brand dot accent */}
+        <div
+          className="w-1.5 h-1.5 rounded-full"
+          style={{
+            background: `hsla(${brandColor}, ${isEven ? 0.3 : 0.15})`,
+          }}
+        />
+      </div>
+
+      <h2
+        className="font-hub-display text-xl sm:text-2xl mb-4"
+        style={{
+          color: "hsl(var(--foreground))",
+          letterSpacing: "-0.01em",
+        }}
+      >
+        {title}
+      </h2>
+
+      {/* Content with subtle brand left-border on alternating sections */}
+      <div
+        className="font-body text-base sm:text-lg leading-[1.8] space-y-5"
+        style={{
+          color: "hsl(var(--muted-foreground))",
+          ...(isEven
+            ? {}
+            : {
+                borderLeft: `2px solid hsla(${brandColor}, 0.1)`,
+                paddingLeft: "1.25rem",
+              }),
+        }}
+      >
+        {children}
+      </div>
+    </motion.section>
+  );
+};
 
 /* ── Main Page ── */
 const PartnerPage = () => {
@@ -525,20 +559,34 @@ const PartnerPage = () => {
         </motion.section>
 
         {/* Content sections */}
-        <div className="w-full max-w-2xl mx-auto px-5 space-y-14 sm:space-y-20 pb-16 sm:pb-24">
-          <SectionCard title="Why This Partner" delay={0.05} brandColor={bc}>
+        <div className="w-full max-w-2xl mx-auto px-5 space-y-16 sm:space-y-24 pb-16 sm:pb-24">
+          <SectionCard title="Why This Partner" delay={0.05} brandColor={bc} index={0}>
             {renderParagraphs(partner.whyThisPartner)}
           </SectionCard>
 
-          <SectionCard title="Partner Story" delay={0.15} brandColor={bc}>
+          {/* Mid-page brand accent divider */}
+          <div className="flex items-center justify-center gap-2 py-2">
+            <div className="h-[1px] w-12 rounded-full" style={{ background: `hsla(${bc}, 0.15)` }} />
+            <div className="w-2 h-2 rounded-full" style={{ background: `hsla(${bc}, 0.12)` }} />
+            <div className="h-[1px] w-12 rounded-full" style={{ background: `hsla(${bc}, 0.15)` }} />
+          </div>
+
+          <SectionCard title="Partner Story" delay={0.15} brandColor={bc} index={1}>
             {renderParagraphs(partner.partnerStory)}
           </SectionCard>
 
-          <SectionCard title="Why It Matters to PizzaDAO" delay={0.25} brandColor={bc}>
+          <SectionCard title="Why It Matters to PizzaDAO" delay={0.25} brandColor={bc} index={2}>
             {renderParagraphs(partner.whyItMatters)}
           </SectionCard>
 
-          <SectionCard title="Cultural Alignment" delay={0.35} brandColor={bc}>
+          {/* Second accent divider */}
+          <div className="flex items-center justify-center gap-2 py-2">
+            <div className="h-[1px] w-8 rounded-full" style={{ background: `hsla(${bc}, 0.12)` }} />
+            <div className="w-1.5 h-1.5 rounded-full" style={{ background: `hsla(${bc}, 0.1)` }} />
+            <div className="h-[1px] w-8 rounded-full" style={{ background: `hsla(${bc}, 0.12)` }} />
+          </div>
+
+          <SectionCard title="Cultural Alignment" delay={0.35} brandColor={bc} index={3}>
             {renderParagraphs(partner.culturalAlignment)}
           </SectionCard>
 
