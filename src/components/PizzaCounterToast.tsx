@@ -2,6 +2,7 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useModalSlot } from "@/contexts/ModalOrchestratorContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useRef, useMemo } from "react";
+import { StatBlock } from "@/components/ui/stat-block";
 
 interface CelebrationParticle {
   id: number;
