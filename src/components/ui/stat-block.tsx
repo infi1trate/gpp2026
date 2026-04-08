@@ -18,9 +18,9 @@ const StatBlock: React.FC<StatBlockProps> = ({ icon, value, label }) => (
       border: "1px solid hsla(var(--foreground) / 0.06)",
     }}
   >
-    <span className="text-sm leading-none opacity-70">{icon}</span>
+    <span className="text-sm leading-none opacity-60">{icon}</span>
     <span
-      className="font-data-xl text-lg leading-none font-bold"
+      className="font-data-xl text-xl leading-none"
       style={{ color: "hsl(var(--foreground))" }}
     >
       {value}

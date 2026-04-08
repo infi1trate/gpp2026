@@ -199,7 +199,7 @@ const PizzaCounterToast = () => {
                     exit={{ opacity: 0, y: -6 }}
                     transition={{ duration: 0.26 }}
                   >
-                    <span className="font-data-xl text-4xl leading-none" style={{ color: "hsl(var(--foreground))" }}>
+                    <span className="font-data-xl text-[2.75rem]" style={{ color: "hsl(var(--foreground))" }}>
                       +{streakSummary.pizzas.toLocaleString()}
                     </span>
                     <span className="font-data text-[10px] tracking-wider uppercase" style={{ color: "hsl(var(--muted-foreground))" }}>
