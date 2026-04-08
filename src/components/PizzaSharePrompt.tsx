@@ -43,7 +43,8 @@ const CARD_STYLE = {
 const PizzaSharePrompt = () => {
   const { state, streakSummary, dismissShare, isMilestoneStreak } = usePizzaCounter();
 
-  const isVisible = state.phase === "share" && streakSummary;
+  const wantsToShow = state.phase === "share" && !!streakSummary;
+  const isVisible = useModalSlot("share-prompt", 2, wantsToShow);
   if (!isVisible || !streakSummary) return null;
 
   const isMilestone = isMilestoneStreak || streakSummary.pizzas >= 1000;

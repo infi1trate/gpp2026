@@ -242,6 +242,10 @@ const StreakLeaderboard = () => {
     }
   }, [shouldShow, streakSummary, state.phase]);
 
+  // Register with modal orchestrator — P2 contextual
+  const wantsToShow = !!(displayData && visible);
+  const isOrchestratorVisible = useModalSlot("leaderboard", 2, wantsToShow);
+
   const header = HEADERS[seedRef.current % HEADERS.length];
 
   const toggleExpand = useCallback(() => {
@@ -249,7 +253,7 @@ const StreakLeaderboard = () => {
     if (dismissTimerRef.current) clearTimeout(dismissTimerRef.current);
   }, []);
 
-  if (!displayData || !visible) return null;
+  if (!isOrchestratorVisible) return null;
 
   const { top3, userEntry, entries, userRank } = displayData;
   const userInTop3 = top3.some(e => e.isUser);
