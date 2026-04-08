@@ -316,7 +316,7 @@ const GlobalImpactLayer = () => {
   );
 };
 
-/* ── Section Card ── */
+/* ── Editorial Section ── */
 const SectionCard = ({
   title,
   children,
@@ -328,41 +328,29 @@ const SectionCard = ({
   delay?: number;
   brandColor: string;
 }) => (
-  <motion.div
+  <motion.section
     {...fadeUp}
     transition={{ delay, type: "spring", stiffness: 100, damping: 20 }}
-    className="rounded-[28px] p-6 sm:p-8 md:p-10 relative group transition-transform duration-300 hover:-translate-y-0.5"
-    style={{
-      background: "hsla(36, 40%, 96%, 0.7)",
-      border: "1px solid hsla(36, 30%, 85%, 0.5)",
-      boxShadow:
-        "inset 0 2px 4px hsla(36, 30%, 80%, 0.3), 0 4px 20px hsla(220, 30%, 15%, 0.04)",
-    }}
+    className="relative"
   >
-    {/* Hover glow */}
+    {/* Thin accent rule */}
     <div
-      className="absolute inset-0 rounded-[28px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
-      style={{
-        boxShadow: `0 0 40px hsla(${brandColor}, 0.08), 0 8px 32px hsla(220, 30%, 15%, 0.04)`,
-      }}
+      className="w-10 h-[2px] rounded-full mb-5"
+      style={{ background: `hsla(${brandColor}, 0.4)` }}
     />
     <h2
-      className="font-hub-display text-xl sm:text-2xl mb-5 relative"
+      className="font-hub-display text-xl sm:text-2xl mb-4"
       style={{
         color: "hsl(var(--foreground))",
         letterSpacing: "-0.01em",
       }}
     >
-      <span
-        className="inline-block w-1 h-5 rounded-full mr-3 align-middle"
-        style={{ background: `hsla(${brandColor}, 0.55)` }}
-      />
       {title}
     </h2>
-    <div className="font-hub text-sm sm:text-base leading-relaxed space-y-4" style={{ color: "hsl(var(--muted-foreground))" }}>
+    <div className="font-body text-base sm:text-lg leading-[1.8] space-y-5" style={{ color: "hsl(var(--muted-foreground))" }}>
       {children}
     </div>
-  </motion.div>
+  </motion.section>
 );
 
 /* ── Main Page ── */
@@ -537,7 +525,7 @@ const PartnerPage = () => {
         </motion.section>
 
         {/* Content sections */}
-        <div className="w-full max-w-3xl mx-auto px-5 space-y-8 sm:space-y-12 pb-16 sm:pb-24">
+        <div className="w-full max-w-2xl mx-auto px-5 space-y-14 sm:space-y-20 pb-16 sm:pb-24">
           <SectionCard title="Why This Partner" delay={0.05} brandColor={bc}>
             {renderParagraphs(partner.whyThisPartner)}
           </SectionCard>
