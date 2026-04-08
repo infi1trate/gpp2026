@@ -45,9 +45,9 @@ const StorySection = () => {
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-8 sm:mb-14"
+          className="text-center mb-10 sm:mb-16"
         >
-          <span className="font-hub text-[10px] uppercase tracking-[0.3em] text-muted-foreground mb-3 sm:mb-4 block">
+          <span className="font-hub text-[10px] tracking-[0.3em] text-muted-foreground mb-3 sm:mb-4 block">
             How it started
           </span>
           <h2 className="font-hub-display text-2xl sm:text-3xl md:text-[2.5rem] text-foreground">
@@ -115,13 +115,13 @@ const StorySection = () => {
                     <story.icon className={`w-5 h-5 sm:w-6 sm:h-6 ${story.iconColor}`} strokeWidth={1.8} />
                   </div>
 
-                  <span className="font-hub text-[9px] text-muted-foreground/60 tracking-[0.2em] uppercase block">
+                  <span className="font-hub text-[9px] text-muted-foreground/60 tracking-[0.2em] block">
                     {story.year}
                   </span>
                   <h3 className="font-hub-display text-lg sm:text-xl text-foreground mt-1.5 mb-3 sm:mb-4">
                     {story.title}
                   </h3>
-                  <p className="font-body text-sm sm:text-base text-muted-foreground">
+                  <p className="font-body text-[0.9375rem] sm:text-base text-muted-foreground leading-[1.75]">
                     {story.body}
                   </p>
                 </div>

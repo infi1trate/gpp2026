@@ -59,13 +59,13 @@ const HostSection = () => {
           transition={{ type: "spring", stiffness: 100, damping: 18 }}
           className="text-center max-w-2xl mx-auto mb-12 md:mb-16"
         >
-          <h2 className="font-hub-display text-3xl sm:text-4xl md:text-5xl text-foreground mb-5 sm:mb-6">
+          <h2 className="font-hub-display text-3xl sm:text-4xl md:text-5xl text-foreground mb-6 sm:mb-8">
             Host a Pizza Party in Your City 🍕
           </h2>
-          <p className="font-body text-lg sm:text-xl text-muted-foreground leading-relaxed">
+          <p className="font-body text-lg sm:text-xl text-muted-foreground leading-[1.8] max-w-lg mx-auto">
             Bring people together. We help you make it happen.
           </p>
-          <p className="font-body text-sm text-muted-foreground/70 mt-2">
+          <p className="font-body text-sm text-muted-foreground/70 mt-3">
             Join hundreds of hosts around the world celebrating Bitcoin Pizza Day.
           </p>
         </motion.div>

@@ -49,7 +49,7 @@ const PartnersSection = () => {
   };
 
   return (
-    <section id="partners" className="py-20 md:py-24 overflow-hidden">
+    <section id="partners" className="py-24 md:py-32 overflow-hidden">
       <div className="w-full px-5 sm:px-6 max-w-5xl mx-auto">
         {/* Story header */}
         <motion.div
@@ -58,13 +58,13 @@ const PartnersSection = () => {
           viewport={{ once: true }}
           className="text-center mb-12 sm:mb-16 max-w-2xl mx-auto"
         >
-          <span className="font-hub text-xs uppercase tracking-[0.25em] text-foreground/50 mb-3 block font-medium">
+          <span className="font-hub text-xs tracking-[0.25em] text-foreground/50 mb-4 block font-medium">
             In collaboration with
           </span>
-          <h2 className="font-hub-display text-2xl sm:text-3xl md:text-[2.5rem] text-foreground leading-tight mb-4">
+          <h2 className="font-hub-display text-2xl sm:text-3xl md:text-[2.5rem] text-foreground leading-tight mb-5">
             Powered by the people feeding the world
           </h2>
-          <p className="font-hub text-sm sm:text-base text-muted-foreground leading-relaxed">
+          <p className="font-body text-base sm:text-lg text-muted-foreground leading-[1.8] max-w-xl mx-auto">
             These partners help make Global Pizza Party possible — supporting local hosts, funding events, and feeding communities across 400+ cities.
           </p>
         </motion.div>
