@@ -150,7 +150,7 @@ const PizzaBlastBonus = () => {
   const [showExitRain, setShowExitRain] = useState(false);
   const [showExitSummary, setShowExitSummary] = useState(false);
   const [exitRevealStep, setExitRevealStep] = useState(0);
-  const RAIN_BONUS = 500;
+  
 
   const roundStartRef = useRef(0);
   const frameRef = useRef<number>();
