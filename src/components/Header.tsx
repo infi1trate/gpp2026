@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Volume2, VolumeX } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Button } from "./ui/button";
+import { useSoundEnabled } from "@/contexts/SoundContext";
 import logo from "@/assets/pizzadao-logo.png";
 
 const navLinks = [
@@ -14,8 +15,8 @@ const navLinks = [
 
 const Header = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { soundEnabled, toggleSound } = useSoundEnabled();
 
-  // Lock body scroll when mobile menu is open
   useEffect(() => {
     if (mobileOpen) {
       document.body.style.overflow = "hidden";
@@ -27,7 +28,6 @@ const Header = () => {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50">
-      {/* Bar */}
       <div
         className="backdrop-blur-md border-b transition-colors duration-300"
         style={{
@@ -66,6 +66,30 @@ const Header = () => {
 
           {/* Right side */}
           <div className="flex items-center gap-2 sm:gap-3">
+            {/* Sound toggle */}
+            <button
+              onClick={toggleSound}
+              className="flex items-center justify-center w-9 h-9 rounded-full transition-all duration-200 hover:bg-foreground/5 active:scale-95"
+              aria-label={soundEnabled ? "Mute sounds" : "Unmute sounds"}
+              title={soundEnabled ? "Sound on" : "Sound off"}
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={soundEnabled ? "on" : "off"}
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.8, opacity: 0 }}
+                  transition={{ duration: 0.12 }}
+                >
+                  {soundEnabled ? (
+                    <Volume2 className="w-4 h-4 text-foreground/50" />
+                  ) : (
+                    <VolumeX className="w-4 h-4 text-foreground/30" />
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </button>
+
             {/* CTA — visible on sm+ */}
             <a href="https://www.rsv.pizza/gpp" target="_blank" rel="noopener noreferrer" className="hidden sm:block">
               <Button variant="default" size="sm" className="font-display font-bold rounded-full px-5 sm:px-6 text-[13px]">
@@ -112,7 +136,6 @@ const Header = () => {
       <AnimatePresence>
         {mobileOpen && (
           <>
-            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -123,7 +146,6 @@ const Header = () => {
               onClick={() => setMobileOpen(false)}
             />
 
-            {/* Panel */}
             <motion.nav
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
@@ -170,7 +192,6 @@ const Header = () => {
                   );
                 })}
 
-                {/* CTA in mobile menu (for phones where header CTA is hidden) */}
                 <motion.div
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
