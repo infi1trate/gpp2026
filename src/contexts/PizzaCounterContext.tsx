@@ -605,6 +605,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     setTimeout(() => {
       setGameState("hero_default");
+      beginPostBonusWindow(); // Only one P2 modal allowed after bonus
       setStreakSummary(null);
       setIsMilestoneStreak(false);
       bonusPendingRef.current = false;
