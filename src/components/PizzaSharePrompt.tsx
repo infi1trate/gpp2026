@@ -3,6 +3,7 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useModalSlot } from "@/contexts/ModalOrchestratorContext";
 import { X } from "lucide-react";
 import { StatBlock } from "@/components/ui/stat-block";
+import { CountUp } from "@/components/ui/count-up";
 
 function formatNumber(n: number): string {
   if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
@@ -26,10 +27,10 @@ function getShareUrl(text: string): string {
 
 /* ── Shared card animation config ── */
 const CARD_ANIM = {
-  initial: { y: 20, opacity: 0, scale: 0.96 },
+  initial: { y: 24, opacity: 0, scale: 0.94 },
   animate: { y: 0, opacity: 1, scale: 1 },
-  exit: { y: 12, opacity: 0, scale: 0.96 },
-  transition: { duration: 0.26, ease: [0.25, 0.46, 0.45, 0.94] as const },
+  exit: { y: 14, opacity: 0, scale: 0.96 },
+  transition: { type: "spring" as const, stiffness: 340, damping: 22, mass: 0.8 },
 };
 
 const CARD_STYLE = {
@@ -119,7 +120,7 @@ const PizzaSharePrompt = () => {
               {/* Primary stat */}
               <div className="flex flex-col items-center gap-1 py-2">
                 <span className="font-data-xl text-[3.25rem]" style={{ color: "hsl(var(--foreground))" }}>
-                  {streakSummary.pizzas.toLocaleString()}
+                  <CountUp target={streakSummary.pizzas} duration={600} />
                 </span>
                 <span className="font-data text-[10px] tracking-wider uppercase" style={{ color: "hsl(var(--muted-foreground))" }}>
                   pizzas dropped
