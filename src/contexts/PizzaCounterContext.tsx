@@ -368,8 +368,9 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setIsMilestoneStreak(true);
     clearAllTimeouts();
     setFrozenComboCount(currentCombo);
+    clearP2Queue(); // Dismiss all contextual modals before bonus
 
-    toast("🔥 Bonus Blast starting", { duration: 500, position: "bottom-center" });
+    toast("🔥 Bonus Blast starting", { duration: 1200, position: "bottom-center" });
 
     setTimeout(() => {
       debugLog("START BONUS BLAST", { milestone, totalPizzas: totalPizzasRef.current });
