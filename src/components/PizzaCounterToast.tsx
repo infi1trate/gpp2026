@@ -322,8 +322,8 @@ const PizzaCounterToast = () => {
                 </motion.div>
               )}
             </AnimatePresence>
-          </motion.div>
-        </motion.div>
+            </div>{/* end inner panel */}
+          </motion.div>{/* end outer shell */}
       )}
     </AnimatePresence>
   );
