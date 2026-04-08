@@ -192,7 +192,7 @@ const PizzaCounterToast = () => {
                 {isSummary && streakSummary ? (
                   <motion.div
                     key="summary"
-                    className="flex flex-col items-center gap-1 py-1"
+                    className="flex flex-col items-center gap-2 py-1 w-full"
                     initial={{ opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
@@ -204,9 +204,10 @@ const PizzaCounterToast = () => {
                     <span className="font-data text-[10px] tracking-wider uppercase" style={{ color: "hsl(var(--muted-foreground))" }}>
                       pizzas dropped
                     </span>
-                    <span className="font-hub-display font-bold text-xs mt-1" style={{ color: "hsl(var(--foreground) / 0.7)" }}>
-                      {streakSummary.title}
-                    </span>
+                    <div className="flex items-stretch gap-2 mt-1">
+                      <StatBlock icon="🌍" value={formatNumber(streakSummary.globalTotal)} label="worldwide" />
+                      <StatBlock icon="⚡" value={streakSummary.title.split(" ")[0]} label="streak" />
+                    </div>
                   </motion.div>
                 ) : (
                   <motion.div
