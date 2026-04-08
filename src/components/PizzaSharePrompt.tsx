@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useModalSlot } from "@/contexts/ModalOrchestratorContext";
 import { X } from "lucide-react";
+import { StatBlock } from "@/components/ui/stat-block";
 
 function formatNumber(n: number): string {
   if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(/\.0$/, "") + "M";
@@ -125,9 +126,11 @@ const PizzaSharePrompt = () => {
                 </span>
               </div>
 
-              <span className="font-data text-[10px]" style={{ color: "hsl(var(--muted-foreground))" }}>
-                {formatNumber(streakSummary.globalTotal)} worldwide 🌍
-              </span>
+              {/* Secondary stats row */}
+              <div className="flex items-stretch gap-2">
+                <StatBlock icon="🌍" value={formatNumber(streakSummary.globalTotal)} label="worldwide" />
+                <StatBlock icon="🏅" value={streakSummary.title.split(" ")[0]} label="rank" />
+              </div>
 
               {/* Share on X button */}
               <a
