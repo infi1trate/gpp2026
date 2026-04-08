@@ -3,20 +3,20 @@ import EditorialSection from "./editorial/EditorialSection";
 
 const AboutSection = () => {
   return (
-    <EditorialSection align="left" width="medium" id="about" className="py-16 sm:py-24 md:py-28">
+    <EditorialSection align="left" width="medium" id="about" className="py-20 sm:py-28 md:py-36">
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ type: "spring", stiffness: 100, damping: 18 }}
       >
-        <div className="w-10 h-[2px] rounded-full bg-primary/30 mb-6" />
+        <div className="w-10 h-[2px] rounded-full bg-primary/30 mb-8" />
 
-        <h2 className="font-hub-display text-3xl sm:text-4xl md:text-5xl text-foreground mb-8 sm:mb-10 leading-[1.15]">
+        <h2 className="font-hub-display text-3xl sm:text-4xl md:text-5xl text-foreground mb-10 sm:mb-12 leading-[1.1]">
           Calling All Earthlings 🌍
         </h2>
 
-        <div className="space-y-6 font-body text-base sm:text-lg text-muted-foreground leading-[1.8]">
+        <div className="prose-editorial text-muted-foreground">
           <p>
             You're invited to PizzaDAO's <strong className="text-foreground/90">6th annual Global Pizza Party</strong> on 
             Friday, May 22, 2026 in honor of Bitcoin Pizza Day.
