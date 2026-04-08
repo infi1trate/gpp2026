@@ -121,40 +121,53 @@ const BonusRewardCard: React.FC<BonusRewardCardProps> = ({
         </div>
       </div>
 
-      {/* Modifier stack */}
+      {/* Modifier stack – badge style with staggered scale-in */}
       {modifiers.length > 0 && (
-        <div
-          className="w-full mt-3 space-y-1.5"
-          style={{ borderTop: `1px solid ${dividerColor}`, paddingTop: "12px" }}
-        >
+        <div className="flex flex-wrap items-center justify-center gap-2 mt-4">
           <AnimatePresence>
             {modifiers.map((mod, i) => {
               if (revealStep < i + 1) return null;
-              const accentColor = mod.color || modDefaultColor;
+              const gold = "hsla(45, 95%, 57%, 1)";
+              const purple = "hsla(270, 70%, 65%, 1)";
+              const green = "hsla(145, 65%, 50%, 1)";
+              const accentColor =
+                mod.color ||
+                (mod.isMultiplier && mod.label.toLowerCase().includes("bitcoin")
+                  ? gold
+                  : mod.isMultiplier
+                  ? purple
+                  : green);
+              const bgColor = isDark
+                ? accentColor.replace(/,\s*1\)$/, ", 0.12)")
+                : accentColor.replace(/,\s*1\)$/, ", 0.1)");
+              const borderColor = accentColor.replace(/,\s*1\)$/, ", 0.3)");
+
               return (
                 <motion.div
                   key={mod.label}
-                  className="flex items-center justify-between px-3 py-1.5 rounded-xl"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full"
                   style={{
-                    background: isDark
-                      ? "hsla(0, 0%, 100%, 0.04)"
-                      : "hsla(0, 0%, 0%, 0.03)",
+                    background: bgColor,
+                    border: `1px solid ${borderColor}`,
+                    boxShadow: `0 0 16px ${accentColor.replace(/,\s*1\)$/, ", 0.2)")}`,
                   }}
-                  initial={{ opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  initial={{ opacity: 0, scale: 0.5, y: 8 }}
+                  animate={{ opacity: 1, scale: [0.5, 1.12, 1], y: 0 }}
+                  transition={{
+                    duration: 0.4,
+                    ease: [0.16, 1, 0.3, 1],
+                    scale: { duration: 0.5, times: [0, 0.6, 1] },
+                  }}
                 >
-                  <span className="flex items-center gap-2">
-                    <span className="text-base">{mod.icon}</span>
-                    <span
-                      className="font-display text-sm"
-                      style={{ color: accentColor }}
-                    >
-                      {mod.label}
-                    </span>
+                  <span className="text-lg leading-none">{mod.icon}</span>
+                  <span
+                    className="font-hub-display text-sm font-bold tracking-wide"
+                    style={{ color: accentColor }}
+                  >
+                    {mod.label}
                   </span>
                   <span
-                    className="font-data-lg tabular-nums font-bold"
+                    className="font-data-lg tabular-nums font-extrabold text-base"
                     style={{ color: accentColor }}
                   >
                     {mod.isMultiplier
