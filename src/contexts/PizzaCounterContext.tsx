@@ -399,7 +399,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         setGameState("bonus_blast_active");
       }, 500);
     }, 450);
-  }, [claimMilestone, clearAllTimeouts]);
+  }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
 
   const triggerSkyDrop = useCallback((currentCombo: number) => {
     if (bonusPendingRef.current) return;
