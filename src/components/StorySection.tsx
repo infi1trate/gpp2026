@@ -25,7 +25,7 @@ const steps = [
 const spring = { type: "spring" as const, stiffness: 100, damping: 18 };
 
 const StorySection = () => {
-  const quoteRef = useRef<HTMLElement>(null);
+  const quoteRef = useRef<HTMLQuoteElement>(null);
   const { scrollYProgress } = useScroll({
     target: quoteRef,
     offset: ["start end", "end start"],
