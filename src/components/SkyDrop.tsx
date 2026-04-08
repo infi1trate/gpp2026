@@ -1196,81 +1196,28 @@ const SkyDrop = () => {
         )}
       </AnimatePresence>
 
-      {/* ── Score Breakdown Panel ── */}
+      {/* ── Score Reward Card ── */}
       <AnimatePresence>
         {(isScore && scoreMergePhase === "card" || isOutro) && breakdown && (
           <motion.div className="absolute inset-0 z-[20] flex items-center justify-center"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
-            <motion.div
-              initial={{ scale: 0.7, opacity: 0, y: 30 }}
-              animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.9, opacity: 0, y: -20 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="w-[340px] sm:w-[400px] px-6 sm:px-8 py-8 rounded-3xl"
-              style={{ background: "hsla(0,0%,100%,0.94)", backdropFilter: "blur(20px)", boxShadow: "0 20px 60px hsla(0,0%,0%,0.2)" }}
-            >
-              <div className="text-center mb-5">
-                <img src={bennyChute} alt="Benny" className="h-10 mx-auto mb-1 object-contain" />
-                <h3 className="font-hub-display text-xl sm:text-2xl" style={{ color: "hsl(var(--foreground))" }}>SKY DROP COMPLETE</h3>
-              </div>
-
-              <div className="space-y-1.5 font-display text-sm">
-                <BreakdownLine step={1} current={breakdownStep} label="Survival" detail={`${breakdown.survivalTime.toFixed(0)}s × ${SURVIVAL_PER_SEC}/s`} value={breakdown.survivalPoints} />
-                <BreakdownLine step={2} current={breakdownStep} label="Rewards" detail={`${breakdown.rewardCount} items`} value={breakdown.rewardPoints} />
-                <BreakdownLine step={3} current={breakdownStep} label="Chests" detail={`${breakdown.chestCount} found`} value={breakdown.chestPoints} />
-                <BreakdownLine step={4} current={breakdownStep} label="Landing" detail="safe landing" value={breakdown.landingBonus} />
-                {breakdown.damageCount > 0 && (
-                  <BreakdownLine step={5} current={breakdownStep} label="Damage" detail={`${breakdown.damageCount} hits`} value={-breakdown.damagePoints} negative />
-                )}
-
-                {breakdownStep >= 5 && (
-                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                    className="flex justify-between items-center pt-1 mt-1"
-                    style={{ borderTop: "1px solid hsla(0,0%,0%,0.08)" }}>
-                    <span style={{ color: "hsl(var(--foreground) / 0.5)" }}>Subtotal</span>
-                    <span className="font-bold" style={{ color: "hsl(var(--foreground))" }}>{breakdown.subtotal.toLocaleString()}</span>
-                  </motion.div>
-                )}
-
-                {breakdownStep >= 6 && breakdown.bitcoinCount > 0 && (
-                  <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="flex justify-between items-center py-1 px-2 -mx-2 rounded-lg"
-                    style={{ background: "hsla(45,100%,50%,0.12)" }}>
-                    <span style={{ color: "hsl(45,80%,40%)" }}>Bitcoin ×{breakdown.bitcoinMultiplier}</span>
-                    <span className="font-bold" style={{ color: "hsl(45,80%,40%)" }}>{breakdown.afterMultiplier.toLocaleString()}</span>
-                  </motion.div>
-                )}
-
-                {breakdownStep >= 7 && breakdown.comboBonus > 0 && (
-                  <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="flex justify-between items-center py-1 px-2 -mx-2 rounded-lg"
-                    style={{ background: "hsla(280,60%,50%,0.08)" }}>
-                    <span style={{ color: "hsl(280,60%,45%)" }}>Combo ×{breakdown.comboStreak}</span>
-                    <span className="font-bold" style={{ color: "hsl(280,60%,45%)" }}>+{breakdown.comboBonus.toLocaleString()}</span>
-                  </motion.div>
-                )}
-              </div>
-
-              {breakdownStep >= 7 && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: [0.8, 1.08, 1] }}
-                  transition={{ duration: 0.5, ease: "easeOut" }}
-                  className="text-center mt-5 pt-4"
-                  style={{ borderTop: "2px solid hsla(0,0%,0%,0.08)" }}
-                >
-                  <div className="font-data-xl text-5xl sm:text-6xl"
-                    style={{ color: "hsl(var(--primary))", textShadow: "0 2px 12px hsla(5,85%,50%,0.3)" }}>
-                    {breakdown.finalTotal.toLocaleString()}
-                  </div>
-                  <div className="font-display text-base mt-1" style={{ color: "hsl(var(--foreground) / 0.5)" }}>
-                    pizzas delivered
-                  </div>
-                </motion.div>
-              )}
-            </motion.div>
+            <BonusRewardCard
+              title="SKY DROP COMPLETE"
+              titleIcon="🪂"
+              primaryValue={breakdown.subtotal}
+              primaryLabel="base score"
+              modifiers={[
+                ...(breakdown.bitcoinCount > 0
+                  ? [{ icon: "₿", label: "Bitcoin", value: breakdown.bitcoinMultiplier, isMultiplier: true, color: "hsl(45, 80%, 40%)" }]
+                  : []),
+                ...(breakdown.comboBonus > 0
+                  ? [{ icon: "⚡", label: "Combo", value: breakdown.comboBonus, color: "hsl(280, 60%, 45%)" }]
+                  : []),
+              ]}
+              finalTotal={breakdown.finalTotal}
+              revealStep={breakdownStep}
+              variant="light"
+            />
           </motion.div>
         )}
       </AnimatePresence>
