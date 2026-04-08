@@ -15,7 +15,7 @@ import { preloadAudio } from "@/lib/audioPreloader";
 import StatsSection from "@/components/StatsSection";
 import StorySection from "@/components/StorySection";
 import PullQuote from "@/components/editorial/PullQuote";
-
+import FullWidthEmphasis from "@/components/editorial/FullWidthEmphasis";
 import CityFinder from "@/components/CityFinder";
 import GalleryPreviewSection from "@/components/GalleryPreviewSection";
 import PartnersSection from "@/components/PartnersSection";
@@ -44,6 +44,12 @@ const Index = () => {
           {/* Unified story — narrative + timeline */}
           <StorySection />
 
+          {/* Full-width emphasis — the mission statement */}
+          <FullWidthEmphasis
+            accent="May 22, 2026"
+            headline="This year, we go bigger"
+            body="Live music. Local pizzerias. Rooftops, parks, and plazas in every time zone. Find your city and join the party."
+          />
 
           {/* City finder */}
           <CityFinder />

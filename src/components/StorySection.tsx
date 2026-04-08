@@ -159,25 +159,6 @@ const StorySection = () => {
             ))}
           </div>
         </div>
-
-        {/* ── Closing statement (transition into next section) ── */}
-        <motion.div
-          className="text-center mt-14 sm:mt-18"
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ type: "spring", stiffness: 80, damping: 18 }}
-        >
-          <span className="block font-hub text-[9px] tracking-[0.3em] uppercase text-primary/50 mb-3">
-            May 22, 2026
-          </span>
-          <h3 className="font-hub-display text-2xl sm:text-3xl md:text-[2.25rem] text-foreground leading-[1.2] mb-3">
-            This year, we go bigger
-          </h3>
-          <p className="prose-editorial text-muted-foreground max-w-lg mx-auto">
-            Live music. Local pizzerias. Rooftops, parks, and plazas in every time zone. Find your city and join the party.
-          </p>
-        </motion.div>
       </div>
     </section>
   );
