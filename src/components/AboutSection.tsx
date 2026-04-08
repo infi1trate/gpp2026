@@ -2,25 +2,25 @@ import { motion } from "framer-motion";
 
 const AboutSection = () => {
   return (
-    <section id="about" className="py-24 sm:py-32 md:py-40">
-      <div className="max-w-4xl mx-auto px-5 sm:px-6">
-        {/* ── Headline — left-aligned ── */}
+    <section id="about" className="py-20 sm:py-28 md:py-36">
+      <div className="max-w-3xl mx-auto px-5 sm:px-6">
+        {/* ── Headline ── */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ type: "spring", stiffness: 100, damping: 18 }}
-          className="max-w-2xl"
+          className="text-center"
         >
-          <div className="w-10 h-[2px] rounded-full bg-primary/30 mb-8" />
+          <div className="mx-auto w-10 h-[2px] rounded-full bg-primary/30 mb-8" />
           <h2 className="font-hub-display text-3xl sm:text-4xl md:text-5xl text-foreground leading-[1.1]">
             Calling All Earthlings 🌍
           </h2>
         </motion.div>
 
-        {/* ── Short intro — left-aligned, narrower ── */}
+        {/* ── Short intro ── */}
         <motion.p
-          className="prose-editorial text-muted-foreground mt-8 sm:mt-10 max-w-lg"
+          className="prose-editorial text-muted-foreground text-center mt-8 sm:mt-10 max-w-xl mx-auto"
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -30,9 +30,9 @@ const AboutSection = () => {
           Just people, pizza, and the spirit of the most legendary transaction ever made.
         </motion.p>
 
-        {/* ── Hero quote — centered, large typography moment ── */}
+        {/* ── Hero quote — cinematic typography moment ── */}
         <motion.blockquote
-          className="relative text-center my-20 sm:my-28 md:my-32 max-w-3xl mx-auto"
+          className="relative text-center my-14 sm:my-20 md:my-24"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -55,22 +55,18 @@ const AboutSection = () => {
           </footer>
         </motion.blockquote>
 
-        {/* ── Supporting close — right-aligned ── */}
-        <motion.div
-          className="flex justify-end"
+        {/* ── Supporting close ── */}
+        <motion.p
+          className="prose-editorial text-muted-foreground text-center max-w-lg mx-auto"
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.2, type: "spring", stiffness: 100, damping: 18 }}
         >
-          <p className="prose-editorial text-muted-foreground max-w-md text-right">
-            Sixteen years later, that spirit lives on. Come out and pizza party with us.
-          </p>
-        </motion.div>
+          Sixteen years later, that spirit lives on. Come out and pizza party with us.
+        </motion.p>
 
-        <div className="flex justify-end mt-10 sm:mt-14">
-          <div className="w-12 h-[2px] rounded-full bg-primary/20" />
-        </div>
+        <div className="mx-auto mt-10 sm:mt-14 w-12 h-[2px] rounded-full bg-primary/20" />
       </div>
     </section>
   );

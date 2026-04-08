@@ -21,12 +21,12 @@ const GalleryPreviewSection = () => {
   });
 
   return (
-    <section className="py-24 sm:py-32">
+    <section className="py-16 sm:py-20">
       <div className="container mx-auto px-4 sm:px-6">
         {/* Header */}
         <div className="flex items-end justify-between mb-8">
           <div>
-            <h2 className="font-hub-display text-2xl sm:text-3xl text-foreground mb-1">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-foreground mb-1">
               Pizza, everywhere
             </h2>
             <p className="text-sm text-muted-foreground font-body">

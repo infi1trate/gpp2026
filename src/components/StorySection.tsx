@@ -23,7 +23,7 @@ const steps = [
 
 const StorySection = () => {
   return (
-    <section className="relative py-24 sm:py-32 md:py-40 overflow-hidden">
+    <section className="relative py-20 sm:py-28 md:py-36 overflow-hidden">
       <div className="max-w-2xl mx-auto px-5 sm:px-6">
         {/* Header */}
         <motion.div
