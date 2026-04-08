@@ -352,30 +352,37 @@ const PizzaBlastBonus = () => {
         clearInterval(timer);
         const blastScore = bonusCountRef.current;
 
-        // Phase 1: Show reward card with primary stat
+        // Staged reveal timeline:
+        // 0ms    – card appears (title + number animate internally)
+        // 1000ms – modifier 1 (Pizza Rain badge)
+        // 1600ms – total revealed
+        // 2200ms – pizza rain begins
+        // 3800ms – end blast round
+        // 4800ms – hide summary
+
         setExitRevealStep(0);
         setShowExitSummary(true);
 
-        // Phase 2: Reveal rain modifier at 800ms
-        setTimeout(() => setExitRevealStep(1), 800);
+        setTimeout(() => setExitRevealStep(1), 1000);
 
-        // Phase 3: Reveal total at 2200ms
         setTimeout(() => {
           setBonusCount(blastScore + 500);
           setExitRevealStep(2);
+        }, 1600);
+
+        setTimeout(() => {
+          setShowExitRain(true);
         }, 2200);
 
-        // Phase 4: End blast round at 3200ms
         setTimeout(() => {
           endBlastRoundRef.current(blastScore + 500);
           setShowExitRain(false);
-        }, 3200);
+        }, 3800);
 
-        // Phase 5: Hide summary at 4200ms
         setTimeout(() => {
           setShowExitSummary(false);
           setExitRevealStep(0);
-        }, 4200);
+        }, 4800);
       }
     }, 100);
 
