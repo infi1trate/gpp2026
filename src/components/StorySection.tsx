@@ -29,7 +29,7 @@ const StorySection = () => {
       <div className="max-w-2xl mx-auto px-5 sm:px-6">
         {/* ── Label ── */}
         <motion.span
-          className="block text-center font-hub text-[10px] tracking-[0.3em] text-muted-foreground mb-6"
+          className="block text-center font-hub text-[9px] tracking-[0.35em] uppercase text-muted-foreground/60 mb-10"
           initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -47,12 +47,12 @@ const StorySection = () => {
           transition={{ ...spring, delay: 0.05 }}
         >
           <span
-            className="absolute -top-6 left-1/2 -translate-x-1/2 font-hub-display text-[5rem] sm:text-[7rem] leading-none text-primary/[0.06] select-none pointer-events-none"
+            className="absolute -top-8 left-1/2 -translate-x-1/2 font-hub-display text-[6rem] sm:text-[8rem] leading-none text-primary/[0.04] select-none pointer-events-none"
             aria-hidden
           >
             "
           </span>
-          <p className="font-hub-display text-2xl sm:text-3xl md:text-[2.25rem] text-foreground leading-[1.35]">
+          <p className="font-hub-display text-[1.75rem] sm:text-[2.25rem] md:text-[2.75rem] text-foreground leading-[1.2] tracking-[-0.01em]">
             10,000 BTC for two pizzas. The most expensive meal in history became
             the most generous movement on Earth.
           </p>
