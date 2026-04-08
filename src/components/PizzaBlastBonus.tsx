@@ -148,8 +148,7 @@ const PizzaBlastBonus = () => {
   const [entryPhase, setEntryPhase] = useState<EntryPhase>("idle");
   const [showExitRain, setShowExitRain] = useState(false);
   const [showExitSummary, setShowExitSummary] = useState(false);
-  const [exitPhase, setExitPhase] = useState<"blast" | "rain" | "total">("blast");
-  const [rainBonusCount, setRainBonusCount] = useState(0);
+  const [exitRevealStep, setExitRevealStep] = useState(0);
   const RAIN_BONUS = 500;
 
   const roundStartRef = useRef(0);
