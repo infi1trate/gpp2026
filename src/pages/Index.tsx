@@ -51,8 +51,8 @@ const Index = () => {
           {/* Full-width emphasis — the mission statement */}
           <FullWidthEmphasis
             accent="May 22, 2026"
-            headline="The biggest decentralized pizza party on Earth"
-            body="Every year, thousands gather in hundreds of cities to celebrate the moment Bitcoin became real. Free pizza, live music, and community — no tickets, no gates, just people."
+            headline="This year, we go bigger"
+            body="Live music. Local pizzerias. Rooftops, parks, and plazas in every time zone. Find your city and join the party."
           />
 
           {/* City finder */}

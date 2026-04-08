@@ -26,9 +26,8 @@ const AboutSection = () => {
           viewport={{ once: true }}
           transition={{ delay: 0.1, type: "spring", stiffness: 100, damping: 18 }}
         >
-          PizzaDAO's <strong className="text-foreground/90">6th annual Global Pizza Party</strong> lands
-          on May 22, 2026 — Bitcoin Pizza Day. Over 25,000 people across 500+ cities,
-          united by pizza and a legendary transaction.
+          One day a year, the world throws a pizza party. No tickets. No borders.
+          Just people, pizza, and the spirit of the most legendary transaction ever made.
         </motion.p>
 
         {/* ── Hero quote — cinematic typography moment ── */}
