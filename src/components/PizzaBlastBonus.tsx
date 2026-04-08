@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { BonusRewardCard } from "@/components/ui/bonus-reward-card";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useModalSlot } from "@/contexts/ModalOrchestratorContext";
