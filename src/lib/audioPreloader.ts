@@ -7,6 +7,7 @@ const PRELOAD_PATHS = [
   "/sounds/globalpizzaparty.ogg",
   "/sounds/wow.mp3",
   "/sounds/power-up.mp3",
+  "/sounds/bitcoin-collect.mp3",
 ];
 
 let preloaded = false;
