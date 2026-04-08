@@ -9,20 +9,20 @@ const AboutSection = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ type: "spring", stiffness: 120, damping: 16 }}
-          className="max-w-3xl mx-auto text-center"
+          className="max-w-2xl mx-auto text-center"
         >
-          <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-secondary-foreground mb-4 sm:mb-6">
+          <h2 className="font-hub-display text-3xl sm:text-4xl md:text-5xl text-secondary-foreground mb-6 sm:mb-8">
             Calling All Earthlings! 🌍
           </h2>
-          <p className="font-body text-base sm:text-lg text-secondary-foreground/70 mb-4 sm:mb-6 leading-relaxed">
+          <p className="font-body text-base sm:text-lg text-secondary-foreground/70 mb-5 sm:mb-6">
             You're invited to PizzaDAO's <strong>6th annual Global Pizza Party</strong> on Friday, May 22, 2026 
             in honor of Bitcoin Pizza Day.
           </p>
-          <p className="font-body text-base sm:text-lg text-secondary-foreground/70 mb-4 sm:mb-6 leading-relaxed">
+          <p className="font-body text-base sm:text-lg text-secondary-foreground/70 mb-5 sm:mb-6">
             It's been 16 years to the day since Bitcoin was first used to buy a real-world asset. 
             On May 22, 2010, Laszlo Hanyecz bought two pizzas for 10,000 BTC. Today, that's over $1B!
           </p>
-          <p className="font-body text-base sm:text-lg text-secondary-foreground/70 leading-relaxed">
+          <p className="font-body text-base sm:text-lg text-secondary-foreground/70">
             We're expecting well over <strong>25,000 total attendees</strong> across more than 
             <strong> 500 cities</strong> worldwide. Come on out and pizza party with us!
           </p>
