@@ -141,7 +141,58 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Fredoka', sans-serif;
-  }
+}
+
+/* ── Data/numeric typography: Inter with tabular numbers for scannable stats ── */
+.font-data {
+  font-family: 'Inter', sans-serif;
+  font-feature-settings: 'tnum' 1, 'cv01' 1;
+  font-variant-numeric: tabular-nums;
+}
+.font-data-lg {
+  font-family: 'Inter', sans-serif;
+  font-feature-settings: 'tnum' 1, 'cv01' 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+.font-data-xl {
+  font-family: 'Inter', sans-serif;
+  font-feature-settings: 'tnum' 1, 'cv01' 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+/* ── Game reward panel layered structure ── */
+.modal-reward-shell {
+  border-radius: var(--radius-modal);
+  background: hsla(var(--glass-bg));
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid hsla(var(--glass-border));
+  box-shadow: var(--glass-shadow);
+  padding: 6px;
+}
+.modal-reward-inner {
+  border-radius: var(--radius-modal-inner);
+  background: hsla(0, 0%, 100%, 0.5);
+  border: 1px solid hsla(0, 0%, 100%, 0.6);
+}
+.modal-reward-shell-dark {
+  border-radius: var(--radius-modal);
+  background: hsla(220, 20%, 12%, 0.88);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+  border: 1px solid hsla(0, 0%, 100%, 0.06);
+  box-shadow: var(--glass-shadow);
+  padding: 6px;
+}
+.modal-reward-inner-dark {
+  border-radius: var(--radius-modal-inner);
+  background: hsla(0, 0%, 100%, 0.04);
+  border: 1px solid hsla(0, 0%, 100%, 0.06);
+}
 }
 
 /* Respect reduced motion globally */
