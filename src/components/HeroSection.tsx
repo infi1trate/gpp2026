@@ -60,6 +60,45 @@ const HeroSection = () => {
   const isSkydropTransition = blastState === "skydrop_intro" || blastState === "skydrop_active" || blastState === "skydrop_score" || blastState === "skydrop_outro";
   const isBonusStage = isBlastTransition || isSkydropTransition || blastRoundActive;
 
+  // ── Smooth blast progress interpolation (0 = hero, 1 = center) ──
+  const [blastProgress, setBlastProgress] = useState(0);
+  const blastAnimRef = useRef<number>(0);
+  const blastProgressRef = useRef(0);
+
+  useEffect(() => {
+    if (blastAnimRef.current) cancelAnimationFrame(blastAnimRef.current);
+
+    const isBlastActive = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active";
+    const isBlastOutro = blastState === "bonus_blast_outro";
+    const target = isBlastActive ? 1 : isBlastOutro ? 0 : 0;
+
+    // If we're going to hero_default and already at 0, skip
+    if (!isBlastActive && !isBlastOutro && blastProgressRef.current === 0) return;
+
+    const duration = 800;
+    const start = performance.now();
+    const from = blastProgressRef.current;
+
+    const animate = (now: number) => {
+      const elapsed = now - start;
+      const raw = Math.min(elapsed / duration, 1);
+      // ease-out cubic
+      const eased = 1 - Math.pow(1 - raw, 3);
+      const val = from + (target - from) * eased;
+      blastProgressRef.current = val;
+      setBlastProgress(val);
+
+      if (raw < 1) {
+        blastAnimRef.current = requestAnimationFrame(animate);
+      }
+    };
+
+    blastAnimRef.current = requestAnimationFrame(animate);
+    return () => { if (blastAnimRef.current) cancelAnimationFrame(blastAnimRef.current); };
+  }, [blastState]);
+
+  const isBlastAnimating = blastProgress > 0.001;
+
   // ── Continuously cache the hero globe rect while in default mode ──
   const cachedHeroRectRef = useRef<{ cx: number; cy: number; size: number } | null>(null);
 
@@ -68,8 +107,8 @@ const HeroSection = () => {
     if (!el) return;
 
     const measure = () => {
-      // Only update cache while NOT in skydrop (globe is in normal flow)
-      if (isSkydropTransition) return;
+      // Only update cache while globe is in normal flow
+      if (isSkydropTransition || isBlastAnimating) return;
       const rect = el.getBoundingClientRect();
       cachedHeroRectRef.current = {
         cx: rect.left + rect.width / 2,
@@ -87,7 +126,7 @@ const HeroSection = () => {
       ro.disconnect();
       window.removeEventListener("scroll", measure);
     };
-  }, [isSkydropTransition]);
+  }, [isSkydropTransition, isBlastAnimating]);
 
   // Compute blast globe size to fit inside the ring porthole
   useEffect(() => {
@@ -303,7 +342,7 @@ const HeroSection = () => {
           <div className="relative overflow-visible flex w-full flex-col items-center">
             <div
               ref={globeWrapperRef}
-              className={isBonusStage
+              className={isBonusStage || isBlastAnimating
                 ? "overflow-visible"
                 : "relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
               }
@@ -340,17 +379,36 @@ const HeroSection = () => {
                   pointerEvents: "none" as const,
                   willChange: "transform, width, height",
                 };
-              })() : isBonusStage ? {
-                position: "fixed" as const,
-                left: "50%",
-                top: "50%",
-                transform: "translate(-50%, -50%)",
-                width: blastGlobeSize || "80vmin",
-                height: blastGlobeSize || "80vmin",
-                zIndex: 11,
-                pointerEvents: "none" as const,
-                transition: "width 0.8s cubic-bezier(0.16, 1, 0.3, 1), height 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
-              } : {}}
+              })() : isBlastAnimating ? (() => {
+                const t = blastProgress;
+                const vw = window.innerWidth;
+                const vh = window.innerHeight;
+                const hero = cachedHeroRectRef.current;
+
+                const hx = hero ? hero.cx : vw * 0.65;
+                const hy = hero ? hero.cy : vh * 0.5;
+                const hs = hero ? hero.size : Math.min(vw, vh) * 0.45;
+
+                const targetSize = blastGlobeSize || Math.min(vw, vh) * 0.8;
+                const targetX = vw / 2;
+                const targetY = vh / 2;
+
+                const cx = hx + (targetX - hx) * t;
+                const cy = hy + (targetY - hy) * t;
+                const size = hs + (targetSize - hs) * t;
+
+                return {
+                  position: "fixed" as const,
+                  left: 0,
+                  top: 0,
+                  transform: `translate3d(${cx - size / 2}px, ${cy - size / 2}px, 0)`,
+                  width: size,
+                  height: size,
+                  zIndex: 11,
+                  pointerEvents: "none" as const,
+                  willChange: "transform, width, height",
+                };
+              })() : {}}
             >
               <div
                 className="absolute inset-[-15%] pointer-events-none transition-all duration-700"
