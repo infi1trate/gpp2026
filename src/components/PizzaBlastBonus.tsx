@@ -132,6 +132,9 @@ const PizzaBlastBonus = () => {
   const isTransitioningIn = blastState === "bonus_blast_intro";
   const isTransitioningOut = blastState === "bonus_blast_outro";
 
+  // Register as P3 (critical) with the modal orchestrator
+  useModalSlot("bonus-blast", 3, isBlastOwned);
+
   const [firing, setFiring] = useState(false);
   const [puffs, setPuffs] = useState<Puff[]>([]);
   const [impacts, setImpacts] = useState<ImpactBurst[]>([]);

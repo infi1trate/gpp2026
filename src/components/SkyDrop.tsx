@@ -281,6 +281,9 @@ const SkyDrop = () => {
   const isOutro = blastState === "skydrop_outro";
   const isVisible = !isBlastMode && (isIntro || isActive || isScore || isOutro);
 
+  // Register as P3 (critical) with the modal orchestrator
+  useModalSlot("sky-drop", 3, isVisible);
+
   // Reset skydropProgress when leaving sky drop entirely
   useEffect(() => {
     if (!isVisible) {
