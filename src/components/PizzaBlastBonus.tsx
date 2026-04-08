@@ -351,35 +351,20 @@ const PizzaBlastBonus = () => {
         clearInterval(timer);
         const blastScore = bonusCountRef.current;
 
-        // Phase 1: Show blast score summary
-        setExitPhase("blast");
+        // Phase 1: Show reward card with primary stat
+        setExitRevealStep(0);
         setShowExitSummary(true);
 
-        // Phase 2: Rain bonus at 800ms
-        setTimeout(() => {
-          setShowExitRain(true);
-          setExitPhase("rain");
-          setRainBonusCount(0);
-          // Animate rain bonus count up
-          let frame = 0;
-          const totalFrames = 30;
-          const step = () => {
-            frame++;
-            const progress = Math.min(frame / totalFrames, 1);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            setRainBonusCount(Math.round(500 * eased));
-            if (frame < totalFrames) requestAnimationFrame(step);
-          };
-          requestAnimationFrame(step);
-        }, 800);
+        // Phase 2: Reveal rain modifier at 800ms
+        setTimeout(() => setExitRevealStep(1), 800);
 
-        // Phase 3: Show total at 2200ms
+        // Phase 3: Reveal total at 2200ms
         setTimeout(() => {
-          setExitPhase("total");
           setBonusCount(blastScore + 500);
+          setExitRevealStep(2);
         }, 2200);
 
-        // Phase 4: End blast round at 3200ms — pass total including rain
+        // Phase 4: End blast round at 3200ms
         setTimeout(() => {
           endBlastRoundRef.current(blastScore + 500);
           setShowExitRain(false);
@@ -388,7 +373,7 @@ const PizzaBlastBonus = () => {
         // Phase 5: Hide summary at 4200ms
         setTimeout(() => {
           setShowExitSummary(false);
-          setExitPhase("blast");
+          setExitRevealStep(0);
         }, 4200);
       }
     }, 100);
