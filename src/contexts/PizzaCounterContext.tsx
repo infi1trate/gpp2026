@@ -422,8 +422,9 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     preBlastCountRef.current = currentCombo;
     clearP2Queue(); // Dismiss all contextual modals before bonus
 
-    toast("🪂 Sky Drop starting", { duration: 1200, position: "bottom-center" });
+    toast("🪂 Sky Drop starting", { duration: 1400, position: "bottom-center" });
 
+    // 1.2s intentional delay before entering sky drop
     setTimeout(() => {
       debugLog("START SKY DROP", { totalPizzas: totalPizzasRef.current });
       queuedBonusRef.current = null;
@@ -433,7 +434,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       blastStartTimeoutRef.current = setTimeout(() => {
         setGameState("skydrop_active");
       }, 1200);
-    }, 450);
+    }, 1200); // 1.2s pre-bonus breathing
   }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
 
   const checkBonusTrigger = useCallback((prevTotal: number, newTotal: number, currentCombo: number, force = false) => {
