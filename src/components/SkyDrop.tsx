@@ -637,19 +637,35 @@ const SkyDrop = () => {
     const t2 = setTimeout(() => {
       setScoreMergePhase("card");
       setBreakdownStep(0);
-      // Reveal modifiers sequentially: step 1 = bitcoin, step 2 = combo, step 3 = total
-      const totalSteps = 3;
+
+      // Staged reveal: card internals animate first (title 0.1s, number 0.3s, label 0.7s)
+      // Then modifiers at 1s intervals, then rain after all modifiers
+      const modCount = [
+        bd.bitcoinCount > 0,
+        bd.comboBonus > 0,
+        bd.landingBonus > 0,
+      ].filter(Boolean).length;
+
       const stepTimers: ReturnType<typeof setTimeout>[] = [];
-      for (let i = 1; i <= totalSteps; i++) {
-        stepTimers.push(setTimeout(() => setBreakdownStep(i), i * 500));
+
+      // Modifiers start at 1000ms, each 600ms apart
+      for (let i = 1; i <= modCount; i++) {
+        stepTimers.push(setTimeout(() => setBreakdownStep(i), 1000 + (i - 1) * 600));
       }
+
+      // Total revealed 600ms after last modifier
+      const totalTime = 1000 + modCount * 600;
+      stepTimers.push(setTimeout(() => setBreakdownStep(modCount + 1), totalTime));
+
+      // Pizza rain 600ms after total
       stepTimers.push(setTimeout(() => {
         const drops: RainDrop[] = [];
         for (let i = 0; i < 80; i++) {
           drops.push({ id: rainId++, x: Math.random() * 100, y: -(Math.random() * 40 + 5), speed: 1.5 + Math.random() * 3, size: 16 + Math.random() * 20, opacity: 0.5 + Math.random() * 0.5 });
         }
         setExitRain(drops);
-      }, (totalSteps + 1) * 500));
+      }, totalTime + 600));
+
       stepTimersRef.current = stepTimers;
     }, MERGE_DUR + 800);
 
