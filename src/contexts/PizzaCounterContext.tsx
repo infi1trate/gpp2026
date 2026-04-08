@@ -540,11 +540,13 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     countRef.current = restoredCount;
     setBlastRoundActive(false);
 
+    // 1.2s settling delay before showing result summary
     setTimeout(() => {
       setGameState("hero_default");
       beginPostBonusWindow(); // Only one P2 modal allowed after bonus
       setState({ count: restoredCount, phase: "summary" });
 
+      // 4s breathing room for result modal before transitioning
       summaryTimeoutRef.current = setTimeout(() => {
         setStreakSummary(null);
         bonusPendingRef.current = false;
@@ -573,8 +575,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
             }
           }
         }, 10000);
-      }, 3000);
-    }, 900);
+      }, 4000); // Increased from 3000 — let result breathe
+    }, 1200); // Increased from 900 — settling delay
   }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
 
   const endSkyDrop = useCallback((skyDropPizzas: number) => {
