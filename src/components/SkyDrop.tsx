@@ -609,6 +609,7 @@ const SkyDrop = () => {
     const MERGE_DUR = 1800;
     const mergeStart = performance.now();
     const targetScale = 16 / BENNY_H;
+    const startX = currentXRef.current; // capture current lane position
     let mergeRaf: number;
     const animateMerge = (now: number) => {
       const elapsed = now - mergeStart;
@@ -617,6 +618,10 @@ const SkyDrop = () => {
       setScoreBennyY(BENNY_Y_FRAC + eased * 0.65);
       setScoreBennyScale(1 - eased * (1 - targetScale));
       setScoreBennyOpacity(t > 0.85 ? 1 - ((t - 0.85) / 0.15) : 1);
+      // Move Benny horizontally toward center (0.5)
+      const mergedX = startX + (0.5 - startX) * eased;
+      currentXRef.current = mergedX;
+      setBennyX(mergedX);
       if (t < 1) mergeRaf = requestAnimationFrame(animateMerge);
     };
     mergeRaf = requestAnimationFrame(animateMerge);
