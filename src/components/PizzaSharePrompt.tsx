@@ -88,75 +88,85 @@ const PizzaSharePrompt = () => {
             } : {}}
             transition={isMilestone ? { duration: 2.2, repeat: Infinity, ease: "easeInOut" } : {}}
           >
-            {/* Dismiss */}
-            <button
-              onClick={dismissShare}
-              className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-full transition-all duration-200 hover:scale-110"
-              style={{ background: "hsla(var(--foreground) / 0.06)", color: "hsl(var(--muted-foreground))" }}
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-
-            {/* Header */}
-            <div className="flex items-center gap-2 pt-1">
-              <span className="text-2xl">{isMilestone ? "🏆" : "🍕"}</span>
-              <span className="font-hub-display font-bold text-base" style={{ color: "hsl(var(--foreground))" }}>
-                {isMilestone ? "Legendary Pizza Run!" : "Nice streak!"}
-              </span>
-              {isMilestone && <span className="text-2xl">🏆</span>}
-            </div>
-
-            {/* Stats */}
-            <div className="flex items-center gap-4 text-center">
-              <div className="flex flex-col items-center">
-                <span className="font-hub-display font-bold text-xl tabular-nums" style={{ color: "hsl(var(--foreground))" }}>
-                  {streakSummary.pizzas.toLocaleString()}
-                </span>
-                <span className="text-[10px] font-display tracking-wider uppercase" style={{ color: "hsl(var(--muted-foreground))" }}>
-                  pizzas
-                </span>
-              </div>
-              <div className="w-px h-8 rounded-full" style={{ background: "hsl(var(--border))" }} />
-              <div className="flex flex-col items-center">
-                <span className="font-hub-display font-bold text-xl tabular-nums" style={{ color: "hsl(var(--foreground))" }}>
-                  {formatNumber(streakSummary.globalTotal)}
-                </span>
-                <span className="text-[10px] font-display tracking-wider uppercase" style={{ color: "hsl(var(--muted-foreground))" }}>
-                  worldwide
-                </span>
-              </div>
-            </div>
-
-            <span className="text-[11px] font-display" style={{ color: "hsl(var(--muted-foreground))" }}>
-              {streakSummary.title}
-            </span>
-
-            {/* Share on X button */}
-            <a
-              href={getShareUrl(tweetText)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setTimeout(dismissShare, 300)}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-full font-hub-display font-bold text-sm transition-all duration-200 hover:scale-[1.04] active:scale-[0.97]"
+            {/* Inner panel */}
+            <div
+              className="relative flex flex-col items-center gap-3 px-6 py-5"
               style={{
-                background: "hsl(var(--foreground))",
-                color: "hsl(var(--background))",
+                ...INNER_STYLE,
+                minWidth: "280px",
+                maxWidth: "340px",
               }}
             >
-              <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current">
-                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-              </svg>
-              Share on X
-            </a>
+              {/* Dismiss */}
+              <button
+                onClick={dismissShare}
+                className="absolute top-3 right-3 w-7 h-7 flex items-center justify-center rounded-full transition-all duration-200 hover:scale-110"
+                style={{ background: "hsla(var(--foreground) / 0.06)", color: "hsl(var(--muted-foreground))" }}
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
 
-            {/* Skip */}
-            <button
-              onClick={dismissShare}
-              className="text-[10px] font-display tracking-wide uppercase transition-opacity hover:opacity-70"
-              style={{ color: "hsl(var(--muted-foreground))" }}
-            >
-              skip
-            </button>
+              {/* Header */}
+              <div className="flex items-center gap-2 pt-1">
+                <span className="text-2xl">{isMilestone ? "🏆" : "🍕"}</span>
+                <span className="font-hub-display font-bold text-base" style={{ color: "hsl(var(--foreground))" }}>
+                  {isMilestone ? "Legendary Pizza Run!" : "Nice streak!"}
+                </span>
+                {isMilestone && <span className="text-2xl">🏆</span>}
+              </div>
+
+              {/* Stats — using data font for numbers */}
+              <div className="flex items-center gap-4 text-center">
+                <div className="flex flex-col items-center">
+                  <span className="font-data-xl text-3xl" style={{ color: "hsl(var(--foreground))" }}>
+                    {streakSummary.pizzas.toLocaleString()}
+                  </span>
+                  <span className="font-data text-[10px] tracking-wider uppercase" style={{ color: "hsl(var(--muted-foreground))" }}>
+                    pizzas
+                  </span>
+                </div>
+                <div className="w-px h-10 rounded-full" style={{ background: "hsl(var(--border))" }} />
+                <div className="flex flex-col items-center">
+                  <span className="font-data-xl text-3xl" style={{ color: "hsl(var(--foreground))" }}>
+                    {formatNumber(streakSummary.globalTotal)}
+                  </span>
+                  <span className="font-data text-[10px] tracking-wider uppercase" style={{ color: "hsl(var(--muted-foreground))" }}>
+                    worldwide
+                  </span>
+                </div>
+              </div>
+
+              <span className="text-[11px] font-display" style={{ color: "hsl(var(--muted-foreground))" }}>
+                {streakSummary.title}
+              </span>
+
+              {/* Share on X button */}
+              <a
+                href={getShareUrl(tweetText)}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setTimeout(dismissShare, 300)}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-full font-hub-display font-bold text-sm transition-all duration-200 hover:scale-[1.04] active:scale-[0.97]"
+                style={{
+                  background: "hsl(var(--foreground))",
+                  color: "hsl(var(--background))",
+                }}
+              >
+                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+                Share on X
+              </a>
+
+              {/* Skip */}
+              <button
+                onClick={dismissShare}
+                className="text-[10px] font-display tracking-wide uppercase transition-opacity hover:opacity-70"
+                style={{ color: "hsl(var(--muted-foreground))" }}
+              >
+                skip
+              </button>
+            </div>
           </motion.div>
         </motion.div>
       )}
