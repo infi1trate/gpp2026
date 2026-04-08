@@ -322,11 +322,11 @@ const PizzaCounterToast = () => {
                 </motion.div>
               )}
             </AnimatePresence>
-            </div>{/* end inner panel */}
-          </motion.div>{/* end outer shell */}
+            </div>
+          </motion.div>
+        </motion.div>
       )}
     </AnimatePresence>
-  );
 };
 
 export default PizzaCounterToast;
