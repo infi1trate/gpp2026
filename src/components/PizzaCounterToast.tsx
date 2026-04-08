@@ -77,10 +77,10 @@ const INNER_STYLE = {
 } as const;
 
 const CARD_ANIM = {
-  initial: { y: 20, opacity: 0, scale: 0.96 },
+  initial: { y: 24, opacity: 0, scale: 0.94 },
   animate: { y: 0, opacity: 1, scale: 1 },
-  exit: { y: 12, opacity: 0, scale: 0.96 },
-  transition: { duration: 0.26, ease: [0.25, 0.46, 0.45, 0.94] as const },
+  exit: { y: 14, opacity: 0, scale: 0.96 },
+  transition: { type: "spring" as const, stiffness: 340, damping: 22, mass: 0.8 },
 };
 
 const PizzaCounterToast = () => {
