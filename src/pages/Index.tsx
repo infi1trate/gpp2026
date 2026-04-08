@@ -44,12 +44,6 @@ const Index = () => {
           {/* Unified story — narrative + timeline */}
           <StorySection />
 
-          {/* Full-width emphasis — the mission statement */}
-          <FullWidthEmphasis
-            accent="May 22, 2026"
-            headline="This year, we go bigger"
-            body="Live music. Local pizzerias. Rooftops, parks, and plazas in every time zone. Find your city and join the party."
-          />
 
           {/* City finder */}
           <CityFinder />
