@@ -11,7 +11,11 @@ export type GameState =
   | "skydrop_intro"
   | "skydrop_active"
   | "skydrop_score"
-  | "skydrop_outro";
+  | "skydrop_outro"
+  | "stack_intro"
+  | "stack_active"
+  | "stack_score"
+  | "stack_outro";
 
 type Phase = "idle" | "active" | "celebrating" | "summary" | "share" | "blast-announce" | "blast-active" | "blast-summary";
 
@@ -30,7 +34,7 @@ interface StreakSummary {
 // ── Milestone info exposed to UI ──
 export interface MilestoneInfo {
   nextMilestone: number | null;
-  nextBonusType: "bonusBlast" | "skyDrop" | null;
+  nextBonusType: "bonusBlast" | "skyDrop" | "stackParty" | null;
   progress: number; // 0→1
   label: string;
   almostReady: boolean;
@@ -51,6 +55,7 @@ interface PizzaCounterContextValue {
   blastRoundActive: boolean;
   endBlastRound: (blastPizzas: number) => void;
   endSkyDrop: (skyDropPizzas: number) => void;
+  endStackParty: (stackPizzas: number) => void;
   pinActivityLevel: "idle" | "active" | "burst";
   blastState: GameState;
   frozenComboCount: number;
@@ -59,6 +64,8 @@ interface PizzaCounterContextValue {
   totalPizzas: number;
   skydropProgress: number;
   setSkydropProgress: (p: number) => void;
+  stackProgress: number;
+  setStackProgress: (p: number) => void;
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
@@ -70,9 +77,10 @@ export function usePizzaCounter() {
 }
 
 // ── Milestone thresholds ──
-const BLAST_MILESTONES = [1_000, 20_000, 40_000, 70_000, 110_000];
+const BLAST_MILESTONES = [1_000, 40_000, 70_000, 110_000];
 const SKYDROP_THRESHOLD = 8_000;
-const ALL_MILESTONES_SORTED = [...BLAST_MILESTONES, SKYDROP_THRESHOLD].sort((a, b) => a - b);
+const STACK_THRESHOLD = 20_000;
+const ALL_MILESTONES_SORTED = [...BLAST_MILESTONES, SKYDROP_THRESHOLD, STACK_THRESHOLD].sort((a, b) => a - b);
 // Result: [1000, 8000, 20000, 40000, 70000, 110000]
 
 const SHARE_THRESHOLD = 40;
