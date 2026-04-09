@@ -172,6 +172,7 @@ const GalleryGrid = ({ photos, onPhotoClick, patternOffset = 0 }: GalleryGridPro
               photo={photo}
               slot={slot}
               onClick={() => onPhotoClick(photo)}
+              isMobile={isMobile}
             />
           ))}
         </div>
@@ -194,10 +195,12 @@ const EditorialImage = ({
   photo,
   slot,
   onClick,
+  isMobile,
 }: {
   photo: GalleryPhoto;
   slot: LayoutSlot;
   onClick: () => void;
+  isMobile: boolean;
 }) => {
   const [loaded, setLoaded] = useState(false);
   const [liveVisible, setLiveVisible] = useState(true);
@@ -217,13 +220,13 @@ const EditorialImage = ({
   const rotateY = useSpring(useTransform(mouseX, [0, 1], [-1.5, 1.5]), springConfig);
   const rotateX = useSpring(useTransform(mouseY, [0, 1], [1, -1]), springConfig);
 
-  const handleMouseMove = (e: React.MouseEvent) => {
+  const handleMouseMove = isMobile ? undefined : (e: React.MouseEvent) => {
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     mouseX.set((e.clientX - rect.left) / rect.width);
     mouseY.set((e.clientY - rect.top) / rect.height);
   };
 
-  const handleMouseLeave = () => {
+  const handleMouseLeave = isMobile ? undefined : () => {
     mouseX.set(0.5);
     mouseY.set(0.5);
   };
@@ -246,50 +249,58 @@ const EditorialImage = ({
       style={{
         flex: `0 0 calc(${slot.widthFraction * 100}% - ${slot.widthFraction < 1 ? "4px" : "0px"})`,
         minHeight: 0,
-        perspective: 600,
-        rotateX,
-        rotateY,
+        ...(isMobile ? {} : { perspective: 600, rotateX, rotateY }),
       }}
       initial={isLiveDrop ? { opacity: 0, y: 18 } : undefined}
       whileInView={isLiveDrop ? { opacity: 1, y: 0 } : undefined}
       viewport={{ once: true, margin: "-10%" }}
-      whileHover={{
+      whileHover={isMobile ? undefined : {
         scale: 1.025,
         boxShadow: "0 8px 30px -8px hsla(220, 20%, 8%, 0.18)",
       }}
-      whileTap={{ scale: 0.985 }}
-      transition={{ duration: isLiveDrop ? 0.8 : 0.4, ease: [0.16, 1, 0.3, 1] }}
+      whileTap={{ scale: 0.975 }}
+      transition={{ duration: isLiveDrop ? 0.8 : 0.3, ease: [0.16, 1, 0.3, 1] }}
     >
       {!loaded && (
         <div className="absolute inset-0 bg-muted animate-pulse rounded-sm" />
       )}
 
-      {/* Subtle float animation on the image itself */}
-      <motion.img
-        src={photo.src}
-        alt={`${photo.city}, ${photo.country}`}
-        loading="lazy"
-        onLoad={() => setLoaded(true)}
-        className={`absolute inset-0 w-full h-full object-cover ${
-          loaded ? "opacity-100" : "opacity-0"
-        }`}
-        animate={
-          isInView && loaded
-            ? { y: [0, -2, 0, 1.5, 0] }
-            : { y: 0 }
-        }
-        transition={{
-          y: {
-            duration: floatDuration,
-            repeat: Infinity,
-            ease: "easeInOut",
-          },
-          opacity: { duration: 0.4, ease: "easeOut" },
-        }}
-        style={{
-          transition: "opacity 0.4s ease",
-        }}
-      />
+      {/* Image — float animation only on desktop */}
+      {isMobile ? (
+        <img
+          src={photo.src}
+          alt={`${photo.city}, ${photo.country}`}
+          loading="lazy"
+          onLoad={() => setLoaded(true)}
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
+            loaded ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      ) : (
+        <motion.img
+          src={photo.src}
+          alt={`${photo.city}, ${photo.country}`}
+          loading="lazy"
+          onLoad={() => setLoaded(true)}
+          className={`absolute inset-0 w-full h-full object-cover ${
+            loaded ? "opacity-100" : "opacity-0"
+          }`}
+          animate={
+            isInView && loaded
+              ? { y: [0, -2, 0, 1.5, 0] }
+              : { y: 0 }
+          }
+          transition={{
+            y: {
+              duration: floatDuration,
+              repeat: Infinity,
+              ease: "easeInOut",
+            },
+            opacity: { duration: 0.4, ease: "easeOut" },
+          }}
+          style={{ transition: "opacity 0.4s ease" }}
+        />
+      )}
 
       {/* Highlight badge — always visible for highlighted photos */}
       {photo.highlight && (
