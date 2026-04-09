@@ -258,6 +258,31 @@ const StackTheParty = () => {
     setFloatingScores(p => [...p, { id: fid, text: label, x: oL + oW / 2, y: newBox.y, color }]);
     setTimeout(() => setFloatingScores(p => p.filter(s => s.id !== fid)), 900);
 
+    // ── Spawn falling debris for trimmed overhang ──
+    const debrisY = newBox.y;
+    const newDebris: FallingDebris[] = [];
+    if (trimL > 2) {
+      // Left overhang: show the slice that was trimmed from the left
+      newDebris.push({
+        id: ++_debrisId, x: movingBox.x - movingBox.clipLeft,
+        clipLeft: movingBox.clipLeft, clipRight: movingBox.clipRight + (movingBox.width - trimL),
+        y: debrisY, side: "left",
+      });
+    }
+    if (trimR > 2) {
+      // Right overhang: show the slice trimmed from the right
+      newDebris.push({
+        id: ++_debrisId, x: movingBox.x - movingBox.clipLeft,
+        clipLeft: movingBox.clipLeft + (movingBox.width - trimR), clipRight: movingBox.clipRight,
+        y: debrisY, side: "right",
+      });
+    }
+    if (newDebris.length > 0) {
+      setFallingDebris(p => [...p, ...newDebris]);
+      const ids = newDebris.map(d => d.id);
+      setTimeout(() => setFallingDebris(p => p.filter(d => !ids.includes(d.id))), 700);
+    }
+
     const ns = [...stack, newBox];
     setStack(ns);
     setTimeout(() => { newBox.landing = false; setStack([...ns]); }, 260);
