@@ -153,11 +153,26 @@ const StackTheParty = () => {
     return vh * 0.88 - vmin * 0.35;
   }, []);
 
-  // ── Build initial stack with anticipation delay ──
+  // ── Rise animation: stack starts below viewport, rises with bounce ──
   const [introReady, setIntroReady] = useState(false);
+  const [stackRiseOffset, setStackRiseOffset] = useState(RISE_OFFSET);
+  const riseAnimRef = useRef<number>(0);
+
+  // Bounce easing: overshoot then settle
+  const bounceEase = (t: number): number => {
+    if (t < 0.7) {
+      // ease-out to overshoot
+      const p = t / 0.7;
+      return 1 + 0.08 * Math.sin(p * Math.PI) - (1 - p) * (1 - p) * 1;
+    }
+    // settle from overshoot
+    const p = (t - 0.7) / 0.3;
+    const overshoot = -0.035 * Math.sin(p * Math.PI * 1.5) * (1 - p);
+    return 1 + overshoot;
+  };
 
   useEffect(() => {
-    if (!isActive) { setIntroReady(false); return; }
+    if (!isActive) { setIntroReady(false); setStackRiseOffset(RISE_OFFSET); return; }
     gameEndedRef.current = false;
     setPhase("building");
     setStack([]);
@@ -173,10 +188,9 @@ const StackTheParty = () => {
     const built: StackedBox[] = [];
     const timers: ReturnType<typeof setTimeout>[] = [];
 
-    // Wait for globe to reach position before showing anything
-    timers.push(setTimeout(() => setIntroReady(true), PRE_STACK_INITIAL_DELAY));
+    // Build pre-stack boxes immediately (they start off-screen due to riseOffset)
+    timers.push(setTimeout(() => setIntroReady(true), 100));
 
-    // Stagger pre-stack boxes after the initial delay
     for (let i = 0; i < PRE_STACK_COUNT; i++) {
       timers.push(setTimeout(() => {
         const box: StackedBox = {
@@ -190,13 +204,34 @@ const StackTheParty = () => {
       }, PRE_STACK_INITIAL_DELAY + i * PRE_STACK_STAGGER));
     }
 
-    // Brief pause after pre-stack settles, then begin gameplay
+    // After all pre-stack boxes are built, start the rise animation
+    const riseStartDelay = PRE_STACK_INITIAL_DELAY + PRE_STACK_COUNT * PRE_STACK_STAGGER + PRE_STACK_ANIM + 100;
     timers.push(setTimeout(() => {
-      setPhase("playing");
-      setMovingBox({ x: 0, width: INITIAL_BOX_WIDTH, direction: 1, clipLeft: 0, clipRight: 0 });
-    }, PRE_STACK_INITIAL_DELAY + PRE_STACK_COUNT * PRE_STACK_STAGGER + PRE_STACK_ANIM + 400));
+      let startTime: number | null = null;
+      const animateRise = (ts: number) => {
+        if (!startTime) startTime = ts;
+        const elapsed = ts - startTime;
+        const t = Math.min(1, elapsed / RISE_DURATION);
+        const eased = bounceEase(t);
+        setStackRiseOffset(RISE_OFFSET * (1 - eased));
+        if (t < 1) {
+          riseAnimRef.current = requestAnimationFrame(animateRise);
+        } else {
+          setStackRiseOffset(0);
+          // Begin gameplay after settling
+          setTimeout(() => {
+            setPhase("playing");
+            setMovingBox({ x: 0, width: INITIAL_BOX_WIDTH, direction: 1, clipLeft: 0, clipRight: 0 });
+          }, 200);
+        }
+      };
+      riseAnimRef.current = requestAnimationFrame(animateRise);
+    }, riseStartDelay));
 
-    return () => timers.forEach(clearTimeout);
+    return () => {
+      timers.forEach(clearTimeout);
+      cancelAnimationFrame(riseAnimRef.current);
+    };
   }, [isActive, getViewportCenter, getGlobeTopY]);
 
   // ── Oscillation ──
