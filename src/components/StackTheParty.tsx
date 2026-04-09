@@ -14,7 +14,8 @@ const BOX_STACK_OFFSET = Math.round(BOX_IMG_HEIGHT * BOX_EDGE_RATIO);
 // ── Gameplay tuning ──
 const INITIAL_SPEED = 3;
 const SPEED_INCREMENT = 0.12;
-const PRE_STACK_COUNT = 12;
+const BASE_PRE_STACK_COUNT = 12;
+const PRE_STACK_COUNT = BASE_PRE_STACK_COUNT * 2;
 const RISE_DURATION = 1600;
 // RISE_OFFSET is computed dynamically to ensure stack starts fully below viewport
 
@@ -257,19 +258,19 @@ const StackTheParty = () => {
     const baseY = getGlobeTopY();
     const vh = window.innerHeight;
 
-    // Build all pre-stack boxes instantly (they start offscreen)
+    // Build a deeper pre-stack, but keep the gameplay top box anchored to its original height.
     const built: StackedBox[] = [];
+    const targetTopBoxY = baseY - BASE_PRE_STACK_COUNT * BOX_STACK_OFFSET;
     for (let i = 0; i < PRE_STACK_COUNT; i++) {
       built.push({
         id: ++_boxId, x: cx - INITIAL_BOX_WIDTH / 2, width: INITIAL_BOX_WIDTH,
-        y: baseY - (i + 1) * BOX_STACK_OFFSET,
+        y: targetTopBoxY + (PRE_STACK_COUNT - 1 - i) * BOX_STACK_OFFSET,
         landing: false, offsetFromCenter: 0,
       });
     }
 
     // Compute rise offset: entire stack starts fully below viewport bottom
-    const topBoxY = baseY - PRE_STACK_COUNT * BOX_STACK_OFFSET;
-    const riseOffset = Math.max(vh - topBoxY + BOX_IMG_HEIGHT + 120, vh * 0.7);
+    const riseOffset = Math.max(vh - targetTopBoxY + BOX_IMG_HEIGHT + 120, vh * 0.7);
     riseOffsetRef.current = riseOffset;
     setStackRiseOffset(riseOffset);
     setStack(built);
