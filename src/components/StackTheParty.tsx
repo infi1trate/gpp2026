@@ -58,6 +58,15 @@ interface FloatingScore {
   color: string;
 }
 
+interface FallingDebris {
+  id: number;
+  x: number;          // left edge of the debris image
+  clipLeft: number;    // clip from left of full image
+  clipRight: number;   // clip from right of full image
+  y: number;
+  side: "left" | "right";
+}
+
 interface MovingBox {
   x: number;
   width: number;
@@ -68,8 +77,9 @@ interface MovingBox {
 
 let _boxId = 0;
 let _scoreId = 0;
+let _debrisId = 0;
 
-// ── Landing keyframes (injected once) ──
+// ── Landing + debris keyframes (injected once) ──
 const LANDING_STYLE_ID = "stack-landing-kf";
 if (typeof document !== "undefined" && !document.getElementById(LANDING_STYLE_ID)) {
   const style = document.createElement("style");
@@ -81,6 +91,14 @@ if (typeof document !== "undefined" && !document.getElementById(LANDING_STYLE_ID
       55%  { transform: scaleY(1.03) translateY(-2px); }
       75%  { transform: scaleY(0.98) translateY(0); }
       100% { transform: scaleY(1) translateY(0); }
+    }
+    @keyframes debris-fall-left {
+      0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(-30px, 220px) rotate(-18deg); opacity: 0; }
+    }
+    @keyframes debris-fall-right {
+      0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(30px, 220px) rotate(18deg); opacity: 0; }
     }
   `;
   document.head.appendChild(style);
@@ -102,6 +120,7 @@ const StackTheParty = () => {
   const [totalDrops, setTotalDrops] = useState(0);
   const [doublePizzaDrops, setDoublePizzaDrops] = useState(0);
   const [floatingScores, setFloatingScores] = useState<FloatingScore[]>([]);
+  const [fallingDebris, setFallingDebris] = useState<FallingDebris[]>([]);
   const [showResult, setShowResult] = useState(false);
   const [resultStep, setResultStep] = useState(0);
 
@@ -126,7 +145,7 @@ const StackTheParty = () => {
     setStack([]);
     setTotalScore(0); setCombo(0); setBestCombo(0);
     setPerfectCount(0); setGoodCount(0); setTotalDrops(0);
-    setDoublePizzaDrops(0); setFloatingScores([]); setShowResult(false); setResultStep(0);
+    setDoublePizzaDrops(0); setFloatingScores([]); setFallingDebris([]); setShowResult(false); setResultStep(0);
     speedRef.current = INITIAL_SPEED;
     comboRef.current = 0; bestComboRef.current = 0;
     perfectCountRef.current = 0; doublePizzaDropsRef.current = 0; totalScoreRef.current = 0;
@@ -238,6 +257,31 @@ const StackTheParty = () => {
     const fid = ++_scoreId;
     setFloatingScores(p => [...p, { id: fid, text: label, x: oL + oW / 2, y: newBox.y, color }]);
     setTimeout(() => setFloatingScores(p => p.filter(s => s.id !== fid)), 900);
+
+    // ── Spawn falling debris for trimmed overhang ──
+    const debrisY = newBox.y;
+    const newDebris: FallingDebris[] = [];
+    if (trimL > 2) {
+      // Left overhang: show the slice that was trimmed from the left
+      newDebris.push({
+        id: ++_debrisId, x: movingBox.x - movingBox.clipLeft,
+        clipLeft: movingBox.clipLeft, clipRight: movingBox.clipRight + (movingBox.width - trimL),
+        y: debrisY, side: "left",
+      });
+    }
+    if (trimR > 2) {
+      // Right overhang: show the slice trimmed from the right
+      newDebris.push({
+        id: ++_debrisId, x: movingBox.x - movingBox.clipLeft,
+        clipLeft: movingBox.clipLeft + (movingBox.width - trimR), clipRight: movingBox.clipRight,
+        y: debrisY, side: "right",
+      });
+    }
+    if (newDebris.length > 0) {
+      setFallingDebris(p => [...p, ...newDebris]);
+      const ids = newDebris.map(d => d.id);
+      setTimeout(() => setFallingDebris(p => p.filter(d => !ids.includes(d.id))), 700);
+    }
 
     const ns = [...stack, newBox];
     setStack(ns);
@@ -375,6 +419,29 @@ const StackTheParty = () => {
               {renderIsometricBox(box.x, box.width, box.clipLeft, box.clipRight, box.y + viewShift, 10 + i, box.landing)}
             </div>
           ))}
+
+          {/* Falling debris — trimmed overhang pieces */}
+          {fallingDebris.map(d => {
+            const clipLPct = (d.clipLeft / INITIAL_BOX_WIDTH) * 100;
+            const clipRPct = (d.clipRight / INITIAL_BOX_WIDTH) * 100;
+            return (
+              <div key={`debris-${d.id}`}
+                className="absolute pointer-events-none"
+                style={{
+                  left: d.x,
+                  top: d.y + viewShift,
+                  width: INITIAL_BOX_WIDTH,
+                  height: BOX_IMG_HEIGHT,
+                  zIndex: 9,
+                  clipPath: `inset(0 ${clipRPct}% 0 ${clipLPct}%)`,
+                  animation: `debris-fall-${d.side} 600ms cubic-bezier(0.4, 0, 1, 1) forwards`,
+                  filter: `drop-shadow(0 3px 2px hsla(25, 40%, 20%, 0.12))`,
+                }}>
+                <img src={pizzaBoxImg} alt="" draggable={false}
+                  style={{ width: INITIAL_BOX_WIDTH, height: BOX_IMG_HEIGHT, display: "block" }} />
+              </div>
+            );
+          })}
 
           {/* Moving box */}
           {movingBox && phase === "playing" && renderIsometricBox(
