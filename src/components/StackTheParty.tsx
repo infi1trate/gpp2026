@@ -551,7 +551,7 @@ const StackTheParty = () => {
     setTimeout(() => { placedBox.landing = false; setStack([...ns]); }, 240);
 
     // ── Height bonus check: if top of stack reaches 85% viewport height ──
-    const topOfStack = placedBox.y + viewShift;
+    const topOfStack = placedBox.y + viewShiftRef.current;
     const heightThreshold = window.innerHeight * 0.15; // 85% from bottom = 15% from top
     if (topOfStack <= heightThreshold && !isShiftingRef.current) {
       isShiftingRef.current = true;
