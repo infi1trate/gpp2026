@@ -161,7 +161,9 @@ const StackTheParty = () => {
   const getGlobeTopY = useCallback(() => {
     const vh = window.innerHeight;
     const vmin = Math.min(window.innerWidth, vh);
-    return vh * 0.88 - vmin * 0.35;
+    // Globe center at vh*0.88, radius = vmin*0.4 → top of globe surface
+    // Offset slightly into globe so boxes feel grounded on the surface
+    return vh * 0.88 - vmin * 0.38;
   }, []);
 
   // ── Rise animation ──
@@ -431,7 +433,10 @@ const StackTheParty = () => {
 
   const baseY = getGlobeTopY();
   const visTop = stack.length > 0 ? Math.min(...stack.map(b => b.y)) : baseY;
-  const viewShift = Math.max(0, window.innerHeight * 0.15 - visTop) + stackRiseOffset;
+  // Keep the action area (top of stack + moving box) around 30% from viewport top
+  // This centers the gameplay better and keeps the globe partially visible
+  const targetZone = window.innerHeight * 0.30;
+  const viewShift = Math.max(0, targetZone - visTop) + stackRiseOffset;
 
   if (!isVisible) return null;
 
@@ -480,9 +485,11 @@ const StackTheParty = () => {
     );
   };
 
-  // Pivot point for tilt: bottom-center of the stack
+  // Pivot point for tilt: bottom-center of the stack (base where it meets globe)
   const stackPivotX = getViewportCenter();
-  const stackPivotY = baseY + viewShift;
+  // The pivot should be at the stack's visual base — the bottommost box position + viewShift
+  const stackBaseVisualY = baseY + viewShift;
+  const stackPivotY = stackBaseVisualY;
 
   return (
     <>
@@ -648,7 +655,7 @@ const StackTheParty = () => {
           {/* Moving box — NOT affected by tilt (it's in the air) */}
           {movingBox && phase === "playing" && renderIsometricBox(
             movingBox.x, movingBox.width,
-            (stack.length > 0 ? stack[stack.length - 1].y - BOX_STACK_OFFSET : baseY - BOX_STACK_OFFSET) + viewShift,
+            (stack.length > 0 ? stack[stack.length - 1].y - BOX_STACK_OFFSET - 6 : baseY - BOX_STACK_OFFSET - 6) + viewShift,
             10 + stack.length + 1, false,
           )}
 
