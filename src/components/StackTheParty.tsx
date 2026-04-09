@@ -273,10 +273,13 @@ const StackTheParty = () => {
     setStack(built);
 
     const timers: ReturnType<typeof setTimeout>[] = [];
+
+    // Phase 1: Globe settle — short pause to let globe drop into position
     timers.push(setTimeout(() => setIntroReady(true), 100));
 
-    // Begin rise after a brief pause
+    // Phase 2: Rising — stack climbs from below after globe is in place
     timers.push(setTimeout(() => {
+      setPhase("rising");
       let startTime: number | null = null;
       const animateRise = (ts: number) => {
         if (!startTime) startTime = ts;
@@ -288,14 +291,17 @@ const StackTheParty = () => {
           riseAnimRef.current = requestAnimationFrame(animateRise);
         } else {
           setStackRiseOffset(0);
-          setTimeout(() => {
+          // Phase 3: Ready — brief settling beat before gameplay
+          setPhase("ready");
+          timers.push(setTimeout(() => {
+            // Phase 4: Playing — first box enters from the left
             setPhase("playing");
             setMovingBox({ x: -INITIAL_BOX_WIDTH, width: INITIAL_BOX_WIDTH, direction: 1 });
-          }, 250);
+          }, 400));
         }
       };
       riseAnimRef.current = requestAnimationFrame(animateRise);
-    }, 500));
+    }, 600));
 
     return () => {
       timers.forEach(clearTimeout);
