@@ -552,8 +552,10 @@ const SkyDrop = () => {
       if (prog >= 1) {
         const survSec = ROUND_DURATION / 1000;
         const final = computeBreakdown(survSec, rewardCountRef.current, chestCountRef.current, damageCountRef.current, bitcoinCountRef.current, maxComboRef.current);
-        setBreakdown(final);
-        endSkyDropRef.current(final.finalTotal);
+        // Apply chain multiplier from consecutive bonus rounds
+        const chainedTotal = Math.round(final.finalTotal * (bonusChainMultiplierRef.current ?? 1));
+        setBreakdown({ ...final, finalTotal: chainedTotal });
+        endSkyDropRef.current(chainedTotal);
         return;
       }
 
