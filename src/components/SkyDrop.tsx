@@ -3,7 +3,7 @@ import { BonusRewardCard } from "@/components/ui/bonus-reward-card";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useModalSlot } from "@/contexts/ModalOrchestratorContext";
-import bennyChute from "@/assets/benny-chute.png";
+const bennyVideoSrc = "/benny-alpha-1440.webm";
 import cloud1 from "@/assets/cloud1.png";
 import cloud2 from "@/assets/cloud2.png";
 
@@ -24,8 +24,8 @@ const ROUND_DURATION = 14000;
 const EARLY_END = 0.28;
 const MID_END = 0.68;
 
-const BENNY_W = 360;
-const BENNY_H = 432;
+const BENNY_W = 300;
+const BENNY_H = 360;
 const ITEM_SIZE_BASE = 120;
 const CHEST_SIZE_BASE = 160;
 const BITCOIN_SIZE_BASE = 170;
@@ -942,7 +942,7 @@ const SkyDrop = () => {
           filter: debuff ? "brightness(1.15) saturate(0.75)" : undefined,
           transition: "top 0.1s ease-out, width 0.3s ease-out, height 0.3s ease-out, opacity 0.3s ease-out",
         }}>
-          <img src={bennyChute} alt="Benny" className="w-full h-full object-contain"
+          <video src={bennyVideoSrc} autoPlay loop muted playsInline className="w-full h-full object-contain"
             style={{ transform: `rotate(${Math.sin(Date.now() * 0.002) * 5}deg)` }} />
           {debuff && (
             <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
