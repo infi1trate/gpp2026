@@ -285,20 +285,28 @@ const HeroSection = () => {
     }
   }, [blastState, setStackProgress]);
 
-  // Stack animation loop
+  // Stack animation loop — entering has a subtle overshoot bounce
   useEffect(() => {
     if (stackVisualPhase === "idle" || stackVisualPhase === "active") return;
     if (stackAnimRef.current) cancelAnimationFrame(stackAnimRef.current);
 
-    const target = stackVisualPhase === "entering" ? 1 : 0;
-    const duration = stackVisualPhase === "entering" ? 1000 : 1500;
+    const isEntering = stackVisualPhase === "entering";
+    const target = isEntering ? 1 : 0;
+    const duration = isEntering ? 1400 : 1500;
     const start = performance.now();
     const from = stackAnimProgressRef.current;
+
+    // Overshoot ease for entering: goes slightly past 1.0 then settles
+    const overshootEase = (t: number): number => {
+      // Custom spring-like ease: overshoot by ~2% then settle
+      const s = 1.4; // overshoot amount
+      return 1 - Math.pow(1 - t, 3) * (1 + s * (1 - t));
+    };
 
     const animate = (now: number) => {
       const elapsed = now - start;
       const raw = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - raw, 3);
+      const eased = isEntering ? overshootEase(raw) : (1 - Math.pow(1 - raw, 3));
       const val = from + (target - from) * eased;
       stackAnimProgressRef.current = val;
       setStackAnimProgress(val);
@@ -307,6 +315,10 @@ const HeroSection = () => {
       if (raw < 1) {
         stackAnimRef.current = requestAnimationFrame(animate);
       } else {
+        // Snap to exact target
+        stackAnimProgressRef.current = target;
+        setStackAnimProgress(target);
+        setStackProgress(target);
         if (target === 1) {
           stackVisualPhaseRef.current = "active";
           setStackVisualPhase("active");
