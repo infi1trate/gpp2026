@@ -95,10 +95,20 @@ if (typeof document !== "undefined" && !document.getElementById(LANDING_STYLE_ID
       80%  { transform: translateY(1px) scale(0.995); opacity: 1; }
       100% { transform: translateY(0) scale(1); opacity: 1; }
     }
+    @keyframes stack-wobble {
+      0%   { transform: rotate(var(--wobble-base)); }
+      15%  { transform: rotate(calc(var(--wobble-base) + var(--wobble-amp) * -1)); }
+      30%  { transform: rotate(calc(var(--wobble-base) + var(--wobble-amp) * 0.8)); }
+      45%  { transform: rotate(calc(var(--wobble-base) + var(--wobble-amp) * -1.3)); }
+      60%  { transform: rotate(calc(var(--wobble-base) + var(--wobble-amp) * 1.6)); }
+      75%  { transform: rotate(calc(var(--wobble-base) + var(--wobble-amp) * -2.2)); }
+      90%  { transform: rotate(calc(var(--wobble-base) + var(--wobble-amp) * 2.8)); }
+      100% { transform: rotate(calc(var(--wobble-base) + var(--wobble-amp) * 3.2)); }
+    }
     @keyframes stack-collapse {
-      0%   { transform: rotate(var(--collapse-dir)) translateY(0); opacity: 1; }
-      40%  { opacity: 1; }
-      100% { transform: rotate(calc(var(--collapse-dir) * 3)) translateY(120px); opacity: 0; }
+      0%   { transform: rotate(var(--collapse-start)); opacity: 1; }
+      30%  { opacity: 1; }
+      100% { transform: rotate(var(--collapse-end)) translateY(100px); opacity: 0; }
     }
   `;
   document.head.appendChild(style);
@@ -111,7 +121,7 @@ const StackTheParty = () => {
   const isOutro = blastState === "stack_outro";
   const isVisible = isActive || isScore || isOutro;
 
-  const [phase, setPhase] = useState<"building" | "playing" | "collapsing" | "ended">("building");
+  const [phase, setPhase] = useState<"building" | "playing" | "wobbling" | "collapsing" | "ended">("building");
   const [stack, setStack] = useState<StackedBox[]>([]);
   const [movingBox, setMovingBox] = useState<MovingBox | null>(null);
   const [totalScore, setTotalScore] = useState(0);
@@ -238,10 +248,11 @@ const StackTheParty = () => {
 
   // ── Physics simulation (gravity + sway) ──
   useEffect(() => {
-    if (phase !== "playing") {
+    if (phase !== "playing" && phase !== "wobbling") {
       cancelAnimationFrame(physicsAnimRef.current);
       return;
     }
+    if (phase === "wobbling") return; // wobble is CSS-driven
 
     const tick = (ts: number) => {
       if (lastPhysicsTimeRef.current === 0) lastPhysicsTimeRef.current = ts;
@@ -268,13 +279,17 @@ const StackTheParty = () => {
       if (Math.abs(tiltRef.current) >= TILT_COLLAPSE_THRESHOLD && !gameEndedRef.current) {
         gameEndedRef.current = true;
         collapseDirectionRef.current = tiltRef.current > 0 ? "right" : "left";
-        setIsCollapsed(true);
-        setPhase("collapsing");
         setMovingBox(null);
+        // Wobble phase → then collapse
+        setPhase("wobbling");
         setTimeout(() => {
-          setPhase("ended");
-          if (endStackParty) endStackParty(totalScoreRef.current);
-        }, 1200);
+          setIsCollapsed(true);
+          setPhase("collapsing");
+          setTimeout(() => {
+            setPhase("ended");
+            if (endStackParty) endStackParty(totalScoreRef.current);
+          }, 900);
+        }, 700);
         return;
       }
 
@@ -317,16 +332,19 @@ const StackTheParty = () => {
     const oL = Math.max(movingBox.x, top.x - 40); // generous overlap zone
     const oR = Math.min(movingBox.x + movingBox.width, top.x + top.width + 40);
     if (oR - oL <= 0) {
-      // Complete miss — immediate end
+      // Complete miss — wobble then collapse
       gameEndedRef.current = true;
       collapseDirectionRef.current = offset > 0 ? "right" : "left";
-      setIsCollapsed(true);
-      setPhase("collapsing");
       setMovingBox(null);
+      setPhase("wobbling");
       setTimeout(() => {
-        setPhase("ended");
-        if (endStackParty) endStackParty(totalScoreRef.current);
-      }, 1200);
+        setIsCollapsed(true);
+        setPhase("collapsing");
+        setTimeout(() => {
+          setPhase("ended");
+          if (endStackParty) endStackParty(totalScoreRef.current);
+        }, 900);
+      }, 700);
       return;
     }
 
@@ -604,18 +622,21 @@ const StackTheParty = () => {
             </div>
           </motion.div>
 
-          {/* ── Stack with tilt + sway ── */}
+          {/* ── Stack with tilt + sway + wobble/collapse ── */}
           <div style={{
             ...stackContainerStyle,
             transformOrigin: `${stackPivotX}px ${stackPivotY}px`,
-            transform: isCollapsed
-              ? undefined // collapse animation handles this
-              : `${stackContainerStyle.transform || ""} rotate(${totalVisualTilt}deg)`.trim(),
-            ...(isCollapsed ? {
-              animation: "stack-collapse 1s cubic-bezier(0.4, 0, 1, 1) forwards",
-              ["--collapse-dir" as string]: collapseDirectionRef.current === "right" ? "25deg" : "-25deg",
-              transformOrigin: `${stackPivotX}px ${stackPivotY}px`,
-            } : {}),
+            ...(phase === "wobbling" ? {
+              animation: "stack-wobble 700ms cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards",
+              ["--wobble-base" as string]: `${tiltRef.current}deg`,
+              ["--wobble-amp" as string]: `${collapseDirectionRef.current === "right" ? 1 : -1}deg`,
+            } : isCollapsed ? {
+              animation: "stack-collapse 800ms cubic-bezier(0.4, 0, 1, 1) forwards",
+              ["--collapse-start" as string]: `${collapseDirectionRef.current === "right" ? tiltRef.current + 8 : tiltRef.current - 8}deg`,
+              ["--collapse-end" as string]: `${collapseDirectionRef.current === "right" ? 35 : -35}deg`,
+            } : {
+              transform: `${stackContainerStyle.transform || ""} rotate(${totalVisualTilt}deg)`.trim(),
+            }),
           }}>
             {stack.map((box, i) => (
               <div key={box.id}>
