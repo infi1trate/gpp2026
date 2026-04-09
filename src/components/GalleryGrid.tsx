@@ -185,6 +185,11 @@ const GalleryGrid = ({ photos, onPhotoClick, patternOffset = 0 }: GalleryGridPro
 // Staggered float offsets so tiles don't drift in unison
 const FLOAT_DURATIONS = [6, 7.5, 8.2, 5.8, 9, 6.5, 7, 8.8];
 
+/** Deterministic hash to decide which tiles get a "live drop" feel */
+function srcHash(src: string): number {
+  return src.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+}
+
 const EditorialImage = ({
   photo,
   slot,
@@ -195,13 +200,15 @@ const EditorialImage = ({
   onClick: () => void;
 }) => {
   const [loaded, setLoaded] = useState(false);
+  const [liveVisible, setLiveVisible] = useState(true);
   const ref = useRef<HTMLButtonElement>(null);
   const isInView = useInView(ref, { once: false, margin: "-5%" });
 
-  // Deterministic float duration based on photo src hash
-  const floatDuration = FLOAT_DURATIONS[
-    photo.src.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % FLOAT_DURATIONS.length
-  ];
+  // ~8% of tiles get a "live drop" entrance — deterministic per photo
+  const hash = srcHash(photo.src);
+  const isLiveDrop = hash % 13 === 0;
+
+  const floatDuration = FLOAT_DURATIONS[hash % FLOAT_DURATIONS.length];
 
   // Mouse position for subtle tilt (desktop only)
   const mouseX = useMotionValue(0.5);
@@ -221,6 +228,14 @@ const EditorialImage = ({
     mouseY.set(0.5);
   };
 
+  // Auto-dismiss live badge after 4s
+  useEffect(() => {
+    if (isLiveDrop && isInView && loaded) {
+      const t = setTimeout(() => setLiveVisible(false), 4000);
+      return () => clearTimeout(t);
+    }
+  }, [isLiveDrop, isInView, loaded]);
+
   return (
     <motion.button
       ref={ref}
@@ -235,12 +250,15 @@ const EditorialImage = ({
         rotateX,
         rotateY,
       }}
+      initial={isLiveDrop ? { opacity: 0, y: 18 } : undefined}
+      whileInView={isLiveDrop ? { opacity: 1, y: 0 } : undefined}
+      viewport={{ once: true, margin: "-10%" }}
       whileHover={{
         scale: 1.025,
         boxShadow: "0 8px 30px -8px hsla(220, 20%, 8%, 0.18)",
       }}
       whileTap={{ scale: 0.985 }}
-      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: isLiveDrop ? 0.8 : 0.4, ease: [0.16, 1, 0.3, 1] }}
     >
       {!loaded && (
         <div className="absolute inset-0 bg-muted animate-pulse rounded-sm" />
@@ -290,6 +308,37 @@ const EditorialImage = ({
             {photo.highlight}
           </span>
         </div>
+      )}
+
+      {/* Live drop badge — appears briefly on ~8% of tiles */}
+      {isLiveDrop && !photo.highlight && liveVisible && loaded && (
+        <motion.div
+          className="absolute top-2 left-2 sm:top-3 sm:left-3 z-10 pointer-events-none"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ delay: 0.3, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <motion.span
+            className="font-body font-medium tracking-[0.06em] rounded-full px-2 py-0.5 flex items-center gap-1"
+            style={{
+              fontSize: "9px",
+              color: "hsla(0, 0%, 100%, 0.85)",
+              background: "hsla(150, 50%, 40%, 0.55)",
+              backdropFilter: "blur(8px)",
+              WebkitBackdropFilter: "blur(8px)",
+              border: "1px solid hsla(150, 50%, 70%, 0.15)",
+            }}
+            animate={{ opacity: [1, 1, 0] }}
+            transition={{ duration: 4, times: [0, 0.7, 1], ease: "easeOut" }}
+          >
+            <span
+              className="inline-block w-[5px] h-[5px] rounded-full"
+              style={{ background: "hsla(150, 60%, 65%, 0.9)" }}
+            />
+            Just dropped in {photo.city}
+          </motion.span>
+        </motion.div>
       )}
 
       {/* Desktop: hover overlay */}
