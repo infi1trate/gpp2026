@@ -14,12 +14,9 @@ const BOX_STACK_OFFSET = Math.round(BOX_IMG_HEIGHT * BOX_EDGE_RATIO);
 // ── Gameplay tuning ──
 const INITIAL_SPEED = 3;
 const SPEED_INCREMENT = 0.12;
-const PRE_STACK_COUNT = 4;
-const PRE_STACK_STAGGER = 200;
-const PRE_STACK_ANIM = 300;
-const PRE_STACK_INITIAL_DELAY = 400;
-const RISE_DURATION = 1200;
-const RISE_OFFSET = 500;
+const PRE_STACK_COUNT = 12;
+const RISE_DURATION = 1600;
+// RISE_OFFSET is computed dynamically to ensure stack starts fully below viewport
 
 // ── Physics tuning ──
 const GRAVITY_STRENGTH = 0.00012;   // tilt acceleration per px offset per frame
