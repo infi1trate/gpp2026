@@ -408,8 +408,10 @@ const StackTheParty = () => {
 
           {/* ── Arcade HUD ── */}
           <motion.div className="absolute top-0 left-0 right-0 z-[70] pointer-events-none"
-            initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}>
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: isCollapsing ? 0 : 1, y: isCollapsing ? -20 : 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
 
             <div className="flex justify-between items-start px-3 sm:px-5 pt-3 sm:pt-4 gap-2 sm:gap-3">
 
