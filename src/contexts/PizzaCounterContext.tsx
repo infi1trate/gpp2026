@@ -84,7 +84,7 @@ export function usePizzaCounterOptional() {
 // ── Milestone thresholds ──
 const BLAST_MILESTONES = [1_000, 40_000, 70_000, 110_000];
 const SKYDROP_THRESHOLD = 8_000;
-const STACK_THRESHOLD = 30_000;
+const STACK_THRESHOLD = 25_000;
 const ALL_MILESTONES_SORTED = [...BLAST_MILESTONES, SKYDROP_THRESHOLD, STACK_THRESHOLD].sort((a, b) => a - b);
 // Result: [1000, 8000, 20000, 40000, 70000, 110000]
 
