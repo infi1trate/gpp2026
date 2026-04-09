@@ -433,7 +433,10 @@ const StackTheParty = () => {
 
   const baseY = getGlobeTopY();
   const visTop = stack.length > 0 ? Math.min(...stack.map(b => b.y)) : baseY;
-  const viewShift = Math.max(0, window.innerHeight * 0.15 - visTop) + stackRiseOffset;
+  // Keep the action area (top of stack + moving box) around 30% from viewport top
+  // This centers the gameplay better and keeps the globe partially visible
+  const targetZone = window.innerHeight * 0.30;
+  const viewShift = Math.max(0, targetZone - visTop) + stackRiseOffset;
 
   if (!isVisible) return null;
 
