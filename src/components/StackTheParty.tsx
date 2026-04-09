@@ -146,7 +146,13 @@ if (typeof document !== "undefined" && !document.getElementById(LANDING_STYLE_ID
       30%  { opacity: 1; }
       100% { transform: rotate(var(--collapse-end)) translateY(100px); opacity: 0; }
     }
-  `;
+    @keyframes cloud-drift {
+      0%   { transform: translate3d(var(--cloud-x0), var(--cloud-y-bob), 0); }
+      25%  { transform: translate3d(calc(var(--cloud-x0) + var(--cloud-dx) * 0.25), calc(var(--cloud-y-bob) - 4px), 0); }
+      50%  { transform: translate3d(calc(var(--cloud-x0) + var(--cloud-dx) * 0.5), var(--cloud-y-bob), 0); }
+      75%  { transform: translate3d(calc(var(--cloud-x0) + var(--cloud-dx) * 0.75), calc(var(--cloud-y-bob) + 3px), 0); }
+      100% { transform: translate3d(calc(var(--cloud-x0) + var(--cloud-dx)), var(--cloud-y-bob), 0); }
+    }`;
   document.head.appendChild(style);
 }
 
