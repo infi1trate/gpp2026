@@ -79,6 +79,7 @@ function buildGalleryFeed(): GalleryPhoto[] {
         region: city.region,
         slug: city.slug,
         caption: captions?.[i % captions.length],
+        highlight: i === 0 ? CITY_HIGHLIGHTS[city.slug] : undefined,
       });
     }
   }
