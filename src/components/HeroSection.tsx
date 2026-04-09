@@ -55,10 +55,23 @@ const HeroSection = () => {
   const [blastGlobeSize, setBlastGlobeSize] = useState(0);
   const [shouts, setShouts] = useState<ShoutBubble[]>([]);
   const [rainTrigger] = useState(0);
-  const { setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState, skydropProgress } = usePizzaCounter();
+  const { setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState, skydropProgress, setSkydropProgress } = usePizzaCounter();
   const isBlastTransition = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active" || blastState === "bonus_blast_outro";
   const isSkydropTransition = blastState === "skydrop_intro" || blastState === "skydrop_active" || blastState === "skydrop_score" || blastState === "skydrop_outro";
   const isBonusStage = isBlastTransition || isSkydropTransition || blastRoundActive;
+
+  // ── Deterministic skydrop transition with phase-locked animation ──
+  type SkydropVisualPhase = "idle" | "entering" | "active" | "exiting";
+  const [skydropVisualPhase, setSkydropVisualPhase] = useState<SkydropVisualPhase>("idle");
+  const skydropVisualPhaseRef = useRef<SkydropVisualPhase>("idle");
+  const [skydropAnimProgress, setSkydropAnimProgress] = useState(0);
+  const skydropAnimProgressRef = useRef(0);
+  const skydropAnimRef = useRef<number>(0);
+  const frozenSkydropEndpointsRef = useRef<{
+    hx: number; hy: number; hs: number;
+    fx: number; fy: number; fs: number;
+  } | null>(null);
+  const isSkydropAnimating = skydropVisualPhase !== "idle" && skydropVisualPhase !== "active";
 
   // ── Deterministic blast transition with phase-locked animation ──
   type BlastVisualPhase = "idle" | "entering" | "centered" | "exiting";
@@ -154,6 +167,77 @@ const HeroSection = () => {
 
   const isBlastAnimating = blastVisualPhase !== "idle";
 
+  // ── Deterministic skydrop phase transitions ──
+  useEffect(() => {
+    const phase = skydropVisualPhaseRef.current;
+
+    if (blastState === "skydrop_intro" && phase === "idle") {
+      // Capture endpoints ONCE
+      const hero = cachedHeroRectRef.current;
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      const vmin = Math.min(vw, vh);
+      frozenSkydropEndpointsRef.current = {
+        hx: hero ? hero.cx : vw * 0.65,
+        hy: hero ? hero.cy : vh * 0.5,
+        hs: hero ? hero.size : vmin * 0.45,
+        fx: vw / 2,
+        fy: vh * 0.88,
+        fs: vmin * 0.55,
+      };
+      skydropVisualPhaseRef.current = "entering";
+      setSkydropVisualPhase("entering");
+    } else if (blastState === "skydrop_score" && (phase === "active" || phase === "entering")) {
+      skydropVisualPhaseRef.current = "exiting";
+      setSkydropVisualPhase("exiting");
+    } else if (blastState === "hero_default" && phase !== "idle" && phase !== "exiting") {
+      // Force-reset safety
+      skydropVisualPhaseRef.current = "idle";
+      setSkydropVisualPhase("idle");
+      skydropAnimProgressRef.current = 0;
+      setSkydropAnimProgress(0);
+      setSkydropProgress(0);
+      frozenSkydropEndpointsRef.current = null;
+    }
+  }, [blastState, setSkydropProgress]);
+
+  // Skydrop animation loop — driven by visual phase
+  useEffect(() => {
+    if (skydropVisualPhase === "idle" || skydropVisualPhase === "active") return;
+    if (skydropAnimRef.current) cancelAnimationFrame(skydropAnimRef.current);
+
+    const target = skydropVisualPhase === "entering" ? 1 : 0;
+    const duration = skydropVisualPhase === "entering" ? 1000 : 2000;
+    const start = performance.now();
+    const from = skydropAnimProgressRef.current;
+
+    const animate = (now: number) => {
+      const elapsed = now - start;
+      const raw = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - raw, 3);
+      const val = from + (target - from) * eased;
+      skydropAnimProgressRef.current = val;
+      setSkydropAnimProgress(val);
+      setSkydropProgress(val);
+
+      if (raw < 1) {
+        skydropAnimRef.current = requestAnimationFrame(animate);
+      } else {
+        if (target === 1) {
+          skydropVisualPhaseRef.current = "active";
+          setSkydropVisualPhase("active");
+        } else {
+          skydropVisualPhaseRef.current = "idle";
+          setSkydropVisualPhase("idle");
+          frozenSkydropEndpointsRef.current = null;
+        }
+      }
+    };
+
+    skydropAnimRef.current = requestAnimationFrame(animate);
+    return () => { if (skydropAnimRef.current) cancelAnimationFrame(skydropAnimRef.current); };
+  }, [skydropVisualPhase, setSkydropProgress]);
+
   // ── Continuously cache the hero globe rect while in default mode ──
   const cachedHeroRectRef = useRef<{ cx: number; cy: number; size: number } | null>(null);
 
@@ -163,7 +247,7 @@ const HeroSection = () => {
 
     const measure = () => {
       // Only update cache while globe is in normal flow
-      if (isSkydropTransition || isBlastAnimating) return;
+      if (isSkydropTransition || isBlastAnimating || isSkydropAnimating) return;
       const rect = el.getBoundingClientRect();
       cachedHeroRectRef.current = {
         cx: rect.left + rect.width / 2,
@@ -181,9 +265,9 @@ const HeroSection = () => {
       ro.disconnect();
       window.removeEventListener("scroll", measure);
     };
-  }, [isSkydropTransition, isBlastAnimating]);
+  }, [isSkydropTransition, isBlastAnimating, isSkydropAnimating]);
 
-  // No live resize updates during blast — endpoints are frozen
+  // No live resize updates during blast or skydrop — endpoints are frozen
 
 
   const handleSelectCity = useCallback((city: GlobeCity) => {
@@ -384,25 +468,17 @@ const HeroSection = () => {
           <div className="relative overflow-visible flex w-full flex-col items-center">
             <div
               ref={globeWrapperRef}
-              className={isSkydropTransition || isBlastAnimating
+              className={(isSkydropAnimating || skydropVisualPhase === "active") || isBlastAnimating
                 ? "overflow-visible"
                 : "relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
               }
-              style={isSkydropTransition ? (() => {
-                const t = skydropProgress;
-                const vw = window.innerWidth;
-                const vh = window.innerHeight;
-                const vmin = Math.min(vw, vh);
-                const hero = cachedHeroRectRef.current;
-                const footerX = vw / 2;
-                const footerY = vh * 0.88;
-                const footerSize = vmin * 0.55;
-                const hx = hero ? hero.cx : vw * 0.65;
-                const hy = hero ? hero.cy : vh * 0.5;
-                const hs = hero ? hero.size : vmin * 0.45;
-                const cx = hx + (footerX - hx) * t;
-                const cy = hy + (footerY - hy) * t;
-                const size = hs + (footerSize - hs) * t;
+              style={(isSkydropAnimating || skydropVisualPhase === "active") ? (() => {
+                const t = skydropAnimProgressRef.current;
+                const ep = frozenSkydropEndpointsRef.current;
+                if (!ep) return {};
+                const cx = ep.hx + (ep.fx - ep.hx) * t;
+                const cy = ep.hy + (ep.fy - ep.hy) * t;
+                const size = ep.hs + (ep.fs - ep.hs) * t;
                 return {
                   position: "fixed" as const,
                   left: 0, top: 0,
@@ -439,7 +515,7 @@ const HeroSection = () => {
               <div
                 className="absolute overflow-visible"
                 style={{
-                  inset: blastVisualPhase === "centered" || isSkydropTransition ? "-8%" : "0",
+                  inset: blastVisualPhase === "centered" || skydropVisualPhase === "active" ? "-8%" : "0",
                   transition: "inset 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
                 }}
               >
@@ -450,7 +526,7 @@ const HeroSection = () => {
                   isMobile={isMobile}
                   onPhotoPinClick={handleSelectCity}
                   pinActivityLevel={pinActivityLevel}
-                  isBlastMode={blastVisualPhase === "centered" || isSkydropTransition}
+                  isBlastMode={blastVisualPhase === "centered" || skydropVisualPhase === "active"}
                 />
               </div>
 

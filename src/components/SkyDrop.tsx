@@ -272,7 +272,7 @@ function generateClouds(): ParallaxCloud[] {
 // ═══════════════════════════════════════════════
 
 const SkyDrop = () => {
-  const { blastState, endSkyDrop, setSkydropProgress } = usePizzaCounter();
+  const { blastState, endSkyDrop } = usePizzaCounter();
 
   // ── Strict mode ownership ──
   const isBlastMode = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active" || blastState === "bonus_blast_outro";
@@ -285,12 +285,7 @@ const SkyDrop = () => {
   // Register as P3 (critical) with the modal orchestrator
   useModalSlot("sky-drop", 3, isVisible);
 
-  // Reset skydropProgress when leaving sky drop entirely
-  useEffect(() => {
-    if (!isVisible) {
-      setSkydropProgress(0);
-    }
-  }, [isVisible, setSkydropProgress]);
+  // Globe progress is now owned by HeroSection's skydrop visual phase machine.
 
   const [bennyX, setBennyX] = useState(0.5);
   const targetXRef = useRef(0.5);
@@ -376,25 +371,11 @@ const SkyDrop = () => {
     setChuteOpen(false);
     setOutroPhase("idle"); setOutroBennyY(BENNY_Y_FRAC); setOutroBennyScale(1);
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     setIntroPhase("sky-shift");
 
-    // Smoothly animate globe from hero (0) to footer (1) over intro duration
-    const introStart = performance.now();
-    const GLOBE_TRAVEL_DUR = 1000;
-    let introRaf: number;
-    const animateIntro = (now: number) => {
-      const elapsed = now - introStart;
-      const t = Math.min(elapsed / GLOBE_TRAVEL_DUR, 1);
-      // Smooth ease-out cubic
-      const eased = 1 - (1 - t) * (1 - t) * (1 - t);
-      setSkydropProgress(eased);
-
-      if (t < 1) {
-        introRaf = requestAnimationFrame(animateIntro);
-      }
-    };
-    introRaf = requestAnimationFrame(animateIntro);
+    // Globe animation is now owned by HeroSection via frozen endpoints.
+    // We just signal via blastState; HeroSection drives skydropProgress.
 
     // Phase 2 (300ms): Benny drops in from above with smooth cubic ease
     const t1 = setTimeout(() => {
@@ -418,9 +399,8 @@ const SkyDrop = () => {
 
     return () => {
       clearTimeout(t1); clearTimeout(t2);
-      cancelAnimationFrame(introRaf);
     };
-  }, [isIntro, setSkydropProgress]);
+  }, [isIntro]);
 
   // ── Background music ──
   useEffect(() => {
@@ -452,7 +432,7 @@ const SkyDrop = () => {
       const prog = Math.min(elapsed / ROUND_DURATION, 1);
       setProgress(prog);
       // Keep globe locked at footer position during gameplay
-      setSkydropProgress(1);
+      // (HeroSection holds it there via skydropVisualPhase === "active")
       const currentPhase = prog < EARLY_END ? "early" : prog < MID_END ? "mid" : "final";
       setPhase(currentPhase);
 
@@ -593,18 +573,8 @@ const SkyDrop = () => {
     setScoreBennyOpacity(1);
     setItems([]); itemsRef.current = [];
 
-    // 1. Globe returns to hero (skydropProgress 1→0) over 2s
-    const RETURN_DUR = 2000;
-    const returnStart = performance.now();
-    let returnRaf: number;
-    const animateReturn = (now: number) => {
-      const elapsed = now - returnStart;
-      const t = Math.min(elapsed / RETURN_DUR, 1);
-      const eased = 1 - (1 - t) * (1 - t) * (1 - t); // cubic ease-out
-      setSkydropProgress(1 - eased);
-      if (t < 1) returnRaf = requestAnimationFrame(animateReturn);
-    };
-    returnRaf = requestAnimationFrame(animateReturn);
+    // Globe return animation is now owned by HeroSection via skydrop visual phase.
+    // HeroSection detects skydrop_score and transitions the globe back.
 
     // 2. Simultaneously, Benny merges into globe center (1.8s)
     const MERGE_DUR = 1800;
@@ -670,12 +640,11 @@ const SkyDrop = () => {
     }, MERGE_DUR + 800);
 
     return () => {
-      cancelAnimationFrame(returnRaf);
       cancelAnimationFrame(mergeRaf);
       clearTimeout(t1); clearTimeout(t2);
       stepTimersRef.current.forEach(clearTimeout);
     };
-  }, [isScore, breakdown, setSkydropProgress]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isScore, breakdown]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const stepTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -684,9 +653,8 @@ const SkyDrop = () => {
     if (!isOutro) return;
     setOutroPhase("done");
     setItems([]); itemsRef.current = [];
-    // Globe is already at 0 (hero position), no animation needed
-    setSkydropProgress(0);
-  }, [isOutro, setSkydropProgress]);
+    // Globe position is managed by HeroSection's skydrop visual phase
+  }, [isOutro]);
 
   // Rain animation
   useEffect(() => {
