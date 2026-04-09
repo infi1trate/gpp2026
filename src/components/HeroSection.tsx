@@ -44,6 +44,12 @@ interface ShoutBubble {
 
 let shoutId = 0;
 
+// ── Unified ease: cubic ease-out ──
+const cubicOut = (t: number) => 1 - Math.pow(1 - t, 3);
+
+// ── Standard durations ──
+const ENTER_DURATION = 900;
+const EXIT_DURATION = 1000;
 
 const HeroSection = () => {
   const isMobile = useIsMobile();
@@ -55,50 +61,45 @@ const HeroSection = () => {
   const [blastGlobeSize, setBlastGlobeSize] = useState(0);
   const [shouts, setShouts] = useState<ShoutBubble[]>([]);
   const [rainTrigger] = useState(0);
-  const { setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState, skydropProgress, setSkydropProgress, stackProgress, setStackProgress } = usePizzaCounter();
+  const {
+    setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState,
+    setSkydropProgress, setStackProgress,
+    notifyGlobeReturnComplete,
+  } = usePizzaCounter();
   const isBlastTransition = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active" || blastState === "bonus_blast_outro";
   const isSkydropTransition = blastState === "skydrop_intro" || blastState === "skydrop_active" || blastState === "skydrop_score" || blastState === "skydrop_outro";
   const isStackTransition = blastState === "stack_intro" || blastState === "stack_active" || blastState === "stack_score" || blastState === "stack_outro";
   const isBonusStage = isBlastTransition || isSkydropTransition || isStackTransition || blastRoundActive;
 
-  // ── Deterministic skydrop transition with phase-locked animation ──
+  // ── Visual phase state (changes only at phase boundaries, not every frame) ──
+  type BlastVisualPhase = "idle" | "entering" | "centered" | "exiting";
+  const [blastVisualPhase, setBlastVisualPhase] = useState<BlastVisualPhase>("idle");
+  const blastVisualPhaseRef = useRef<BlastVisualPhase>("idle");
+  const blastProgressRef = useRef(0);
+  const blastAnimRef = useRef<number>(0);
+  const frozenEndpointsRef = useRef<{
+    hx: number; hy: number; hs: number;
+    tx: number; ty: number; ts: number;
+  } | null>(null);
+
   type SkydropVisualPhase = "idle" | "entering" | "active" | "exiting";
   const [skydropVisualPhase, setSkydropVisualPhase] = useState<SkydropVisualPhase>("idle");
   const skydropVisualPhaseRef = useRef<SkydropVisualPhase>("idle");
-  const [skydropAnimProgress, setSkydropAnimProgress] = useState(0);
   const skydropAnimProgressRef = useRef(0);
   const skydropAnimRef = useRef<number>(0);
   const frozenSkydropEndpointsRef = useRef<{
     hx: number; hy: number; hs: number;
     fx: number; fy: number; fs: number;
   } | null>(null);
-  const isSkydropAnimating = skydropVisualPhase !== "idle" && skydropVisualPhase !== "active";
 
-  // ── Deterministic stack transition with phase-locked animation ──
   type StackVisualPhase = "idle" | "entering" | "active" | "exiting";
   const [stackVisualPhase, setStackVisualPhase] = useState<StackVisualPhase>("idle");
   const stackVisualPhaseRef = useRef<StackVisualPhase>("idle");
-  const [stackAnimProgress, setStackAnimProgress] = useState(0);
   const stackAnimProgressRef = useRef(0);
   const stackAnimRef = useRef<number>(0);
   const frozenStackEndpointsRef = useRef<{
     hx: number; hy: number; hs: number;
     fx: number; fy: number; fs: number;
-  } | null>(null);
-  const isStackAnimating = stackVisualPhase !== "idle" && stackVisualPhase !== "active";
-
-  // ── Deterministic blast transition with phase-locked animation ──
-  type BlastVisualPhase = "idle" | "entering" | "centered" | "exiting";
-  const [blastProgress, setBlastProgress] = useState(0);
-  const blastAnimRef = useRef<number>(0);
-  const blastProgressRef = useRef(0);
-  const [blastVisualPhase, setBlastVisualPhase] = useState<BlastVisualPhase>("idle");
-  const blastVisualPhaseRef = useRef<BlastVisualPhase>("idle");
-
-  // Frozen endpoints — captured ONCE at intro start, reused for outro
-  const frozenEndpointsRef = useRef<{
-    hx: number; hy: number; hs: number;
-    tx: number; ty: number; ts: number;
   } | null>(null);
 
   const precomputeBlastSize = useCallback(() => {
@@ -109,13 +110,40 @@ const HeroSection = () => {
     return Math.min(portholeDiameter * 0.82, vw * 0.85, vh * 0.85);
   }, []);
 
-  // Phase transitions — only fire at state boundaries, never restart mid-flight
+  // ── Helper: capture hero rect synchronously ──
+  const captureHeroRect = useCallback(() => {
+    const el = globeWrapperRef.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    return { cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2, size: Math.max(rect.width, rect.height), left: rect.left, top: rect.top, w: rect.width, h: rect.height };
+  }, []);
+
+  // ── Helper: pre-apply fixed position at current screen location (eliminates flash) ──
+  const preApplyFixed = useCallback((zIndex: number) => {
+    const el = globeWrapperRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.position = 'fixed';
+    el.style.left = '0px';
+    el.style.top = '0px';
+    el.style.width = `${rect.width}px`;
+    el.style.height = `${rect.height}px`;
+    el.style.transform = `translate3d(${rect.left}px, ${rect.top}px, 0)`;
+    el.style.zIndex = String(zIndex);
+    el.style.pointerEvents = 'none';
+    el.style.willChange = 'transform, width, height';
+    el.style.maxWidth = 'none';
+    el.style.setProperty('aspect-ratio', 'auto');
+  }, []);
+
+  // ══════════════════════════════════════════════
+  // BLAST — Phase transitions
+  // ══════════════════════════════════════════════
   useEffect(() => {
     const phase = blastVisualPhaseRef.current;
 
     if (blastState === "bonus_blast_intro" && phase === "idle") {
-      // Capture endpoints ONCE
-      const hero = cachedHeroRectRef.current;
+      const hero = captureHeroRect();
       const vw = document.documentElement.clientWidth;
       const vh = window.innerHeight;
       const targetSize = precomputeBlastSize();
@@ -124,46 +152,43 @@ const HeroSection = () => {
         hx: hero ? hero.cx : vw * 0.65,
         hy: hero ? hero.cy : vh * 0.5,
         hs: hero ? hero.size : Math.min(vw, vh) * 0.45,
-        tx: vw / 2,
-        ty: vh / 2,
-        ts: targetSize,
+        tx: vw / 2, ty: vh / 2, ts: targetSize,
       };
+      preApplyFixed(11);
+      blastProgressRef.current = 0;
       blastVisualPhaseRef.current = "entering";
       setBlastVisualPhase("entering");
     } else if (blastState === "bonus_blast_outro" && (phase === "centered" || phase === "entering")) {
       blastVisualPhaseRef.current = "exiting";
       setBlastVisualPhase("exiting");
     } else if (blastState === "hero_default" && phase !== "idle" && phase !== "exiting") {
-      // Force-reset safety
       blastVisualPhaseRef.current = "idle";
       setBlastVisualPhase("idle");
       blastProgressRef.current = 0;
-      setBlastProgress(0);
       frozenEndpointsRef.current = null;
     }
-  }, [blastState, precomputeBlastSize]);
+  }, [blastState, precomputeBlastSize, captureHeroRect, preApplyFixed]);
 
-  // Animation loop — driven by visual phase, NEVER restarts on game state changes
+  // BLAST — Animation loop (ref-only, no setState per frame)
   useEffect(() => {
     if (blastVisualPhase === "idle" || blastVisualPhase === "centered") return;
     if (blastAnimRef.current) cancelAnimationFrame(blastAnimRef.current);
 
     const target = blastVisualPhase === "entering" ? 1 : 0;
-    const duration = 900;
+    const duration = blastVisualPhase === "entering" ? ENTER_DURATION : EXIT_DURATION;
     const start = performance.now();
     const from = blastProgressRef.current;
 
     const animate = (now: number) => {
       const elapsed = now - start;
       const raw = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - raw, 3);
-      const val = from + (target - from) * eased;
-      blastProgressRef.current = val;
-      setBlastProgress(val);
+      const eased = cubicOut(raw);
+      blastProgressRef.current = from + (target - from) * eased;
 
       if (raw < 1) {
         blastAnimRef.current = requestAnimationFrame(animate);
       } else {
+        blastProgressRef.current = target;
         if (target === 1) {
           blastVisualPhaseRef.current = "centered";
           setBlastVisualPhase("centered");
@@ -171,23 +196,23 @@ const HeroSection = () => {
           blastVisualPhaseRef.current = "idle";
           setBlastVisualPhase("idle");
           frozenEndpointsRef.current = null;
+          notifyGlobeReturnComplete();
         }
       }
     };
 
     blastAnimRef.current = requestAnimationFrame(animate);
     return () => { if (blastAnimRef.current) cancelAnimationFrame(blastAnimRef.current); };
-  }, [blastVisualPhase]);
+  }, [blastVisualPhase, notifyGlobeReturnComplete]);
 
-  const isBlastAnimating = blastVisualPhase !== "idle";
-
-  // ── Deterministic skydrop phase transitions ──
+  // ══════════════════════════════════════════════
+  // SKYDROP — Phase transitions
+  // ══════════════════════════════════════════════
   useEffect(() => {
     const phase = skydropVisualPhaseRef.current;
 
     if (blastState === "skydrop_intro" && phase === "idle") {
-      // Capture endpoints ONCE
-      const hero = cachedHeroRectRef.current;
+      const hero = captureHeroRect();
       const vw = document.documentElement.clientWidth;
       const vh = window.innerHeight;
       const vmin = Math.min(vw, vh);
@@ -195,81 +220,81 @@ const HeroSection = () => {
         hx: hero ? hero.cx : vw * 0.65,
         hy: hero ? hero.cy : vh * 0.5,
         hs: hero ? hero.size : vmin * 0.45,
-        fx: vw / 2,
-        fy: vh * 0.88,
-        fs: vmin * 0.55,
+        fx: vw / 2, fy: vh * 0.88, fs: vmin * 0.55,
       };
+      preApplyFixed(61);
+      skydropAnimProgressRef.current = 0;
       skydropVisualPhaseRef.current = "entering";
       setSkydropVisualPhase("entering");
     } else if (blastState === "skydrop_score" && (phase === "active" || phase === "entering")) {
       skydropVisualPhaseRef.current = "exiting";
       setSkydropVisualPhase("exiting");
     } else if (blastState === "hero_default" && phase !== "idle" && phase !== "exiting") {
-      // Force-reset safety
       skydropVisualPhaseRef.current = "idle";
       setSkydropVisualPhase("idle");
       skydropAnimProgressRef.current = 0;
-      setSkydropAnimProgress(0);
       setSkydropProgress(0);
       frozenSkydropEndpointsRef.current = null;
     }
-  }, [blastState, setSkydropProgress]);
+  }, [blastState, setSkydropProgress, captureHeroRect, preApplyFixed]);
 
-  // Skydrop animation loop — driven by visual phase
+  // SKYDROP — Animation loop
   useEffect(() => {
     if (skydropVisualPhase === "idle" || skydropVisualPhase === "active") return;
     if (skydropAnimRef.current) cancelAnimationFrame(skydropAnimRef.current);
 
     const target = skydropVisualPhase === "entering" ? 1 : 0;
-    const duration = skydropVisualPhase === "entering" ? 1000 : 2000;
+    const duration = skydropVisualPhase === "entering" ? ENTER_DURATION : EXIT_DURATION;
     const start = performance.now();
     const from = skydropAnimProgressRef.current;
 
     const animate = (now: number) => {
       const elapsed = now - start;
       const raw = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - raw, 3);
-      const val = from + (target - from) * eased;
-      skydropAnimProgressRef.current = val;
-      setSkydropAnimProgress(val);
-      setSkydropProgress(val);
+      const eased = cubicOut(raw);
+      skydropAnimProgressRef.current = from + (target - from) * eased;
 
       if (raw < 1) {
         skydropAnimRef.current = requestAnimationFrame(animate);
       } else {
+        skydropAnimProgressRef.current = target;
         if (target === 1) {
           skydropVisualPhaseRef.current = "active";
           setSkydropVisualPhase("active");
+          setSkydropProgress(1);
         } else {
           skydropVisualPhaseRef.current = "idle";
           setSkydropVisualPhase("idle");
           frozenSkydropEndpointsRef.current = null;
+          setSkydropProgress(0);
+          notifyGlobeReturnComplete();
         }
       }
     };
 
     skydropAnimRef.current = requestAnimationFrame(animate);
     return () => { if (skydropAnimRef.current) cancelAnimationFrame(skydropAnimRef.current); };
-  }, [skydropVisualPhase, setSkydropProgress]);
+  }, [skydropVisualPhase, setSkydropProgress, notifyGlobeReturnComplete]);
 
-  // ── Deterministic stack phase transitions ──
+  // ══════════════════════════════════════════════
+  // STACK — Phase transitions
+  // ══════════════════════════════════════════════
   useEffect(() => {
     const phase = stackVisualPhaseRef.current;
 
     if (blastState === "stack_intro" && phase === "idle") {
-      const hero = cachedHeroRectRef.current;
+      const hero = captureHeroRect();
       const vw = document.documentElement.clientWidth;
       const vh = window.innerHeight;
       const vmin = Math.min(vw, vh);
-      // Target: globe center at bottom-center so ~15-20% peeks above bottom edge
       frozenStackEndpointsRef.current = {
         hx: hero ? hero.cx : vw * 0.65,
         hy: hero ? hero.cy : vh * 0.5,
         hs: hero ? hero.size : vmin * 0.45,
-        fx: vw / 2,
-        fy: vh * 0.88,
-        fs: vmin * 0.8,
+        fx: vw / 2, fy: vh * 0.88, fs: vmin * 0.8,
       };
+      preApplyFixed(61);
+      stackAnimProgressRef.current = 0;
       stackVisualPhaseRef.current = "entering";
       setStackVisualPhase("entering");
     } else if (blastState === "stack_outro" && (phase === "active" || phase === "entering")) {
@@ -279,91 +304,122 @@ const HeroSection = () => {
       stackVisualPhaseRef.current = "idle";
       setStackVisualPhase("idle");
       stackAnimProgressRef.current = 0;
-      setStackAnimProgress(0);
       setStackProgress(0);
       frozenStackEndpointsRef.current = null;
     }
-  }, [blastState, setStackProgress]);
+  }, [blastState, setStackProgress, captureHeroRect, preApplyFixed]);
 
-  // Stack animation loop — entering has a subtle overshoot bounce
+  // STACK — Animation loop
   useEffect(() => {
     if (stackVisualPhase === "idle" || stackVisualPhase === "active") return;
     if (stackAnimRef.current) cancelAnimationFrame(stackAnimRef.current);
 
-    const isEntering = stackVisualPhase === "entering";
-    const target = isEntering ? 1 : 0;
-    const duration = isEntering ? 1400 : 1500;
+    const target = stackVisualPhase === "entering" ? 1 : 0;
+    const duration = stackVisualPhase === "entering" ? ENTER_DURATION : EXIT_DURATION;
     const start = performance.now();
     const from = stackAnimProgressRef.current;
-
-    // Overshoot ease for entering: goes slightly past 1.0 then settles
-    const overshootEase = (t: number): number => {
-      // Custom spring-like ease: overshoot by ~2% then settle
-      const s = 1.4; // overshoot amount
-      return 1 - Math.pow(1 - t, 3) * (1 + s * (1 - t));
-    };
 
     const animate = (now: number) => {
       const elapsed = now - start;
       const raw = Math.min(elapsed / duration, 1);
-      const eased = isEntering ? overshootEase(raw) : (1 - Math.pow(1 - raw, 3));
+      const eased = cubicOut(raw);
       const val = from + (target - from) * eased;
       stackAnimProgressRef.current = val;
-      setStackAnimProgress(val);
-      setStackProgress(val);
 
       if (raw < 1) {
         stackAnimRef.current = requestAnimationFrame(animate);
       } else {
-        // Snap to exact target
         stackAnimProgressRef.current = target;
-        setStackAnimProgress(target);
-        setStackProgress(target);
         if (target === 1) {
           stackVisualPhaseRef.current = "active";
           setStackVisualPhase("active");
+          setStackProgress(1);
         } else {
           stackVisualPhaseRef.current = "idle";
           setStackVisualPhase("idle");
           frozenStackEndpointsRef.current = null;
+          setStackProgress(0);
+          notifyGlobeReturnComplete();
         }
       }
     };
 
     stackAnimRef.current = requestAnimationFrame(animate);
     return () => { if (stackAnimRef.current) cancelAnimationFrame(stackAnimRef.current); };
-  }, [stackVisualPhase, setStackProgress]);
+  }, [stackVisualPhase, setStackProgress, notifyGlobeReturnComplete]);
 
-  // ── Continuously cache the hero globe rect while in default mode ──
-  const cachedHeroRectRef = useRef<{ cx: number; cy: number; size: number } | null>(null);
-
+  // ══════════════════════════════════════════════
+  // DOM POSITIONING LOOP — bypasses React rendering entirely
+  // Reads progress refs and writes to DOM directly for 60fps
+  // ══════════════════════════════════════════════
   useEffect(() => {
     const el = globeWrapperRef.current;
     if (!el) return;
 
-    const measure = () => {
-      // Only update cache while globe is in normal flow
-      if (isSkydropTransition || isStackTransition || isBlastAnimating || isSkydropAnimating || isStackAnimating) return;
-      const rect = el.getBoundingClientRect();
-      cachedHeroRectRef.current = {
-        cx: rect.left + rect.width / 2,
-        cy: rect.top + rect.height / 2,
-        size: Math.max(rect.width, rect.height),
-      };
+    const anyActive = blastVisualPhase !== "idle" || skydropVisualPhase !== "idle" || stackVisualPhase !== "idle";
+    if (!anyActive) {
+      // Restore normal responsive layout
+      el.style.cssText = '';
+      return;
+    }
+
+    let rafId: number;
+    const tick = () => {
+      let cx = 0, cy = 0, size = 0, zIdx = 10;
+      let hasEp = false;
+
+      if (stackVisualPhaseRef.current !== "idle") {
+        const ep = frozenStackEndpointsRef.current;
+        if (ep) {
+          const t = stackAnimProgressRef.current;
+          cx = ep.hx + (ep.fx - ep.hx) * t;
+          cy = ep.hy + (ep.fy - ep.hy) * t;
+          size = ep.hs + (ep.fs - ep.hs) * t;
+          zIdx = 61;
+          hasEp = true;
+        }
+      } else if (skydropVisualPhaseRef.current !== "idle") {
+        const ep = frozenSkydropEndpointsRef.current;
+        if (ep) {
+          const t = skydropAnimProgressRef.current;
+          cx = ep.hx + (ep.fx - ep.hx) * t;
+          cy = ep.hy + (ep.fy - ep.hy) * t;
+          size = ep.hs + (ep.fs - ep.hs) * t;
+          zIdx = 61;
+          hasEp = true;
+        }
+      } else if (blastVisualPhaseRef.current !== "idle") {
+        const ep = frozenEndpointsRef.current;
+        if (ep) {
+          const t = blastProgressRef.current;
+          cx = ep.hx + (ep.tx - ep.hx) * t;
+          cy = ep.hy + (ep.ty - ep.hy) * t;
+          size = ep.hs + (ep.ts - ep.hs) * t;
+          zIdx = 11;
+          hasEp = true;
+        }
+      }
+
+      if (hasEp) {
+        el.style.position = 'fixed';
+        el.style.left = '0px';
+        el.style.top = '0px';
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+        el.style.transform = `translate3d(${cx - size / 2}px, ${cy - size / 2}px, 0)`;
+        el.style.zIndex = String(zIdx);
+        el.style.pointerEvents = 'none';
+        el.style.willChange = 'transform, width, height';
+        el.style.maxWidth = 'none';
+        el.style.setProperty('aspect-ratio', 'auto');
+      }
+
+      rafId = requestAnimationFrame(tick);
     };
 
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    window.addEventListener("scroll", measure, { passive: true });
-
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("scroll", measure);
-    };
-  }, [isSkydropTransition, isStackTransition, isBlastAnimating, isSkydropAnimating, isStackAnimating]);
-
-  // No live resize updates during blast or skydrop — endpoints are frozen
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [blastVisualPhase, skydropVisualPhase, stackVisualPhase]);
 
 
   const handleSelectCity = useCallback((city: GlobeCity) => {
@@ -562,61 +618,11 @@ const HeroSection = () => {
           className="relative overflow-visible flex min-h-0 w-full flex-1 items-center justify-center px-2 pb-6 sm:px-4 sm:pb-8 lg:w-auto lg:px-8 lg:py-8"
         >
           <div className="relative overflow-visible flex w-full flex-col items-center">
+            {/* Globe wrapper — always uses default responsive classes.
+                During transitions, the rAF DOM loop overrides with inline fixed positioning. */}
             <div
               ref={globeWrapperRef}
-              className={(isSkydropAnimating || skydropVisualPhase === "active") || (isStackAnimating || stackVisualPhase === "active") || isBlastAnimating
-                ? "overflow-visible"
-                : "relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
-              }
-              style={(isStackAnimating || stackVisualPhase === "active") ? (() => {
-                const t = stackAnimProgressRef.current;
-                const ep = frozenStackEndpointsRef.current;
-                if (!ep) return {};
-                const cx = ep.hx + (ep.fx - ep.hx) * t;
-                const cy = ep.hy + (ep.fy - ep.hy) * t;
-                const size = ep.hs + (ep.fs - ep.hs) * t;
-                return {
-                  position: "fixed" as const,
-                  left: 0, top: 0,
-                  transform: `translate3d(${cx - size / 2}px, ${cy - size / 2}px, 0)`,
-                  width: size, height: size,
-                  zIndex: 61,
-                  pointerEvents: "none" as const,
-                  willChange: "transform, width, height",
-                };
-              })() : (isSkydropAnimating || skydropVisualPhase === "active") ? (() => {
-                const t = skydropAnimProgressRef.current;
-                const ep = frozenSkydropEndpointsRef.current;
-                if (!ep) return {};
-                const cx = ep.hx + (ep.fx - ep.hx) * t;
-                const cy = ep.hy + (ep.fy - ep.hy) * t;
-                const size = ep.hs + (ep.fs - ep.hs) * t;
-                return {
-                  position: "fixed" as const,
-                  left: 0, top: 0,
-                  transform: `translate3d(${cx - size / 2}px, ${cy - size / 2}px, 0)`,
-                  width: size, height: size,
-                  zIndex: 61,
-                  pointerEvents: "none" as const,
-                  willChange: "transform, width, height",
-                };
-              })() : isBlastAnimating ? (() => {
-                const t = blastProgress;
-                const ep = frozenEndpointsRef.current;
-                if (!ep) return {};
-                const cx = ep.hx + (ep.tx - ep.hx) * t;
-                const cy = ep.hy + (ep.ty - ep.hy) * t;
-                const size = ep.hs + (ep.ts - ep.hs) * t;
-                return {
-                  position: "fixed" as const,
-                  left: 0, top: 0,
-                  transform: `translate3d(${cx - size / 2}px, ${cy - size / 2}px, 0)`,
-                  width: size, height: size,
-                  zIndex: 11,
-                  pointerEvents: "none" as const,
-                  willChange: "transform, width, height",
-                };
-              })() : {}}
+              className="relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
             >
               <div
                 className="absolute inset-[-15%] pointer-events-none transition-all duration-700"
