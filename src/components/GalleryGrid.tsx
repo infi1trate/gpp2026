@@ -228,6 +228,14 @@ const EditorialImage = ({
     mouseY.set(0.5);
   };
 
+  // Auto-dismiss live badge after 4s
+  useEffect(() => {
+    if (isLiveDrop && isInView && loaded) {
+      const t = setTimeout(() => setLiveVisible(false), 4000);
+      return () => clearTimeout(t);
+    }
+  }, [isLiveDrop, isInView, loaded]);
+
   return (
     <motion.button
       ref={ref}
@@ -242,12 +250,15 @@ const EditorialImage = ({
         rotateX,
         rotateY,
       }}
+      initial={isLiveDrop ? { opacity: 0, y: 18 } : undefined}
+      whileInView={isLiveDrop ? { opacity: 1, y: 0 } : undefined}
+      viewport={{ once: true, margin: "-10%" }}
       whileHover={{
         scale: 1.025,
         boxShadow: "0 8px 30px -8px hsla(220, 20%, 8%, 0.18)",
       }}
       whileTap={{ scale: 0.985 }}
-      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: isLiveDrop ? 0.8 : 0.4, ease: [0.16, 1, 0.3, 1] }}
     >
       {!loaded && (
         <div className="absolute inset-0 bg-muted animate-pulse rounded-sm" />
