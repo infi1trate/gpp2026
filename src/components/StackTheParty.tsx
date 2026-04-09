@@ -395,12 +395,15 @@ const StackTheParty = () => {
 
   return (
     <>
-      {isActive && (
+      {(isActive || isScore || isOutro) && (
         <div ref={containerRef} className="fixed inset-0 z-[65]"
           style={{
             touchAction: "manipulation",
-            opacity: introReady ? 1 : 0,
-            transition: "opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
+            opacity: isOutro ? 0 : introReady ? 1 : 0,
+            transition: isOutro
+              ? "opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1)"
+              : "opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
+            pointerEvents: isActive ? "auto" : "none",
           }}>
 
           {/* ── Arcade HUD ── */}
