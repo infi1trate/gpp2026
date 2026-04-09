@@ -172,6 +172,7 @@ const GalleryGrid = ({ photos, onPhotoClick, patternOffset = 0 }: GalleryGridPro
               photo={photo}
               slot={slot}
               onClick={() => onPhotoClick(photo)}
+              isMobile={isMobile}
             />
           ))}
         </div>
