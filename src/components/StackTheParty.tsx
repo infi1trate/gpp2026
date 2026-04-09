@@ -70,6 +70,45 @@ interface MovingBox {
   direction: 1 | -1;
 }
 
+// ── Cloud layer data ──
+interface CloudDef {
+  id: number;
+  x: number;      // % from left
+  y: number;      // base px from top
+  scale: number;
+  opacity: number;
+  speed: number;   // px/s horizontal drift
+  layer: "bg" | "mid" | "fg";
+  width: number;   // px
+}
+
+const CLOUD_DEFS: CloudDef[] = [
+  // Background — large, soft, slow
+  { id: 1,  x: 8,   y: 120, scale: 2.2,  opacity: 0.12, speed: 3,   layer: "bg", width: 180 },
+  { id: 2,  x: 72,  y: 80,  scale: 2.6,  opacity: 0.10, speed: 2.5, layer: "bg", width: 200 },
+  { id: 3,  x: 35,  y: 200, scale: 1.8,  opacity: 0.14, speed: 3.5, layer: "bg", width: 160 },
+  { id: 4,  x: 88,  y: 300, scale: 2.0,  opacity: 0.11, speed: 2,   layer: "bg", width: 170 },
+  // Mid — medium, moderate
+  { id: 5,  x: 15,  y: 180, scale: 1.3,  opacity: 0.22, speed: 5,   layer: "mid", width: 120 },
+  { id: 6,  x: 60,  y: 260, scale: 1.5,  opacity: 0.20, speed: 4,   layer: "mid", width: 140 },
+  { id: 7,  x: 82,  y: 140, scale: 1.1,  opacity: 0.25, speed: 6,   layer: "mid", width: 100 },
+  { id: 8,  x: 40,  y: 350, scale: 1.4,  opacity: 0.18, speed: 4.5, layer: "mid", width: 130 },
+  { id: 9,  x: 5,   y: 400, scale: 1.2,  opacity: 0.20, speed: 5.5, layer: "mid", width: 110 },
+  // Foreground — small, crisp, overlap tower
+  { id: 10, x: 42,  y: 220, scale: 0.9,  opacity: 0.35, speed: 8,   layer: "fg", width: 90  },
+  { id: 11, x: 55,  y: 320, scale: 0.7,  opacity: 0.30, speed: 9,   layer: "fg", width: 70  },
+  { id: 12, x: 30,  y: 160, scale: 0.8,  opacity: 0.28, speed: 7,   layer: "fg", width: 80  },
+];
+
+const CLOUD_SVG = (w: number, h: number) => `
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none">
+    <ellipse cx="${w * 0.5}" cy="${h * 0.6}" rx="${w * 0.5}" ry="${h * 0.4}" fill="white" opacity="0.6"/>
+    <ellipse cx="${w * 0.32}" cy="${h * 0.45}" rx="${w * 0.3}" ry="${h * 0.38}" fill="white" opacity="0.8"/>
+    <ellipse cx="${w * 0.68}" cy="${h * 0.42}" rx="${w * 0.28}" ry="${h * 0.35}" fill="white" opacity="0.75"/>
+    <ellipse cx="${w * 0.5}" cy="${h * 0.35}" rx="${w * 0.22}" ry="${h * 0.3}" fill="white" opacity="0.9"/>
+  </svg>
+`;
+
 let _boxId = 0;
 let _scoreId = 0;
 
@@ -107,7 +146,13 @@ if (typeof document !== "undefined" && !document.getElementById(LANDING_STYLE_ID
       30%  { opacity: 1; }
       100% { transform: rotate(var(--collapse-end)) translateY(100px); opacity: 0; }
     }
-  `;
+    @keyframes cloud-drift {
+      0%   { transform: translate3d(var(--cloud-x0), var(--cloud-y-bob), 0); }
+      25%  { transform: translate3d(calc(var(--cloud-x0) + var(--cloud-dx) * 0.25), calc(var(--cloud-y-bob) - 4px), 0); }
+      50%  { transform: translate3d(calc(var(--cloud-x0) + var(--cloud-dx) * 0.5), var(--cloud-y-bob), 0); }
+      75%  { transform: translate3d(calc(var(--cloud-x0) + var(--cloud-dx) * 0.75), calc(var(--cloud-y-bob) + 3px), 0); }
+      100% { transform: translate3d(calc(var(--cloud-x0) + var(--cloud-dx)), var(--cloud-y-bob), 0); }
+    }`;
   document.head.appendChild(style);
 }
 
@@ -559,6 +604,38 @@ const StackTheParty = () => {
               : "opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
             pointerEvents: isActive ? "auto" : "none",
           }}>
+
+          {/* ── Layered cloud atmosphere ── */}
+          {CLOUD_DEFS.map(c => {
+            const py = { bg: 0.15, mid: 0.35, fg: 0.6 }[c.layer];
+            const z = { bg: 5, mid: 30, fg: 75 }[c.layer];
+            const cloudW = c.width * c.scale;
+            const cloudH = cloudW * 0.5;
+            const svgUri = `data:image/svg+xml,${encodeURIComponent(CLOUD_SVG(cloudW, cloudH))}`;
+            const driftRange = c.layer === "fg" ? 40 : c.layer === "mid" ? 25 : 15;
+            const duration = Math.round(80 / c.speed);
+            return (
+              <div
+                key={c.id}
+                className="absolute pointer-events-none"
+                style={{
+                  left: `${c.x}%`,
+                  top: c.y - viewShift * py,
+                  width: cloudW,
+                  height: cloudH,
+                  opacity: c.opacity,
+                  zIndex: z,
+                  backgroundImage: `url("${svgUri}")`,
+                  backgroundSize: "contain",
+                  backgroundRepeat: "no-repeat",
+                  animation: `cloud-drift ${duration}s ease-in-out infinite alternate`,
+                  ["--cloud-x0" as string]: `${-driftRange / 2}px`,
+                  ["--cloud-dx" as string]: `${driftRange}px`,
+                  ["--cloud-y-bob" as string]: `${c.layer === "fg" ? -2 : 0}px`,
+                } as React.CSSProperties}
+              />
+            );
+          })}
 
           {/* ── Arcade HUD — below navbar ── */}
           <motion.div className="absolute left-0 right-0 z-[70] pointer-events-none"
