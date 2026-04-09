@@ -1,58 +1,59 @@
 
 
-## Globe Transition Polish — Full Audit & Fix Plan
+## City Manifest Audit — Full Findings & Fix Plan
 
-### Problems Identified
+### Problems Found
 
-After auditing all three bonus game transitions in `HeroSection.tsx` and `PizzaCounterContext.tsx`, here are the root causes of jank:
+**1. Slug ≠ Photo Folder Mismatches (6 entries)**
 
-1. **React re-render lag on rAF-driven positioning**: The globe position during transitions is computed from `stackAnimProgressRef.current` / `skydropAnimProgressRef.current` / `blastProgress` inside the JSX style block. But these ref values update in rAF callbacks while React re-renders are triggered by `setStackAnimProgress()` / `setSkydropAnimProgress()` / `setBlastProgress()`. The style reads the *ref* (current frame) but React batches the *setState* (next frame), causing the globe to visually jump between the ref value and the stale state value on alternating frames.
+These entries have a slug that doesn't match the folder argument in `photos()`. While the photos load correctly (the folder name is explicit), the mapping is not 1:1 and creates confusion:
 
-2. **className swap causes layout flash**: When transitioning starts, the globe wrapper switches from a responsive CSS class (`relative aspect-square w-full max-w-[...]`) to `overflow-visible` with inline `position: fixed` styles. This class swap happens in the same render as the first animation frame, causing a single frame where the element has neither the old layout nor the new fixed position — producing a visible flash/jump.
+| Line | Slug | Photo Folder | City Name |
+|------|------|-------------|-----------|
+| 60 | `enugu-city` | `enugu` | Enugu City |
+| 82 | `markudi` | `benue-state` | Markudi |
+| 144 | `gualeguaychu-entre-rios` | `entre-rios` | Gualeguaychú Entre Ríos |
+| 243 | `hue-city` | `hue` | Hue City |
+| 304 | `goteborg` | `gothenburg` | Göteborg |
+| 309 | `las-palmas-de-gran-canaria` | `gran-canaria` | Las Palmas de Gran Canaria |
 
-3. **Overshoot ease on Stack entering**: The custom `overshootEase` function can push `t > 1.0`, which means the globe travels *past* its destination before settling back. This is the "moving beyond its destination before returning" behavior.
+**Fix:** Update each slug to match its photo folder exactly (`enugu`, `benue-state`, `entre-rios`, `hue`, `gothenburg`, `gran-canaria`). This ensures 1:1 mapping.
 
-4. **Blast outro uses `blastProgress` state instead of ref**: The blast animation reads `blastProgress` (state) in the style computation rather than `blastProgressRef.current`, introducing a frame delay compared to skydrop/stack which read their refs.
+**2. Legacy "Caribbean Region" Entry (line 114)**
 
-5. **Exit animations race with state transitions**: The `PizzaCounterContext` sets `hero_default` on fixed timeouts (e.g., 1000ms for blast, 6500ms for skydrop, 6000ms for stack) that don't precisely align with the animation durations in `HeroSection.tsx` (900ms entering, 1500ms exiting for stack, 2000ms exiting for skydrop). If the state resets before the animation completes, the globe snaps to its hero position.
+`slug: "caribbean-region"`, `name: "Caribbean Region"`, `country: "Caribbean"` — this is not a real city. It uses a generic regional label as a city entry.
 
-6. **Frozen endpoint capture during scroll**: The hero rect cache measures on scroll, but `cachedHeroRectRef` can be stale if the user scrolled right before a bonus triggers — the "from" position is wrong, causing a visible jump at animation start.
+**Fix:** Either remove this entry entirely or rename it to a specific Caribbean city if the photos can be attributed to one (e.g., the actual event location).
 
-### Plan
+**3. Misplaced Comment Sections (cosmetic but confusing)**
 
-#### Step 1 — Eliminate state-driven animation; use refs only for positioning
+- Line 90: `aizawl` (India, region: "Asia") is listed under the `// ── Americas ──` comment
+- Line 141: `gangtok` (India, region: "Asia") is also under the `// ── Americas ──` comment  
+- Line 343: `jakarta` (Indonesia, region: "Asia") is listed under the `// ── Oceania ──` comment
 
-In `HeroSection.tsx`, stop calling `setBlastProgress()` / `setSkydropAnimProgress()` / `setStackAnimProgress()` during animation frames. Instead, use a single `requestAnimationFrame` loop that reads all three ref values and applies `position: fixed` styles directly to the DOM element via `globeWrapperRef.current.style`, bypassing React rendering entirely. The React state updates (`setBlastVisualPhase`, `setSkydropVisualPhase`, `setStackVisualPhase`) only fire at phase boundaries (start/end of animation), not every frame.
+**Fix:** Move these entries to the `// ── Asia ──` section so the file organization matches the region field.
 
-#### Step 2 — Capture hero position at moment of trigger, with forced layout
+**4. Debatable Region Classifications**
 
-When a bonus triggers, immediately call `globeWrapperRef.current.getBoundingClientRect()` synchronously *before* any state changes, and freeze that as the starting endpoint. Remove the scroll-based cache entirely for transition purposes — a single synchronous measurement is more reliable.
+- `karachi` (Pakistan) — classified as "Middle East" (line 336). Pakistan is geographically in South Asia, not Middle East.
+- `cairo` (Egypt) — classified as "Africa" (line 50), while `alexandria` (also Egypt) is "Middle East" (line 326). Same country, different regions.
 
-#### Step 3 — Pre-apply `position: fixed` before first animation frame
+**Fix:** Standardize — either both Egyptian cities in "Africa" or both in "Middle East". Move Karachi to "Asia" to match Islamabad and Lahore which are already in Asia.
 
-Before starting the rAF loop, set the globe wrapper to `position: fixed` at its *current* screen position (from the rect measurement). This eliminates the className-swap flash — the globe is already fixed in place when the animation begins.
+**5. Barcelona Investigation**
 
-#### Step 4 — Replace overshoot ease with critically-damped spring
-
-Replace the Stack entering `overshootEase` with a smooth critically-damped curve that approaches 1.0 asymptotically without exceeding it: `t => 1 - (1 + 3*t) * Math.exp(-3*t)` mapped to `[0,1]`. This gives the "anticipation" feel without overshooting the destination.
-
-#### Step 5 — Unify all three games' exit timing with animation-complete callbacks
-
-Instead of fixed timeouts in `PizzaCounterContext`, have the animation loop in `HeroSection` call a completion callback when the exit animation reaches t=0. This callback sets `hero_default`. This guarantees the state transition happens exactly when the globe arrives home, never before or after.
-
-#### Step 6 — Consistent easing and duration across all three games
-
-Standardize:
-- **Entering**: 900ms, cubic ease-out `1 - (1-t)^3`
-- **Exiting**: 1000ms, cubic ease-out `1 - (1-t)^3`
-- All three games use the same interpolation, same duration, same easing
+Barcelona's manifest entry (line 286) correctly maps `slug: "barcelona"` to `photos("barcelona", ["01.png", "02.png"])`, and the GitHub repo confirms `barcelona/2025/01.png` and `02.png` exist. The mapping is correct. If there's a display issue, it may be that the actual photo content in those files doesn't depict Barcelona — that would require visual verification of the source images.
 
 ### Files Modified
 
-- `src/components/HeroSection.tsx` — Refactor animation system (Steps 1–4, 6)
-- `src/contexts/PizzaCounterContext.tsx` — Remove fixed exit timeouts, expose completion callbacks (Step 5)
+- `src/data/cityManifest.ts` — All fixes above
+- `src/lib/galleryData.ts` — Update any caption/highlight keys that reference changed slugs (e.g., if any use the old slug names)
 
-### Technical Details
+### Summary of Changes
 
-The core change is moving from a "React state drives style" model to a "rAF drives DOM directly, React only tracks phase" model. This is the same pattern used by production animation libraries (Framer Motion, React Spring) for jank-free 60fps animations.
+1. Align 6 slugs to match their photo folder names
+2. Remove or rename the "Caribbean Region" legacy entry
+3. Move 3 misplaced entries to correct comment sections
+4. Fix Egypt region inconsistency (both cities same region)
+5. Move Karachi from "Middle East" to "Asia"
 
