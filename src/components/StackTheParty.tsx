@@ -198,6 +198,8 @@ const StackTheParty = () => {
   const animRef = useRef<number>(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const gameEndedRef = useRef(false);
+  const chainMultRef = useRef(bonusChainMultiplier);
+  chainMultRef.current = bonusChainMultiplier;
 
   const getViewportCenter = useCallback(() => window.innerWidth / 2, []);
   const getGlobeTopY = useCallback(() => {
