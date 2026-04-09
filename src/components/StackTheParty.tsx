@@ -335,14 +335,19 @@ const StackTheParty = () => {
     const top = stack[stack.length - 1];
     if (!top) return;
 
-    // Box center vs stack center
-    const boxCenter = movingBox.x + movingBox.width / 2;
-    const topCenter = top.x + top.width / 2;
-    const offset = boxCenter - topCenter; // positive = right of center
+    // Capture moving box state before clearing it
+    const droppedX = movingBox.x;
+    const droppedWidth = movingBox.width;
+    const droppedDir = movingBox.direction;
 
-    // Check if box has ANY overlap with the top box
-    const oL = Math.max(movingBox.x, top.x - 40); // generous overlap zone
-    const oR = Math.min(movingBox.x + movingBox.width, top.x + top.width + 40);
+    // Box center vs stack center
+    const boxCenter = droppedX + droppedWidth / 2;
+    const topCenter = top.x + top.width / 2;
+    const offset = boxCenter - topCenter;
+
+    // Check overlap
+    const oL = Math.max(droppedX, top.x - 40);
+    const oR = Math.min(droppedX + droppedWidth, top.x + top.width + 40);
     if (oR - oL <= 0) {
       // Complete miss — wobble then collapse
       gameEndedRef.current = true;
@@ -360,21 +365,24 @@ const StackTheParty = () => {
       return;
     }
 
-    // Box lands at its current x position (no trimming)
-    const newBox: StackedBox = {
+    // IMPORTANT: Clear moving box FIRST so there's no visual duplicate
+    setMovingBox(null);
+
+    // The moving box becomes the placed box (same position)
+    const placedBox: StackedBox = {
       id: ++_boxId,
-      x: movingBox.x,
-      width: movingBox.width,
+      x: droppedX,
+      width: droppedWidth,
       y: top.y - BOX_STACK_OFFSET,
       landing: true,
       offsetFromCenter: offset,
     };
 
-    // Update imbalance — each box adds weighted offset (higher boxes matter more)
-    const heightWeight = 1 + (stack.length * 0.15); // taller = more precarious
+    // Update imbalance
+    const heightWeight = 1 + (stack.length * 0.15);
     imbalanceRef.current += offset * heightWeight * 0.08;
 
-    // Scoring based on alignment accuracy
+    // Scoring
     const absOffset = Math.abs(offset);
     const isPerfect = absOffset <= PERFECT_THRESHOLD;
     const isGood = absOffset <= GOOD_THRESHOLD;
@@ -385,7 +393,6 @@ const StackTheParty = () => {
     if (isPerfect) {
       earned += PERFECT_BONUS; label = `+${BASE_SCORE + PERFECT_BONUS} PERFECT!`;
       color = "hsl(45, 90%, 48%)"; perfectCountRef.current += 1; setPerfectCount(perfectCountRef.current);
-      // Perfect placement slightly corrects imbalance
       imbalanceRef.current *= 0.85;
     } else if (isGood) {
       earned += GOOD_BONUS; label = `+${BASE_SCORE + GOOD_BONUS} GOOD`;
@@ -412,20 +419,24 @@ const StackTheParty = () => {
     }
 
     const fid = ++_scoreId;
-    setFloatingScores(p => [...p, { id: fid, text: label, x: movingBox.x + movingBox.width / 2, y: newBox.y, color }]);
+    setFloatingScores(p => [...p, { id: fid, text: label, x: droppedX + droppedWidth / 2, y: placedBox.y, color }]);
     setTimeout(() => setFloatingScores(p => p.filter(s => s.id !== fid)), 900);
 
-    const ns = [...stack, newBox];
+    const ns = [...stack, placedBox];
     setStack(ns);
-    setTimeout(() => { newBox.landing = false; setStack([...ns]); }, 260);
+    setTimeout(() => { placedBox.landing = false; setStack([...ns]); }, 260);
 
+    // Spawn NEXT moving box after landing animation settles
     speedRef.current += SPEED_INCREMENT;
-    setMovingBox({
-      x: movingBox.direction === 1 ? 0 : window.innerWidth - INITIAL_BOX_WIDTH,
-      width: INITIAL_BOX_WIDTH,
-      direction: movingBox.direction,
-    });
-  }, [phase, movingBox, stack, endStackParty, getViewportCenter]);
+    setTimeout(() => {
+      if (gameEndedRef.current) return;
+      setMovingBox({
+        x: droppedDir === 1 ? 0 : window.innerWidth - INITIAL_BOX_WIDTH,
+        width: INITIAL_BOX_WIDTH,
+        direction: droppedDir,
+      });
+    }, 180);
+  }, [phase, movingBox, stack, endStackParty]);
 
   useEffect(() => {
     if (phase !== "playing") return;
