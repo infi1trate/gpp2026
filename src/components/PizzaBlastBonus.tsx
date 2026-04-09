@@ -159,6 +159,8 @@ const PizzaBlastBonus = () => {
   const bonusCountRef = useRef(0);
   const endBlastRoundRef = useRef(endBlastRound);
   endBlastRoundRef.current = endBlastRound;
+  const chainMultRef = useRef(bonusChainMultiplier);
+  chainMultRef.current = bonusChainMultiplier;
   const cannonXRef = useRef(0.5);
   const bgMusicRef = useRef<HTMLAudioElement | null>(null);
   const hitCountRef = useRef(0);
@@ -384,7 +386,8 @@ const PizzaBlastBonus = () => {
 
         // End blast round after modal is gone — state transition is invisible
         setTimeout(() => {
-          endBlastRoundRef.current(blastScore + 500);
+          const chainedScore = Math.round((blastScore + 500) * chainMultRef.current);
+          endBlastRoundRef.current(chainedScore);
         }, 4200);
 
         // Let rain finish naturally
