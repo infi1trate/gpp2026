@@ -138,9 +138,11 @@ const StackTheParty = () => {
   const getViewportCenter = useCallback(() => window.innerWidth / 2, []);
   const getGlobeTopY = useCallback(() => window.innerHeight * 0.82, []);
 
-  // ── Build initial stack ──
+  // ── Build initial stack with anticipation delay ──
+  const [introReady, setIntroReady] = useState(false);
+
   useEffect(() => {
-    if (!isActive) return;
+    if (!isActive) { setIntroReady(false); return; }
     gameEndedRef.current = false;
     setPhase("building");
     setStack([]);
@@ -156,6 +158,10 @@ const StackTheParty = () => {
     const built: StackedBox[] = [];
     const timers: ReturnType<typeof setTimeout>[] = [];
 
+    // Wait for globe to reach position before showing anything
+    timers.push(setTimeout(() => setIntroReady(true), PRE_STACK_INITIAL_DELAY));
+
+    // Stagger pre-stack boxes after the initial delay
     for (let i = 0; i < PRE_STACK_COUNT; i++) {
       timers.push(setTimeout(() => {
         const box: StackedBox = {
@@ -166,13 +172,14 @@ const StackTheParty = () => {
         built.push(box);
         setStack([...built]);
         setTimeout(() => { box.landing = false; setStack([...built]); }, PRE_STACK_ANIM);
-      }, i * PRE_STACK_STAGGER));
+      }, PRE_STACK_INITIAL_DELAY + i * PRE_STACK_STAGGER));
     }
 
+    // Brief pause after pre-stack settles, then begin gameplay
     timers.push(setTimeout(() => {
       setPhase("playing");
       setMovingBox({ x: 0, width: INITIAL_BOX_WIDTH, direction: 1, clipLeft: 0, clipRight: 0 });
-    }, PRE_STACK_COUNT * PRE_STACK_STAGGER + PRE_STACK_ANIM + 200));
+    }, PRE_STACK_INITIAL_DELAY + PRE_STACK_COUNT * PRE_STACK_STAGGER + PRE_STACK_ANIM + 400));
 
     return () => timers.forEach(clearTimeout);
   }, [isActive, getViewportCenter, getGlobeTopY]);
