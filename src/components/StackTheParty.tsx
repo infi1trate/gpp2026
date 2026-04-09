@@ -599,6 +599,41 @@ const StackTheParty = () => {
             pointerEvents: isActive ? "auto" : "none",
           }}>
 
+          {/* ── Layered cloud atmosphere ── */}
+          {(() => {
+            // Parallax: bg moves slow, fg moves fast relative to viewShift
+            const parallax = { bg: 0.15, mid: 0.35, fg: 0.6 };
+            const zMap = { bg: 5, mid: 30, fg: 75 }; // fg above stack (z:10-60ish)
+            const now = typeof performance !== "undefined" ? performance.now() * 0.001 : 0;
+            return CLOUD_DEFS.map(c => {
+              const py = parallax[c.layer];
+              const z = zMap[c.layer];
+              const drift = (now * c.speed) % (window.innerWidth + c.width * c.scale * 2);
+              const cloudW = c.width * c.scale;
+              const cloudH = cloudW * 0.5;
+              const svgUri = `data:image/svg+xml,${encodeURIComponent(CLOUD_SVG(cloudW, cloudH))}`;
+              return (
+                <div
+                  key={c.id}
+                  className="absolute pointer-events-none"
+                  style={{
+                    left: `${c.x}%`,
+                    top: c.y - viewShift * py,
+                    width: cloudW,
+                    height: cloudH,
+                    opacity: c.opacity,
+                    zIndex: z,
+                    transform: `translate3d(${Math.sin(now * c.speed * 0.3 + c.id) * 15}px, ${Math.sin(now * 0.4 + c.id * 2) * 5}px, 0)`,
+                    transition: "top 0.3s ease-out",
+                    backgroundImage: `url("${svgUri}")`,
+                    backgroundSize: "contain",
+                    backgroundRepeat: "no-repeat",
+                  }}
+                />
+              );
+            });
+          })()}
+
           {/* ── Arcade HUD — below navbar ── */}
           <motion.div className="absolute left-0 right-0 z-[70] pointer-events-none"
             style={{ top: "60px" }}
