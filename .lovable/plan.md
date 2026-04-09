@@ -1,47 +1,49 @@
 
 
-## Plan: Bonus Chaining with Multipliers + Falling Box Click Multipliers
+## Audit: City Manifest vs GitHub Repo
 
-### Problem 1: Bonus levels get skipped after high-scoring rounds
-Currently, `endSkyDrop` and `endStackParty` auto-claim all passed blast milestones (lines 698-702, 762-767), preventing them from triggering. The user wants these queued up with a bonus multiplier reward instead.
+### Summary of Issues Found
 
-### Problem 2: No multiplier for consecutive falling box clicks
-`FallingPizzaBoxes` gives a flat 8-10 pizzas per click regardless of click speed. Rapid consecutive clicks should reward multipliers.
+**73 cities with photos in the repo are completely missing from the manifest.** These need to be added with correct metadata (name, country, flag, region, lat/lng, photos).
 
----
+**"Caribbean Region" (line 114)** — exists in both repo and manifest but is not a real city. User flagged this. Should be removed or mapped to a specific location.
 
-### Changes
+**Barcelona** — currently maps correctly to `barcelona/2025/01.png, 02.png`. The user says it hasn't been corrected — need to verify what correction was expected (possibly the photos themselves changed in the repo).
 
-#### 1. Bonus chaining after bonus rounds (`PizzaCounterContext.tsx`)
+### Cities to ADD (73 total, all have photos in repo)
 
-- **Remove auto-claim logic** in `endSkyDrop` and `endStackParty` that bulk-claims all passed blast milestones
-- **Instead, after the summary/breathing period**, call `checkBonusTrigger` with `force=true` (like `endBlastRound` already does on line 632) to detect and trigger the next eligible bonus
-- **Add a `bonusChainMultiplier` state** (starts at 1.0, increases by 0.5x for each chained bonus in sequence — e.g., 1.5x on second, 2x on third)
-- Pass this multiplier into the bonus games so earned pizzas are scaled
-- Reset chain multiplier when returning to `hero_default` without another bonus queued
-- Expose `bonusChainMultiplier` in context so bonus game components and reward cards can display it
+**Africa (9):** mwanza (Tanzania), nairobi (Kenya), niamey (Niger), nsukka (Nigeria), osogbo (Nigeria), ouagadougou (Burkina Faso), owerri (Nigeria), port-harcourt (Nigeria), wa (Ghana), warri (Nigeria), windhoek (Namibia)
 
-#### 2. Falling box click multiplier (`FallingPizzaBoxes.tsx`)
+**Americas (25):** montreal (Canada), nashville (USA), new-orleans (USA), new-york-city (USA), oakland (USA), orlando (USA), ottawa (Canada), pachuca (Mexico), palm-beach (USA), philadelphia (USA), phoenix (USA), portland-me (USA), portland-oregon (USA), quito (Ecuador), richmond (USA), rio-claro (Brazil), rio-de-janeiro (Brazil), rocinha (Brazil), rosario (Argentina), salt-lake-city (USA), san-antonio (USA), san-diego (USA), san-francisco (USA), santa-barbara (USA), saskatoon (Canada), seattle (USA), tegucigalpa (Honduras), vancouver (Canada), washington-dc (USA), waterloo (Canada)
 
-- Track a `clickCombo` counter and `lastClickTime` ref
-- If clicks happen within 1.5s of each other, increment combo; otherwise reset to 1
-- Apply multiplier tiers:
-  - 1-2 clicks: 1x (base 8 pizzas)
-  - 3-4 clicks: 1.5x (12 pizzas)
-  - 5-6 clicks: 2x (16 pizzas)
-  - 7+ clicks: 3x (24 pizzas)
-- Show a brief floating multiplier indicator (e.g., "x2!" text near click) using a small animated element
-- Decay combo after 2s of no clicks
+**Asia (12):** numazu (Japan), phnom-penh (Cambodia), pune (India), seoul (South Korea), shanghai (China), shenzhen (China), singapore (Singapore), siwan (India), taipei (Taiwan), tokyo (Japan), ulaanbaatar (Mongolia), vadodara (India)
 
-#### 3. UI feedback for chain multiplier (`BonusRewardCard`)
+**Europe (16):** munich (Germany), naples (Italy), neath (UK), olomouc (Czech Republic), oslo (Norway), palermo (Italy), paris (France), petrozavodsk (Russia), rome (Italy), saint-petersburg (Russia), sofia (Bulgaria), split (Croatia), tallinn (Estonia), tirana (Albania), warsaw (Poland), zagreb (Croatia), valencia-spain (Spain), yerevan (Armenia)
 
-- When `bonusChainMultiplier > 1`, add a "Chain Bonus" modifier badge to the reward card showing the multiplier
-- The primary value displayed should already reflect the multiplied amount
+**Middle East (1):** tel-aviv (Israel)
 
-### Files to modify
-1. `src/contexts/PizzaCounterContext.tsx` — chain multiplier state, remove auto-claim, add chaining to all end-bonus flows
-2. `src/components/FallingPizzaBoxes.tsx` — click combo tracking and multiplier logic
-3. `src/components/StackTheParty.tsx` — apply chain multiplier to earned pizzas
-4. `src/components/SkyDrop.tsx` — apply chain multiplier to earned pizzas
-5. `src/components/PizzaBlastBonus.tsx` — apply chain multiplier to earned pizzas
+**Oceania (0):** none missing
+
+### Entries to FIX or REMOVE
+
+1. **Remove `caribbean-region`** (line 114) — not a real city, no valid mapping
+2. **Update existing cities that have `photos: []` but now have photos in the repo**: nairobi, tokyo, seoul, paris, rome, new-york-city (slug mismatch — repo uses `new-york-city`), etc.
+3. **Fix `nairobi`** — exists in manifest at line 77... wait, checking — `nairobi` is NOT in the manifest at all but `lagos` is. Nairobi is missing entirely.
+4. **Fix region type** — no "Caribbean" region exists in the type union. All Caribbean locations should be "Americas".
+
+### Existing manifest entries with `photos: []` that now have repo photos
+Cities already in manifest but with empty photos that should be populated from repo: nairobi (not in manifest), tokyo (not in manifest), seoul (not in manifest), paris (not in manifest), rome (not in manifest), new-york-city (not in manifest but "new-york" might be — checking... no, no new-york entry exists).
+
+### Implementation Plan
+
+1. **Remove** the `caribbean-region` entry entirely
+2. **Add 73 new city entries** with correct metadata (slug, name, country, flag, region, lat, lng, photos) sourced from the repo
+3. **Update `galleryData.ts`** — add captions/highlights for newly added major cities (Paris, Tokyo, Rome, NYC, Seoul, etc.)
+4. **Verify** all photo file references match actual repo filenames exactly
+
+### Technical details
+- All changes in `src/data/cityManifest.ts` and `src/lib/galleryData.ts`
+- Region type union stays: `"Americas" | "Europe" | "Asia" | "Africa" | "Oceania" | "Middle East"`
+- Photo URLs follow pattern: `PHOTO_BASE/{folder}/2025/{filename}`
+- Coordinates sourced from standard geocoding
 
