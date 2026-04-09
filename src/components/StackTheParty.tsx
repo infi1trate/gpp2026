@@ -647,7 +647,7 @@ const StackTheParty = () => {
           <motion.div className="absolute left-0 right-0 z-[70] pointer-events-none"
             style={{ top: "60px" }}
             initial={{ opacity: 0, y: -16 }}
-            animate={{ opacity: isCollapsingUI ? 0 : 1, y: isCollapsingUI ? -16 : 0 }}
+            animate={{ opacity: (isCollapsingUI || phase === "globe_settle" || phase === "rising" || phase === "ready") ? 0 : 1, y: (isCollapsingUI || phase !== "playing") ? -16 : 0 }}
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
 
