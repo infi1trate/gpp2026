@@ -343,6 +343,7 @@ const StackTheParty = () => {
     gameX: number, _gameWidth: number,
     clipL: number, clipR: number,
     topY: number, zIdx: number, isLanding: boolean,
+    isPreStack = false,
   ) => {
     // Clip percentages relative to full image
     const clipLPct = (clipL / INITIAL_BOX_WIDTH) * 100;
@@ -361,7 +362,9 @@ const StackTheParty = () => {
           height: BOX_IMG_HEIGHT,
           zIndex: zIdx,
           clipPath: `inset(0 ${clipRPct}% 0 ${clipLPct}%)`,
-          animation: isLanding ? "box-land 260ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards" : undefined,
+          animation: isPreStack && isLanding
+            ? "pre-stack-rise 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards"
+            : isLanding ? "box-land 260ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards" : undefined,
           filter: `drop-shadow(0 3px 2px hsla(25, 40%, 20%, 0.18))`,
         }}
       >
