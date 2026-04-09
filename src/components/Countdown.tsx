@@ -40,12 +40,14 @@ const Countdown = () => {
       style={{ color: "hsl(var(--foreground) / 0.82)" }}
     >
       <span
-        className="font-extrabold tabular-nums inline-block"
+        className="font-extrabold tabular-nums inline-flex items-center justify-center"
         style={{
           fontSize: "1.25em",
-          background: "linear-gradient(180deg, hsl(var(--foreground)) 30%, hsl(var(--foreground) / 0.6))",
-          WebkitBackgroundClip: "text",
-          WebkitTextFillColor: "transparent",
+          color: "hsl(var(--foreground))",
+          background: "hsl(var(--card))",
+          borderRadius: "8px",
+          padding: "1px 10px",
+          boxShadow: "0 1px 4px hsla(var(--foreground) / 0.1), 0 0 0 1px hsla(var(--foreground) / 0.06)",
         }}
       >
         {display}
