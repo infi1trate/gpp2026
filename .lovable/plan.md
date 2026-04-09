@@ -1,46 +1,105 @@
 
 
-## Smooth Sky Drop Globe Transitions
+## Stack the Party — New Bonus Game
 
-### Problem
+A stacking mini-game triggered at 20,000 pizzas. The globe drops to expose its top arc as a platform, and pizza boxes stack upward from its surface.
 
-The Sky Drop globe transition suffers from the same class of issues that were fixed for Blast mode. The globe recalculates its position from live viewport values every frame, causing jitter from scroll, resize, and state changes.
+### Architecture
 
-Specific sources of jank:
+**New files:**
+- `src/components/StackTheParty.tsx` — full game component (~600 lines)
 
-1. **Live endpoint recalculation** — `HeroSection.tsx` lines 391-414 compute `footerX`, `footerY`, `footerSize`, `hx`, `hy`, `hs` from `window.innerWidth/innerHeight` and `cachedHeroRectRef` on every render. Any scroll or resize mid-flight shifts the path.
-2. **`window.scrollTo({ top: 0, behavior: "smooth" })` in `SkyDrop.tsx` line 379** — smooth scroll shifts the viewport while the fixed-position globe is traveling, same bug that was fixed in blast mode.
-3. **No frozen endpoints** — blast mode now freezes coordinates at intro start; Sky Drop does not.
-4. **State change during travel** — `skydrop_intro` → `skydrop_active` at 1200ms while globe travel is 1000ms. The state change triggers React re-renders that can cause a frame of wrong positioning.
+**Modified files:**
+- `src/contexts/PizzaCounterContext.tsx` — add game states, trigger logic, end handler
+- `src/components/HeroSection.tsx` — add visual phase machine for stack mode globe transition
+- `src/pages/Index.tsx` — mount `<StackTheParty />`
 
-### Plan
+### Game State Integration
 
-#### 1. Add frozen endpoints for Sky Drop (HeroSection.tsx)
+Add to `GameState` type:
+```
+"stack_intro" | "stack_active" | "stack_score" | "stack_outro"
+```
 
-Mirror the blast approach: when `skydrop_intro` begins, capture a `frozenSkydropEndpointsRef` with hero rect and footer target. Use those frozen values in the inline style calculation instead of live `window.innerWidth` / `cachedHeroRectRef`. Clear them when the globe returns to idle.
+Add `STACK_THRESHOLD = 20_000` alongside existing milestones. Add `triggerStackParty()` in `PizzaCounterContext` following the same pattern as `triggerSkyDrop` and `triggerBonusBlast` (1.2s breathing delay, toast announcement, milestone claim). Add `endStackParty(pizzas: number)` handler mirroring `endSkyDrop`.
 
-#### 2. Replace smooth scroll with instant (SkyDrop.tsx)
+Expose `stackProgress` and `setStackProgress` from context for the globe transition.
 
-Change `window.scrollTo({ top: 0, behavior: "smooth" })` to `behavior: "instant"` so the viewport doesn't drift during the fixed-position transition.
+### Globe Transition
 
-#### 3. Add visual phase gating for Sky Drop (HeroSection.tsx)
+Mirror the frozen-endpoint phase machine from Sky Drop:
+- `stackVisualPhase`: `idle` → `entering` → `active` → `exiting`
+- On `stack_intro`: freeze hero rect, compute target position (globe center-x, viewport bottom so ~85% is below viewport). Target Y = `vh * 1.35` (globe center below viewport, only top arc visible).
+- 1000ms cubic-ease-out animation to target.
+- On `stack_score`: reverse animation back to hero position.
+- Globe style: `isBlastMode` stays false during stack (no fast spin). Globe continues slow idle rotation.
 
-Introduce a `skydropVisualPhase` state (`idle` | `entering` | `active` | `exiting`) that is set from `blastState` changes but decoupled from game logic. The inline style reads from the phase to decide whether to use frozen endpoints. This prevents a state-change re-render from causing a frame of wrong positioning.
+### Game Component (`StackTheParty.tsx`)
 
-#### 4. Drive skydropProgress from HeroSection instead of SkyDrop
+**Rendering:** Uses a fixed-position overlay (z-index 65) that appears when `blastState === "stack_active"`.
 
-Currently SkyDrop owns the `setSkydropProgress` calls for both intro and return animations. This creates a cross-component dependency where SkyDrop writes progress and HeroSection reads it with live viewport math. Move the intro/return animation loops into HeroSection (next to the blast animation loop) so they use frozen endpoints directly. SkyDrop only signals "intro started" and "score started" via blastState.
+**Initial stack build (pre-gameplay):**
+- Generate 3-5 boxes animating upward from the globe's top arc
+- Each box fades/slides in over 300ms with 150ms stagger
+- Total build time ~1.2s before gameplay starts
 
-### Files changed
+**Gameplay loop (canvas-free, DOM-based like SkyDrop):**
+- A pizza box oscillates horizontally across the screen at the current stack height
+- Speed: starts at 3px/frame, increases by 0.15px per successful drop
+- On tap/click: box drops to the stack position
+- Alignment check:
+  - Calculate overlap between moving box and top of stack
+  - If overlap > 90% of box width → "Perfect" (+200 bonus)
+  - If overlap > 50% → "Good" (+100 bonus)
+  - If overlap > 0% → lands, but trimmed to overlap width
+  - If overlap = 0 → box falls off screen, game ends
+- Landing animation: 50ms scale-y compress to 0.92, then spring back
+- Each successful drop: base +100 pizzas
 
-- `src/components/HeroSection.tsx` — frozen endpoints, visual phase machine, own the intro/return animation loops
-- `src/components/SkyDrop.tsx` — remove globe animation loops (intro and score return), replace smooth scroll with instant
-- `src/contexts/PizzaCounterContext.tsx` — no changes expected (timing already correct)
+**Box visuals:**
+- Soft rounded rectangles matching site palette (warm tan/brown)
+- Slight 3D depth (2px bottom shadow in darker tone)
+- Width starts at ~180px, shrinks to trimmed width after imperfect drops
+- Height: 28-32px per box
 
-### Acceptance criteria
+**Combo system:**
+- Track consecutive "good or perfect" placements
+- 3 combo → 1.5x multiplier
+- 5 combo → 2x
+- 10 combo → 3x
+- Every 10 perfects → "Double Pizza" mode for next 3 drops
+- Display combo counter and multiplier as subtle floating text
 
-- Intro: single uninterrupted cubic-ease move from hero to footer position
-- Return: single uninterrupted cubic-ease move from footer back to hero
-- No wobble, flicker, or path shift from scroll/resize/state changes
-- Gameplay still starts at the right time (after globe settles)
+**Floating score numbers:**
+- On each drop, show "+100" (or "+200 PERFECT!") floating upward from the placed box
+- Fade out over 800ms
+- Use same style as SkyDrop floating scores (Inter, crisp, no glow)
+
+**HUD:**
+- Minimal: total pizzas earned (top-left), combo counter (top-right)
+- Same frosted-glass pill style as existing bonus HUDs
+
+### Result Modal
+
+On game end:
+- Use `BonusRewardCard` with:
+  - Title: "Stack the Party 📦"
+  - Primary value: total pizzas earned
+  - Modifiers: best combo badge, accuracy rating (perfect/good/total ratio)
+- Call `endStackParty(totalPizzas)` which commits to session, triggers outro globe animation, shows the reward card for 4s, then transitions back to `hero_default`
+
+### Trigger Logic
+
+In `getNextEligibleBonus()`: add stack party at 20,000 threshold. Since this conflicts with the existing blast milestone at 20,000, replace that blast milestone with the stack game. Update `BLAST_MILESTONES` to `[1_000, 40_000, 70_000, 110_000]` and add `STACK_THRESHOLD = 20_000` as a separate constant.
+
+The milestone system will check: if total crosses 20,000 and stack not yet used → trigger stack. Otherwise fall through to blast milestones.
+
+### Files Summary
+
+| File | Change |
+|------|--------|
+| `PizzaCounterContext.tsx` | Add stack states, threshold, trigger/end handlers, expose stack progress |
+| `HeroSection.tsx` | Add `stackVisualPhase` machine + frozen endpoints for globe-down transition |
+| `StackTheParty.tsx` | New ~600-line game component |
+| `Index.tsx` | Mount `<StackTheParty />` |
 
