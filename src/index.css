@@ -405,6 +405,12 @@
   animation: marker-pulse 3s ease-in-out infinite;
 }
 
+/* Floating multiplier indicator */
+@keyframes float-up-fade {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+  100% { opacity: 0; transform: translate(-50%, -150%) scale(0.8); }
+}
+
 /* Pizza burst easter egg */
 @keyframes pizza-burst-slice {
   0% {
