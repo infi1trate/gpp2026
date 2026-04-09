@@ -248,10 +248,11 @@ const StackTheParty = () => {
 
   // ── Physics simulation (gravity + sway) ──
   useEffect(() => {
-    if (phase !== "playing") {
+    if (phase !== "playing" && phase !== "wobbling") {
       cancelAnimationFrame(physicsAnimRef.current);
       return;
     }
+    if (phase === "wobbling") return; // wobble is CSS-driven
 
     const tick = (ts: number) => {
       if (lastPhysicsTimeRef.current === 0) lastPhysicsTimeRef.current = ts;
