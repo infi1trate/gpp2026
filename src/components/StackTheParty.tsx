@@ -145,7 +145,7 @@ const StackTheParty = () => {
     setStack([]);
     setTotalScore(0); setCombo(0); setBestCombo(0);
     setPerfectCount(0); setGoodCount(0); setTotalDrops(0);
-    setDoublePizzaDrops(0); setFloatingScores([]); setShowResult(false); setResultStep(0);
+    setDoublePizzaDrops(0); setFloatingScores([]); setFallingDebris([]); setShowResult(false); setResultStep(0);
     speedRef.current = INITIAL_SPEED;
     comboRef.current = 0; bestComboRef.current = 0;
     perfectCountRef.current = 0; doublePizzaDropsRef.current = 0; totalScoreRef.current = 0;
