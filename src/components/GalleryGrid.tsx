@@ -185,6 +185,11 @@ const GalleryGrid = ({ photos, onPhotoClick, patternOffset = 0 }: GalleryGridPro
 // Staggered float offsets so tiles don't drift in unison
 const FLOAT_DURATIONS = [6, 7.5, 8.2, 5.8, 9, 6.5, 7, 8.8];
 
+/** Deterministic hash to decide which tiles get a "live drop" feel */
+function srcHash(src: string): number {
+  return src.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+}
+
 const EditorialImage = ({
   photo,
   slot,
@@ -195,8 +200,13 @@ const EditorialImage = ({
   onClick: () => void;
 }) => {
   const [loaded, setLoaded] = useState(false);
+  const [liveVisible, setLiveVisible] = useState(true);
   const ref = useRef<HTMLButtonElement>(null);
   const isInView = useInView(ref, { once: false, margin: "-5%" });
+
+  // ~8% of tiles get a "live drop" entrance — deterministic per photo
+  const hash = srcHash(photo.src);
+  const isLiveDrop = hash % 13 === 0;
 
   // Deterministic float duration based on photo src hash
   const floatDuration = FLOAT_DURATIONS[
