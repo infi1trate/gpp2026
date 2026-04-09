@@ -119,7 +119,7 @@ const StackTheParty = () => {
   const [goodCount, setGoodCount] = useState(0);
   const [totalDrops, setTotalDrops] = useState(0);
   const [doublePizzaDrops, setDoublePizzaDrops] = useState(0);
-  const [floatingScores, setFloatingScores] = useState<FloatingScore[]>([]);
+  const [fallingDebris, setFallingDebris] = useState<FallingDebris[]>([]);
   const [showResult, setShowResult] = useState(false);
   const [resultStep, setResultStep] = useState(0);
 
