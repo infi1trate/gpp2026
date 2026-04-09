@@ -66,6 +66,7 @@ interface PizzaCounterContextValue {
   setSkydropProgress: (p: number) => void;
   stackProgress: number;
   setStackProgress: (p: number) => void;
+  notifyGlobeReturnComplete: () => void;
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
@@ -81,7 +82,6 @@ const BLAST_MILESTONES = [1_000, 40_000, 70_000, 110_000];
 const SKYDROP_THRESHOLD = 8_000;
 const STACK_THRESHOLD = 30_000;
 const ALL_MILESTONES_SORTED = [...BLAST_MILESTONES, SKYDROP_THRESHOLD, STACK_THRESHOLD].sort((a, b) => a - b);
-// Result: [1000, 8000, 20000, 40000, 70000, 110000]
 
 const SHARE_THRESHOLD = 40;
 const SIMULATED_BASE = 847_293;
@@ -151,12 +151,11 @@ function getMilestoneInfo(total: number, claimed: Set<number>, skydropUsed: bool
   return { nextMilestone, nextBonusType, progress, label, almostReady };
 }
 
-/** Find milestones crossed between prev and next (blast only, since skydrop is handled separately) */
 function findCrossedBlastMilestones(prevTotal: number, newTotal: number, claimed: Set<number>): number[] {
   return BLAST_MILESTONES.filter(m => prevTotal < m && newTotal >= m && !claimed.has(m));
 }
 
-// ── Persistence (hidden lifetime total only) ──
+// ── Persistence ──
 const STORAGE_KEY = "gpp_user_pizza_total";
 
 function loadUserTotal(): number {
@@ -200,14 +199,12 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const sessionCommittedRef = useRef(0);
   const committedVisibleBaseRef = useRef(0);
 
-  // totalPizzas = current session total only (milestones must never use lifetime totals)
   const [totalPizzas, setTotalPizzas] = useState(0);
   const totalPizzasRef = useRef(0);
 
   const [globalCount, setGlobalCount] = useState(() => getSimulatedGlobal(lifetimeTotalRef.current));
   const [streakSummary, setStreakSummary] = useState<StreakSummary | null>(null);
 
-  // Session-only milestone consumption
   const claimedRef = useRef<Set<number>>(new Set());
   const queuedBonusRef = useRef<PendingBonus>(null);
 
@@ -245,6 +242,15 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const blastStartTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const comboRecoveryRef = useRef(false);
   const comboRecoveryTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
+
+  // ── Globe return callback — called by HeroSection when exit animation completes ──
+  const pendingReturnCallbackRef = useRef<(() => void) | null>(null);
+
+  const notifyGlobeReturnComplete = useCallback(() => {
+    const cb = pendingReturnCallbackRef.current;
+    pendingReturnCallbackRef.current = null;
+    cb?.();
+  }, []);
 
   useEffect(() => { countRef.current = state.count; }, [state.count]);
   useEffect(() => {
@@ -334,6 +340,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     comboRecoveryRef.current = false;
     committedVisibleBaseRef.current = 0;
     preBlastCountRef.current = 0;
+    pendingReturnCallbackRef.current = null;
     setBlastRoundActive(false);
     setGameState("hero_default");
     setIsMilestoneStreak(false);
@@ -353,6 +360,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       bonusPendingRef.current = false;
       queuedBonusRef.current = null;
       comboRecoveryRef.current = false;
+      pendingReturnCallbackRef.current = null;
       setBlastRoundActive(false);
       setGameState("hero_default");
       setStreakSummary(null);
@@ -389,7 +397,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       } else {
         resetToIdle();
       }
-    }, wasMilestone ? 5000 : 4000); // Increased breathing room for result display
+    }, wasMilestone ? 5000 : 4000);
   }, [commitVisibleProgress, resetToIdle]);
 
   const triggerBonusBlast = useCallback((currentCombo: number, milestone: number) => {
@@ -407,11 +415,10 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setIsMilestoneStreak(true);
     clearAllTimeouts();
     setFrozenComboCount(currentCombo);
-    clearP2Queue(); // Dismiss all contextual modals before bonus
+    clearP2Queue();
 
     toast("🔥 Bonus Blast starting", { duration: 1400, position: "bottom-center" });
 
-    // 1.2s intentional delay before entering bonus mode
     setTimeout(() => {
       debugLog("START BONUS BLAST", { milestone, totalPizzas: totalPizzasRef.current });
       setGameState("bonus_blast_intro");
@@ -432,14 +439,13 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       if (activityTimeoutRef.current) clearTimeout(activityTimeoutRef.current);
       activityTimeoutRef.current = setTimeout(() => setPinActivityLevel("idle"), 8000);
 
-      // Delay active state until globe animation (900ms) has settled
       blastStartTimeoutRef.current = setTimeout(() => {
         queuedBonusRef.current = null;
         countRef.current = 0;
         setState({ count: 0, phase: "blast-active" });
         setGameState("bonus_blast_active");
       }, 950);
-    }, 1200); // 1.2s pre-bonus breathing
+    }, 1200);
   }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
 
   const triggerSkyDrop = useCallback((currentCombo: number) => {
@@ -460,11 +466,10 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     clearAllTimeouts();
     setFrozenComboCount(currentCombo);
     preBlastCountRef.current = currentCombo;
-    clearP2Queue(); // Dismiss all contextual modals before bonus
+    clearP2Queue();
 
     toast("🪂 Sky Drop starting", { duration: 1400, position: "bottom-center" });
 
-    // 1.2s intentional delay before entering sky drop
     setTimeout(() => {
       debugLog("START SKY DROP", { totalPizzas: totalPizzasRef.current });
       queuedBonusRef.current = null;
@@ -474,7 +479,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       blastStartTimeoutRef.current = setTimeout(() => {
         setGameState("skydrop_active");
       }, 1200);
-    }, 1200); // 1.2s pre-bonus breathing
+    }, 1200);
   }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
 
   const triggerStackParty = useCallback((currentCombo: number, milestone: number) => {
@@ -590,10 +595,12 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     }, 3000);
   }, [clearAllTimeouts, finishStreak, getUncommittedVisibleDelta, state.phase, checkBonusTrigger, updateTotalPizzas]);
 
+  // ══════════════════════════════════════════════
+  // END BLAST — store post-return callback, let HeroSection trigger it
+  // ══════════════════════════════════════════════
   const endBlastRound = useCallback((blastPizzas: number) => {
     clearAllTimeouts();
     queuedBonusRef.current = null;
-    setGameState("bonus_blast_outro");
 
     const prevTotal = totalPizzasRef.current;
     const restoredCount = preBlastCountRef.current + blastPizzas;
@@ -613,13 +620,12 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     countRef.current = restoredCount;
     setBlastRoundActive(false);
 
-    // Outro animation is 900ms — wait for it to complete before releasing to hero_default
-    setTimeout(() => {
+    // Store the post-return callback — executed when globe exit animation completes
+    pendingReturnCallbackRef.current = () => {
       setGameState("hero_default");
-      beginPostBonusWindow(); // Only one P2 modal allowed after bonus
+      beginPostBonusWindow();
       setState({ count: restoredCount, phase: "summary" });
 
-      // 4s breathing room for result modal before transitioning
       summaryTimeoutRef.current = setTimeout(() => {
         setStreakSummary(null);
         bonusPendingRef.current = false;
@@ -649,15 +655,20 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
           }
         }, 10000);
       }, 4000);
-    }, 1000); // Matches blast outro animation (900ms + 100ms buffer)
+    };
+
+    // Trigger the outro — HeroSection will animate globe back and call notifyGlobeReturnComplete
+    setGameState("bonus_blast_outro");
   }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
 
+  // ══════════════════════════════════════════════
+  // END SKYDROP — score display, then outro triggers globe return
+  // ══════════════════════════════════════════════
   const endSkyDrop = useCallback((skyDropPizzas: number) => {
     clearAllTimeouts();
     queuedBonusRef.current = null;
     setGameState("skydrop_score");
 
-    const prevTotal = totalPizzasRef.current;
     const restoredCount = preBlastCountRef.current + skyDropPizzas;
 
     sessionCommittedRef.current += skyDropPizzas;
@@ -674,21 +685,15 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     countRef.current = restoredCount;
 
-    // Score phase: merge (1.8s) + bubble (0.8s) + card breakdown (7×300ms=2.1s + 0.3s rain) ≈ 5s
-    // Then outro is cleanup-only (globe already returned by SkyDrop)
-    setTimeout(() => {
-      setGameState("skydrop_outro");
-    }, 5500);
-
-    // 6.5s total before hero return — brief breathing after score
-    setTimeout(() => {
+    // Store the post-return callback
+    pendingReturnCallbackRef.current = () => {
       setGameState("hero_default");
       beginPostBonusWindow();
       setStreakSummary(null);
       setIsMilestoneStreak(false);
       bonusPendingRef.current = false;
 
-      // Auto-claim all blast milestones already passed to prevent cascading bonus chains
+      // Auto-claim all blast milestones already passed
       const currentTotal = totalPizzasRef.current;
       for (const m of BLAST_MILESTONES) {
         if (currentTotal >= m && !claimedRef.current.has(m)) {
@@ -715,10 +720,17 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
           }
         }
       }, 8000);
-    }, 6500);
-  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
+    };
 
+    // Score display phase, then trigger outro (globe return animation)
+    setTimeout(() => {
+      setGameState("skydrop_outro");
+    }, 5500);
+  }, [clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow, claimMilestone]);
 
+  // ══════════════════════════════════════════════
+  // END STACK — score display, then outro triggers globe return
+  // ══════════════════════════════════════════════
   const endStackParty = useCallback((stackPizzas: number) => {
     clearAllTimeouts();
     queuedBonusRef.current = null;
@@ -740,13 +752,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     countRef.current = restoredCount;
 
-    // Show result modal for ~4.5s, then start outro (globe returns)
-    setTimeout(() => {
-      setGameState("stack_outro");
-    }, 4500);
-
-    // Globe return animation takes 1500ms — wait for it to complete
-    setTimeout(() => {
+    // Store the post-return callback
+    pendingReturnCallbackRef.current = () => {
       setGameState("hero_default");
       beginPostBonusWindow();
       setStreakSummary(null);
@@ -780,7 +787,12 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
           }
         }
       }, 8000);
-    }, 6200);
+    };
+
+    // Score display phase, then trigger outro (globe return animation)
+    setTimeout(() => {
+      setGameState("stack_outro");
+    }, 4500);
   }, [clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow, claimMilestone]);
 
   useEffect(() => {
@@ -801,6 +813,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       frozenComboCount, skydropUsed, lifetimePizzas, totalPizzas,
       skydropProgress, setSkydropProgress,
       stackProgress, setStackProgress,
+      notifyGlobeReturnComplete,
     }}>
       {children}
     </PizzaCounterContext.Provider>
