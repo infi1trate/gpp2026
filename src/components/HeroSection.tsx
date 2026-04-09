@@ -272,7 +272,7 @@ const HeroSection = () => {
       };
       stackVisualPhaseRef.current = "entering";
       setStackVisualPhase("entering");
-    } else if (blastState === "stack_score" && (phase === "active" || phase === "entering")) {
+    } else if (blastState === "stack_outro" && (phase === "active" || phase === "entering")) {
       stackVisualPhaseRef.current = "exiting";
       setStackVisualPhase("exiting");
     } else if (blastState === "hero_default" && phase !== "idle" && phase !== "exiting") {

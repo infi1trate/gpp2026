@@ -740,10 +740,12 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     countRef.current = restoredCount;
 
+    // Show result modal for ~4.5s, then start outro (globe returns)
     setTimeout(() => {
       setGameState("stack_outro");
-    }, 5000);
+    }, 4500);
 
+    // Globe return animation takes 1500ms — wait for it to complete
     setTimeout(() => {
       setGameState("hero_default");
       beginPostBonusWindow();
@@ -778,7 +780,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
           }
         }
       }, 8000);
-    }, 6000);
+    }, 6200);
   }, [clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow, claimMilestone]);
 
   useEffect(() => {
