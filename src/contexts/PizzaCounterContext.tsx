@@ -268,7 +268,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setTotalPizzas(newSessionTotal);
     setGlobalCount(getSimulatedGlobal(lifetimePreviewTotal));
 
-    const nextInfo = getMilestoneInfo(newSessionTotal, claimedRef.current, skydropUsedRef.current);
+    const nextInfo = getMilestoneInfo(newSessionTotal, claimedRef.current, skydropUsedRef.current, stackUsedRef.current);
     setMilestoneInfo(nextInfo);
 
     debugLog("SCORE_UPDATE", {
@@ -480,7 +480,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const checkBonusTrigger = useCallback((prevTotal: number, newTotal: number, currentCombo: number, force = false) => {
     if (bonusPendingRef.current || gameStateRef.current !== "hero_default") return false;
 
-    const pendingBonus = getNextEligibleBonus(newTotal, claimedRef.current, skydropUsedRef.current);
+    const pendingBonus = getNextEligibleBonus(newTotal, claimedRef.current, skydropUsedRef.current, stackUsedRef.current);
     if (!pendingBonus) return false;
 
     const crossedMilestone = prevTotal < pendingBonus.threshold && newTotal >= pendingBonus.threshold;
@@ -500,6 +500,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     if (pendingBonus.type === "skyDrop") {
       triggerSkyDrop(currentCombo);
+    } else if (pendingBonus.type === "stackParty") {
+      triggerStackParty(currentCombo, pendingBonus.threshold);
     } else {
       triggerBonusBlast(currentCombo, pendingBonus.threshold);
     }
@@ -685,6 +687,99 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     }, 6500);
   }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
 
+  const triggerStackParty = useCallback((currentCombo: number, milestone: number) => {
+    if (bonusPendingRef.current) return;
+
+    bonusPendingRef.current = true;
+    queuedBonusRef.current = { type: "stackParty", threshold: milestone };
+    stackUsedRef.current = true;
+    setStackUsed(true);
+    claimMilestone(milestone);
+
+    debugLog(`QUEUE STACK PARTY @ ${milestone}`, { currentCombo, totalPizzas: totalPizzasRef.current });
+
+    setIsMilestoneStreak(true);
+    clearAllTimeouts();
+    setFrozenComboCount(currentCombo);
+    preBlastCountRef.current = currentCombo;
+    clearP2Queue();
+
+    toast("📦 Stack the Party starting", { duration: 1400, position: "bottom-center" });
+
+    setTimeout(() => {
+      debugLog("START STACK PARTY", { totalPizzas: totalPizzasRef.current });
+      queuedBonusRef.current = null;
+      setGameState("stack_intro");
+      setState({ count: currentCombo, phase: "blast-announce" });
+
+      blastStartTimeoutRef.current = setTimeout(() => {
+        setGameState("stack_active");
+      }, 1200);
+    }, 1200);
+  }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
+
+  const endStackParty = useCallback((stackPizzas: number) => {
+    clearAllTimeouts();
+    queuedBonusRef.current = null;
+    setGameState("stack_score");
+
+    const restoredCount = preBlastCountRef.current + stackPizzas;
+
+    sessionCommittedRef.current += stackPizzas;
+    const nextLifetimeTotal = commitLifetimePizzas(stackPizzas);
+    committedVisibleBaseRef.current = restoredCount;
+    updateTotalPizzas(sessionCommittedRef.current, nextLifetimeTotal);
+
+    const newGlobal = getSimulatedGlobal(nextLifetimeTotal);
+    setStreakSummary({
+      pizzas: stackPizzas,
+      title: "Stack the Party 📦",
+      globalTotal: newGlobal,
+    });
+
+    countRef.current = restoredCount;
+
+    setTimeout(() => {
+      setGameState("stack_outro");
+    }, 5000);
+
+    setTimeout(() => {
+      setGameState("hero_default");
+      beginPostBonusWindow();
+      setStreakSummary(null);
+      setIsMilestoneStreak(false);
+      bonusPendingRef.current = false;
+
+      // Auto-claim passed blast milestones
+      const currentTotal = totalPizzasRef.current;
+      for (const m of BLAST_MILESTONES) {
+        if (currentTotal >= m && !claimedRef.current.has(m)) {
+          claimMilestone(m);
+        }
+      }
+
+      comboRecoveryRef.current = true;
+      setState({ count: restoredCount, phase: "active" });
+      updateTotalPizzas(totalPizzasRef.current, lifetimeTotalRef.current);
+
+      comboRecoveryTimeoutRef.current = setTimeout(() => {
+        if (comboRecoveryRef.current) {
+          comboRecoveryRef.current = false;
+          const finalCount = countRef.current;
+          preBlastCountRef.current = 0;
+          if (finalCount >= 8) finishStreak(finalCount, false);
+          else {
+            countRef.current = 0;
+            committedVisibleBaseRef.current = 0;
+            setIsMilestoneStreak(false);
+            setState({ count: 0, phase: "idle" });
+            updateTotalPizzas(sessionCommittedRef.current, lifetimeTotalRef.current);
+          }
+        }
+      }, 8000);
+    }, 6000);
+  }, [clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow, claimMilestone]);
+
   useEffect(() => {
     const id = setInterval(() => {
       const previewLifetimeTotal = lifetimeTotalRef.current + Math.max(0, countRef.current - committedVisibleBaseRef.current);
@@ -699,9 +794,10 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       milestoneProgress: milestoneInfo.progress,
       milestoneInfo,
       isMilestoneStreak, selectedCitySlug, setSelectedCitySlug,
-      blastRoundActive, endBlastRound, endSkyDrop, pinActivityLevel, blastState: gameState,
+      blastRoundActive, endBlastRound, endSkyDrop, endStackParty, pinActivityLevel, blastState: gameState,
       frozenComboCount, skydropUsed, lifetimePizzas, totalPizzas,
       skydropProgress, setSkydropProgress,
+      stackProgress, setStackProgress,
     }}>
       {children}
     </PizzaCounterContext.Provider>
