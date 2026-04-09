@@ -204,6 +204,9 @@ const StackTheParty = () => {
   const [floatingScores, setFloatingScores] = useState<FloatingScore[]>([]);
   const [showResult, setShowResult] = useState(false);
   const [resultStep, setResultStep] = useState(0);
+  const [shiftLevel, setShiftLevel] = useState(0);
+  const shiftLevelRef = useRef(0);
+  const isShiftingRef = useRef(false);
 
   // ── Physics state ──
   const [tiltAngle, setTiltAngle] = useState(0);
@@ -227,7 +230,7 @@ const StackTheParty = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const gameEndedRef = useRef(false);
   const chainMultRef = useRef(bonusChainMultiplier);
-  chainMultRef.current = bonusChainMultiplier;
+  const viewShiftRef = useRef(0);
 
   const getViewportCenter = useCallback(() => window.innerWidth / 2, []);
   const getGlobeTopY = useCallback(() => {
@@ -288,6 +291,7 @@ const StackTheParty = () => {
     setPerfectCount(0); setGoodCount(0); setTotalDrops(0);
     setDoublePizzaDrops(0); setFloatingScores([]); setShowResult(false); setResultStep(0);
     setIsCollapsed(false); setTiltAngle(0); setSwayOffset(0);
+    setShiftLevel(0); shiftLevelRef.current = 0; isShiftingRef.current = false;
     comboRef.current = 0; bestComboRef.current = 0;
     perfectCountRef.current = 0; doublePizzaDropsRef.current = 0;
     totalScoreRef.current = 0; totalDropsRef.current = 0;
@@ -546,16 +550,65 @@ const StackTheParty = () => {
     setStack(ns);
     setTimeout(() => { placedBox.landing = false; setStack([...ns]); }, 240);
 
-    // Spawn NEXT moving box from the OPPOSITE side
-    const nextDir: 1 | -1 = droppedDir === 1 ? -1 : 1;
-    setTimeout(() => {
-      if (gameEndedRef.current) return;
-      setMovingBox({
-        x: nextDir === 1 ? -INITIAL_BOX_WIDTH : window.innerWidth,
-        width: INITIAL_BOX_WIDTH,
-        direction: nextDir,
-      });
-    }, 160);
+    // ── Height bonus check: if top of stack reaches 85% viewport height ──
+    const topOfStack = placedBox.y + viewShiftRef.current;
+    const heightThreshold = window.innerHeight * 0.15; // 85% from bottom = 15% from top
+    if (topOfStack <= heightThreshold && !isShiftingRef.current) {
+      isShiftingRef.current = true;
+      // Award height bonus
+      const heightBonus = 500 + 100 * shiftLevelRef.current;
+      totalScoreRef.current += heightBonus;
+      setTotalScore(totalScoreRef.current);
+
+      // Grant 3-drop 2x multiplier
+      doublePizzaDropsRef.current = 3;
+      setDoublePizzaDrops(3);
+
+      shiftLevelRef.current += 1;
+      setShiftLevel(shiftLevelRef.current);
+
+      // Show floating "HEIGHT BONUS" indicator
+      const hbId = ++_scoreId;
+      setFloatingScores(p => [...p, {
+        id: hbId, text: `🏗️ HEIGHT BONUS +${heightBonus}`,
+        x: window.innerWidth / 2, y: window.innerHeight * 0.25,
+        color: "hsl(280, 70%, 50%)", tier: "perfect" as const,
+      }]);
+      setTimeout(() => setFloatingScores(p => p.filter(s => s.id !== hbId)), 1800);
+
+      // Shift entire stack downward by removing bottom boxes and adjusting Y
+      const shiftAmount = 12 * BOX_STACK_OFFSET;
+      setTimeout(() => {
+        setStack(prev => {
+          const shifted = prev.map(b => ({ ...b, y: b.y + shiftAmount }));
+          // Remove any boxes that are now well below the viewport
+          return shifted.filter(b => b.y < window.innerHeight + 200);
+        });
+        isShiftingRef.current = false;
+      }, 100);
+
+      // Delay next box spawn slightly during shift
+      setTimeout(() => {
+        if (gameEndedRef.current) return;
+        const nextDir: 1 | -1 = droppedDir === 1 ? -1 : 1;
+        setMovingBox({
+          x: nextDir === 1 ? -INITIAL_BOX_WIDTH : window.innerWidth,
+          width: INITIAL_BOX_WIDTH,
+          direction: nextDir,
+        });
+      }, 450);
+    } else {
+      // Spawn NEXT moving box from the OPPOSITE side
+      const nextDir: 1 | -1 = droppedDir === 1 ? -1 : 1;
+      setTimeout(() => {
+        if (gameEndedRef.current) return;
+        setMovingBox({
+          x: nextDir === 1 ? -INITIAL_BOX_WIDTH : window.innerWidth,
+          width: INITIAL_BOX_WIDTH,
+          direction: nextDir,
+        });
+      }, 160);
+    }
   }, [phase, movingBox, stack, triggerCollapse]);
 
   useEffect(() => {
@@ -567,8 +620,8 @@ const StackTheParty = () => {
 
   useEffect(() => {
     if (!isScore) { setShowResult(false); setResultStep(0); return; }
-    const t = [setTimeout(() => setShowResult(true), 500)];
-    for (let i = 0; i <= 4; i++) t.push(setTimeout(() => setResultStep(i), 900 + i * 350));
+    const t = [setTimeout(() => setShowResult(true), 300)];
+    for (let i = 0; i <= 5; i++) t.push(setTimeout(() => setResultStep(i), 650 + i * 250));
     return () => t.forEach(clearTimeout);
   }, [isScore]);
 
@@ -578,6 +631,8 @@ const StackTheParty = () => {
   const targetZone = vh * 0.30;
   const centerShift = stackRiseOffset > 0 ? 0 : Math.max(0, targetZone - visTop);
   const viewShift = centerShift + stackRiseOffset;
+  viewShiftRef.current = viewShift;
+  chainMultRef.current = bonusChainMultiplier;
 
   if (!isVisible) return null;
 
@@ -593,6 +648,7 @@ const StackTheParty = () => {
 
   const modifiers: Modifier[] = [];
   if (bonusChainMultiplier > 1) modifiers.push({ icon: "⛓️", label: "Chain Bonus", value: bonusChainMultiplier, isMultiplier: true, color: "hsl(280, 70%, 55%)" });
+  if (shiftLevel > 0) modifiers.push({ icon: "🏗️", label: "Height Shifts", value: shiftLevel, color: "hsl(280, 60%, 50%)" });
   if (bestCombo >= 3) modifiers.push({ icon: "🔥", label: "Best Combo", value: bestCombo, color: "hsl(25, 90%, 50%)" });
   if (perfectCount > 0) modifiers.push({ icon: "🎯", label: "Perfects", value: perfectCount, color: "hsl(45, 85%, 48%)" });
   if (totalDrops >= 3) modifiers.push({ icon: "📊", label: "Balance", value: Math.round((1 - tiltDanger) * 100), color: "hsl(200, 50%, 45%)" });
