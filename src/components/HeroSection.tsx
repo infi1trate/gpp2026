@@ -261,14 +261,14 @@ const HeroSection = () => {
       const vw = document.documentElement.clientWidth;
       const vh = window.innerHeight;
       const vmin = Math.min(vw, vh);
-      // Target: globe center at bottom-center so ~15-20% peeks above bottom edge
+      // Target: globe center well below viewport so only upper arc peeks in
       frozenStackEndpointsRef.current = {
         hx: hero ? hero.cx : vw * 0.65,
         hy: hero ? hero.cy : vh * 0.5,
         hs: hero ? hero.size : vmin * 0.45,
         fx: vw / 2,
-        fy: vh * 0.88,
-        fs: vmin * 0.8,
+        fy: vh * 1.15,
+        fs: vmin * 1.1,
       };
       stackVisualPhaseRef.current = "entering";
       setStackVisualPhase("entering");
