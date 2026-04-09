@@ -205,8 +205,8 @@ const StackTheParty = () => {
   const getGlobeTopY = useCallback(() => {
     const vh = window.innerHeight;
     const vmin = Math.min(window.innerWidth, vh);
-    // Globe center at vh*1.15, radius = vmin*0.55 → top of globe arc
-    return vh * 1.15 - vmin * 0.55 + BOX_STACK_OFFSET;
+    // Globe center at vh*1.4, radius = vmin*0.6 → top of globe arc
+    return vh * 1.4 - vmin * 0.6 + BOX_STACK_OFFSET;
   }, []);
 
   // ── Rise animation ──
@@ -267,9 +267,9 @@ const StackTheParty = () => {
       });
     }
 
-    // Compute rise offset: ensure the topmost box starts fully below viewport
+    // Compute rise offset: entire stack starts fully below viewport bottom
     const topBoxY = baseY - PRE_STACK_COUNT * BOX_STACK_OFFSET;
-    const riseOffset = Math.max(vh - topBoxY + 80, vh * 0.5);
+    const riseOffset = Math.max(vh - topBoxY + BOX_IMG_HEIGHT + 120, vh * 0.7);
     riseOffsetRef.current = riseOffset;
     setStackRiseOffset(riseOffset);
     setStack(built);
