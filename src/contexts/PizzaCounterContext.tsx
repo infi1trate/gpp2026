@@ -66,6 +66,7 @@ interface PizzaCounterContextValue {
   setSkydropProgress: (p: number) => void;
   stackProgress: number;
   setStackProgress: (p: number) => void;
+  bonusChainMultiplier: number;
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
@@ -235,6 +236,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const [frozenComboCount, setFrozenComboCount] = useState(0);
   const bonusPendingRef = useRef(false);
   const preBlastCountRef = useRef(0);
+  const chainCountRef = useRef(0);
+  const [bonusChainMultiplier, setBonusChainMultiplier] = useState(1);
 
   const STREAK_WARMUP = 3;
   const warmupRef = useRef(0);
