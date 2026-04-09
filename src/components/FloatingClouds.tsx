@@ -1,18 +1,8 @@
-import { useRef, useState, useEffect } from "react";
+import { useRef } from "react";
 import cloud1 from "@/assets/cloud1.png";
 import cloud2 from "@/assets/cloud2.png";
 import { useInViewport, usePrefersReducedMotion } from "@/hooks/use-performance";
-
-function useBlastState(): string {
-  try {
-    // Dynamic import to avoid crash when outside provider
-    const { usePizzaCounter } = require("@/contexts/PizzaCounterContext");
-    const { blastState } = usePizzaCounter();
-    return blastState;
-  } catch {
-    return "hero_default";
-  }
-}
+import { usePizzaCounterOptional } from "@/contexts/PizzaCounterContext";
 
 interface Cloud {
   src: string;
@@ -37,8 +27,8 @@ const FloatingClouds = () => {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInViewport(ref);
   const reduced = usePrefersReducedMotion();
-  const blastState = useBlastState();
-  const bonusActive = blastState !== "hero_default";
+  const ctx = usePizzaCounterOptional();
+  const bonusActive = ctx ? ctx.blastState !== "hero_default" : false;
 
   if (reduced || bonusActive) return null;
 
