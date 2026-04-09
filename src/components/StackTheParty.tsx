@@ -642,78 +642,76 @@ const StackTheParty = () => {
             );
           })}
 
-          {/* ── Arcade HUD — below navbar ── */}
+          {/* ── HUD — pinned below navbar ── */}
           <motion.div className="absolute left-0 right-0 z-[70] pointer-events-none"
-            style={{ top: "60px" }}
-            initial={{ opacity: 0, y: -16 }}
-            animate={{ opacity: isCollapsingUI ? 0 : 1, y: isCollapsingUI ? -16 : 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
+            style={{ top: "56px" }}
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: isCollapsingUI ? 0 : 1, y: isCollapsingUI ? -12 : 0 }}
+            exit={{ opacity: 0, y: -12 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}>
 
-            {/* 3-column grid so center stays centered regardless of combo visibility */}
-            <div className="grid grid-cols-3 items-start px-3 sm:px-5 pt-2 gap-2 sm:gap-3">
+            <div className="grid grid-cols-3 items-start px-3 sm:px-4 pt-1.5 gap-2">
 
-              {/* ── Score — Left ── */}
+              {/* Score — Left */}
               <div className="flex justify-start">
-                <motion.div
-                  className="flex flex-col items-start px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-2xl"
+                <div className="flex flex-col items-start px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl"
                   style={{
-                    background: "hsla(0,0%,100%,0.88)",
-                    backdropFilter: "blur(20px)",
-                    boxShadow: "0 4px 20px hsla(0,0%,0%,0.05), 0 1px 4px hsla(0,0%,0%,0.03), inset 0 1px 0 hsla(0,0%,100%,0.7)",
-                    border: "1px solid hsla(0,0%,100%,0.4)",
+                    background: "hsla(0,0%,100%,0.82)",
+                    backdropFilter: "blur(16px)",
+                    boxShadow: "0 2px 12px hsla(0,0%,0%,0.04), inset 0 1px 0 hsla(0,0%,100%,0.6)",
+                    border: "1px solid hsla(0,0%,100%,0.35)",
                   }}>
-                  <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.18em] font-medium"
-                    style={{ color: "hsl(var(--foreground) / 0.35)", fontFamily: "Inter, system-ui, sans-serif" }}>Score</span>
+                  <span className="text-[7px] sm:text-[8px] uppercase tracking-[0.2em] font-medium"
+                    style={{ color: "hsl(var(--foreground) / 0.3)" }}>Score</span>
                   <motion.span
                     key={totalScore}
-                    className="text-xl sm:text-2xl font-extrabold tabular-nums leading-none mt-0.5"
-                    style={{ color: "hsl(var(--foreground))", fontFamily: "Inter, system-ui, sans-serif" }}
-                    initial={{ scale: 1.15, y: -2 }}
-                    animate={{ scale: 1, y: 0 }}
-                    transition={{ type: "spring", stiffness: 500, damping: 20 }}>
+                    className="text-lg sm:text-xl font-extrabold tabular-nums leading-none mt-0.5"
+                    style={{ color: "hsl(var(--foreground))" }}
+                    initial={{ scale: 1.12 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring", stiffness: 500, damping: 22 }}>
                     {totalScore.toLocaleString()}
                   </motion.span>
-                </motion.div>
+                </div>
               </div>
 
-              {/* ── Combo — Center (always takes space) ── */}
+              {/* Combo — Center (only when active) */}
               <div className="flex justify-center">
                 <AnimatePresence>
                   {combo >= 3 && (
                     <motion.div
-                      className="flex flex-col items-center px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl"
-                      initial={{ opacity: 0, scale: 0.8, y: -8 }}
+                      className="flex flex-col items-center px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-xl"
+                      initial={{ opacity: 0, scale: 0.85, y: -6 }}
                       animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.8, y: -8 }}
-                      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                      exit={{ opacity: 0, scale: 0.85, y: -6 }}
+                      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                       style={{
                         background: combo >= 10
-                          ? "linear-gradient(135deg, hsla(40,100%,55%,0.92), hsla(45,100%,48%,0.92))"
-                          : "hsla(25,90%,97%,0.9)",
-                        backdropFilter: "blur(20px)",
+                          ? "linear-gradient(135deg, hsla(40,100%,55%,0.88), hsla(45,100%,48%,0.88))"
+                          : "hsla(25,85%,97%,0.85)",
+                        backdropFilter: "blur(16px)",
                         boxShadow: combo >= 10
-                          ? "0 0 20px 3px hsla(45,100%,55%,0.18), 0 4px 20px hsla(45,90%,40%,0.1), inset 0 1px 0 hsla(45,100%,85%,0.6)"
-                          : "0 4px 20px hsla(0,0%,0%,0.05), 0 1px 4px hsla(0,0%,0%,0.03), inset 0 1px 0 hsla(0,0%,100%,0.7)",
+                          ? "0 0 14px hsla(45,100%,55%,0.15), 0 2px 12px hsla(45,90%,40%,0.08)"
+                          : "0 2px 12px hsla(0,0%,0%,0.04), inset 0 1px 0 hsla(0,0%,100%,0.6)",
                         border: combo >= 10
-                          ? "1px solid hsla(40,80%,65%,0.5)"
-                          : "1px solid hsla(25,60%,85%,0.4)",
+                          ? "1px solid hsla(40,80%,65%,0.4)"
+                          : "1px solid hsla(25,60%,85%,0.35)",
                       }}>
-                      <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.18em] font-medium"
-                        style={{ color: combo >= 10 ? "hsla(30,80%,18%,0.7)" : "hsl(var(--foreground) / 0.35)", fontFamily: "Inter, system-ui, sans-serif" }}>
+                      <span className="text-[7px] sm:text-[8px] uppercase tracking-[0.2em] font-medium"
+                        style={{ color: combo >= 10 ? "hsla(30,80%,18%,0.6)" : "hsl(var(--foreground) / 0.3)" }}>
                         Combo
                       </span>
                       <motion.span
                         key={combo}
-                        className="text-xl sm:text-2xl font-extrabold leading-none mt-0.5"
-                        style={{ color: combo >= 10 ? "hsl(25,90%,15%)" : "hsl(25,70%,40%)", fontFamily: "Inter, system-ui, sans-serif" }}
-                        initial={{ scale: 1.3, rotate: -4 }}
+                        className="text-lg sm:text-xl font-extrabold leading-none mt-0.5"
+                        style={{ color: combo >= 10 ? "hsl(25,90%,15%)" : "hsl(25,70%,40%)" }}
+                        initial={{ scale: 1.25, rotate: -3 }}
                         animate={{ scale: 1, rotate: 0 }}
-                        transition={{ type: "spring", stiffness: 350, damping: 12 }}>
+                        transition={{ type: "spring", stiffness: 350, damping: 14 }}>
                         ×{combo}
                       </motion.span>
-                      <span className="text-[7px] sm:text-[8px] font-medium mt-0.5 tabular-nums"
-                        style={{ color: combo >= 10 ? "hsla(30,70%,25%,0.6)" : "hsl(var(--foreground) / 0.3)", fontFamily: "Inter, system-ui, sans-serif" }}>
+                      <span className="text-[6px] sm:text-[7px] font-medium mt-0.5 tabular-nums"
+                        style={{ color: combo >= 10 ? "hsla(30,70%,25%,0.5)" : "hsl(var(--foreground) / 0.25)" }}>
                         {getComboMultiplier(combo)}× bonus
                       </span>
                     </motion.div>
@@ -721,47 +719,27 @@ const StackTheParty = () => {
                 </AnimatePresence>
               </div>
 
-              {/* ── Height — Right ── */}
+              {/* Height — Right */}
               <div className="flex justify-end">
-                <motion.div
-                  className="flex flex-col items-end px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-2xl"
+                <div className="flex flex-col items-end px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl"
                   style={{
-                    background: tiltDanger > 0.6
-                      ? `hsla(${Math.round(40 - tiltDanger * 40)}, 90%, 97%, 0.92)`
-                      : "hsla(0,0%,100%,0.88)",
-                    backdropFilter: "blur(20px)",
-                    boxShadow: tiltDanger > 0.6
-                      ? `0 0 ${Math.round(tiltDanger * 16)}px hsla(0, 70%, 50%, ${tiltDanger * 0.12}), 0 4px 20px hsla(0,0%,0%,0.05)`
-                      : "0 4px 20px hsla(0,0%,0%,0.05), 0 1px 4px hsla(0,0%,0%,0.03), inset 0 1px 0 hsla(0,0%,100%,0.7)",
-                    border: tiltDanger > 0.6
-                      ? `1px solid hsla(0, 60%, 60%, ${tiltDanger * 0.25})`
-                      : "1px solid hsla(0,0%,100%,0.4)",
-                    transition: "background 0.3s, box-shadow 0.3s, border 0.3s",
+                    background: "hsla(0,0%,100%,0.82)",
+                    backdropFilter: "blur(16px)",
+                    boxShadow: "0 2px 12px hsla(0,0%,0%,0.04), inset 0 1px 0 hsla(0,0%,100%,0.6)",
+                    border: "1px solid hsla(0,0%,100%,0.35)",
                   }}>
-                  <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.18em] font-medium"
-                    style={{ color: tiltDanger > 0.6 ? "hsl(0, 60%, 40%)" : "hsl(var(--foreground) / 0.35)", fontFamily: "Inter, system-ui, sans-serif" }}>
-                    {tiltDanger > 0.6 ? "⚠ Balance" : "Height"}
-                  </span>
+                  <span className="text-[7px] sm:text-[8px] uppercase tracking-[0.2em] font-medium"
+                    style={{ color: "hsl(var(--foreground) / 0.3)" }}>Height</span>
                   <motion.span
                     key={totalDrops}
-                    className="text-xl sm:text-2xl font-extrabold tabular-nums leading-none mt-0.5"
-                    style={{ color: tiltDanger > 0.6 ? "hsl(0, 60%, 35%)" : "hsl(var(--foreground))", fontFamily: "Inter, system-ui, sans-serif" }}
-                    initial={{ scale: 1.1 }}
+                    className="text-lg sm:text-xl font-extrabold tabular-nums leading-none mt-0.5"
+                    style={{ color: "hsl(var(--foreground))" }}
+                    initial={{ scale: 1.08 }}
                     animate={{ scale: 1 }}
                     transition={{ type: "spring", stiffness: 400, damping: 20 }}>
                     {totalDrops}
                   </motion.span>
-                  <AnimatePresence>
-                    {doublePizzaDrops > 0 && (
-                      <motion.span
-                        className="text-[7px] sm:text-[8px] font-bold mt-0.5 tabular-nums"
-                        style={{ color: "hsl(45,85%,40%)", fontFamily: "Inter, system-ui, sans-serif" }}
-                        initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4 }}>
-                        ×2 🍕 {doublePizzaDrops} left
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </motion.div>
+                </div>
               </div>
 
             </div>
