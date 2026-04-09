@@ -371,47 +371,112 @@ const StackTheParty = () => {
       {isActive && (
         <div ref={containerRef} className="fixed inset-0 z-[65]" style={{ touchAction: "manipulation" }}>
 
-          {/* HUD — score */}
-          <div className="absolute top-4 left-4 z-[70] flex items-center gap-2">
-            <div className="px-4 py-2 rounded-full text-sm font-bold tabular-nums"
-              style={{
-                background: "hsla(210, 30%, 98%, 0.85)", backdropFilter: "blur(16px)",
-                boxShadow: "0 2px 12px hsla(210, 40%, 20%, 0.1), inset 0 1px 0 hsla(0, 0%, 100%, 0.6)",
-                border: "1px solid hsla(210, 30%, 80%, 0.2)",
-                color: "hsl(var(--foreground))", fontFamily: "Inter, system-ui, sans-serif",
-              }}>
-              🍕 {totalScore.toLocaleString()}
-            </div>
-          </div>
+          {/* ── Arcade HUD ── */}
+          <motion.div className="absolute top-0 left-0 right-0 z-[70] pointer-events-none"
+            initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}>
 
-          {/* HUD — combo */}
-          {combo >= 3 && (
-            <div className="absolute top-4 right-4 z-[70]">
-              <div className="px-4 py-2 rounded-full text-sm font-bold tabular-nums"
-                style={{
-                  background: "hsla(25, 80%, 96%, 0.9)", backdropFilter: "blur(16px)",
-                  boxShadow: "0 2px 12px hsla(25, 60%, 40%, 0.12)",
-                  border: "1px solid hsla(25, 60%, 70%, 0.3)",
-                  color: "hsl(25, 70%, 40%)", fontFamily: "Inter, system-ui, sans-serif",
-                }}>
-                🔥 {combo}x combo ({getComboMultiplier(combo)}×)
-              </div>
-            </div>
-          )}
+            <div className="flex justify-between items-start px-3 sm:px-5 pt-3 sm:pt-4 gap-2 sm:gap-3">
 
-          {/* HUD — double pizza */}
-          {doublePizzaDrops > 0 && (
-            <div className="absolute top-14 right-4 z-[70]">
-              <div className="px-3 py-1.5 rounded-full text-xs font-bold"
+              {/* ── Score — Top Left ── */}
+              <motion.div
+                className="flex flex-col items-start px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-2xl min-w-[100px] sm:min-w-[130px]"
                 style={{
-                  background: "hsla(45, 90%, 55%, 0.9)",
-                  color: "hsl(35, 80%, 20%)",
-                  boxShadow: "0 2px 8px hsla(45, 80%, 40%, 0.2)",
+                  background: "hsla(0,0%,100%,0.88)",
+                  backdropFilter: "blur(20px)",
+                  boxShadow: "0 8px 32px hsla(0,0%,0%,0.06), 0 2px 8px hsla(0,0%,0%,0.04), inset 0 1px 0 hsla(0,0%,100%,0.7)",
+                  border: "1px solid hsla(0,0%,100%,0.4)",
                 }}>
-                ×2 🍕 {doublePizzaDrops} drops left
-              </div>
+                <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.2em] font-medium"
+                  style={{ color: "hsl(var(--foreground) / 0.35)", fontFamily: "Inter, system-ui, sans-serif" }}>Score</span>
+                <motion.span
+                  key={totalScore}
+                  className="text-2xl sm:text-3xl font-extrabold tabular-nums leading-none mt-0.5"
+                  style={{ color: "hsl(var(--foreground))", fontFamily: "Inter, system-ui, sans-serif" }}
+                  initial={{ scale: 1.2, y: -2 }}
+                  animate={{ scale: 1, y: 0 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 20 }}>
+                  {totalScore.toLocaleString()}
+                </motion.span>
+              </motion.div>
+
+              {/* ── Combo — Top Center (only when active) ── */}
+              <AnimatePresence>
+                {combo >= 3 && (
+                  <motion.div
+                    className="flex flex-col items-center px-4 sm:px-6 py-2.5 sm:py-3 rounded-2xl min-w-[90px] sm:min-w-[120px]"
+                    initial={{ opacity: 0, scale: 0.8, y: -10 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.8, y: -10 }}
+                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    style={{
+                      background: combo >= 10
+                        ? "linear-gradient(135deg, hsla(40,100%,55%,0.92), hsla(45,100%,48%,0.92))"
+                        : "hsla(25,90%,97%,0.9)",
+                      backdropFilter: "blur(20px)",
+                      boxShadow: combo >= 10
+                        ? "0 0 24px 4px hsla(45,100%,55%,0.2), 0 8px 32px hsla(45,90%,40%,0.12), inset 0 1px 0 hsla(45,100%,85%,0.6)"
+                        : "0 8px 32px hsla(0,0%,0%,0.06), 0 2px 8px hsla(0,0%,0%,0.04), inset 0 1px 0 hsla(0,0%,100%,0.7)",
+                      border: combo >= 10
+                        ? "1px solid hsla(40,80%,65%,0.5)"
+                        : "1px solid hsla(25,60%,85%,0.4)",
+                    }}>
+                    <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.2em] font-medium"
+                      style={{ color: combo >= 10 ? "hsla(30,80%,18%,0.7)" : "hsl(var(--foreground) / 0.35)", fontFamily: "Inter, system-ui, sans-serif" }}>
+                      Combo
+                    </span>
+                    <motion.span
+                      key={combo}
+                      className="text-2xl sm:text-3xl font-extrabold leading-none mt-0.5"
+                      style={{ color: combo >= 10 ? "hsl(25,90%,15%)" : "hsl(25,70%,40%)", fontFamily: "Inter, system-ui, sans-serif" }}
+                      initial={{ scale: 1.4, rotate: -5 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      transition={{ type: "spring", stiffness: 350, damping: 12 }}>
+                      ×{combo}
+                    </motion.span>
+                    <span className="text-[8px] font-medium mt-1 tabular-nums"
+                      style={{ color: combo >= 10 ? "hsla(30,70%,25%,0.6)" : "hsl(var(--foreground) / 0.3)", fontFamily: "Inter, system-ui, sans-serif" }}>
+                      {getComboMultiplier(combo)}× bonus
+                    </span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* ── Height — Top Right ── */}
+              <motion.div
+                className="flex flex-col items-end px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-2xl min-w-[100px] sm:min-w-[130px]"
+                style={{
+                  background: "hsla(0,0%,100%,0.88)",
+                  backdropFilter: "blur(20px)",
+                  boxShadow: "0 8px 32px hsla(0,0%,0%,0.06), 0 2px 8px hsla(0,0%,0%,0.04), inset 0 1px 0 hsla(0,0%,100%,0.7)",
+                  border: "1px solid hsla(0,0%,100%,0.4)",
+                }}>
+                <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.2em] font-medium"
+                  style={{ color: "hsl(var(--foreground) / 0.35)", fontFamily: "Inter, system-ui, sans-serif" }}>Height</span>
+                <motion.span
+                  key={totalDrops}
+                  className="text-2xl sm:text-3xl font-extrabold tabular-nums leading-none mt-0.5"
+                  style={{ color: "hsl(var(--foreground))", fontFamily: "Inter, system-ui, sans-serif" }}
+                  initial={{ scale: 1.1 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 20 }}>
+                  {totalDrops}
+                </motion.span>
+                {/* Double pizza indicator */}
+                <AnimatePresence>
+                  {doublePizzaDrops > 0 && (
+                    <motion.span
+                      className="text-[8px] font-bold mt-1 tabular-nums"
+                      style={{ color: "hsl(45,85%,40%)", fontFamily: "Inter, system-ui, sans-serif" }}
+                      initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4 }}>
+                      ×2 🍕 {doublePizzaDrops} left
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </motion.div>
+
             </div>
-          )}
+          </motion.div>
 
           {/* Stacked boxes — bottom→top z-order */}
           {stack.map((box, i) => (
