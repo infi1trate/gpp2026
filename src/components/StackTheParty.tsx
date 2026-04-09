@@ -561,6 +561,7 @@ const StackTheParty = () => {
   const tiltDanger = Math.abs(tiltAngle) / TILT_COLLAPSE_THRESHOLD; // 0-1
 
   const modifiers: Modifier[] = [];
+  if (bonusChainMultiplier > 1) modifiers.push({ icon: "⛓️", label: "Chain Bonus", value: bonusChainMultiplier, isMultiplier: true, color: "hsl(280, 70%, 55%)" });
   if (bestCombo >= 3) modifiers.push({ icon: "🔥", label: "Best Combo", value: bestCombo, color: "hsl(25, 90%, 50%)" });
   if (perfectCount > 0) modifiers.push({ icon: "🎯", label: "Perfects", value: perfectCount, color: "hsl(45, 85%, 48%)" });
   if (totalDrops >= 3) modifiers.push({ icon: "📊", label: "Balance", value: Math.round((1 - tiltDanger) * 100), color: "hsl(200, 50%, 45%)" });
