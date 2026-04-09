@@ -2,7 +2,8 @@ import { useRef } from "react";
 import cloud1 from "@/assets/cloud1.png";
 import cloud2 from "@/assets/cloud2.png";
 import { useInViewport, usePrefersReducedMotion } from "@/hooks/use-performance";
-import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
+import { useContext } from "react";
+import { PizzaCounterContext } from "@/contexts/PizzaCounterContext";
 
 interface Cloud {
   src: string;
