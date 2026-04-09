@@ -70,6 +70,45 @@ interface MovingBox {
   direction: 1 | -1;
 }
 
+// ── Cloud layer data ──
+interface CloudDef {
+  id: number;
+  x: number;      // % from left
+  y: number;      // base px from top
+  scale: number;
+  opacity: number;
+  speed: number;   // px/s horizontal drift
+  layer: "bg" | "mid" | "fg";
+  width: number;   // px
+}
+
+const CLOUD_DEFS: CloudDef[] = [
+  // Background — large, soft, slow
+  { id: 1,  x: 8,   y: 120, scale: 2.2,  opacity: 0.12, speed: 3,   layer: "bg", width: 180 },
+  { id: 2,  x: 72,  y: 80,  scale: 2.6,  opacity: 0.10, speed: 2.5, layer: "bg", width: 200 },
+  { id: 3,  x: 35,  y: 200, scale: 1.8,  opacity: 0.14, speed: 3.5, layer: "bg", width: 160 },
+  { id: 4,  x: 88,  y: 300, scale: 2.0,  opacity: 0.11, speed: 2,   layer: "bg", width: 170 },
+  // Mid — medium, moderate
+  { id: 5,  x: 15,  y: 180, scale: 1.3,  opacity: 0.22, speed: 5,   layer: "mid", width: 120 },
+  { id: 6,  x: 60,  y: 260, scale: 1.5,  opacity: 0.20, speed: 4,   layer: "mid", width: 140 },
+  { id: 7,  x: 82,  y: 140, scale: 1.1,  opacity: 0.25, speed: 6,   layer: "mid", width: 100 },
+  { id: 8,  x: 40,  y: 350, scale: 1.4,  opacity: 0.18, speed: 4.5, layer: "mid", width: 130 },
+  { id: 9,  x: 5,   y: 400, scale: 1.2,  opacity: 0.20, speed: 5.5, layer: "mid", width: 110 },
+  // Foreground — small, crisp, overlap tower
+  { id: 10, x: 42,  y: 220, scale: 0.9,  opacity: 0.35, speed: 8,   layer: "fg", width: 90  },
+  { id: 11, x: 55,  y: 320, scale: 0.7,  opacity: 0.30, speed: 9,   layer: "fg", width: 70  },
+  { id: 12, x: 30,  y: 160, scale: 0.8,  opacity: 0.28, speed: 7,   layer: "fg", width: 80  },
+];
+
+const CLOUD_SVG = (w: number, h: number) => `
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" fill="none">
+    <ellipse cx="${w * 0.5}" cy="${h * 0.6}" rx="${w * 0.5}" ry="${h * 0.4}" fill="white" opacity="0.6"/>
+    <ellipse cx="${w * 0.32}" cy="${h * 0.45}" rx="${w * 0.3}" ry="${h * 0.38}" fill="white" opacity="0.8"/>
+    <ellipse cx="${w * 0.68}" cy="${h * 0.42}" rx="${w * 0.28}" ry="${h * 0.35}" fill="white" opacity="0.75"/>
+    <ellipse cx="${w * 0.5}" cy="${h * 0.35}" rx="${w * 0.22}" ry="${h * 0.3}" fill="white" opacity="0.9"/>
+  </svg>
+`;
+
 let _boxId = 0;
 let _scoreId = 0;
 
