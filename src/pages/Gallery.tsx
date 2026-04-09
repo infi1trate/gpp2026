@@ -1,10 +1,11 @@
-import { useMemo, useState, useCallback, useRef } from "react";
+import { useMemo, useState, useCallback, useRef, useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { getGalleryFeed, getRegionChapters, type GalleryPhoto } from "@/lib/galleryData";
 import GalleryGrid from "@/components/GalleryGrid";
 import PhotoSlideshow from "@/components/PhotoSlideshow";
+import MiniGlobeNav from "@/components/gallery/MiniGlobeNav";
 
 const Gallery = () => {
   const chapters = useMemo(() => getRegionChapters(), []);
@@ -17,11 +18,53 @@ const Gallery = () => {
   const [slideshowOpen, setSlideshowOpen] = useState(false);
   const [slideshowIndex, setSlideshowIndex] = useState(0);
 
+  // Region refs for scroll-to and active tracking
+  const regionRefs = useRef<Record<string, HTMLElement | null>>({});
+  const [activeRegion, setActiveRegion] = useState<string | null>(null);
+
   const openSlideshow = useCallback((photo: GalleryPhoto) => {
     const idx = allPhotos.findIndex((p) => p.src === photo.src);
     setSlideshowIndex(idx >= 0 ? idx : 0);
     setSlideshowOpen(true);
   }, [allPhotos]);
+
+  const scrollToRegion = useCallback((regionId: string) => {
+    const el = regionRefs.current[regionId];
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, []);
+
+  // Intersection observer for active region tracking
+  useEffect(() => {
+    const observers: IntersectionObserver[] = [];
+    const entries = Object.entries(regionRefs.current);
+
+    for (const [region, el] of entries) {
+      if (!el) continue;
+      const obs = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) setActiveRegion(region);
+        },
+        { rootMargin: "-30% 0px -60% 0px", threshold: 0 }
+      );
+      obs.observe(el);
+      observers.push(obs);
+    }
+    return () => observers.forEach((o) => o.disconnect());
+  }, [chapters]);
+
+  const globeRegions = useMemo(
+    () =>
+      chapters
+        .filter((c) => c.photos.length > 1)
+        .map((c) => ({
+          id: c.region,
+          label: c.region,
+          photoCount: c.photos.length,
+        })),
+    [chapters]
+  );
 
   return (
     <div className="min-h-screen bg-background">
