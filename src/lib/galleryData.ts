@@ -45,6 +45,25 @@ const CITY_CAPTIONS: Record<string, string[]> = {
   "melbourne": ["Laneways and dough"],
 };
 
+/** Highlight labels — keyed by slug, only first photo of that city gets it */
+const CITY_HIGHLIGHTS: Record<string, string> = {
+  "lagos": "Big turnout",
+  "nairobi": "Featured",
+  "tokyo": "Just dropped",
+  "lisbon": "Featured",
+  "new-york": "Big turnout",
+  "buenos-aires": "Just dropped",
+  "istanbul": "Featured",
+  "cape-town": "Just dropped",
+  "seoul": "Featured",
+  "rome": "Featured",
+  "sydney": "Big turnout",
+  "dubai": "Just dropped",
+  "accra": "Featured",
+  "mexico-city": "Big turnout",
+  "mumbai": "Featured",
+  "berlin": "Just dropped",
+};
 /** Flatten all city photos into a single shuffled global feed */
 function buildGalleryFeed(): GalleryPhoto[] {
   const all: GalleryPhoto[] = [];
