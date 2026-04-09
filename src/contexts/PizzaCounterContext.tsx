@@ -354,9 +354,12 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => () => clearAllTimeouts(), [clearAllTimeouts]);
 
-  // Safety valve: if game state gets stuck in a non-default state for > 30s, force reset
+  // Safety valve: if game state gets stuck in a non-default state, force reset
+  // Stack game is infinite — give it 300s; other bonus games get 30s
   useEffect(() => {
     if (gameState === "hero_default") return;
+    const isStackState = gameState.startsWith("stack_");
+    const timeout = isStackState ? 300_000 : 30_000;
     const safetyTimer = setTimeout(() => {
       console.warn("[SAFETY] Game state stuck in", gameState, "— forcing reset to hero_default");
       clearAllTimeouts();
@@ -368,7 +371,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       setStreakSummary(null);
       setIsMilestoneStreak(false);
       setState((prev) => ({ count: prev.count, phase: "idle" }));
-    }, 30_000);
+    }, timeout);
     return () => clearTimeout(safetyTimer);
   }, [gameState, clearAllTimeouts]);
 
@@ -763,7 +766,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     setTimeout(() => {
       setGameState("stack_outro");
-    }, 4500);
+    }, 3000);
 
     setTimeout(() => {
       gameStateRef.current = "hero_default";
@@ -805,7 +808,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
           }
         }
       }, 8000);
-    }, 6200);
+    }, 4500);
   }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
 
   useEffect(() => {

@@ -292,7 +292,7 @@ const HeroSection = () => {
 
     const isEntering = stackVisualPhase === "entering";
     const target = isEntering ? 1 : 0;
-    const duration = isEntering ? 1400 : 1500;
+    const duration = isEntering ? 1400 : 2000;
     const start = performance.now();
     const from = stackAnimProgressRef.current;
 
@@ -628,7 +628,9 @@ const HeroSection = () => {
                 className="absolute overflow-visible"
                 style={{
                   inset: blastVisualPhase === "centered" || skydropVisualPhase === "active" || stackVisualPhase === "active" ? "-8%" : "0",
-                  transition: "inset 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s ease, opacity 0.8s ease",
+                  transition: stackVisualPhase === "idle" && stackAnimProgressRef.current < 0.05
+                    ? "inset 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 2s cubic-bezier(0.16, 1, 0.3, 1), opacity 2s cubic-bezier(0.16, 1, 0.3, 1)"
+                    : "inset 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s ease, opacity 0.8s ease",
                   filter: stackVisualPhase === "active" ? "blur(3px) brightness(0.92)" : "none",
                   opacity: stackVisualPhase === "active" ? 0.55 : 1,
                 }}
