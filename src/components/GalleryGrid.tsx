@@ -27,76 +27,67 @@ interface LayoutPattern {
 }
 
 const PATTERNS: LayoutPattern[] = [
-  // 0: 60/40 pair
+  // 0: Chapter hero — wide cinematic opener
   {
     slots: [
-      { widthFraction: 0.6, aspect: "aspect-[4/3]" },
-      { widthFraction: 0.4, aspect: "aspect-[3/4]" },
+      { widthFraction: 1, aspect: "aspect-[2.2/1]", featured: true },
     ],
   },
-  // 1: Trio — equal columns
+  // 1: 62/38 asymmetric pair
   {
     slots: [
-      { widthFraction: 0.333, aspect: "aspect-[4/5]" },
-      { widthFraction: 0.333, aspect: "aspect-[4/5]" },
-      { widthFraction: 0.334, aspect: "aspect-[4/5]" },
+      { widthFraction: 0.62, aspect: "aspect-[4/3]" },
+      { widthFraction: 0.38, aspect: "aspect-[3/4]" },
     ],
   },
-  // 2: Wide + narrow (70/30)
+  // 2: Trio — unequal (38 / 24 / 38)
   {
     slots: [
-      { widthFraction: 0.68, aspect: "aspect-[3/2]", featured: true },
-      { widthFraction: 0.32, aspect: "aspect-[3/4]" },
+      { widthFraction: 0.38, aspect: "aspect-[4/5]" },
+      { widthFraction: 0.24, aspect: "aspect-[3/4]" },
+      { widthFraction: 0.38, aspect: "aspect-[4/5]" },
     ],
   },
-  // 3: Full bleed — single wide
+  // 3: 35/65 reverse asymmetric pair
   {
     slots: [
-      { widthFraction: 1, aspect: "aspect-[21/9]", featured: true },
+      { widthFraction: 0.35, aspect: "aspect-[3/4]" },
+      { widthFraction: 0.65, aspect: "aspect-[3/2]", featured: true },
     ],
   },
-  // 4: 40/60 pair (reverse)
+  // 4: Wide accent (72/28)
   {
     slots: [
-      { widthFraction: 0.4, aspect: "aspect-[3/4]" },
-      { widthFraction: 0.6, aspect: "aspect-[4/3]" },
+      { widthFraction: 0.72, aspect: "aspect-[3/2]", featured: true },
+      { widthFraction: 0.28, aspect: "aspect-square" },
     ],
   },
-  // 5: Narrow + wide (30/70)
+  // 5: Trio — weighted left (45 / 28 / 27)
   {
     slots: [
-      { widthFraction: 0.32, aspect: "aspect-[3/4]" },
-      { widthFraction: 0.68, aspect: "aspect-[3/2]", featured: true },
-    ],
-  },
-  // 6: Quad — 4 equal
-  {
-    slots: [
-      { widthFraction: 0.25, aspect: "aspect-square" },
-      { widthFraction: 0.25, aspect: "aspect-square" },
-      { widthFraction: 0.25, aspect: "aspect-square" },
-      { widthFraction: 0.25, aspect: "aspect-square" },
-    ],
-  },
-  // 7: Single landscape
-  {
-    slots: [
-      { widthFraction: 1, aspect: "aspect-[16/9]", featured: true },
+      { widthFraction: 0.45, aspect: "aspect-[4/3]" },
+      { widthFraction: 0.28, aspect: "aspect-square" },
+      { widthFraction: 0.27, aspect: "aspect-square" },
     ],
   },
 ];
 
-// Non-repeating sequence creating editorial rhythm
-const PATTERN_SEQUENCE = [0, 1, 2, 6, 4, 3, 1, 5, 0, 7];
+// Each chapter: hero first, then cycling through supporting patterns
+// The sequence deliberately avoids adjacent symmetry
+const SUPPORT_SEQUENCE = [1, 2, 3, 5, 4, 1, 3, 2, 5, 4];
 
-// Mobile: simpler patterns
+// Mobile: simpler but still structured
 const MOBILE_PATTERNS: LayoutPattern[] = [
+  // hero
   { slots: [{ widthFraction: 1, aspect: "aspect-[16/10]", featured: true }] },
-  { slots: [{ widthFraction: 0.5, aspect: "aspect-square" }, { widthFraction: 0.5, aspect: "aspect-square" }] },
+  // pair
+  { slots: [{ widthFraction: 0.55, aspect: "aspect-square" }, { widthFraction: 0.45, aspect: "aspect-[3/4]" }] },
+  // single
   { slots: [{ widthFraction: 1, aspect: "aspect-[4/3]" }] },
-  { slots: [{ widthFraction: 0.5, aspect: "aspect-[3/4]" }, { widthFraction: 0.5, aspect: "aspect-[3/4]" }] },
+  // reverse pair
+  { slots: [{ widthFraction: 0.42, aspect: "aspect-[3/4]" }, { widthFraction: 0.58, aspect: "aspect-square" }] },
 ];
-const MOBILE_SEQUENCE = [0, 1, 2, 3, 2, 1];
+const MOBILE_SUPPORT_SEQUENCE = [1, 2, 3, 2, 1, 3];
 
 function buildRows(
   photos: GalleryPhoto[],
@@ -104,18 +95,33 @@ function buildRows(
   offset: number,
 ) {
   const patterns = isMobile ? MOBILE_PATTERNS : PATTERNS;
-  const sequence = isMobile ? MOBILE_SEQUENCE : PATTERN_SEQUENCE;
+  const supportSeq = isMobile ? MOBILE_SUPPORT_SEQUENCE : SUPPORT_SEQUENCE;
   const rows: { items: { photo: GalleryPhoto; slot: LayoutSlot }[] }[] = [];
   let cursor = 0;
-  let seqIdx = offset;
 
+  // First row is always the hero pattern (index 0)
+  if (photos.length > 0) {
+    const heroPattern = patterns[0];
+    const needed = heroPattern.slots.length;
+    if (cursor + needed <= photos.length) {
+      rows.push({
+        items: heroPattern.slots.map((slot, i) => ({
+          photo: photos[cursor + i],
+          slot,
+        })),
+      });
+      cursor += needed;
+    }
+  }
+
+  // Remaining rows cycle through support patterns
+  let seqIdx = offset;
   while (cursor < photos.length) {
-    const patternIdx = sequence[seqIdx % sequence.length];
+    const patternIdx = supportSeq[seqIdx % supportSeq.length];
     const pattern = patterns[patternIdx];
     const needed = pattern.slots.length;
 
     if (cursor + needed > photos.length) {
-      // Remaining photos — distribute evenly
       const remaining = photos.length - cursor;
       const fallbackSlots: LayoutSlot[] = Array.from({ length: remaining }, () => ({
         widthFraction: 1 / remaining,
