@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { motion, useMotionValue, useTransform, useSpring, useInView } from "framer-motion";
 import type { GalleryPhoto } from "@/lib/galleryData";
 
 interface GalleryGridProps {
