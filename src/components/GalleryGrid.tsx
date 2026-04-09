@@ -273,12 +273,33 @@ const EditorialImage = ({
         }}
       />
 
+      {/* Highlight badge — always visible for highlighted photos */}
+      {photo.highlight && (
+        <div className="absolute top-2 left-2 sm:top-3 sm:left-3 z-10 pointer-events-none">
+          <span
+            className="font-body font-medium uppercase tracking-[0.12em] rounded-full px-2 py-0.5"
+            style={{
+              fontSize: "9px",
+              color: "hsla(0, 0%, 100%, 0.9)",
+              background: "hsla(220, 20%, 8%, 0.5)",
+              backdropFilter: "blur(8px)",
+              WebkitBackdropFilter: "blur(8px)",
+              border: "1px solid hsla(0, 0%, 100%, 0.1)",
+            }}
+          >
+            {photo.highlight}
+          </span>
+        </div>
+      )}
+
       {/* Desktop: hover overlay */}
       <div className="absolute inset-0 items-end hidden sm:flex opacity-0 group-hover:opacity-100 transition-opacity duration-300">
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
-            background: "linear-gradient(to top, hsla(220, 20%, 8%, 0.5) 0%, transparent 50%)",
+            background: photo.highlight
+              ? "linear-gradient(to top, hsla(220, 20%, 8%, 0.6) 0%, hsla(220, 20%, 8%, 0.1) 40%, transparent 60%)"
+              : "linear-gradient(to top, hsla(220, 20%, 8%, 0.5) 0%, transparent 50%)",
           }}
         />
         <div className="relative p-2.5 sm:p-3 flex flex-col gap-0.5">
@@ -318,7 +339,7 @@ const EditorialImage = ({
           className="pointer-events-none"
           style={{
             background: "linear-gradient(to top, hsla(220, 20%, 8%, 0.4) 0%, transparent 100%)",
-            padding: "16px 8px 6px",
+            padding: photo.highlight ? "20px 8px 6px" : "16px 8px 6px",
           }}
         >
           <span
@@ -331,6 +352,17 @@ const EditorialImage = ({
           >
             {photo.city} {photo.flag}
           </span>
+          {photo.highlight && photo.caption && (
+            <span
+              className="block font-body italic mt-0.5 drop-shadow-sm"
+              style={{
+                color: "hsla(0, 0%, 100%, 0.45)",
+                fontSize: "8px",
+              }}
+            >
+              {photo.caption}
+            </span>
+          )}
         </div>
       </div>
     </motion.button>
