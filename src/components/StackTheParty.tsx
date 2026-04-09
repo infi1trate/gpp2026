@@ -485,9 +485,11 @@ const StackTheParty = () => {
     );
   };
 
-  // Pivot point for tilt: bottom-center of the stack
+  // Pivot point for tilt: bottom-center of the stack (base where it meets globe)
   const stackPivotX = getViewportCenter();
-  const stackPivotY = baseY + viewShift;
+  // The pivot should be at the stack's visual base — the bottommost box position + viewShift
+  const stackBaseVisualY = baseY + viewShift;
+  const stackPivotY = stackBaseVisualY;
 
   return (
     <>
