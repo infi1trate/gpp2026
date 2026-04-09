@@ -28,7 +28,7 @@ const SWAY_BASE_AMP = 0.3;         // base sway amplitude (degrees)
 const SWAY_IMBALANCE_MULT = 2.5;   // how much imbalance amplifies sway
 const TILT_COLLAPSE_THRESHOLD = 18; // degrees — stack topples
 const TILT_DAMPING = 0.985;        // velocity friction
-const TILT_WARNING_THRESHOLD = 10; // degrees — visual warning
+
 
 // ── Scoring ──
 const BASE_SCORE = 100;
@@ -308,7 +308,6 @@ const StackTheParty = () => {
     const top = stack[stack.length - 1];
     if (!top) return;
 
-    const cx = getViewportCenter();
     // Box center vs stack center
     const boxCenter = movingBox.x + movingBox.width / 2;
     const topCenter = top.x + top.width / 2;
@@ -432,8 +431,7 @@ const StackTheParty = () => {
   const modifiers: Modifier[] = [];
   if (bestCombo >= 3) modifiers.push({ icon: "🔥", label: "Best Combo", value: bestCombo, color: "hsl(25, 90%, 50%)" });
   if (perfectCount > 0) modifiers.push({ icon: "🎯", label: "Perfects", value: perfectCount, color: "hsl(45, 85%, 48%)" });
-  const acc = totalDrops > 0 ? Math.round(((perfectCount + goodCount) / totalDrops) * 100) : 0;
-  if (totalDrops >= 3) modifiers.push({ icon: "📊", label: "Balance", value: `${Math.round((1 - tiltDanger) * 100)}%`, color: "hsl(200, 50%, 45%)" });
+  if (totalDrops >= 3) modifiers.push({ icon: "📊", label: "Balance", value: Math.round((1 - tiltDanger) * 100), color: "hsl(200, 50%, 45%)" });
 
   // ── Isometric box renderer (no clipping — full box always) ──
   const renderIsometricBox = (
