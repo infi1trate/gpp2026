@@ -376,7 +376,7 @@ const SkyDrop = () => {
     setChuteOpen(false);
     setOutroPhase("idle"); setOutroBennyY(BENNY_Y_FRAC); setOutroBennyScale(1);
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     setIntroPhase("sky-shift");
 
     // Smoothly animate globe from hero (0) to footer (1) over intro duration

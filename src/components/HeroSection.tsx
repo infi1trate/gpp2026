@@ -60,6 +60,19 @@ const HeroSection = () => {
   const isSkydropTransition = blastState === "skydrop_intro" || blastState === "skydrop_active" || blastState === "skydrop_score" || blastState === "skydrop_outro";
   const isBonusStage = isBlastTransition || isSkydropTransition || blastRoundActive;
 
+  // ── Deterministic skydrop transition with phase-locked animation ──
+  type SkydropVisualPhase = "idle" | "entering" | "active" | "exiting";
+  const [skydropVisualPhase, setSkydropVisualPhase] = useState<SkydropVisualPhase>("idle");
+  const skydropVisualPhaseRef = useRef<SkydropVisualPhase>("idle");
+  const [skydropAnimProgress, setSkydropAnimProgress] = useState(0);
+  const skydropAnimProgressRef = useRef(0);
+  const skydropAnimRef = useRef<number>(0);
+  const frozenSkydropEndpointsRef = useRef<{
+    hx: number; hy: number; hs: number;
+    fx: number; fy: number; fs: number;
+  } | null>(null);
+  const isSkydropAnimating = skydropVisualPhase !== "idle" && skydropVisualPhase !== "active";
+
   // ── Deterministic blast transition with phase-locked animation ──
   type BlastVisualPhase = "idle" | "entering" | "centered" | "exiting";
   const [blastProgress, setBlastProgress] = useState(0);
