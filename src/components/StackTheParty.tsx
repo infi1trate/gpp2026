@@ -631,6 +631,8 @@ const StackTheParty = () => {
   const targetZone = vh * 0.30;
   const centerShift = stackRiseOffset > 0 ? 0 : Math.max(0, targetZone - visTop);
   const viewShift = centerShift + stackRiseOffset;
+  viewShiftRef.current = viewShift;
+  chainMultRef.current = bonusChainMultiplier;
 
   if (!isVisible) return null;
 
