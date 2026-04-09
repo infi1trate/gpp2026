@@ -95,10 +95,20 @@ if (typeof document !== "undefined" && !document.getElementById(LANDING_STYLE_ID
       80%  { transform: translateY(1px) scale(0.995); opacity: 1; }
       100% { transform: translateY(0) scale(1); opacity: 1; }
     }
+    @keyframes stack-wobble {
+      0%   { transform: rotate(var(--wobble-base)); }
+      15%  { transform: rotate(calc(var(--wobble-base) + var(--wobble-amp) * -1)); }
+      30%  { transform: rotate(calc(var(--wobble-base) + var(--wobble-amp) * 0.8)); }
+      45%  { transform: rotate(calc(var(--wobble-base) + var(--wobble-amp) * -1.3)); }
+      60%  { transform: rotate(calc(var(--wobble-base) + var(--wobble-amp) * 1.6)); }
+      75%  { transform: rotate(calc(var(--wobble-base) + var(--wobble-amp) * -2.2)); }
+      90%  { transform: rotate(calc(var(--wobble-base) + var(--wobble-amp) * 2.8)); }
+      100% { transform: rotate(calc(var(--wobble-base) + var(--wobble-amp) * 3.2)); }
+    }
     @keyframes stack-collapse {
-      0%   { transform: rotate(var(--collapse-dir)) translateY(0); opacity: 1; }
-      40%  { opacity: 1; }
-      100% { transform: rotate(calc(var(--collapse-dir) * 3)) translateY(120px); opacity: 0; }
+      0%   { transform: rotate(var(--collapse-start)); opacity: 1; }
+      30%  { opacity: 1; }
+      100% { transform: rotate(var(--collapse-end)) translateY(100px); opacity: 0; }
     }
   `;
   document.head.appendChild(style);
