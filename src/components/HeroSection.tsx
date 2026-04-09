@@ -468,25 +468,17 @@ const HeroSection = () => {
           <div className="relative overflow-visible flex w-full flex-col items-center">
             <div
               ref={globeWrapperRef}
-              className={isSkydropTransition || isBlastAnimating
+              className={(isSkydropAnimating || skydropVisualPhase === "active") || isBlastAnimating
                 ? "overflow-visible"
                 : "relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
               }
-              style={isSkydropTransition ? (() => {
-                const t = skydropProgress;
-                const vw = window.innerWidth;
-                const vh = window.innerHeight;
-                const vmin = Math.min(vw, vh);
-                const hero = cachedHeroRectRef.current;
-                const footerX = vw / 2;
-                const footerY = vh * 0.88;
-                const footerSize = vmin * 0.55;
-                const hx = hero ? hero.cx : vw * 0.65;
-                const hy = hero ? hero.cy : vh * 0.5;
-                const hs = hero ? hero.size : vmin * 0.45;
-                const cx = hx + (footerX - hx) * t;
-                const cy = hy + (footerY - hy) * t;
-                const size = hs + (footerSize - hs) * t;
+              style={(isSkydropAnimating || skydropVisualPhase === "active") ? (() => {
+                const t = skydropAnimProgressRef.current;
+                const ep = frozenSkydropEndpointsRef.current;
+                if (!ep) return {};
+                const cx = ep.hx + (ep.fx - ep.hx) * t;
+                const cy = ep.hy + (ep.fy - ep.hy) * t;
+                const size = ep.hs + (ep.fs - ep.hs) * t;
                 return {
                   position: "fixed" as const,
                   left: 0, top: 0,
