@@ -541,13 +541,13 @@ const StackTheParty = () => {
   }, [isScore]);
 
   const baseY = getGlobeTopY();
+  const vh = window.innerHeight;
   const visTop = stack.length > 0 ? Math.min(...stack.map(b => b.y)) : baseY;
-  // Keep the action area (top of stack + moving box) around 30% from viewport top
-  const targetZone = window.innerHeight * 0.30;
-  // During rise animation, stackRiseOffset pushes stack DOWN (below viewport).
-  // Only apply the targetZone centering AFTER rise is complete (stackRiseOffset === 0).
+  const targetZone = vh * 0.30;
+  // During rise: stackRiseOffset is large positive → pushes everything down below viewport
+  // After rise (0): normal centering kicks in
   const centerShift = stackRiseOffset > 0 ? 0 : Math.max(0, targetZone - visTop);
-  const viewShift = centerShift - stackRiseOffset;
+  const viewShift = centerShift + stackRiseOffset;
 
   if (!isVisible) return null;
 
