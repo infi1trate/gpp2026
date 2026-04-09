@@ -157,7 +157,7 @@ if (typeof document !== "undefined" && !document.getElementById(LANDING_STYLE_ID
 }
 
 const StackTheParty = () => {
-  const { blastState, endStackParty } = usePizzaCounter();
+  const { blastState, endStackParty, bonusChainMultiplier } = usePizzaCounter();
   const isActive = blastState === "stack_active";
   const isScore = blastState === "stack_score";
   const isOutro = blastState === "stack_outro";
@@ -198,6 +198,8 @@ const StackTheParty = () => {
   const animRef = useRef<number>(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const gameEndedRef = useRef(false);
+  const chainMultRef = useRef(bonusChainMultiplier);
+  chainMultRef.current = bonusChainMultiplier;
 
   const getViewportCenter = useCallback(() => window.innerWidth / 2, []);
   const getGlobeTopY = useCallback(() => {
@@ -559,6 +561,7 @@ const StackTheParty = () => {
   const tiltDanger = Math.abs(tiltAngle) / TILT_COLLAPSE_THRESHOLD; // 0-1
 
   const modifiers: Modifier[] = [];
+  if (bonusChainMultiplier > 1) modifiers.push({ icon: "⛓️", label: "Chain Bonus", value: bonusChainMultiplier, isMultiplier: true, color: "hsl(280, 70%, 55%)" });
   if (bestCombo >= 3) modifiers.push({ icon: "🔥", label: "Best Combo", value: bestCombo, color: "hsl(25, 90%, 50%)" });
   if (perfectCount > 0) modifiers.push({ icon: "🎯", label: "Perfects", value: perfectCount, color: "hsl(45, 85%, 48%)" });
   if (totalDrops >= 3) modifiers.push({ icon: "📊", label: "Balance", value: Math.round((1 - tiltDanger) * 100), color: "hsl(200, 50%, 45%)" });

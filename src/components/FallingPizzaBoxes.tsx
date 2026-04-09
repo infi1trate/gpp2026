@@ -6,6 +6,22 @@ import { playSound } from "@/lib/audioPreloader";
 import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance";
 import SpeechBubble, { getRandomCopy } from "./SpeechBubble";
 
+// ── Click combo multiplier tiers ──
+function getClickMultiplier(combo: number): { mult: number; label: string } {
+  if (combo >= 7) return { mult: 3, label: "x3!" };
+  if (combo >= 5) return { mult: 2, label: "x2!" };
+  if (combo >= 3) return { mult: 1.5, label: "x1.5!" };
+  return { mult: 1, label: "" };
+}
+
+interface FloatingMult {
+  id: number;
+  x: number;
+  y: number;
+  label: string;
+}
+let _floatId = 0;
+
 interface FallingBox {
   left: string;
   size: string;
@@ -97,7 +113,11 @@ function getBubbleChance(progress: number): number {
 const FallingPizzaBoxes = () => {
   const [hiddenBoxes, setHiddenBoxes] = useState<Set<number>>(new Set());
   const [bursts, setBursts] = useState<Burst[]>([]);
+  const [floatingMults, setFloatingMults] = useState<FloatingMult[]>([]);
   const burstCount = useRef(0);
+  const clickComboRef = useRef(0);
+  const lastClickTimeRef = useRef(0);
+  const comboDecayRef = useRef<ReturnType<typeof setTimeout>>();
   const { increment, selectedCitySlug, state, milestoneProgress, blastState } = usePizzaCounter();
   const blastActive = state.phase === "blast-announce" || state.phase === "blast-active";
   const bonusActive = blastState !== "hero_default";
@@ -126,9 +146,25 @@ const FallingPizzaBoxes = () => {
     if (hiddenBoxes.has(index)) return;
     if (blastActive) return;
 
+    // ── Click combo tracking ──
+    const now = Date.now();
+    if (now - lastClickTimeRef.current < 1500) {
+      clickComboRef.current += 1;
+    } else {
+      clickComboRef.current = 1;
+    }
+    lastClickTimeRef.current = now;
+
+    // Clear previous decay timer and set new one
+    if (comboDecayRef.current) clearTimeout(comboDecayRef.current);
+    comboDecayRef.current = setTimeout(() => { clickComboRef.current = 0; }, 2000);
+
+    const { mult, label } = getClickMultiplier(clickComboRef.current);
+
     // Bonus reward for speech-bubble boxes
     const hasBubble = index in bubbleAssignments;
-    const amount = hasBubble ? 10 : 8;
+    const baseAmount = hasBubble ? 10 : 8;
+    const amount = Math.round(baseAmount * mult);
 
     increment(amount);
     if (selectedCitySlug) addCityPizzas(selectedCitySlug, amount);
@@ -138,6 +174,13 @@ const FallingPizzaBoxes = () => {
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
+
+    // Show floating multiplier label
+    if (label) {
+      const fid = ++_floatId;
+      setFloatingMults(prev => [...prev, { id: fid, x: cx, y: cy - 20, label }]);
+      setTimeout(() => setFloatingMults(prev => prev.filter(f => f.id !== fid)), 900);
+    }
 
     if (!reduced) {
       const burst = createBurst(cx, cy, tier);
@@ -201,7 +244,29 @@ const FallingPizzaBoxes = () => {
         ))}
       </div>
 
-      {/* Burst effects layer */}
+      {/* Floating multiplier indicators */}
+      {floatingMults.length > 0 && (
+        <div className="fixed inset-0 pointer-events-none z-[61]" aria-hidden="true">
+          {floatingMults.map(f => (
+            <span
+              key={f.id}
+              className="absolute font-bold text-lg tabular-nums"
+              style={{
+                left: f.x,
+                top: f.y,
+                transform: "translate(-50%, -50%)",
+                color: "hsl(var(--primary))",
+                textShadow: "0 1px 4px hsla(0,0%,0%,0.2)",
+                animation: "float-up-fade 0.9s ease-out forwards",
+                fontFamily: "Inter, system-ui, sans-serif",
+              }}
+            >
+              {f.label}
+            </span>
+          ))}
+        </div>
+      )}
+
       {bursts.length > 0 && (
         <div className="fixed inset-0 pointer-events-none overflow-hidden z-[60]" aria-hidden="true">
           {bursts.map(burst => (

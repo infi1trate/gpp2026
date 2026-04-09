@@ -124,7 +124,7 @@ function getRandomReaction(): string {
 type EntryPhase = "idle" | "focus" | "rings" | "cannon" | "intro" | "ready";
 
 const PizzaBlastBonus = () => {
-  const { state, endBlastRound, blastState } = usePizzaCounter();
+  const { state, endBlastRound, blastState, bonusChainMultiplier } = usePizzaCounter();
 
   // ── STRICT MODE OWNERSHIP: only render during blast states ──
   const isBlastOwned = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active" || blastState === "bonus_blast_outro";
@@ -159,6 +159,8 @@ const PizzaBlastBonus = () => {
   const bonusCountRef = useRef(0);
   const endBlastRoundRef = useRef(endBlastRound);
   endBlastRoundRef.current = endBlastRound;
+  const chainMultRef = useRef(bonusChainMultiplier);
+  chainMultRef.current = bonusChainMultiplier;
   const cannonXRef = useRef(0.5);
   const bgMusicRef = useRef<HTMLAudioElement | null>(null);
   const hitCountRef = useRef(0);
@@ -384,7 +386,8 @@ const PizzaBlastBonus = () => {
 
         // End blast round after modal is gone — state transition is invisible
         setTimeout(() => {
-          endBlastRoundRef.current(blastScore + 500);
+          const chainedScore = Math.round((blastScore + 500) * chainMultRef.current);
+          endBlastRoundRef.current(chainedScore);
         }, 4200);
 
         // Let rain finish naturally
@@ -948,6 +951,9 @@ const PizzaBlastBonus = () => {
               primaryValue={bonusCount}
               primaryLabel="pizzas delivered"
               modifiers={[
+                ...(bonusChainMultiplier > 1
+                  ? [{ icon: "⛓️", label: "Chain Bonus", value: bonusChainMultiplier, isMultiplier: true, color: "hsl(280, 70%, 55%)" }]
+                  : []),
                 { icon: "🌧️", label: "Pizza Rain", value: 500 },
               ]}
               finalTotal={bonusCount}

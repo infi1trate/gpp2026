@@ -272,7 +272,7 @@ function generateClouds(): ParallaxCloud[] {
 // ═══════════════════════════════════════════════
 
 const SkyDrop = () => {
-  const { blastState, endSkyDrop } = usePizzaCounter();
+  const { blastState, endSkyDrop, bonusChainMultiplier } = usePizzaCounter();
 
   // ── Strict mode ownership ──
   const isBlastMode = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active" || blastState === "bonus_blast_outro";
@@ -305,6 +305,8 @@ const SkyDrop = () => {
   const bgMusicRef = useRef<HTMLAudioElement | null>(null);
   const endSkyDropRef = useRef(endSkyDrop);
   endSkyDropRef.current = endSkyDrop;
+  const bonusChainMultiplierRef = useRef(bonusChainMultiplier);
+  bonusChainMultiplierRef.current = bonusChainMultiplier;
 
   // ── Scoring trackers ──
   const chuteOpenRef = useRef(false);
@@ -552,8 +554,10 @@ const SkyDrop = () => {
       if (prog >= 1) {
         const survSec = ROUND_DURATION / 1000;
         const final = computeBreakdown(survSec, rewardCountRef.current, chestCountRef.current, damageCountRef.current, bitcoinCountRef.current, maxComboRef.current);
-        setBreakdown(final);
-        endSkyDropRef.current(final.finalTotal);
+        // Apply chain multiplier from consecutive bonus rounds
+        const chainedTotal = Math.round(final.finalTotal * (bonusChainMultiplierRef.current ?? 1));
+        setBreakdown({ ...final, finalTotal: chainedTotal });
+        endSkyDropRef.current(chainedTotal);
         return;
       }
 
@@ -1192,6 +1196,9 @@ const SkyDrop = () => {
               primaryValue={breakdown.finalTotal}
               primaryLabel="pizzas delivered"
               modifiers={[
+                ...(bonusChainMultiplier > 1
+                  ? [{ icon: "⛓️", label: "Chain Bonus", value: bonusChainMultiplier, isMultiplier: true, color: "hsl(280, 70%, 55%)" }]
+                  : []),
                 ...(breakdown.bitcoinCount > 0
                   ? [{ icon: "₿", label: `Bitcoin ×${breakdown.bitcoinMultiplier}`, value: breakdown.afterMultiplier - breakdown.subtotal }]
                   : []),
