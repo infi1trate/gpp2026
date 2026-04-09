@@ -503,7 +503,7 @@ const StackTheParty = () => {
           {/* Stacked boxes — bottom→top z-order */}
           {stack.map((box, i) => (
             <div key={box.id}>
-              {renderIsometricBox(box.x, box.width, box.clipLeft, box.clipRight, box.y + viewShift, 10 + i, box.landing)}
+              {renderIsometricBox(box.x, box.width, box.clipLeft, box.clipRight, box.y + viewShift, 10 + i, box.landing, phase === "building")}
             </div>
           ))}
 
