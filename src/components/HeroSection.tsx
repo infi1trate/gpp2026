@@ -55,10 +55,11 @@ const HeroSection = () => {
   const [blastGlobeSize, setBlastGlobeSize] = useState(0);
   const [shouts, setShouts] = useState<ShoutBubble[]>([]);
   const [rainTrigger] = useState(0);
-  const { setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState, skydropProgress, setSkydropProgress } = usePizzaCounter();
+  const { setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState, skydropProgress, setSkydropProgress, stackProgress, setStackProgress } = usePizzaCounter();
   const isBlastTransition = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active" || blastState === "bonus_blast_outro";
   const isSkydropTransition = blastState === "skydrop_intro" || blastState === "skydrop_active" || blastState === "skydrop_score" || blastState === "skydrop_outro";
-  const isBonusStage = isBlastTransition || isSkydropTransition || blastRoundActive;
+  const isStackTransition = blastState === "stack_intro" || blastState === "stack_active" || blastState === "stack_score" || blastState === "stack_outro";
+  const isBonusStage = isBlastTransition || isSkydropTransition || isStackTransition || blastRoundActive;
 
   // ── Deterministic skydrop transition with phase-locked animation ──
   type SkydropVisualPhase = "idle" | "entering" | "active" | "exiting";
@@ -72,6 +73,19 @@ const HeroSection = () => {
     fx: number; fy: number; fs: number;
   } | null>(null);
   const isSkydropAnimating = skydropVisualPhase !== "idle" && skydropVisualPhase !== "active";
+
+  // ── Deterministic stack transition with phase-locked animation ──
+  type StackVisualPhase = "idle" | "entering" | "active" | "exiting";
+  const [stackVisualPhase, setStackVisualPhase] = useState<StackVisualPhase>("idle");
+  const stackVisualPhaseRef = useRef<StackVisualPhase>("idle");
+  const [stackAnimProgress, setStackAnimProgress] = useState(0);
+  const stackAnimProgressRef = useRef(0);
+  const stackAnimRef = useRef<number>(0);
+  const frozenStackEndpointsRef = useRef<{
+    hx: number; hy: number; hs: number;
+    fx: number; fy: number; fs: number;
+  } | null>(null);
+  const isStackAnimating = stackVisualPhase !== "idle" && stackVisualPhase !== "active";
 
   // ── Deterministic blast transition with phase-locked animation ──
   type BlastVisualPhase = "idle" | "entering" | "centered" | "exiting";
