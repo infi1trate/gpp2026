@@ -951,6 +951,9 @@ const PizzaBlastBonus = () => {
               primaryValue={bonusCount}
               primaryLabel="pizzas delivered"
               modifiers={[
+                ...(bonusChainMultiplier > 1
+                  ? [{ icon: "⛓️", label: "Chain Bonus", value: bonusChainMultiplier, isMultiplier: true, color: "hsl(280, 70%, 55%)" }]
+                  : []),
                 { icon: "🌧️", label: "Pizza Rain", value: 500 },
               ]}
               finalTotal={bonusCount}

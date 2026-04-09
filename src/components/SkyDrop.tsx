@@ -1196,6 +1196,9 @@ const SkyDrop = () => {
               primaryValue={breakdown.finalTotal}
               primaryLabel="pizzas delivered"
               modifiers={[
+                ...(bonusChainMultiplier > 1
+                  ? [{ icon: "⛓️", label: "Chain Bonus", value: bonusChainMultiplier, isMultiplier: true, color: "hsl(280, 70%, 55%)" }]
+                  : []),
                 ...(breakdown.bitcoinCount > 0
                   ? [{ icon: "₿", label: `Bitcoin ×${breakdown.bitcoinMultiplier}`, value: breakdown.afterMultiplier - breakdown.subtotal }]
                   : []),
