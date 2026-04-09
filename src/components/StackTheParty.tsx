@@ -550,16 +550,65 @@ const StackTheParty = () => {
     setStack(ns);
     setTimeout(() => { placedBox.landing = false; setStack([...ns]); }, 240);
 
-    // Spawn NEXT moving box from the OPPOSITE side
-    const nextDir: 1 | -1 = droppedDir === 1 ? -1 : 1;
-    setTimeout(() => {
-      if (gameEndedRef.current) return;
-      setMovingBox({
-        x: nextDir === 1 ? -INITIAL_BOX_WIDTH : window.innerWidth,
-        width: INITIAL_BOX_WIDTH,
-        direction: nextDir,
-      });
-    }, 160);
+    // ── Height bonus check: if top of stack reaches 85% viewport height ──
+    const topOfStack = placedBox.y + viewShift;
+    const heightThreshold = window.innerHeight * 0.15; // 85% from bottom = 15% from top
+    if (topOfStack <= heightThreshold && !isShiftingRef.current) {
+      isShiftingRef.current = true;
+      // Award height bonus
+      const heightBonus = 500 + 100 * shiftLevelRef.current;
+      totalScoreRef.current += heightBonus;
+      setTotalScore(totalScoreRef.current);
+
+      // Grant 3-drop 2x multiplier
+      doublePizzaDropsRef.current = 3;
+      setDoublePizzaDrops(3);
+
+      shiftLevelRef.current += 1;
+      setShiftLevel(shiftLevelRef.current);
+
+      // Show floating "HEIGHT BONUS" indicator
+      const hbId = ++_scoreId;
+      setFloatingScores(p => [...p, {
+        id: hbId, text: `🏗️ HEIGHT BONUS +${heightBonus}`,
+        x: window.innerWidth / 2, y: window.innerHeight * 0.25,
+        color: "hsl(280, 70%, 50%)", tier: "perfect" as const,
+      }]);
+      setTimeout(() => setFloatingScores(p => p.filter(s => s.id !== hbId)), 1800);
+
+      // Shift entire stack downward by removing bottom boxes and adjusting Y
+      const shiftAmount = 12 * BOX_STACK_OFFSET;
+      setTimeout(() => {
+        setStack(prev => {
+          const shifted = prev.map(b => ({ ...b, y: b.y + shiftAmount }));
+          // Remove any boxes that are now well below the viewport
+          return shifted.filter(b => b.y < window.innerHeight + 200);
+        });
+        isShiftingRef.current = false;
+      }, 100);
+
+      // Delay next box spawn slightly during shift
+      setTimeout(() => {
+        if (gameEndedRef.current) return;
+        const nextDir: 1 | -1 = droppedDir === 1 ? -1 : 1;
+        setMovingBox({
+          x: nextDir === 1 ? -INITIAL_BOX_WIDTH : window.innerWidth,
+          width: INITIAL_BOX_WIDTH,
+          direction: nextDir,
+        });
+      }, 450);
+    } else {
+      // Spawn NEXT moving box from the OPPOSITE side
+      const nextDir: 1 | -1 = droppedDir === 1 ? -1 : 1;
+      setTimeout(() => {
+        if (gameEndedRef.current) return;
+        setMovingBox({
+          x: nextDir === 1 ? -INITIAL_BOX_WIDTH : window.innerWidth,
+          width: INITIAL_BOX_WIDTH,
+          direction: nextDir,
+        });
+      }, 160);
+    }
   }, [phase, movingBox, stack, triggerCollapse]);
 
   useEffect(() => {
