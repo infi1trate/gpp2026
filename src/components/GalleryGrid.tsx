@@ -1,5 +1,5 @@
-import { useState, useEffect, useMemo } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { motion, useMotionValue, useTransform, useSpring, useInView } from "framer-motion";
 import type { GalleryPhoto } from "@/lib/galleryData";
 
 interface GalleryGridProps {
@@ -180,7 +180,11 @@ const GalleryGrid = ({ photos, onPhotoClick, patternOffset = 0 }: GalleryGridPro
   );
 };
 
-/* ── Editorial image tile ── */
+/* ── Editorial image tile with atmospheric motion ── */
+
+// Staggered float offsets so tiles don't drift in unison
+const FLOAT_DURATIONS = [6, 7.5, 8.2, 5.8, 9, 6.5, 7, 8.8];
+
 const EditorialImage = ({
   photo,
   slot,
@@ -191,22 +195,59 @@ const EditorialImage = ({
   onClick: () => void;
 }) => {
   const [loaded, setLoaded] = useState(false);
+  const ref = useRef<HTMLButtonElement>(null);
+  const isInView = useInView(ref, { once: false, margin: "-5%" });
+
+  // Deterministic float duration based on photo src hash
+  const floatDuration = FLOAT_DURATIONS[
+    photo.src.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % FLOAT_DURATIONS.length
+  ];
+
+  // Mouse position for subtle tilt (desktop only)
+  const mouseX = useMotionValue(0.5);
+  const mouseY = useMotionValue(0.5);
+  const springConfig = { stiffness: 150, damping: 20 };
+  const rotateY = useSpring(useTransform(mouseX, [0, 1], [-1.5, 1.5]), springConfig);
+  const rotateX = useSpring(useTransform(mouseY, [0, 1], [1, -1]), springConfig);
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    mouseX.set((e.clientX - rect.left) / rect.width);
+    mouseY.set((e.clientY - rect.top) / rect.height);
+  };
+
+  const handleMouseLeave = () => {
+    mouseX.set(0.5);
+    mouseY.set(0.5);
+  };
 
   return (
     <motion.button
+      ref={ref}
       onClick={onClick}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
       className={`relative overflow-hidden rounded-sm group cursor-pointer focus:outline-none ${slot.aspect}`}
       style={{
         flex: `0 0 calc(${slot.widthFraction * 100}% - ${slot.widthFraction < 1 ? "4px" : "0px"})`,
         minHeight: 0,
+        perspective: 600,
+        rotateX,
+        rotateY,
       }}
-      whileHover={{ scale: 1.006 }}
-      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+      whileHover={{
+        scale: 1.025,
+        boxShadow: "0 8px 30px -8px hsla(220, 20%, 8%, 0.18)",
+      }}
+      whileTap={{ scale: 0.985 }}
+      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
     >
       {!loaded && (
         <div className="absolute inset-0 bg-muted animate-pulse rounded-sm" />
       )}
-      <img
+
+      {/* Subtle float animation on the image itself */}
+      <motion.img
         src={photo.src}
         alt={`${photo.city}, ${photo.country}`}
         loading="lazy"
@@ -214,8 +255,21 @@ const EditorialImage = ({
         className={`absolute inset-0 w-full h-full object-cover ${
           loaded ? "opacity-100" : "opacity-0"
         }`}
+        animate={
+          isInView && loaded
+            ? { y: [0, -2, 0, 1.5, 0] }
+            : { y: 0 }
+        }
+        transition={{
+          y: {
+            duration: floatDuration,
+            repeat: Infinity,
+            ease: "easeInOut",
+          },
+          opacity: { duration: 0.4, ease: "easeOut" },
+        }}
         style={{
-          transition: "opacity 0.4s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)",
+          transition: "opacity 0.4s ease",
         }}
       />
 
