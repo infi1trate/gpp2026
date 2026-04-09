@@ -477,6 +477,37 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     }, 1200); // 1.2s pre-bonus breathing
   }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
 
+  const triggerStackParty = useCallback((currentCombo: number, milestone: number) => {
+    if (bonusPendingRef.current) return;
+
+    bonusPendingRef.current = true;
+    queuedBonusRef.current = { type: "stackParty", threshold: milestone };
+    stackUsedRef.current = true;
+    setStackUsed(true);
+    claimMilestone(milestone);
+
+    debugLog(`QUEUE STACK PARTY @ ${milestone}`, { currentCombo, totalPizzas: totalPizzasRef.current });
+
+    setIsMilestoneStreak(true);
+    clearAllTimeouts();
+    setFrozenComboCount(currentCombo);
+    preBlastCountRef.current = currentCombo;
+    clearP2Queue();
+
+    toast("📦 Stack the Party starting", { duration: 1400, position: "bottom-center" });
+
+    setTimeout(() => {
+      debugLog("START STACK PARTY", { totalPizzas: totalPizzasRef.current });
+      queuedBonusRef.current = null;
+      setGameState("stack_intro");
+      setState({ count: currentCombo, phase: "blast-announce" });
+
+      blastStartTimeoutRef.current = setTimeout(() => {
+        setGameState("stack_active");
+      }, 1200);
+    }, 1200);
+  }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
+
   const checkBonusTrigger = useCallback((prevTotal: number, newTotal: number, currentCombo: number, force = false) => {
     if (bonusPendingRef.current || gameStateRef.current !== "hero_default") return false;
 
@@ -507,7 +538,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     }
 
     return true;
-  }, [commitVisibleProgress, triggerBonusBlast, triggerSkyDrop]);
+  }, [commitVisibleProgress, triggerBonusBlast, triggerSkyDrop, triggerStackParty]);
 
   const increment = useCallback((amount = 1) => {
     if (bonusPendingRef.current || gameStateRef.current !== "hero_default") return;
