@@ -115,6 +115,8 @@ const StackTheParty = () => {
   const { blastState, endStackParty } = usePizzaCounter();
   const isActive = blastState === "stack_active";
   const isScore = blastState === "stack_score";
+  const isOutro = blastState === "stack_outro";
+  const isVisible = isActive || isScore || isOutro;
 
   const [phase, setPhase] = useState<"building" | "playing" | "ended">("building");
   const [stack, setStack] = useState<StackedBox[]>([]);
@@ -327,7 +329,15 @@ const StackTheParty = () => {
   const visTop = stack.length > 0 ? Math.min(...stack.map(b => b.y)) : baseY;
   const viewShift = Math.max(0, window.innerHeight * 0.15 - visTop);
 
-  if (!isActive && !isScore) return null;
+  if (!isVisible) return null;
+
+  // Stack collapse: fade out and slide down during score/outro phases
+  const isCollapsing = isScore || isOutro;
+  const stackStyle: React.CSSProperties = isCollapsing ? {
+    opacity: isOutro ? 0 : 0.6,
+    transform: isOutro ? "translateY(60px) scale(0.95)" : "translateY(20px) scale(0.98)",
+    transition: "opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
+  } : {};
 
   const modifiers: Modifier[] = [];
   if (bestCombo >= 3) modifiers.push({ icon: "🔥", label: "Best Combo", value: bestCombo, color: "hsl(25, 90%, 50%)" });
@@ -385,18 +395,23 @@ const StackTheParty = () => {
 
   return (
     <>
-      {isActive && (
+      {(isActive || isScore || isOutro) && (
         <div ref={containerRef} className="fixed inset-0 z-[65]"
           style={{
             touchAction: "manipulation",
-            opacity: introReady ? 1 : 0,
-            transition: "opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
+            opacity: isOutro ? 0 : introReady ? 1 : 0,
+            transition: isOutro
+              ? "opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1)"
+              : "opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
+            pointerEvents: isActive ? "auto" : "none",
           }}>
 
           {/* ── Arcade HUD ── */}
           <motion.div className="absolute top-0 left-0 right-0 z-[70] pointer-events-none"
-            initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}>
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: isCollapsing ? 0 : 1, y: isCollapsing ? -20 : 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
 
             <div className="flex justify-between items-start px-3 sm:px-5 pt-3 sm:pt-4 gap-2 sm:gap-3">
 
@@ -500,35 +515,37 @@ const StackTheParty = () => {
             </div>
           </motion.div>
 
-          {/* Stacked boxes — bottom→top z-order */}
-          {stack.map((box, i) => (
-            <div key={box.id}>
-              {renderIsometricBox(box.x, box.width, box.clipLeft, box.clipRight, box.y + viewShift, 10 + i, box.landing, phase === "building")}
-            </div>
-          ))}
-
-          {/* Falling debris — trimmed overhang pieces */}
-          {fallingDebris.map(d => {
-            const clipLPct = (d.clipLeft / INITIAL_BOX_WIDTH) * 100;
-            const clipRPct = (d.clipRight / INITIAL_BOX_WIDTH) * 100;
-            return (
-              <div key={`debris-${d.id}`}
-                className="absolute pointer-events-none"
-                style={{
-                  left: d.x,
-                  top: d.y + viewShift,
-                  width: INITIAL_BOX_WIDTH,
-                  height: BOX_IMG_HEIGHT,
-                  zIndex: 9,
-                  clipPath: `inset(0 ${clipRPct}% 0 ${clipLPct}%)`,
-                  animation: `debris-fall-${d.side} 600ms cubic-bezier(0.4, 0, 1, 1) forwards`,
-                  filter: `drop-shadow(0 3px 2px hsla(25, 40%, 20%, 0.12))`,
-                }}>
-                <img src={pizzaBoxImg} alt="" draggable={false}
-                  style={{ width: INITIAL_BOX_WIDTH, height: BOX_IMG_HEIGHT, display: "block" }} />
+          {/* Stacked boxes + debris — collapse together */}
+          <div style={stackStyle}>
+            {stack.map((box, i) => (
+              <div key={box.id}>
+                {renderIsometricBox(box.x, box.width, box.clipLeft, box.clipRight, box.y + viewShift, 10 + i, box.landing, phase === "building")}
               </div>
-            );
-          })}
+            ))}
+
+            {/* Falling debris — trimmed overhang pieces */}
+            {fallingDebris.map(d => {
+              const clipLPct = (d.clipLeft / INITIAL_BOX_WIDTH) * 100;
+              const clipRPct = (d.clipRight / INITIAL_BOX_WIDTH) * 100;
+              return (
+                <div key={`debris-${d.id}`}
+                  className="absolute pointer-events-none"
+                  style={{
+                    left: d.x,
+                    top: d.y + viewShift,
+                    width: INITIAL_BOX_WIDTH,
+                    height: BOX_IMG_HEIGHT,
+                    zIndex: 9,
+                    clipPath: `inset(0 ${clipRPct}% 0 ${clipLPct}%)`,
+                    animation: `debris-fall-${d.side} 600ms cubic-bezier(0.4, 0, 1, 1) forwards`,
+                    filter: `drop-shadow(0 3px 2px hsla(25, 40%, 20%, 0.12))`,
+                  }}>
+                  <img src={pizzaBoxImg} alt="" draggable={false}
+                    style={{ width: INITIAL_BOX_WIDTH, height: BOX_IMG_HEIGHT, display: "block" }} />
+                </div>
+              );
+            })}
+          </div>
 
           {/* Moving box */}
           {movingBox && phase === "playing" && renderIsometricBox(
