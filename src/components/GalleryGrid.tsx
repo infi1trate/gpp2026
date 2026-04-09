@@ -208,9 +208,7 @@ const EditorialImage = ({
   const hash = srcHash(photo.src);
   const isLiveDrop = hash % 13 === 0;
 
-  // Deterministic float duration based on photo src hash
-  const floatDuration = FLOAT_DURATIONS[
-    photo.src.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % FLOAT_DURATIONS.length
+  const floatDuration = FLOAT_DURATIONS[hash % FLOAT_DURATIONS.length];
   ];
 
   // Mouse position for subtle tilt (desktop only)
