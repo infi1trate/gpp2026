@@ -615,7 +615,7 @@ const HeroSection = () => {
               <div
                 className="absolute overflow-visible"
                 style={{
-                  inset: blastVisualPhase === "centered" || skydropVisualPhase === "active" ? "-8%" : "0",
+                  inset: blastVisualPhase === "centered" || skydropVisualPhase === "active" || stackVisualPhase === "active" ? "-8%" : "0",
                   transition: "inset 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
                 }}
               >
