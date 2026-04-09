@@ -625,6 +625,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     // Outro animation is 900ms — wait for it to complete before releasing to hero_default
     setTimeout(() => {
+      gameStateRef.current = "hero_default";
       setGameState("hero_default");
       beginPostBonusWindow(); // Only one P2 modal allowed after bonus
       setState({ count: restoredCount, phase: "summary" });
@@ -695,6 +696,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     }, 5500);
 
     setTimeout(() => {
+      gameStateRef.current = "hero_default";
       setGameState("hero_default");
       beginPostBonusWindow();
       setStreakSummary(null);
@@ -764,6 +766,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     }, 4500);
 
     setTimeout(() => {
+      gameStateRef.current = "hero_default";
       setGameState("hero_default");
       beginPostBonusWindow();
       setStreakSummary(null);
