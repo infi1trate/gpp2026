@@ -310,6 +310,38 @@ const EditorialImage = ({
         </div>
       )}
 
+      {/* Live drop badge — appears briefly on ~8% of tiles */}
+      {isLiveDrop && !photo.highlight && liveVisible && loaded && (
+        <motion.div
+          className="absolute top-2 left-2 sm:top-3 sm:left-3 z-10 pointer-events-none"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ delay: 0.3, duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        >
+          <motion.span
+            className="font-body font-medium tracking-[0.06em] rounded-full px-2 py-0.5 flex items-center gap-1"
+            style={{
+              fontSize: "9px",
+              color: "hsla(0, 0%, 100%, 0.85)",
+              background: "hsla(150, 50%, 40%, 0.55)",
+              backdropFilter: "blur(8px)",
+              WebkitBackdropFilter: "blur(8px)",
+              border: "1px solid hsla(150, 50%, 70%, 0.15)",
+            }}
+            animate={{ opacity: [1, 1, 0] }}
+            transition={{ duration: 4, times: [0, 0.7, 1], ease: "easeOut" }}
+          >
+            <span
+              className="inline-block w-[5px] h-[5px] rounded-full"
+              style={{ background: "hsla(150, 60%, 65%, 0.9)" }}
+            />
+            Just dropped in {photo.city}
+          </motion.span>
+        </motion.div>
+      )}
+      )}
+
       {/* Desktop: hover overlay */}
       <div className="absolute inset-0 items-end hidden sm:flex opacity-0 group-hover:opacity-100 transition-opacity duration-300">
         <div
