@@ -58,6 +58,15 @@ interface FloatingScore {
   color: string;
 }
 
+interface FallingDebris {
+  id: number;
+  x: number;          // left edge of the debris image
+  clipLeft: number;    // clip from left of full image
+  clipRight: number;   // clip from right of full image
+  y: number;
+  side: "left" | "right";
+}
+
 interface MovingBox {
   x: number;
   width: number;
