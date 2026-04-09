@@ -245,7 +245,7 @@ const StackTheParty = () => {
           setStackRiseOffset(0);
           setTimeout(() => {
             setPhase("playing");
-            setMovingBox({ x: 0, width: INITIAL_BOX_WIDTH, direction: 1 });
+            setMovingBox({ x: -INITIAL_BOX_WIDTH, width: INITIAL_BOX_WIDTH, direction: 1 });
           }, 250);
         }
       };
