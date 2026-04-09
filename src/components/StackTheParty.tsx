@@ -331,9 +331,9 @@ const StackTheParty = () => {
 
   const modifiers: Modifier[] = [];
   if (bestCombo >= 3) modifiers.push({ icon: "🔥", label: "Best Combo", value: bestCombo, color: "hsl(25, 90%, 50%)" });
-  if (perfectCount > 0) modifiers.push({ icon: "🎯", label: "Perfects", value: perfectCount });
+  if (perfectCount > 0) modifiers.push({ icon: "🎯", label: "Perfects", value: perfectCount, color: "hsl(45, 85%, 48%)" });
   const acc = totalDrops > 0 ? Math.round(((perfectCount + goodCount) / totalDrops) * 100) : 0;
-  if (totalDrops > 0) modifiers.push({ icon: "📊", label: "Accuracy", value: acc });
+  if (totalDrops >= 3) modifiers.push({ icon: "📊", label: "Accuracy", value: acc, color: "hsl(200, 50%, 45%)" });
 
   // ── Isometric box renderer ──
   // Renders the full pizza-box.png image at INITIAL_BOX_WIDTH × BOX_IMG_HEIGHT,
