@@ -46,7 +46,7 @@ const Countdown = () => {
           color: "hsl(var(--foreground))",
           background: "hsl(var(--card))",
           borderRadius: "8px",
-          padding: "0px 7px",
+          padding: "0px 5px",
           boxShadow: "0 1px 4px hsla(var(--foreground) / 0.1), 0 0 0 1px hsla(var(--foreground) / 0.06)",
         }}
       >
