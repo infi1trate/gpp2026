@@ -462,7 +462,7 @@ const SkyDrop = () => {
       const reversed = currentDebuff === "reversed";
       let target = targetXRef.current;
       if (reversed) target = 1 - target;
-      const ease = slippery ? 0.03 : 0.08;
+      const ease = slippery ? 0.08 : 0.22;
       currentXRef.current += (target - currentXRef.current) * ease;
       setBennyX(currentXRef.current);
 
