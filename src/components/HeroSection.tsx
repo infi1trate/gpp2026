@@ -267,8 +267,8 @@ const HeroSection = () => {
         hy: hero ? hero.cy : vh * 0.5,
         hs: hero ? hero.size : vmin * 0.45,
         fx: vw / 2,
-        fy: vh * 1.15,
-        fs: vmin * 1.1,
+        fy: vh * 1.4,
+        fs: vmin * 1.2,
       };
       stackVisualPhaseRef.current = "entering";
       setStackVisualPhase("entering");
