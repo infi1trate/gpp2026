@@ -48,3 +48,46 @@ export function getGalleryPreview(count = 16): GalleryPhoto[] {
 export function getRegions(): string[] {
   return [...new Set(cityManifest.map((c) => c.region))].sort();
 }
+
+/** Ordered region chapters for the editorial gallery */
+const REGION_ORDER = ["Africa", "Europe", "Americas", "Asia", "Middle East", "Oceania"];
+
+const REGION_SUBTITLES: Record<string, string> = {
+  "Africa": "From Lagos to Nairobi, communities gathered under open skies.",
+  "Europe": "Town squares, rooftops, and centuries-old pizzerias across the continent.",
+  "Americas": "Coast to coast — from Brooklyn to Buenos Aires.",
+  "Asia": "From Tokyo to Mumbai, a shared language of dough and fire.",
+  "Middle East": "Breaking bread where civilizations began.",
+  "Oceania": "Island gatherings and southern hemisphere celebrations.",
+};
+
+export interface RegionChapter {
+  region: string;
+  subtitle: string;
+  photos: GalleryPhoto[];
+  /** The "featured" photo for this chapter — first photo, used as hero */
+  featured: GalleryPhoto;
+  cityCount: number;
+}
+
+export function getRegionChapters(): RegionChapter[] {
+  const grouped = new Map<string, GalleryPhoto[]>();
+  for (const photo of _feed) {
+    const list = grouped.get(photo.region) || [];
+    list.push(photo);
+    grouped.set(photo.region, list);
+  }
+
+  return REGION_ORDER
+    .filter((r) => grouped.has(r) && grouped.get(r)!.length > 0)
+    .map((region) => {
+      const photos = grouped.get(region)!;
+      return {
+        region,
+        subtitle: REGION_SUBTITLES[region] || "",
+        photos,
+        featured: photos[0],
+        cityCount: new Set(photos.map((p) => p.city)).size,
+      };
+    });
+}
