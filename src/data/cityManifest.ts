@@ -195,6 +195,7 @@ export const cityManifest: CityEntry[] = [
 
   // ── Asia ──
   { slug: "agartala", name: "Agartala", country: "India", flag: "🇮🇳", region: "Asia", lat: 23.8358, lng: 91.2849, photos: [] },
+  { slug: "aizawl", name: "Aizawl", country: "India", flag: "🇮🇳", region: "Asia", lat: 23.739, lng: 92.7172, photos: [] },
   { slug: "agra", name: "Agra", country: "India", flag: "🇮🇳", region: "Asia", lat: 27.2074, lng: 77.9985, photos: [] },
   { slug: "ahmedabad", name: "Ahmedabad", country: "India", flag: "🇮🇳", region: "Asia", lat: 23.0365, lng: 72.4944, photos: photos("ahmedabad", ["01.jpg"]) },
   { slug: "ahmednagar", name: "Ahmednagar", country: "India", flag: "🇮🇳", region: "Asia", lat: 19.131, lng: 74.7241, photos: [] },
