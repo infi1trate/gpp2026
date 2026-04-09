@@ -573,13 +573,21 @@ const StackTheParty = () => {
       <AnimatePresence>
         {isScore && showResult && (
           <motion.div className="fixed inset-0 z-[80] flex items-center justify-center"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <div className="absolute inset-0" style={{ background: "hsla(210, 30%, 12%, 0.3)", backdropFilter: "blur(6px)" }} />
-            <div className="relative z-10">
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
+            <motion.div className="absolute inset-0"
+              style={{ background: "hsla(210, 25%, 12%, 0.25)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }} />
+            <motion.div className="relative z-10"
+              initial={{ scale: 0.88, opacity: 0, y: 12 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.94, opacity: 0, y: -8 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}>
               <BonusRewardCard title="Stack the Party" titleIcon="📦"
                 primaryValue={totalScore} primaryLabel="pizzas"
                 modifiers={modifiers} finalTotal={totalScore} revealStep={resultStep} />
-            </div>
+            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
