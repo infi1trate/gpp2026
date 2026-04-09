@@ -1,49 +1,47 @@
 
 
-## Audit: City Manifest vs GitHub Repo
+## Stack the Party — Infinite Play + Height Bonus + Exit Polish
 
-### Summary of Issues Found
+### Issues Identified
 
-**73 cities with photos in the repo are completely missing from the manifest.** These need to be added with correct metadata (name, country, flag, region, lat/lng, photos).
+1. **Game ends randomly** — The 30-second safety watchdog in `PizzaCounterContext.tsx` (line 358-373) force-resets any non-`hero_default` game state after 30 seconds. The stack game easily lasts longer than 30s, causing an abrupt end.
+2. **Slow result display** — After collapse, the `endStackParty` callback sets `stack_score` state, but the result card has a 500ms delay before showing + staged reveals at 350ms intervals. Meanwhile, the `stack_outro` transition fires at 4.5s and `hero_default` at 6.2s — creating an awkward gap.
+3. **Janky globe return** — The stack-to-hero exit animation uses a 1500ms cubic ease, but the globe wrapper opacity/blur transitions happen on different timelines, causing desync.
+4. **No height-based reset** — Game currently plays until collapse with no viewport-height check.
 
-**"Caribbean Region" (line 114)** — exists in both repo and manifest but is not a real city. User flagged this. Should be removed or mapped to a specific location.
+### Plan
 
-**Barcelona** — currently maps correctly to `barcelona/2025/01.png, 02.png`. The user says it hasn't been corrected — need to verify what correction was expected (possibly the photos themselves changed in the repo).
+#### 1. Fix the safety watchdog (PizzaCounterContext.tsx)
+Increase the safety timeout from 30s to 120s for stack states specifically. The watchdog at line 358 will check if the state starts with `"stack_"` and use a longer timeout (120s), keeping the 30s default for other bonus games.
 
-### Cities to ADD (73 total, all have photos in repo)
+#### 2. Make the game truly infinite — remove any implicit end conditions
+The game already ends only on collapse (tilt threshold or missed box). No timer exists in StackTheParty itself. The only issue is the watchdog above. No other changes needed for infinite play.
 
-**Africa (9):** mwanza (Tanzania), nairobi (Kenya), niamey (Niger), nsukka (Nigeria), osogbo (Nigeria), ouagadougou (Burkina Faso), owerri (Nigeria), port-harcourt (Nigeria), wa (Ghana), warri (Nigeria), windhoek (Namibia)
+#### 3. Add 85% viewport height bonus + stack shift (StackTheParty.tsx)
+- After each box placement in `handleDrop`, check if the top of the stack (highest box `y + viewShift`) is above `0.15 * vh` (i.e., stack has grown past 85% of the viewport).
+- When triggered:
+  - Award a flat pizza bonus (500 + 100 per shift level) added to `totalScore`
+  - Grant a 3-drop 2x scoring multiplier (reuse the existing `doublePizzaDrops` mechanism)
+  - Show a floating "HEIGHT BONUS" indicator
+  - Track a `shiftLevel` counter (increments each time)
+  - Animate the entire stack downward by shifting all box `y` values by a fixed offset (e.g., `12 * BOX_STACK_OFFSET`) over ~400ms using a smooth ease
+  - During the shift, pause box spawning briefly (300ms delay before next moving box)
+  - Each shift increases base speed slightly (additive to the exponential curve)
 
-**Americas (25):** montreal (Canada), nashville (USA), new-orleans (USA), new-york-city (USA), oakland (USA), orlando (USA), ottawa (Canada), pachuca (Mexico), palm-beach (USA), philadelphia (USA), phoenix (USA), portland-me (USA), portland-oregon (USA), quito (Ecuador), richmond (USA), rio-claro (Brazil), rio-de-janeiro (Brazil), rocinha (Brazil), rosario (Argentina), salt-lake-city (USA), san-antonio (USA), san-diego (USA), san-francisco (USA), santa-barbara (USA), saskatoon (Canada), seattle (USA), tegucigalpa (Honduras), vancouver (Canada), washington-dc (USA), waterloo (Canada)
+#### 4. Speed up result display after collapse (PizzaCounterContext.tsx + StackTheParty.tsx)
+- In `endStackParty`: reduce `stack_outro` delay from 4500ms to 3000ms, and `hero_default` from 6200ms to 4500ms.
+- In `StackTheParty`: reduce initial result show delay from 500ms to 300ms, and modifier reveal interval from 350ms to 250ms.
 
-**Asia (12):** numazu (Japan), phnom-penh (Cambodia), pune (India), seoul (South Korea), shanghai (China), shenzhen (China), singapore (Singapore), siwan (India), taipei (Taiwan), tokyo (Japan), ulaanbaatar (Mongolia), vadodara (India)
+#### 5. Smooth globe return transition (HeroSection.tsx + StackTheParty.tsx)
+- In `StackTheParty`: during the "collapsing" phase, fade out the gameplay layer over 800ms (already partially done but with mismatched timings).
+- In `HeroSection.tsx`: for the stack exit animation, increase duration from 1500ms to 2000ms and sync the globe blur/opacity removal with the animation progress (use the same `stackAnimProgress` value to drive both `filter` and `opacity` instead of separate CSS transitions).
 
-**Europe (16):** munich (Germany), naples (Italy), neath (UK), olomouc (Czech Republic), oslo (Norway), palermo (Italy), paris (France), petrozavodsk (Russia), rome (Italy), saint-petersburg (Russia), sofia (Bulgaria), split (Croatia), tallinn (Estonia), tirana (Albania), warsaw (Poland), zagreb (Croatia), valencia-spain (Spain), yerevan (Armenia)
+#### 6. Add shift level to reward card modifiers
+- Track `shiftCount` state in StackTheParty
+- Add a "🏗️ Height Shifts" modifier badge to the BonusRewardCard showing how many times the player triggered a height bonus
 
-**Middle East (1):** tel-aviv (Israel)
-
-**Oceania (0):** none missing
-
-### Entries to FIX or REMOVE
-
-1. **Remove `caribbean-region`** (line 114) — not a real city, no valid mapping
-2. **Update existing cities that have `photos: []` but now have photos in the repo**: nairobi, tokyo, seoul, paris, rome, new-york-city (slug mismatch — repo uses `new-york-city`), etc.
-3. **Fix `nairobi`** — exists in manifest at line 77... wait, checking — `nairobi` is NOT in the manifest at all but `lagos` is. Nairobi is missing entirely.
-4. **Fix region type** — no "Caribbean" region exists in the type union. All Caribbean locations should be "Americas".
-
-### Existing manifest entries with `photos: []` that now have repo photos
-Cities already in manifest but with empty photos that should be populated from repo: nairobi (not in manifest), tokyo (not in manifest), seoul (not in manifest), paris (not in manifest), rome (not in manifest), new-york-city (not in manifest but "new-york" might be — checking... no, no new-york entry exists).
-
-### Implementation Plan
-
-1. **Remove** the `caribbean-region` entry entirely
-2. **Add 73 new city entries** with correct metadata (slug, name, country, flag, region, lat, lng, photos) sourced from the repo
-3. **Update `galleryData.ts`** — add captions/highlights for newly added major cities (Paris, Tokyo, Rome, NYC, Seoul, etc.)
-4. **Verify** all photo file references match actual repo filenames exactly
-
-### Technical details
-- All changes in `src/data/cityManifest.ts` and `src/lib/galleryData.ts`
-- Region type union stays: `"Americas" | "Europe" | "Asia" | "Africa" | "Oceania" | "Middle East"`
-- Photo URLs follow pattern: `PHOTO_BASE/{folder}/2025/{filename}`
-- Coordinates sourced from standard geocoding
+### Files to edit
+- `src/contexts/PizzaCounterContext.tsx` — safety watchdog timeout, endStackParty timings
+- `src/components/StackTheParty.tsx` — height check + shift logic, result timing, shift reward
+- `src/components/HeroSection.tsx` — sync globe return blur/opacity with animation progress
 
