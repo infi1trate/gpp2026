@@ -558,7 +558,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     countRef.current = restoredCount;
     setBlastRoundActive(false);
 
-    // 1.2s settling delay before showing result summary
+    // Outro animation is 900ms — wait for it to complete before releasing to hero_default
     setTimeout(() => {
       setGameState("hero_default");
       beginPostBonusWindow(); // Only one P2 modal allowed after bonus
@@ -593,8 +593,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
             }
           }
         }, 10000);
-      }, 4000); // Increased from 3000 — let result breathe
-    }, 1200); // Increased from 900 — settling delay
+      }, 4000);
+    }, 1000); // Matches blast outro animation (900ms + 100ms buffer)
   }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
 
   const endSkyDrop = useCallback((skyDropPizzas: number) => {

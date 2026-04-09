@@ -64,6 +64,17 @@ const HeroSection = () => {
   const [blastProgress, setBlastProgress] = useState(0);
   const blastAnimRef = useRef<number>(0);
   const blastProgressRef = useRef(0);
+  // Track whether we're in a blast visual transition (prevents layout class from removing sizing)
+  const [blastVisualActive, setBlastVisualActive] = useState(false);
+
+  // Pre-compute blast globe size BEFORE the transition starts
+  const precomputeBlastSize = useCallback(() => {
+    const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    const vmax = Math.max(vw, vh);
+    const portholeDiameter = (320 / 1000) * 2 * vmax;
+    return Math.min(portholeDiameter * 0.82, vw * 0.85, vh * 0.85);
+  }, []);
 
   useEffect(() => {
     if (blastAnimRef.current) cancelAnimationFrame(blastAnimRef.current);
@@ -75,7 +86,13 @@ const HeroSection = () => {
     // If we're going to hero_default and already at 0, skip
     if (!isBlastActive && !isBlastOutro && blastProgressRef.current === 0) return;
 
-    const duration = 800;
+    // On intro: pre-compute size and activate visual mode BEFORE first animation frame
+    if (isBlastActive && blastProgressRef.current === 0) {
+      setBlastGlobeSize(precomputeBlastSize());
+      setBlastVisualActive(true);
+    }
+
+    const duration = 900;
     const start = performance.now();
     const from = blastProgressRef.current;
 
@@ -90,14 +107,17 @@ const HeroSection = () => {
 
       if (raw < 1) {
         blastAnimRef.current = requestAnimationFrame(animate);
+      } else if (target === 0) {
+        // Outro animation complete — release visual mode
+        setBlastVisualActive(false);
       }
     };
 
     blastAnimRef.current = requestAnimationFrame(animate);
     return () => { if (blastAnimRef.current) cancelAnimationFrame(blastAnimRef.current); };
-  }, [blastState]);
+  }, [blastState, precomputeBlastSize]);
 
-  const isBlastAnimating = blastProgress > 0.001;
+  const isBlastAnimating = blastVisualActive || blastProgress > 0.001;
 
   // ── Continuously cache the hero globe rect while in default mode ──
   const cachedHeroRectRef = useRef<{ cx: number; cy: number; size: number } | null>(null);
@@ -128,20 +148,13 @@ const HeroSection = () => {
     };
   }, [isSkydropTransition, isBlastAnimating]);
 
-  // Compute blast globe size to fit inside the ring porthole
+  // Keep blast globe size updated on resize (but initial value is set synchronously in the animation effect)
   useEffect(() => {
-    if (!isBonusStage || isSkydropTransition) { setBlastGlobeSize(0); return; }
-    const update = () => {
-      const vw = document.documentElement.clientWidth;
-      const vh = window.innerHeight;
-      const vmax = Math.max(vw, vh);
-      const portholeDiameter = (320 / 1000) * 2 * vmax;
-      setBlastGlobeSize(Math.min(portholeDiameter * 0.82, vw * 0.85, vh * 0.85));
-    };
-    update();
+    if (!isBlastAnimating) return;
+    const update = () => setBlastGlobeSize(precomputeBlastSize());
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
-  }, [isBonusStage, isSkydropTransition]);
+  }, [isBlastAnimating, precomputeBlastSize]);
 
 
   const handleSelectCity = useCallback((city: GlobeCity) => {
@@ -342,7 +355,7 @@ const HeroSection = () => {
           <div className="relative overflow-visible flex w-full flex-col items-center">
             <div
               ref={globeWrapperRef}
-              className={isBonusStage || isBlastAnimating
+              className={isSkydropTransition || isBlastAnimating
                 ? "overflow-visible"
                 : "relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
               }
