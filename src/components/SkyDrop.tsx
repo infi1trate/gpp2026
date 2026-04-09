@@ -285,12 +285,7 @@ const SkyDrop = () => {
   // Register as P3 (critical) with the modal orchestrator
   useModalSlot("sky-drop", 3, isVisible);
 
-  // Reset skydropProgress when leaving sky drop entirely
-  useEffect(() => {
-    if (!isVisible) {
-      setSkydropProgress(0);
-    }
-  }, [isVisible, setSkydropProgress]);
+  // Globe progress is now owned by HeroSection's skydrop visual phase machine.
 
   const [bennyX, setBennyX] = useState(0.5);
   const targetXRef = useRef(0.5);
@@ -658,9 +653,8 @@ const SkyDrop = () => {
     if (!isOutro) return;
     setOutroPhase("done");
     setItems([]); itemsRef.current = [];
-    // Globe is already at 0 (hero position), no animation needed
-    setSkydropProgress(0);
-  }, [isOutro, setSkydropProgress]);
+    // Globe position is managed by HeroSection's skydrop visual phase
+  }, [isOutro]);
 
   // Rain animation
   useEffect(() => {
