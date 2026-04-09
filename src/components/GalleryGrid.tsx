@@ -95,18 +95,33 @@ function buildRows(
   offset: number,
 ) {
   const patterns = isMobile ? MOBILE_PATTERNS : PATTERNS;
-  const sequence = isMobile ? MOBILE_SEQUENCE : PATTERN_SEQUENCE;
+  const supportSeq = isMobile ? MOBILE_SUPPORT_SEQUENCE : SUPPORT_SEQUENCE;
   const rows: { items: { photo: GalleryPhoto; slot: LayoutSlot }[] }[] = [];
   let cursor = 0;
-  let seqIdx = offset;
 
+  // First row is always the hero pattern (index 0)
+  if (photos.length > 0) {
+    const heroPattern = patterns[0];
+    const needed = heroPattern.slots.length;
+    if (cursor + needed <= photos.length) {
+      rows.push({
+        items: heroPattern.slots.map((slot, i) => ({
+          photo: photos[cursor + i],
+          slot,
+        })),
+      });
+      cursor += needed;
+    }
+  }
+
+  // Remaining rows cycle through support patterns
+  let seqIdx = offset;
   while (cursor < photos.length) {
-    const patternIdx = sequence[seqIdx % sequence.length];
+    const patternIdx = supportSeq[seqIdx % supportSeq.length];
     const pattern = patterns[patternIdx];
     const needed = pattern.slots.length;
 
     if (cursor + needed > photos.length) {
-      // Remaining photos — distribute evenly
       const remaining = photos.length - cursor;
       const fallbackSlots: LayoutSlot[] = Array.from({ length: remaining }, () => ({
         widthFraction: 1 / remaining,
