@@ -148,20 +148,13 @@ const HeroSection = () => {
     };
   }, [isSkydropTransition, isBlastAnimating]);
 
-  // Compute blast globe size to fit inside the ring porthole
+  // Keep blast globe size updated on resize (but initial value is set synchronously in the animation effect)
   useEffect(() => {
-    if (!isBonusStage || isSkydropTransition) { setBlastGlobeSize(0); return; }
-    const update = () => {
-      const vw = document.documentElement.clientWidth;
-      const vh = window.innerHeight;
-      const vmax = Math.max(vw, vh);
-      const portholeDiameter = (320 / 1000) * 2 * vmax;
-      setBlastGlobeSize(Math.min(portholeDiameter * 0.82, vw * 0.85, vh * 0.85));
-    };
-    update();
+    if (!isBlastAnimating) return;
+    const update = () => setBlastGlobeSize(precomputeBlastSize());
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
-  }, [isBonusStage, isSkydropTransition]);
+  }, [isBlastAnimating, precomputeBlastSize]);
 
 
   const handleSelectCity = useCallback((city: GlobeCity) => {
