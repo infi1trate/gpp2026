@@ -397,12 +397,12 @@ const PizzaBlastBonus = () => {
     return () => clearInterval(timer);
   }, [isActive]);
 
-  // Scroll to top
+  // Instant scroll to top — no smooth scroll that could shift the viewport mid-transition
   useEffect(() => {
-    if (isAnnounce || isActive || isTransitioningIn) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+    if (isAnnounce || isTransitioningIn) {
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     }
-  }, [isAnnounce, isActive, isTransitioningIn]);
+  }, [isAnnounce, isTransitioningIn]);
 
   // Canvas rendering
   useEffect(() => {
