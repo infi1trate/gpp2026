@@ -342,6 +342,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     comboRecoveryRef.current = false;
     committedVisibleBaseRef.current = 0;
     preBlastCountRef.current = 0;
+    chainCountRef.current = 0;
+    setBonusChainMultiplier(1);
     setBlastRoundActive(false);
     setGameState("hero_default");
     setIsMilestoneStreak(false);
@@ -682,13 +684,10 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     countRef.current = restoredCount;
 
-    // Score phase: merge (1.8s) + bubble (0.8s) + card breakdown (7×300ms=2.1s + 0.3s rain) ≈ 5s
-    // Then outro is cleanup-only (globe already returned by SkyDrop)
     setTimeout(() => {
       setGameState("skydrop_outro");
     }, 5500);
 
-    // 6.5s total before hero return — brief breathing after score
     setTimeout(() => {
       setGameState("hero_default");
       beginPostBonusWindow();
@@ -696,13 +695,18 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       setIsMilestoneStreak(false);
       bonusPendingRef.current = false;
 
-      // Auto-claim all blast milestones already passed to prevent cascading bonus chains
-      const currentTotal = totalPizzasRef.current;
-      for (const m of BLAST_MILESTONES) {
-        if (currentTotal >= m && !claimedRef.current.has(m)) {
-          claimMilestone(m);
-        }
+      // Check for chained bonus instead of auto-claiming
+      const queuedNextBonus = checkBonusTrigger(prevTotal, totalPizzasRef.current, restoredCount, true);
+      if (queuedNextBonus) {
+        chainCountRef.current += 1;
+        setBonusChainMultiplier(1 + chainCountRef.current * 0.5);
+        debugLog("CHAINED BONUS AFTER SKYDROP", { totalPizzas: totalPizzasRef.current, chainMultiplier: 1 + chainCountRef.current * 0.5 });
+        return;
       }
+
+      // No chain — reset multiplier
+      chainCountRef.current = 0;
+      setBonusChainMultiplier(1);
 
       comboRecoveryRef.current = true;
       setState({ count: restoredCount, phase: "active" });
@@ -732,6 +736,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     queuedBonusRef.current = null;
     setGameState("stack_score");
 
+    const prevTotal = totalPizzasRef.current;
     const restoredCount = preBlastCountRef.current + stackPizzas;
 
     sessionCommittedRef.current += stackPizzas;
@@ -748,12 +753,10 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     countRef.current = restoredCount;
 
-    // Show result modal for ~4.5s, then start outro (globe returns)
     setTimeout(() => {
       setGameState("stack_outro");
     }, 4500);
 
-    // Globe return animation takes 1500ms — wait for it to complete
     setTimeout(() => {
       setGameState("hero_default");
       beginPostBonusWindow();
@@ -761,13 +764,18 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       setIsMilestoneStreak(false);
       bonusPendingRef.current = false;
 
-      // Auto-claim passed blast milestones
-      const currentTotal = totalPizzasRef.current;
-      for (const m of BLAST_MILESTONES) {
-        if (currentTotal >= m && !claimedRef.current.has(m)) {
-          claimMilestone(m);
-        }
+      // Check for chained bonus instead of auto-claiming
+      const queuedNextBonus = checkBonusTrigger(prevTotal, totalPizzasRef.current, restoredCount, true);
+      if (queuedNextBonus) {
+        chainCountRef.current += 1;
+        setBonusChainMultiplier(1 + chainCountRef.current * 0.5);
+        debugLog("CHAINED BONUS AFTER STACK", { totalPizzas: totalPizzasRef.current, chainMultiplier: 1 + chainCountRef.current * 0.5 });
+        return;
       }
+
+      // No chain — reset multiplier
+      chainCountRef.current = 0;
+      setBonusChainMultiplier(1);
 
       comboRecoveryRef.current = true;
       setState({ count: restoredCount, phase: "active" });
@@ -789,7 +797,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         }
       }, 8000);
     }, 6200);
-  }, [clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow, claimMilestone]);
+  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
 
   useEffect(() => {
     const id = setInterval(() => {
