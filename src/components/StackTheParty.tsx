@@ -157,7 +157,7 @@ if (typeof document !== "undefined" && !document.getElementById(LANDING_STYLE_ID
 }
 
 const StackTheParty = () => {
-  const { blastState, endStackParty } = usePizzaCounter();
+  const { blastState, endStackParty, bonusChainMultiplier } = usePizzaCounter();
   const isActive = blastState === "stack_active";
   const isScore = blastState === "stack_score";
   const isOutro = blastState === "stack_outro";

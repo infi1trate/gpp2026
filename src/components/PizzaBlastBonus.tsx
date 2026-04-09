@@ -124,7 +124,7 @@ function getRandomReaction(): string {
 type EntryPhase = "idle" | "focus" | "rings" | "cannon" | "intro" | "ready";
 
 const PizzaBlastBonus = () => {
-  const { state, endBlastRound, blastState } = usePizzaCounter();
+  const { state, endBlastRound, blastState, bonusChainMultiplier } = usePizzaCounter();
 
   // ── STRICT MODE OWNERSHIP: only render during blast states ──
   const isBlastOwned = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active" || blastState === "bonus_blast_outro";

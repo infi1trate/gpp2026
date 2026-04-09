@@ -305,6 +305,8 @@ const SkyDrop = () => {
   const bgMusicRef = useRef<HTMLAudioElement | null>(null);
   const endSkyDropRef = useRef(endSkyDrop);
   endSkyDropRef.current = endSkyDrop;
+  const bonusChainMultiplierRef = useRef(bonusChainMultiplier);
+  bonusChainMultiplierRef.current = bonusChainMultiplier;
 
   // ── Scoring trackers ──
   const chuteOpenRef = useRef(false);
