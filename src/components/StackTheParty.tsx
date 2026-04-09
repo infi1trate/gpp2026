@@ -93,6 +93,12 @@ if (typeof document !== "undefined" && !document.getElementById(LANDING_STYLE_ID
       75%  { transform: scaleY(0.98) translateY(0); }
       100% { transform: scaleY(1) translateY(0); }
     }
+    @keyframes pre-stack-rise {
+      0%   { transform: translateY(30px) scale(0.95); opacity: 0; }
+      60%  { transform: translateY(-3px) scale(1.01); opacity: 1; }
+      80%  { transform: translateY(1px) scale(0.995); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
     @keyframes debris-fall-left {
       0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
       100% { transform: translate(-30px, 220px) rotate(-18deg); opacity: 0; }
