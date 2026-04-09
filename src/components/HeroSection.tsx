@@ -252,6 +252,76 @@ const HeroSection = () => {
     return () => { if (skydropAnimRef.current) cancelAnimationFrame(skydropAnimRef.current); };
   }, [skydropVisualPhase, setSkydropProgress]);
 
+  // ── Deterministic stack phase transitions ──
+  useEffect(() => {
+    const phase = stackVisualPhaseRef.current;
+
+    if (blastState === "stack_intro" && phase === "idle") {
+      const hero = cachedHeroRectRef.current;
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      const vmin = Math.min(vw, vh);
+      // Target: globe center at 135% vh so ~85% is below viewport
+      frozenStackEndpointsRef.current = {
+        hx: hero ? hero.cx : vw * 0.65,
+        hy: hero ? hero.cy : vh * 0.5,
+        hs: hero ? hero.size : vmin * 0.45,
+        fx: vw / 2,
+        fy: vh * 1.35,
+        fs: vmin * 0.8,
+      };
+      stackVisualPhaseRef.current = "entering";
+      setStackVisualPhase("entering");
+    } else if (blastState === "stack_score" && (phase === "active" || phase === "entering")) {
+      stackVisualPhaseRef.current = "exiting";
+      setStackVisualPhase("exiting");
+    } else if (blastState === "hero_default" && phase !== "idle" && phase !== "exiting") {
+      stackVisualPhaseRef.current = "idle";
+      setStackVisualPhase("idle");
+      stackAnimProgressRef.current = 0;
+      setStackAnimProgress(0);
+      setStackProgress(0);
+      frozenStackEndpointsRef.current = null;
+    }
+  }, [blastState, setStackProgress]);
+
+  // Stack animation loop
+  useEffect(() => {
+    if (stackVisualPhase === "idle" || stackVisualPhase === "active") return;
+    if (stackAnimRef.current) cancelAnimationFrame(stackAnimRef.current);
+
+    const target = stackVisualPhase === "entering" ? 1 : 0;
+    const duration = stackVisualPhase === "entering" ? 1000 : 1500;
+    const start = performance.now();
+    const from = stackAnimProgressRef.current;
+
+    const animate = (now: number) => {
+      const elapsed = now - start;
+      const raw = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - raw, 3);
+      const val = from + (target - from) * eased;
+      stackAnimProgressRef.current = val;
+      setStackAnimProgress(val);
+      setStackProgress(val);
+
+      if (raw < 1) {
+        stackAnimRef.current = requestAnimationFrame(animate);
+      } else {
+        if (target === 1) {
+          stackVisualPhaseRef.current = "active";
+          setStackVisualPhase("active");
+        } else {
+          stackVisualPhaseRef.current = "idle";
+          setStackVisualPhase("idle");
+          frozenStackEndpointsRef.current = null;
+        }
+      }
+    };
+
+    stackAnimRef.current = requestAnimationFrame(animate);
+    return () => { if (stackAnimRef.current) cancelAnimationFrame(stackAnimRef.current); };
+  }, [stackVisualPhase, setStackProgress]);
+
   // ── Continuously cache the hero globe rect while in default mode ──
   const cachedHeroRectRef = useRef<{ cx: number; cy: number; size: number } | null>(null);
 
@@ -261,7 +331,7 @@ const HeroSection = () => {
 
     const measure = () => {
       // Only update cache while globe is in normal flow
-      if (isSkydropTransition || isBlastAnimating || isSkydropAnimating) return;
+      if (isSkydropTransition || isStackTransition || isBlastAnimating || isSkydropAnimating || isStackAnimating) return;
       const rect = el.getBoundingClientRect();
       cachedHeroRectRef.current = {
         cx: rect.left + rect.width / 2,
