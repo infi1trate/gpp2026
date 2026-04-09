@@ -460,14 +460,15 @@ const StackTheParty = () => {
     setStack(ns);
     setTimeout(() => { placedBox.landing = false; setStack([...ns]); }, 260);
 
-    // Spawn NEXT moving box after landing animation settles
+    // Spawn NEXT moving box from the OPPOSITE side
     speedRef.current += SPEED_INCREMENT;
+    const nextDir: 1 | -1 = droppedDir === 1 ? -1 : 1;
     setTimeout(() => {
       if (gameEndedRef.current) return;
       setMovingBox({
-        x: droppedDir === 1 ? 0 : window.innerWidth - INITIAL_BOX_WIDTH,
+        x: nextDir === 1 ? -INITIAL_BOX_WIDTH : window.innerWidth,
         width: INITIAL_BOX_WIDTH,
-        direction: droppedDir,
+        direction: nextDir,
       });
     }, 180);
   }, [phase, movingBox, stack, endStackParty]);
