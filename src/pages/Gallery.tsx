@@ -87,28 +87,46 @@ const Gallery = () => {
         </div>
       </div>
 
-      {/* Editorial header */}
+      {/* Editorial header with mini globe */}
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 pt-14 sm:pt-20 pb-4">
-        <motion.h1
-          className="font-hub-display text-4xl sm:text-5xl lg:text-[3.6rem] leading-[0.88] tracking-[-0.02em]"
-          style={{ color: "hsl(var(--foreground))" }}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        >
-          The Global
-          <br />
-          Pizza Archive
-        </motion.h1>
-        <motion.p
-          className="text-sm sm:text-[15px] font-body mt-3 max-w-md leading-relaxed"
-          style={{ color: "hsl(var(--muted-foreground))" }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2, duration: 0.6 }}
-        >
-          Moments from pizza parties around the world.
-        </motion.p>
+        <div className="flex items-start justify-between">
+          <div>
+            <motion.h1
+              className="font-hub-display text-4xl sm:text-5xl lg:text-[3.6rem] leading-[0.88] tracking-[-0.02em]"
+              style={{ color: "hsl(var(--foreground))" }}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            >
+              The Global
+              <br />
+              Pizza Archive
+            </motion.h1>
+            <motion.p
+              className="text-sm sm:text-[15px] font-body mt-3 max-w-md leading-relaxed"
+              style={{ color: "hsl(var(--muted-foreground))" }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.2, duration: 0.6 }}
+            >
+              Moments from pizza parties around the world.
+            </motion.p>
+          </div>
+
+          {/* Mini globe — desktop only */}
+          <motion.div
+            className="hidden sm:block flex-shrink-0 mt-1"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.4, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <MiniGlobeNav
+              regions={globeRegions}
+              activeRegion={activeRegion}
+              onRegionClick={scrollToRegion}
+            />
+          </motion.div>
+        </div>
       </div>
 
       {/* Featured moment */}
