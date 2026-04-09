@@ -349,7 +349,7 @@ const HeroSection = () => {
       ro.disconnect();
       window.removeEventListener("scroll", measure);
     };
-  }, [isSkydropTransition, isBlastAnimating, isSkydropAnimating]);
+  }, [isSkydropTransition, isStackTransition, isBlastAnimating, isSkydropAnimating, isStackAnimating]);
 
   // No live resize updates during blast or skydrop — endpoints are frozen
 
@@ -552,11 +552,27 @@ const HeroSection = () => {
           <div className="relative overflow-visible flex w-full flex-col items-center">
             <div
               ref={globeWrapperRef}
-              className={(isSkydropAnimating || skydropVisualPhase === "active") || isBlastAnimating
+              className={(isSkydropAnimating || skydropVisualPhase === "active") || (isStackAnimating || stackVisualPhase === "active") || isBlastAnimating
                 ? "overflow-visible"
                 : "relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
               }
-              style={(isSkydropAnimating || skydropVisualPhase === "active") ? (() => {
+              style={(isStackAnimating || stackVisualPhase === "active") ? (() => {
+                const t = stackAnimProgressRef.current;
+                const ep = frozenStackEndpointsRef.current;
+                if (!ep) return {};
+                const cx = ep.hx + (ep.fx - ep.hx) * t;
+                const cy = ep.hy + (ep.fy - ep.hy) * t;
+                const size = ep.hs + (ep.fs - ep.hs) * t;
+                return {
+                  position: "fixed" as const,
+                  left: 0, top: 0,
+                  transform: `translate3d(${cx - size / 2}px, ${cy - size / 2}px, 0)`,
+                  width: size, height: size,
+                  zIndex: 61,
+                  pointerEvents: "none" as const,
+                  willChange: "transform, width, height",
+                };
+              })() : (isSkydropAnimating || skydropVisualPhase === "active") ? (() => {
                 const t = skydropAnimProgressRef.current;
                 const ep = frozenSkydropEndpointsRef.current;
                 if (!ep) return {};
