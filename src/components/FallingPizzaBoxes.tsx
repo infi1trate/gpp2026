@@ -244,7 +244,29 @@ const FallingPizzaBoxes = () => {
         ))}
       </div>
 
-      {/* Burst effects layer */}
+      {/* Floating multiplier indicators */}
+      {floatingMults.length > 0 && (
+        <div className="fixed inset-0 pointer-events-none z-[61]" aria-hidden="true">
+          {floatingMults.map(f => (
+            <span
+              key={f.id}
+              className="absolute font-bold text-lg tabular-nums"
+              style={{
+                left: f.x,
+                top: f.y,
+                transform: "translate(-50%, -50%)",
+                color: "hsl(var(--primary))",
+                textShadow: "0 1px 4px hsla(0,0%,0%,0.2)",
+                animation: "float-up-fade 0.9s ease-out forwards",
+                fontFamily: "Inter, system-ui, sans-serif",
+              }}
+            >
+              {f.label}
+            </span>
+          ))}
+        </div>
+      )}
+
       {bursts.length > 0 && (
         <div className="fixed inset-0 pointer-events-none overflow-hidden z-[60]" aria-hidden="true">
           {bursts.map(burst => (
