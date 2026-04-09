@@ -115,6 +115,8 @@ const StackTheParty = () => {
   const { blastState, endStackParty } = usePizzaCounter();
   const isActive = blastState === "stack_active";
   const isScore = blastState === "stack_score";
+  const isOutro = blastState === "stack_outro";
+  const isVisible = isActive || isScore || isOutro;
 
   const [phase, setPhase] = useState<"building" | "playing" | "ended">("building");
   const [stack, setStack] = useState<StackedBox[]>([]);
