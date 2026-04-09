@@ -515,7 +515,7 @@ const HeroSection = () => {
               <div
                 className="absolute overflow-visible"
                 style={{
-                  inset: blastVisualPhase === "centered" || isSkydropTransition ? "-8%" : "0",
+                  inset: blastVisualPhase === "centered" || skydropVisualPhase === "active" ? "-8%" : "0",
                   transition: "inset 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
                 }}
               >
@@ -526,7 +526,7 @@ const HeroSection = () => {
                   isMobile={isMobile}
                   onPhotoPinClick={handleSelectCity}
                   pinActivityLevel={pinActivityLevel}
-                  isBlastMode={blastVisualPhase === "centered" || isSkydropTransition}
+                  isBlastMode={blastVisualPhase === "centered" || skydropVisualPhase === "active"}
                 />
               </div>
 
