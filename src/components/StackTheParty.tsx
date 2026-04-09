@@ -369,7 +369,7 @@ const StackTheParty = () => {
 
   const baseY = getGlobeTopY();
   const visTop = stack.length > 0 ? Math.min(...stack.map(b => b.y)) : baseY;
-  const viewShift = Math.max(0, window.innerHeight * 0.15 - visTop);
+  const viewShift = Math.max(0, window.innerHeight * 0.15 - visTop) + stackRiseOffset;
 
   if (!isVisible) return null;
 
