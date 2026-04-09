@@ -164,25 +164,35 @@ const StackTheParty = () => {
 
   // ── Rise animation ──
   const [introReady, setIntroReady] = useState(false);
-  const [stackRiseOffset, setStackRiseOffset] = useState(RISE_OFFSET);
+  const riseOffsetRef = useRef(0); // computed dynamically
+  const [stackRiseOffset, setStackRiseOffset] = useState(0);
   const riseAnimRef = useRef<number>(0);
 
+  // Springy settle ease: fast rise, slight overshoot, gentle bounce
   const bounceEase = (t: number): number => {
-    if (t < 0.7) {
-      const p = t / 0.7;
-      return 1 + 0.08 * Math.sin(p * Math.PI) - (1 - p) * (1 - p);
+    if (t < 0.65) {
+      // Main rise with slight overshoot
+      const p = t / 0.65;
+      return p * p * (2.2 * p - 1.2); // cubic with overshoot
     }
-    const p = (t - 0.7) / 0.3;
-    return 1 - 0.035 * Math.sin(p * Math.PI * 1.5) * (1 - p);
+    if (t < 0.82) {
+      // Overshoot peak
+      const p = (t - 0.65) / 0.17;
+      return 1.0 + 0.04 * Math.sin(p * Math.PI);
+    }
+    // Settle back
+    const p = (t - 0.82) / 0.18;
+    return 1.0 + 0.04 * (1 - p) * Math.sin(p * Math.PI * 1.2);
   };
 
   // ── Init ──
   useEffect(() => {
     if (!isActive) {
-      setIntroReady(false); setStackRiseOffset(RISE_OFFSET);
+      setIntroReady(false); setStackRiseOffset(0);
       setTiltAngle(0); setSwayOffset(0); setIsCollapsed(false);
       tiltRef.current = 0; tiltVelRef.current = 0; imbalanceRef.current = 0;
       swayTimeRef.current = 0; lastPhysicsTimeRef.current = 0;
+      riseOffsetRef.current = 0;
       return;
     }
     gameEndedRef.current = false;
@@ -198,25 +208,29 @@ const StackTheParty = () => {
 
     const cx = getViewportCenter();
     const baseY = getGlobeTopY();
+    const vh = window.innerHeight;
+
+    // Build all pre-stack boxes instantly (they start offscreen)
     const built: StackedBox[] = [];
-    const timers: ReturnType<typeof setTimeout>[] = [];
-
-    timers.push(setTimeout(() => setIntroReady(true), 100));
-
     for (let i = 0; i < PRE_STACK_COUNT; i++) {
-      timers.push(setTimeout(() => {
-        const box: StackedBox = {
-          id: ++_boxId, x: cx - INITIAL_BOX_WIDTH / 2, width: INITIAL_BOX_WIDTH,
-          y: baseY - (i + 1) * BOX_STACK_OFFSET,
-          landing: true, offsetFromCenter: 0,
-        };
-        built.push(box);
-        setStack([...built]);
-        setTimeout(() => { box.landing = false; setStack([...built]); }, PRE_STACK_ANIM);
-      }, PRE_STACK_INITIAL_DELAY + i * PRE_STACK_STAGGER));
+      built.push({
+        id: ++_boxId, x: cx - INITIAL_BOX_WIDTH / 2, width: INITIAL_BOX_WIDTH,
+        y: baseY - (i + 1) * BOX_STACK_OFFSET,
+        landing: false, offsetFromCenter: 0,
+      });
     }
 
-    const riseStartDelay = PRE_STACK_INITIAL_DELAY + PRE_STACK_COUNT * PRE_STACK_STAGGER + PRE_STACK_ANIM + 100;
+    // Compute rise offset: ensure the topmost box starts fully below viewport
+    const topBoxY = baseY - PRE_STACK_COUNT * BOX_STACK_OFFSET;
+    const riseOffset = Math.max(vh - topBoxY + 80, vh * 0.5);
+    riseOffsetRef.current = riseOffset;
+    setStackRiseOffset(riseOffset);
+    setStack(built);
+
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    timers.push(setTimeout(() => setIntroReady(true), 100));
+
+    // Begin rise after a brief pause
     timers.push(setTimeout(() => {
       let startTime: number | null = null;
       const animateRise = (ts: number) => {
@@ -224,7 +238,7 @@ const StackTheParty = () => {
         const elapsed = ts - startTime;
         const t = Math.min(1, elapsed / RISE_DURATION);
         const eased = bounceEase(t);
-        setStackRiseOffset(RISE_OFFSET * (1 - eased));
+        setStackRiseOffset(riseOffset * (1 - eased));
         if (t < 1) {
           riseAnimRef.current = requestAnimationFrame(animateRise);
         } else {
@@ -232,11 +246,11 @@ const StackTheParty = () => {
           setTimeout(() => {
             setPhase("playing");
             setMovingBox({ x: 0, width: INITIAL_BOX_WIDTH, direction: 1 });
-          }, 200);
+          }, 250);
         }
       };
       riseAnimRef.current = requestAnimationFrame(animateRise);
-    }, riseStartDelay));
+    }, 500));
 
     return () => {
       timers.forEach(clearTimeout);
