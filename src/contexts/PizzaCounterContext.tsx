@@ -76,6 +76,11 @@ export function usePizzaCounter() {
   return ctx;
 }
 
+/** Safe version that returns null outside the provider instead of throwing */
+export function usePizzaCounterOptional() {
+  return useContext(PizzaCounterContext);
+}
+
 // ── Milestone thresholds ──
 const BLAST_MILESTONES = [1_000, 40_000, 70_000, 110_000];
 const SKYDROP_THRESHOLD = 8_000;
