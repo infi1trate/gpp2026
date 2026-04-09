@@ -245,7 +245,7 @@ const StackTheParty = () => {
           setStackRiseOffset(0);
           setTimeout(() => {
             setPhase("playing");
-            setMovingBox({ x: 0, width: INITIAL_BOX_WIDTH, direction: 1 });
+            setMovingBox({ x: -INITIAL_BOX_WIDTH, width: INITIAL_BOX_WIDTH, direction: 1 });
           }, 250);
         }
       };
@@ -313,21 +313,55 @@ const StackTheParty = () => {
     return () => cancelAnimationFrame(physicsAnimRef.current);
   }, [phase, endStackParty]);
 
-  // ── Box oscillation ──
+  // ── Box single-direction travel ──
   useEffect(() => {
     if (phase !== "playing" || !movingBox) return;
     const vw = window.innerWidth;
     const s = { ...movingBox };
     const tick = () => {
       s.x += speedRef.current * s.direction;
-      if (s.x + s.width > vw) { s.x = vw - s.width; s.direction = -1; }
-      else if (s.x < 0) { s.x = 0; s.direction = 1; }
+      // If box exits the far side without being placed → miss
+      if (s.direction === 1 && s.x > vw + 40) {
+        // Missed — trigger collapse
+        if (!gameEndedRef.current) {
+          gameEndedRef.current = true;
+          collapseDirectionRef.current = "right";
+          setMovingBox(null);
+          setPhase("wobbling");
+          setTimeout(() => {
+            setIsCollapsed(true);
+            setPhase("collapsing");
+            setTimeout(() => {
+              setPhase("ended");
+              if (endStackParty) endStackParty(totalScoreRef.current);
+            }, 900);
+          }, 700);
+        }
+        return;
+      }
+      if (s.direction === -1 && s.x + s.width < -40) {
+        if (!gameEndedRef.current) {
+          gameEndedRef.current = true;
+          collapseDirectionRef.current = "left";
+          setMovingBox(null);
+          setPhase("wobbling");
+          setTimeout(() => {
+            setIsCollapsed(true);
+            setPhase("collapsing");
+            setTimeout(() => {
+              setPhase("ended");
+              if (endStackParty) endStackParty(totalScoreRef.current);
+            }, 900);
+          }, 700);
+        }
+        return;
+      }
       setMovingBox({ ...s });
       animRef.current = requestAnimationFrame(tick);
     };
     animRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animRef.current);
-  }, [phase, movingBox?.width]);
+  }, [phase, movingBox?.width, movingBox?.direction, endStackParty]);
 
   // ── Drop ──
   const handleDrop = useCallback(() => {
@@ -426,14 +460,15 @@ const StackTheParty = () => {
     setStack(ns);
     setTimeout(() => { placedBox.landing = false; setStack([...ns]); }, 260);
 
-    // Spawn NEXT moving box after landing animation settles
+    // Spawn NEXT moving box from the OPPOSITE side
     speedRef.current += SPEED_INCREMENT;
+    const nextDir: 1 | -1 = droppedDir === 1 ? -1 : 1;
     setTimeout(() => {
       if (gameEndedRef.current) return;
       setMovingBox({
-        x: droppedDir === 1 ? 0 : window.innerWidth - INITIAL_BOX_WIDTH,
+        x: nextDir === 1 ? -INITIAL_BOX_WIDTH : window.innerWidth,
         width: INITIAL_BOX_WIDTH,
-        direction: droppedDir,
+        direction: nextDir,
       });
     }, 180);
   }, [phase, movingBox, stack, endStackParty]);
