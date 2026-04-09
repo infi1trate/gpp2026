@@ -836,13 +836,28 @@ const StackTheParty = () => {
           {phase === "playing" && totalDrops === 0 && (
             <motion.div className="absolute bottom-24 left-1/2 -translate-x-1/2 z-[70]"
               initial={{ opacity: 0, y: 10 }} animate={{ opacity: 0.5, y: 0 }} exit={{ opacity: 0 }}
-              transition={{ delay: 0.5, duration: 0.5 }}>
+              transition={{ delay: 0.8, duration: 0.5 }}>
               <div className="px-4 py-2 rounded-full text-xs font-medium tracking-wide uppercase"
                 style={{ background: "hsla(210, 20%, 95%, 0.7)", color: "hsl(var(--foreground) / 0.4)", backdropFilter: "blur(8px)" }}>
                 Tap to drop
               </div>
             </motion.div>
           )}
+
+          {/* Ready phase pulse — brief "get ready" indicator */}
+          <AnimatePresence>
+            {phase === "ready" && (
+              <motion.div className="absolute inset-0 flex items-center justify-center z-[70] pointer-events-none"
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 1.1 }}
+                transition={{ duration: 0.25 }}>
+                <div className="px-6 py-3 rounded-full text-sm font-semibold tracking-widest uppercase"
+                  style={{ background: "hsla(0,0%,100%,0.85)", color: "hsl(var(--foreground) / 0.5)", backdropFilter: "blur(12px)",
+                    boxShadow: "0 4px 24px hsla(0,0%,0%,0.06)" }}>
+                  Get Ready
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       )}
 
