@@ -102,13 +102,15 @@ function getStreakTitle(pizzas: number): string {
 }
 
 // ── Centralized milestone logic ──
-function getValidMilestones(skydropUsed: boolean): number[] {
-  if (skydropUsed) return BLAST_MILESTONES;
-  return ALL_MILESTONES_SORTED;
+function getValidMilestones(skydropUsed: boolean, stackUsed: boolean): number[] {
+  const milestones = [...BLAST_MILESTONES];
+  if (!skydropUsed) milestones.push(SKYDROP_THRESHOLD);
+  if (!stackUsed) milestones.push(STACK_THRESHOLD);
+  return milestones.sort((a, b) => a - b);
 }
 
-function getMilestoneInfo(total: number, claimed: Set<number>, skydropUsed: boolean): MilestoneInfo {
-  const valid = getValidMilestones(skydropUsed);
+function getMilestoneInfo(total: number, claimed: Set<number>, skydropUsed: boolean, stackUsed: boolean): MilestoneInfo {
+  const valid = getValidMilestones(skydropUsed, stackUsed);
   let nextMilestone: number | null = null;
   for (const m of valid) {
     if (m > total && !claimed.has(m)) {
@@ -121,9 +123,11 @@ function getMilestoneInfo(total: number, claimed: Set<number>, skydropUsed: bool
     return { nextMilestone: null, nextBonusType: null, progress: 0, label: "", almostReady: false };
   }
 
-  const nextBonusType: "bonusBlast" | "skyDrop" = (nextMilestone === SKYDROP_THRESHOLD && !skydropUsed) ? "skyDrop" : "bonusBlast";
+  const nextBonusType: "bonusBlast" | "skyDrop" | "stackParty" =
+    (nextMilestone === SKYDROP_THRESHOLD && !skydropUsed) ? "skyDrop" :
+    (nextMilestone === STACK_THRESHOLD && !stackUsed) ? "stackParty" :
+    "bonusBlast";
 
-  // Find prev milestone (the largest milestone <= total, or 0)
   let prev = 0;
   for (const m of valid) {
     if (m <= total) prev = m;
@@ -135,10 +139,12 @@ function getMilestoneInfo(total: number, claimed: Set<number>, skydropUsed: bool
 
   let label: string;
   if (almostReady) {
-    label = nextBonusType === "skyDrop" ? "Sky Drop almost ready" : "Bonus almost ready";
+    label = nextBonusType === "skyDrop" ? "Sky Drop almost ready" : nextBonusType === "stackParty" ? "Stack Party almost ready" : "Bonus almost ready";
   } else {
     label = nextBonusType === "skyDrop"
       ? `Sky Drop at ${nextMilestone.toLocaleString()}`
+      : nextBonusType === "stackParty"
+      ? `Stack Party at ${nextMilestone.toLocaleString()}`
       : `Next bonus at ${nextMilestone.toLocaleString()}`;
   }
 
@@ -161,13 +167,17 @@ function saveUserTotal(total: number) {
 }
 
 type PendingBonus = {
-  type: "bonusBlast" | "skyDrop";
+  type: "bonusBlast" | "skyDrop" | "stackParty";
   threshold: number;
 } | null;
 
-function getNextEligibleBonus(total: number, claimed: Set<number>, skydropUsed: boolean): PendingBonus {
+function getNextEligibleBonus(total: number, claimed: Set<number>, skydropUsed: boolean, stackUsed: boolean): PendingBonus {
   if (!skydropUsed && total >= SKYDROP_THRESHOLD && !claimed.has(SKYDROP_THRESHOLD)) {
     return { type: "skyDrop", threshold: SKYDROP_THRESHOLD };
+  }
+
+  if (!stackUsed && total >= STACK_THRESHOLD && !claimed.has(STACK_THRESHOLD)) {
+    return { type: "stackParty", threshold: STACK_THRESHOLD };
   }
 
   const nextBlast = BLAST_MILESTONES.find((milestone) => total >= milestone && !claimed.has(milestone));
@@ -203,9 +213,11 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
   const skydropUsedRef = useRef(false);
   const [skydropUsed, setSkydropUsed] = useState(false);
+  const stackUsedRef = useRef(false);
+  const [stackUsed, setStackUsed] = useState(false);
 
   const [milestoneInfo, setMilestoneInfo] = useState<MilestoneInfo>(() =>
-    getMilestoneInfo(0, claimedRef.current, false)
+    getMilestoneInfo(0, claimedRef.current, false, false)
   );
 
   const [isMilestoneStreak, setIsMilestoneStreak] = useState(false);
@@ -213,6 +225,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const [blastRoundActive, setBlastRoundActive] = useState(false);
   const [gameState, setGameState] = useState<GameState>("hero_default");
   const [skydropProgress, setSkydropProgress] = useState(0);
+  const [stackProgress, setStackProgress] = useState(0);
   const gameStateRef = useRef<GameState>("hero_default");
   const [frozenComboCount, setFrozenComboCount] = useState(0);
   const bonusPendingRef = useRef(false);
