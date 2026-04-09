@@ -241,7 +241,7 @@ const StackTheParty = () => {
       return;
     }
     gameEndedRef.current = false;
-    setPhase("building");
+    setPhase("globe_settle");
     setStack([]); setTotalScore(0); setCombo(0); setBestCombo(0);
     setPerfectCount(0); setGoodCount(0); setTotalDrops(0);
     setDoublePizzaDrops(0); setFloatingScores([]); setShowResult(false); setResultStep(0);
@@ -780,7 +780,7 @@ const StackTheParty = () => {
           }}>
             {stack.map((box, i) => (
               <div key={box.id}>
-                {renderIsometricBox(box.x, box.width, box.y + viewShift, 10 + i, box.landing, phase === "building")}
+                {renderIsometricBox(box.x, box.width, box.y + viewShift, 10 + i, box.landing, phase === "globe_settle" || phase === "rising")}
               </div>
             ))}
           </div>
