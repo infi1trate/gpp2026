@@ -7,13 +7,49 @@ export interface GalleryPhoto {
   flag: string;
   region: string;
   slug: string;
+  caption?: string;
 }
+
+/** Lightweight editorial captions — only some photos get them */
+const CITY_CAPTIONS: Record<string, string[]> = {
+  "lagos": ["First party in Lagos"],
+  "nairobi": ["Under open skies"],
+  "cairo": ["Breaking bread by the Nile"],
+  "tokyo": ["Late night slices"],
+  "mumbai": ["Dough and monsoon air"],
+  "lisbon": ["Rooftop gathering"],
+  "paris": ["Left Bank, right crust"],
+  "berlin": ["Kreuzberg vibes"],
+  "new-york": ["Brooklyn on a rooftop"],
+  "buenos-aires": ["Tango and margherita"],
+  "mexico-city": ["Under the jacarandas"],
+  "london": ["Soho after dark"],
+  "bangkok": ["Streetside pies"],
+  "istanbul": ["Where two continents eat"],
+  "cape-town": ["Table Mountain views"],
+  "sao-paulo": ["Vila Madalena nights"],
+  "accra": ["Golden coast gathering"],
+  "seoul": ["Gangnam after hours"],
+  "barcelona": ["Gothic quarter feast"],
+  "dubai": ["Desert heat, hot ovens"],
+  "abeokuta": ["Community under the rock"],
+  "abidjan": ["Plateau party"],
+  "bogota": ["Andean altitude bites"],
+  "lima": ["Miraflores vibes"],
+  "rome": ["Eternal city, eternal pizza"],
+  "amsterdam": ["Canal-side slices"],
+  "toronto": ["Queen West gathering"],
+  "sydney": ["Harbour city party"],
+  "melbourne": ["Laneways and dough"],
+};
 
 /** Flatten all city photos into a single shuffled global feed */
 function buildGalleryFeed(): GalleryPhoto[] {
   const all: GalleryPhoto[] = [];
   for (const city of cityManifest) {
-    for (const photo of city.photos) {
+    const captions = CITY_CAPTIONS[city.slug];
+    for (let i = 0; i < city.photos.length; i++) {
+      const photo = city.photos[i];
       all.push({
         src: photo.src,
         city: city.name,
@@ -21,6 +57,7 @@ function buildGalleryFeed(): GalleryPhoto[] {
         flag: city.flag,
         region: city.region,
         slug: city.slug,
+        caption: captions?.[i % captions.length],
       });
     }
   }

@@ -273,27 +273,63 @@ const EditorialImage = ({
         }}
       />
 
-      {/* Hover overlay */}
-      <div className="absolute inset-0 flex items-end opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+      {/* Desktop: hover overlay */}
+      <div className="absolute inset-0 items-end hidden sm:flex opacity-0 group-hover:opacity-100 transition-opacity duration-300">
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
-            background: "linear-gradient(to top, hsla(220, 20%, 8%, 0.48) 0%, transparent 45%)",
+            background: "linear-gradient(to top, hsla(220, 20%, 8%, 0.5) 0%, transparent 50%)",
           }}
         />
-        <div className="relative p-2.5 sm:p-3 flex items-center gap-1.5">
+        <div className="relative p-2.5 sm:p-3 flex flex-col gap-0.5">
+          <div className="flex items-center gap-1.5">
+            <span
+              className="font-body font-medium drop-shadow-md"
+              style={{
+                color: "hsla(0, 0%, 100%, 0.93)",
+                fontSize: slot.featured ? "13px" : "11px",
+                letterSpacing: "0.02em",
+              }}
+            >
+              {photo.city}
+            </span>
+            <span style={{ color: "hsla(0, 0%, 100%, 0.5)", fontSize: slot.featured ? "12px" : "10px" }}>
+              {photo.flag}
+            </span>
+          </div>
+          {photo.caption && (
+            <span
+              className="font-body italic drop-shadow-sm"
+              style={{
+                color: "hsla(0, 0%, 100%, 0.55)",
+                fontSize: slot.featured ? "11px" : "10px",
+                letterSpacing: "0.01em",
+              }}
+            >
+              {photo.caption}
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Mobile: always-visible subtle label */}
+      <div className="absolute inset-x-0 bottom-0 sm:hidden pointer-events-none">
+        <div
+          className="pointer-events-none"
+          style={{
+            background: "linear-gradient(to top, hsla(220, 20%, 8%, 0.4) 0%, transparent 100%)",
+            padding: "16px 8px 6px",
+          }}
+        >
           <span
-            className="font-body font-medium drop-shadow-md"
+            className="font-body drop-shadow-sm"
             style={{
-              color: "hsla(0, 0%, 100%, 0.93)",
-              fontSize: slot.featured ? "13px" : "11px",
-              letterSpacing: "0.02em",
+              color: "hsla(0, 0%, 100%, 0.6)",
+              fontSize: "9px",
+              letterSpacing: "0.03em",
             }}
           >
-            {photo.city}
-          </span>
-          <span style={{ color: "hsla(0, 0%, 100%, 0.55)", fontSize: slot.featured ? "12px" : "10px" }}>
-            {photo.flag}
+            {photo.city} {photo.flag}
           </span>
         </div>
       </div>
