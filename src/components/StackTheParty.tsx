@@ -230,7 +230,7 @@ const StackTheParty = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const gameEndedRef = useRef(false);
   const chainMultRef = useRef(bonusChainMultiplier);
-  chainMultRef.current = bonusChainMultiplier;
+  const viewShiftRef = useRef(0);
 
   const getViewportCenter = useCallback(() => window.innerWidth / 2, []);
   const getGlobeTopY = useCallback(() => {
