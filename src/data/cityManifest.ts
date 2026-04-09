@@ -85,6 +85,17 @@ export const cityManifest: CityEntry[] = [
   { slug: "mombasa", name: "Mombasa", country: "Kenya", flag: "🇰🇪", region: "Africa", lat: -4.031, lng: 39.6637, photos: [] },
   { slug: "tatu-city", name: "Tatu City", country: "Kenya", flag: "🇰🇪", region: "Africa", lat: -1.0799, lng: 36.9601, photos: photos("tatu-city", ["01.jpg", "05.jpg"]) },
   { slug: "yenagoa", name: "Yenagoa", country: "Nigeria", flag: "🇳🇬", region: "Africa", lat: 4.9267, lng: 6.2676, photos: photos("yenagoa", ["01.jpg", "02.jpg", "03.jpg"]) },
+  { slug: "mwanza", name: "Mwanza", country: "Tanzania", flag: "🇹🇿", region: "Africa", lat: -2.5164, lng: 32.9175, photos: photos("mwanza", ["01.jpg", "02.jpg", "03.jpg"]) },
+  { slug: "nairobi", name: "Nairobi", country: "Kenya", flag: "🇰🇪", region: "Africa", lat: -1.2921, lng: 36.8219, photos: photos("nairobi", ["01.jpg"]) },
+  { slug: "niamey", name: "Niamey", country: "Niger", flag: "🇳🇪", region: "Africa", lat: 13.5137, lng: 2.1098, photos: photos("niamey", ["01.jpg", "02.jpg", "03.jpg", "04.jpg"]) },
+  { slug: "nsukka", name: "Nsukka", country: "Nigeria", flag: "🇳🇬", region: "Africa", lat: 6.8578, lng: 7.3958, photos: photos("nsukka", ["01.jpg", "02.jpg", "03.jpg"]) },
+  { slug: "osogbo", name: "Osogbo", country: "Nigeria", flag: "🇳🇬", region: "Africa", lat: 7.7827, lng: 4.5418, photos: photos("osogbo", ["01.jpg", "02.jpg", "03.jpg"]) },
+  { slug: "ouagadougou", name: "Ouagadougou", country: "Burkina Faso", flag: "🇧🇫", region: "Africa", lat: 12.3714, lng: -1.5197, photos: photos("ouagadougou", ["01.jpg", "02.jpg", "03.jpg"]) },
+  { slug: "owerri", name: "Owerri", country: "Nigeria", flag: "🇳🇬", region: "Africa", lat: 5.4851, lng: 7.0352, photos: photos("owerri", ["01.jpg", "02.jpg", "03.jpg", "04.jpg"]) },
+  { slug: "port-harcourt", name: "Port Harcourt", country: "Nigeria", flag: "🇳🇬", region: "Africa", lat: 4.8156, lng: 7.0498, photos: photos("port-harcourt", ["01.jpg", "02.jpg", "03.jpg"]) },
+  { slug: "wa", name: "Wa", country: "Ghana", flag: "🇬🇭", region: "Africa", lat: 10.0601, lng: -2.5099, photos: photos("wa", ["01.jpg", "02.jpg", "03.jpg", "04.jpg"]) },
+  { slug: "warri", name: "Warri", country: "Nigeria", flag: "🇳🇬", region: "Africa", lat: 5.5168, lng: 5.7501, photos: photos("warri", ["01.jpg", "02.jpg", "03.jpg"]) },
+  { slug: "windhoek", name: "Windhoek", country: "Namibia", flag: "🇳🇦", region: "Africa", lat: -22.5609, lng: 17.0658, photos: photos("windhoek", ["01.jpg"]) },
 
   // ── Americas ──
   { slug: "aizawl", name: "Aizawl", country: "India", flag: "🇮🇳", region: "Asia", lat: 23.739, lng: 92.7172, photos: [] },
@@ -111,7 +122,7 @@ export const cityManifest: CityEntry[] = [
   { slug: "cali", name: "Cali", country: "Colombia", flag: "🇨🇴", region: "Americas", lat: 3.4546, lng: -76.5258, photos: photos("cali", ["01.jpeg", "02.jpeg"]) },
   { slug: "campinas", name: "Campinas", country: "Brazil", flag: "🇧🇷", region: "Americas", lat: -22.8823, lng: -47.0662, photos: photos("campinas", ["01.jpg", "02.jpg"]) },
   { slug: "caracas", name: "Caracas", country: "Venezuela", flag: "🇻🇪", region: "Americas", lat: 10.5049, lng: -66.9016, photos: photos("caracas", ["01.jpeg", "02.jpeg"]) },
-  { slug: "caribbean-region", name: "Caribbean Region", country: "Caribbean", flag: "🏝️", region: "Americas", lat: 18.2, lng: -66.5, photos: photos("caribbean-region", ["01.jpg", "02.jpg"]) },
+  
   { slug: "cartagena-de-indias", name: "Cartagena de Indias", country: "Colombia", flag: "🇨🇴", region: "Americas", lat: 10.4242, lng: -75.5488, photos: [] },
   { slug: "cayman-islands", name: "Cayman Islands", country: "Cayman Islands", flag: "🇰🇾", region: "Americas", lat: 19.322, lng: -81.3773, photos: photos("cayman-islands", ["01.jpg", "02.png"]) },
   { slug: "cedar-rapids", name: "Cedar Rapids", country: "USA", flag: "🇺🇸", region: "Americas", lat: 42.0212, lng: -91.6987, photos: [] },
