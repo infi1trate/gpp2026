@@ -383,7 +383,12 @@ const StackTheParty = () => {
   return (
     <>
       {isActive && (
-        <div ref={containerRef} className="fixed inset-0 z-[65]" style={{ touchAction: "manipulation" }}>
+        <div ref={containerRef} className="fixed inset-0 z-[65]"
+          style={{
+            touchAction: "manipulation",
+            opacity: introReady ? 1 : 0,
+            transition: "opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
+          }}>
 
           {/* ── Arcade HUD ── */}
           <motion.div className="absolute top-0 left-0 right-0 z-[70] pointer-events-none"
