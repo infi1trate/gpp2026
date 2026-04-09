@@ -163,7 +163,7 @@ const StackTheParty = () => {
   const isOutro = blastState === "stack_outro";
   const isVisible = isActive || isScore || isOutro;
 
-  const [phase, setPhase] = useState<"building" | "playing" | "wobbling" | "collapsing" | "ended">("building");
+  const [phase, setPhase] = useState<"globe_settle" | "rising" | "ready" | "playing" | "wobbling" | "collapsing" | "ended">("globe_settle");
   const [stack, setStack] = useState<StackedBox[]>([]);
   const [movingBox, setMovingBox] = useState<MovingBox | null>(null);
   const [totalScore, setTotalScore] = useState(0);
