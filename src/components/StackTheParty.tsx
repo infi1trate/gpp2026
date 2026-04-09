@@ -77,8 +77,9 @@ interface MovingBox {
 
 let _boxId = 0;
 let _scoreId = 0;
+let _debrisId = 0;
 
-// ── Landing keyframes (injected once) ──
+// ── Landing + debris keyframes (injected once) ──
 const LANDING_STYLE_ID = "stack-landing-kf";
 if (typeof document !== "undefined" && !document.getElementById(LANDING_STYLE_ID)) {
   const style = document.createElement("style");
@@ -90,6 +91,14 @@ if (typeof document !== "undefined" && !document.getElementById(LANDING_STYLE_ID
       55%  { transform: scaleY(1.03) translateY(-2px); }
       75%  { transform: scaleY(0.98) translateY(0); }
       100% { transform: scaleY(1) translateY(0); }
+    }
+    @keyframes debris-fall-left {
+      0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(-30px, 220px) rotate(-18deg); opacity: 0; }
+    }
+    @keyframes debris-fall-right {
+      0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+      100% { transform: translate(30px, 220px) rotate(18deg); opacity: 0; }
     }
   `;
   document.head.appendChild(style);
