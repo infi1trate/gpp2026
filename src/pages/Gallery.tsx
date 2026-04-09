@@ -1,9 +1,8 @@
 import { useState, useMemo } from "react";
 import { ArrowLeft, Shuffle } from "lucide-react";
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 import GalleryGrid from "@/components/GalleryGrid";
-import { getGalleryFeed, getRegions, type GalleryPhoto } from "@/lib/galleryData";
+import { getGalleryFeed, getRegions } from "@/lib/galleryData";
 
 const Gallery = () => {
   const allPhotos = useMemo(() => getGalleryFeed(), []);
@@ -23,46 +22,58 @@ const Gallery = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Minimal header */}
-      <div className="sticky top-0 z-50 backdrop-blur-md border-b"
+      {/* Minimal sticky header */}
+      <div
+        className="sticky top-0 z-50 backdrop-blur-md border-b"
         style={{
           background: "hsla(var(--background) / 0.88)",
-          borderColor: "hsl(var(--border) / 0.3)",
-        }}>
-        <div className="container mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-2 text-foreground/60 hover:text-foreground transition-colors">
+          borderColor: "hsl(var(--border) / 0.2)",
+        }}
+      >
+        <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 h-14 flex items-center justify-between">
+          <Link
+            to="/"
+            className="flex items-center gap-2 text-foreground/50 hover:text-foreground transition-colors"
+          >
             <ArrowLeft className="w-4 h-4" />
             <span className="text-sm font-body font-medium">Back</span>
           </Link>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setShuffleKey((k) => k + 1)}
-              className="flex items-center gap-1.5 text-xs font-body font-medium text-foreground/50 hover:text-foreground transition-colors px-2 py-1.5 rounded-full hover:bg-muted"
-            >
-              <Shuffle className="w-3.5 h-3.5" />
-              Shuffle
-            </button>
-          </div>
+          <button
+            onClick={() => setShuffleKey((k) => k + 1)}
+            className="flex items-center gap-1.5 text-xs font-body font-medium text-foreground/40 hover:text-foreground transition-colors px-2.5 py-1.5 rounded-full hover:bg-muted"
+          >
+            <Shuffle className="w-3.5 h-3.5" />
+            Shuffle
+          </button>
         </div>
       </div>
 
-      <div className="container mx-auto px-4 sm:px-6 pt-10 pb-4">
-        {/* Title */}
-        <h1 className="font-display text-3xl sm:text-4xl font-bold text-foreground mb-2">
-          The global pizza archive
+      {/* Editorial header */}
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 pt-12 sm:pt-16 pb-6 sm:pb-8">
+        <h1
+          className="font-hub-display text-4xl sm:text-5xl lg:text-6xl leading-[0.9] tracking-[-0.02em]"
+          style={{ color: "hsl(var(--foreground))" }}
+        >
+          The Global
+          <br />
+          Pizza Archive
         </h1>
-        <p className="text-sm text-muted-foreground font-body mb-6 max-w-md">
-          Moments from pizza parties around the world.
+        <p
+          className="text-sm sm:text-base font-body mt-3 sm:mt-4 max-w-lg leading-relaxed"
+          style={{ color: "hsl(var(--muted-foreground))" }}
+        >
+          Moments captured from pizza parties across every continent.
+          A living document of what happens when communities gather around a shared table.
         </p>
 
         {/* Region filters */}
-        <div className="flex flex-wrap gap-2 mb-8">
+        <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-6 sm:mt-8">
           <button
             onClick={() => setActiveRegion(null)}
-            className={`text-xs font-body font-medium px-3 py-1.5 rounded-full transition-colors ${
+            className={`text-[11px] sm:text-xs font-body font-medium px-3 py-1.5 rounded-full transition-all duration-200 ${
               !activeRegion
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-muted-foreground hover:text-foreground"
+                ? "bg-foreground text-background"
+                : "text-foreground/40 hover:text-foreground hover:bg-muted"
             }`}
           >
             All
@@ -71,28 +82,37 @@ const Gallery = () => {
             <button
               key={r}
               onClick={() => setActiveRegion(r === activeRegion ? null : r)}
-              className={`text-xs font-body font-medium px-3 py-1.5 rounded-full transition-colors ${
+              className={`text-[11px] sm:text-xs font-body font-medium px-3 py-1.5 rounded-full transition-all duration-200 ${
                 activeRegion === r
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-muted text-muted-foreground hover:text-foreground"
+                  ? "bg-foreground text-background"
+                  : "text-foreground/40 hover:text-foreground hover:bg-muted"
               }`}
             >
               {r}
             </button>
           ))}
         </div>
+      </div>
 
+      {/* Gallery */}
+      <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 pb-8">
         {filtered.length === 0 ? (
-          <p className="text-sm text-muted-foreground font-body py-20 text-center">
+          <p
+            className="text-sm font-body py-20 text-center"
+            style={{ color: "hsl(var(--muted-foreground))" }}
+          >
             No photos in this region yet.
           </p>
         ) : (
           <GalleryGrid photos={filtered} />
         )}
 
-        <div className="py-12 text-center">
-          <span className="text-xs text-muted-foreground/40 font-body">
-            {filtered.length} photos from {new Set(filtered.map((p) => p.city)).size} cities
+        <div className="py-16 text-center">
+          <span
+            className="text-[11px] font-body tracking-wide uppercase"
+            style={{ color: "hsl(var(--muted-foreground) / 0.35)" }}
+          >
+            {filtered.length} photos · {new Set(filtered.map((p) => p.city)).size} cities
           </span>
         </div>
       </div>
