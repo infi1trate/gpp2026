@@ -11,7 +11,11 @@ export type GameState =
   | "skydrop_intro"
   | "skydrop_active"
   | "skydrop_score"
-  | "skydrop_outro";
+  | "skydrop_outro"
+  | "stack_intro"
+  | "stack_active"
+  | "stack_score"
+  | "stack_outro";
 
 type Phase = "idle" | "active" | "celebrating" | "summary" | "share" | "blast-announce" | "blast-active" | "blast-summary";
 
@@ -30,7 +34,7 @@ interface StreakSummary {
 // ── Milestone info exposed to UI ──
 export interface MilestoneInfo {
   nextMilestone: number | null;
-  nextBonusType: "bonusBlast" | "skyDrop" | null;
+  nextBonusType: "bonusBlast" | "skyDrop" | "stackParty" | null;
   progress: number; // 0→1
   label: string;
   almostReady: boolean;
@@ -51,6 +55,7 @@ interface PizzaCounterContextValue {
   blastRoundActive: boolean;
   endBlastRound: (blastPizzas: number) => void;
   endSkyDrop: (skyDropPizzas: number) => void;
+  endStackParty: (stackPizzas: number) => void;
   pinActivityLevel: "idle" | "active" | "burst";
   blastState: GameState;
   frozenComboCount: number;
@@ -59,6 +64,8 @@ interface PizzaCounterContextValue {
   totalPizzas: number;
   skydropProgress: number;
   setSkydropProgress: (p: number) => void;
+  stackProgress: number;
+  setStackProgress: (p: number) => void;
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
@@ -70,9 +77,10 @@ export function usePizzaCounter() {
 }
 
 // ── Milestone thresholds ──
-const BLAST_MILESTONES = [1_000, 20_000, 40_000, 70_000, 110_000];
+const BLAST_MILESTONES = [1_000, 40_000, 70_000, 110_000];
 const SKYDROP_THRESHOLD = 8_000;
-const ALL_MILESTONES_SORTED = [...BLAST_MILESTONES, SKYDROP_THRESHOLD].sort((a, b) => a - b);
+const STACK_THRESHOLD = 20_000;
+const ALL_MILESTONES_SORTED = [...BLAST_MILESTONES, SKYDROP_THRESHOLD, STACK_THRESHOLD].sort((a, b) => a - b);
 // Result: [1000, 8000, 20000, 40000, 70000, 110000]
 
 const SHARE_THRESHOLD = 40;
@@ -94,13 +102,15 @@ function getStreakTitle(pizzas: number): string {
 }
 
 // ── Centralized milestone logic ──
-function getValidMilestones(skydropUsed: boolean): number[] {
-  if (skydropUsed) return BLAST_MILESTONES;
-  return ALL_MILESTONES_SORTED;
+function getValidMilestones(skydropUsed: boolean, stackUsed: boolean): number[] {
+  const milestones = [...BLAST_MILESTONES];
+  if (!skydropUsed) milestones.push(SKYDROP_THRESHOLD);
+  if (!stackUsed) milestones.push(STACK_THRESHOLD);
+  return milestones.sort((a, b) => a - b);
 }
 
-function getMilestoneInfo(total: number, claimed: Set<number>, skydropUsed: boolean): MilestoneInfo {
-  const valid = getValidMilestones(skydropUsed);
+function getMilestoneInfo(total: number, claimed: Set<number>, skydropUsed: boolean, stackUsed: boolean): MilestoneInfo {
+  const valid = getValidMilestones(skydropUsed, stackUsed);
   let nextMilestone: number | null = null;
   for (const m of valid) {
     if (m > total && !claimed.has(m)) {
@@ -113,9 +123,11 @@ function getMilestoneInfo(total: number, claimed: Set<number>, skydropUsed: bool
     return { nextMilestone: null, nextBonusType: null, progress: 0, label: "", almostReady: false };
   }
 
-  const nextBonusType: "bonusBlast" | "skyDrop" = (nextMilestone === SKYDROP_THRESHOLD && !skydropUsed) ? "skyDrop" : "bonusBlast";
+  const nextBonusType: "bonusBlast" | "skyDrop" | "stackParty" =
+    (nextMilestone === SKYDROP_THRESHOLD && !skydropUsed) ? "skyDrop" :
+    (nextMilestone === STACK_THRESHOLD && !stackUsed) ? "stackParty" :
+    "bonusBlast";
 
-  // Find prev milestone (the largest milestone <= total, or 0)
   let prev = 0;
   for (const m of valid) {
     if (m <= total) prev = m;
@@ -127,10 +139,12 @@ function getMilestoneInfo(total: number, claimed: Set<number>, skydropUsed: bool
 
   let label: string;
   if (almostReady) {
-    label = nextBonusType === "skyDrop" ? "Sky Drop almost ready" : "Bonus almost ready";
+    label = nextBonusType === "skyDrop" ? "Sky Drop almost ready" : nextBonusType === "stackParty" ? "Stack Party almost ready" : "Bonus almost ready";
   } else {
     label = nextBonusType === "skyDrop"
       ? `Sky Drop at ${nextMilestone.toLocaleString()}`
+      : nextBonusType === "stackParty"
+      ? `Stack Party at ${nextMilestone.toLocaleString()}`
       : `Next bonus at ${nextMilestone.toLocaleString()}`;
   }
 
@@ -153,13 +167,17 @@ function saveUserTotal(total: number) {
 }
 
 type PendingBonus = {
-  type: "bonusBlast" | "skyDrop";
+  type: "bonusBlast" | "skyDrop" | "stackParty";
   threshold: number;
 } | null;
 
-function getNextEligibleBonus(total: number, claimed: Set<number>, skydropUsed: boolean): PendingBonus {
+function getNextEligibleBonus(total: number, claimed: Set<number>, skydropUsed: boolean, stackUsed: boolean): PendingBonus {
   if (!skydropUsed && total >= SKYDROP_THRESHOLD && !claimed.has(SKYDROP_THRESHOLD)) {
     return { type: "skyDrop", threshold: SKYDROP_THRESHOLD };
+  }
+
+  if (!stackUsed && total >= STACK_THRESHOLD && !claimed.has(STACK_THRESHOLD)) {
+    return { type: "stackParty", threshold: STACK_THRESHOLD };
   }
 
   const nextBlast = BLAST_MILESTONES.find((milestone) => total >= milestone && !claimed.has(milestone));
@@ -195,9 +213,11 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
   const skydropUsedRef = useRef(false);
   const [skydropUsed, setSkydropUsed] = useState(false);
+  const stackUsedRef = useRef(false);
+  const [stackUsed, setStackUsed] = useState(false);
 
   const [milestoneInfo, setMilestoneInfo] = useState<MilestoneInfo>(() =>
-    getMilestoneInfo(0, claimedRef.current, false)
+    getMilestoneInfo(0, claimedRef.current, false, false)
   );
 
   const [isMilestoneStreak, setIsMilestoneStreak] = useState(false);
@@ -205,6 +225,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const [blastRoundActive, setBlastRoundActive] = useState(false);
   const [gameState, setGameState] = useState<GameState>("hero_default");
   const [skydropProgress, setSkydropProgress] = useState(0);
+  const [stackProgress, setStackProgress] = useState(0);
   const gameStateRef = useRef<GameState>("hero_default");
   const [frozenComboCount, setFrozenComboCount] = useState(0);
   const bonusPendingRef = useRef(false);
@@ -247,7 +268,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setTotalPizzas(newSessionTotal);
     setGlobalCount(getSimulatedGlobal(lifetimePreviewTotal));
 
-    const nextInfo = getMilestoneInfo(newSessionTotal, claimedRef.current, skydropUsedRef.current);
+    const nextInfo = getMilestoneInfo(newSessionTotal, claimedRef.current, skydropUsedRef.current, stackUsedRef.current);
     setMilestoneInfo(nextInfo);
 
     debugLog("SCORE_UPDATE", {
@@ -459,7 +480,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const checkBonusTrigger = useCallback((prevTotal: number, newTotal: number, currentCombo: number, force = false) => {
     if (bonusPendingRef.current || gameStateRef.current !== "hero_default") return false;
 
-    const pendingBonus = getNextEligibleBonus(newTotal, claimedRef.current, skydropUsedRef.current);
+    const pendingBonus = getNextEligibleBonus(newTotal, claimedRef.current, skydropUsedRef.current, stackUsedRef.current);
     if (!pendingBonus) return false;
 
     const crossedMilestone = prevTotal < pendingBonus.threshold && newTotal >= pendingBonus.threshold;
@@ -479,6 +500,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
     if (pendingBonus.type === "skyDrop") {
       triggerSkyDrop(currentCombo);
+    } else if (pendingBonus.type === "stackParty") {
+      triggerStackParty(currentCombo, pendingBonus.threshold);
     } else {
       triggerBonusBlast(currentCombo, pendingBonus.threshold);
     }
@@ -664,6 +687,99 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     }, 6500);
   }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
 
+  const triggerStackParty = useCallback((currentCombo: number, milestone: number) => {
+    if (bonusPendingRef.current) return;
+
+    bonusPendingRef.current = true;
+    queuedBonusRef.current = { type: "stackParty", threshold: milestone };
+    stackUsedRef.current = true;
+    setStackUsed(true);
+    claimMilestone(milestone);
+
+    debugLog(`QUEUE STACK PARTY @ ${milestone}`, { currentCombo, totalPizzas: totalPizzasRef.current });
+
+    setIsMilestoneStreak(true);
+    clearAllTimeouts();
+    setFrozenComboCount(currentCombo);
+    preBlastCountRef.current = currentCombo;
+    clearP2Queue();
+
+    toast("📦 Stack the Party starting", { duration: 1400, position: "bottom-center" });
+
+    setTimeout(() => {
+      debugLog("START STACK PARTY", { totalPizzas: totalPizzasRef.current });
+      queuedBonusRef.current = null;
+      setGameState("stack_intro");
+      setState({ count: currentCombo, phase: "blast-announce" });
+
+      blastStartTimeoutRef.current = setTimeout(() => {
+        setGameState("stack_active");
+      }, 1200);
+    }, 1200);
+  }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
+
+  const endStackParty = useCallback((stackPizzas: number) => {
+    clearAllTimeouts();
+    queuedBonusRef.current = null;
+    setGameState("stack_score");
+
+    const restoredCount = preBlastCountRef.current + stackPizzas;
+
+    sessionCommittedRef.current += stackPizzas;
+    const nextLifetimeTotal = commitLifetimePizzas(stackPizzas);
+    committedVisibleBaseRef.current = restoredCount;
+    updateTotalPizzas(sessionCommittedRef.current, nextLifetimeTotal);
+
+    const newGlobal = getSimulatedGlobal(nextLifetimeTotal);
+    setStreakSummary({
+      pizzas: stackPizzas,
+      title: "Stack the Party 📦",
+      globalTotal: newGlobal,
+    });
+
+    countRef.current = restoredCount;
+
+    setTimeout(() => {
+      setGameState("stack_outro");
+    }, 5000);
+
+    setTimeout(() => {
+      setGameState("hero_default");
+      beginPostBonusWindow();
+      setStreakSummary(null);
+      setIsMilestoneStreak(false);
+      bonusPendingRef.current = false;
+
+      // Auto-claim passed blast milestones
+      const currentTotal = totalPizzasRef.current;
+      for (const m of BLAST_MILESTONES) {
+        if (currentTotal >= m && !claimedRef.current.has(m)) {
+          claimMilestone(m);
+        }
+      }
+
+      comboRecoveryRef.current = true;
+      setState({ count: restoredCount, phase: "active" });
+      updateTotalPizzas(totalPizzasRef.current, lifetimeTotalRef.current);
+
+      comboRecoveryTimeoutRef.current = setTimeout(() => {
+        if (comboRecoveryRef.current) {
+          comboRecoveryRef.current = false;
+          const finalCount = countRef.current;
+          preBlastCountRef.current = 0;
+          if (finalCount >= 8) finishStreak(finalCount, false);
+          else {
+            countRef.current = 0;
+            committedVisibleBaseRef.current = 0;
+            setIsMilestoneStreak(false);
+            setState({ count: 0, phase: "idle" });
+            updateTotalPizzas(sessionCommittedRef.current, lifetimeTotalRef.current);
+          }
+        }
+      }, 8000);
+    }, 6000);
+  }, [clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow, claimMilestone]);
+
   useEffect(() => {
     const id = setInterval(() => {
       const previewLifetimeTotal = lifetimeTotalRef.current + Math.max(0, countRef.current - committedVisibleBaseRef.current);
@@ -678,9 +794,10 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       milestoneProgress: milestoneInfo.progress,
       milestoneInfo,
       isMilestoneStreak, selectedCitySlug, setSelectedCitySlug,
-      blastRoundActive, endBlastRound, endSkyDrop, pinActivityLevel, blastState: gameState,
+      blastRoundActive, endBlastRound, endSkyDrop, endStackParty, pinActivityLevel, blastState: gameState,
       frozenComboCount, skydropUsed, lifetimePizzas, totalPizzas,
       skydropProgress, setSkydropProgress,
+      stackProgress, setStackProgress,
     }}>
       {children}
     </PizzaCounterContext.Provider>

@@ -55,10 +55,11 @@ const HeroSection = () => {
   const [blastGlobeSize, setBlastGlobeSize] = useState(0);
   const [shouts, setShouts] = useState<ShoutBubble[]>([]);
   const [rainTrigger] = useState(0);
-  const { setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState, skydropProgress, setSkydropProgress } = usePizzaCounter();
+  const { setSelectedCitySlug, blastRoundActive, pinActivityLevel, blastState, skydropProgress, setSkydropProgress, stackProgress, setStackProgress } = usePizzaCounter();
   const isBlastTransition = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active" || blastState === "bonus_blast_outro";
   const isSkydropTransition = blastState === "skydrop_intro" || blastState === "skydrop_active" || blastState === "skydrop_score" || blastState === "skydrop_outro";
-  const isBonusStage = isBlastTransition || isSkydropTransition || blastRoundActive;
+  const isStackTransition = blastState === "stack_intro" || blastState === "stack_active" || blastState === "stack_score" || blastState === "stack_outro";
+  const isBonusStage = isBlastTransition || isSkydropTransition || isStackTransition || blastRoundActive;
 
   // ── Deterministic skydrop transition with phase-locked animation ──
   type SkydropVisualPhase = "idle" | "entering" | "active" | "exiting";
@@ -72,6 +73,19 @@ const HeroSection = () => {
     fx: number; fy: number; fs: number;
   } | null>(null);
   const isSkydropAnimating = skydropVisualPhase !== "idle" && skydropVisualPhase !== "active";
+
+  // ── Deterministic stack transition with phase-locked animation ──
+  type StackVisualPhase = "idle" | "entering" | "active" | "exiting";
+  const [stackVisualPhase, setStackVisualPhase] = useState<StackVisualPhase>("idle");
+  const stackVisualPhaseRef = useRef<StackVisualPhase>("idle");
+  const [stackAnimProgress, setStackAnimProgress] = useState(0);
+  const stackAnimProgressRef = useRef(0);
+  const stackAnimRef = useRef<number>(0);
+  const frozenStackEndpointsRef = useRef<{
+    hx: number; hy: number; hs: number;
+    fx: number; fy: number; fs: number;
+  } | null>(null);
+  const isStackAnimating = stackVisualPhase !== "idle" && stackVisualPhase !== "active";
 
   // ── Deterministic blast transition with phase-locked animation ──
   type BlastVisualPhase = "idle" | "entering" | "centered" | "exiting";
@@ -238,6 +252,76 @@ const HeroSection = () => {
     return () => { if (skydropAnimRef.current) cancelAnimationFrame(skydropAnimRef.current); };
   }, [skydropVisualPhase, setSkydropProgress]);
 
+  // ── Deterministic stack phase transitions ──
+  useEffect(() => {
+    const phase = stackVisualPhaseRef.current;
+
+    if (blastState === "stack_intro" && phase === "idle") {
+      const hero = cachedHeroRectRef.current;
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      const vmin = Math.min(vw, vh);
+      // Target: globe center at 135% vh so ~85% is below viewport
+      frozenStackEndpointsRef.current = {
+        hx: hero ? hero.cx : vw * 0.65,
+        hy: hero ? hero.cy : vh * 0.5,
+        hs: hero ? hero.size : vmin * 0.45,
+        fx: vw / 2,
+        fy: vh * 1.35,
+        fs: vmin * 0.8,
+      };
+      stackVisualPhaseRef.current = "entering";
+      setStackVisualPhase("entering");
+    } else if (blastState === "stack_score" && (phase === "active" || phase === "entering")) {
+      stackVisualPhaseRef.current = "exiting";
+      setStackVisualPhase("exiting");
+    } else if (blastState === "hero_default" && phase !== "idle" && phase !== "exiting") {
+      stackVisualPhaseRef.current = "idle";
+      setStackVisualPhase("idle");
+      stackAnimProgressRef.current = 0;
+      setStackAnimProgress(0);
+      setStackProgress(0);
+      frozenStackEndpointsRef.current = null;
+    }
+  }, [blastState, setStackProgress]);
+
+  // Stack animation loop
+  useEffect(() => {
+    if (stackVisualPhase === "idle" || stackVisualPhase === "active") return;
+    if (stackAnimRef.current) cancelAnimationFrame(stackAnimRef.current);
+
+    const target = stackVisualPhase === "entering" ? 1 : 0;
+    const duration = stackVisualPhase === "entering" ? 1000 : 1500;
+    const start = performance.now();
+    const from = stackAnimProgressRef.current;
+
+    const animate = (now: number) => {
+      const elapsed = now - start;
+      const raw = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - raw, 3);
+      const val = from + (target - from) * eased;
+      stackAnimProgressRef.current = val;
+      setStackAnimProgress(val);
+      setStackProgress(val);
+
+      if (raw < 1) {
+        stackAnimRef.current = requestAnimationFrame(animate);
+      } else {
+        if (target === 1) {
+          stackVisualPhaseRef.current = "active";
+          setStackVisualPhase("active");
+        } else {
+          stackVisualPhaseRef.current = "idle";
+          setStackVisualPhase("idle");
+          frozenStackEndpointsRef.current = null;
+        }
+      }
+    };
+
+    stackAnimRef.current = requestAnimationFrame(animate);
+    return () => { if (stackAnimRef.current) cancelAnimationFrame(stackAnimRef.current); };
+  }, [stackVisualPhase, setStackProgress]);
+
   // ── Continuously cache the hero globe rect while in default mode ──
   const cachedHeroRectRef = useRef<{ cx: number; cy: number; size: number } | null>(null);
 
@@ -247,7 +331,7 @@ const HeroSection = () => {
 
     const measure = () => {
       // Only update cache while globe is in normal flow
-      if (isSkydropTransition || isBlastAnimating || isSkydropAnimating) return;
+      if (isSkydropTransition || isStackTransition || isBlastAnimating || isSkydropAnimating || isStackAnimating) return;
       const rect = el.getBoundingClientRect();
       cachedHeroRectRef.current = {
         cx: rect.left + rect.width / 2,
@@ -265,7 +349,7 @@ const HeroSection = () => {
       ro.disconnect();
       window.removeEventListener("scroll", measure);
     };
-  }, [isSkydropTransition, isBlastAnimating, isSkydropAnimating]);
+  }, [isSkydropTransition, isStackTransition, isBlastAnimating, isSkydropAnimating, isStackAnimating]);
 
   // No live resize updates during blast or skydrop — endpoints are frozen
 
@@ -468,11 +552,27 @@ const HeroSection = () => {
           <div className="relative overflow-visible flex w-full flex-col items-center">
             <div
               ref={globeWrapperRef}
-              className={(isSkydropAnimating || skydropVisualPhase === "active") || isBlastAnimating
+              className={(isSkydropAnimating || skydropVisualPhase === "active") || (isStackAnimating || stackVisualPhase === "active") || isBlastAnimating
                 ? "overflow-visible"
                 : "relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
               }
-              style={(isSkydropAnimating || skydropVisualPhase === "active") ? (() => {
+              style={(isStackAnimating || stackVisualPhase === "active") ? (() => {
+                const t = stackAnimProgressRef.current;
+                const ep = frozenStackEndpointsRef.current;
+                if (!ep) return {};
+                const cx = ep.hx + (ep.fx - ep.hx) * t;
+                const cy = ep.hy + (ep.fy - ep.hy) * t;
+                const size = ep.hs + (ep.fs - ep.hs) * t;
+                return {
+                  position: "fixed" as const,
+                  left: 0, top: 0,
+                  transform: `translate3d(${cx - size / 2}px, ${cy - size / 2}px, 0)`,
+                  width: size, height: size,
+                  zIndex: 61,
+                  pointerEvents: "none" as const,
+                  willChange: "transform, width, height",
+                };
+              })() : (isSkydropAnimating || skydropVisualPhase === "active") ? (() => {
                 const t = skydropAnimProgressRef.current;
                 const ep = frozenSkydropEndpointsRef.current;
                 if (!ep) return {};
@@ -515,7 +615,7 @@ const HeroSection = () => {
               <div
                 className="absolute overflow-visible"
                 style={{
-                  inset: blastVisualPhase === "centered" || skydropVisualPhase === "active" ? "-8%" : "0",
+                  inset: blastVisualPhase === "centered" || skydropVisualPhase === "active" || stackVisualPhase === "active" ? "-8%" : "0",
                   transition: "inset 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
                 }}
               >
