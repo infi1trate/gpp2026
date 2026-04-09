@@ -621,18 +621,21 @@ const StackTheParty = () => {
             </div>
           </motion.div>
 
-          {/* ── Stack with tilt + sway ── */}
+          {/* ── Stack with tilt + sway + wobble/collapse ── */}
           <div style={{
             ...stackContainerStyle,
             transformOrigin: `${stackPivotX}px ${stackPivotY}px`,
-            transform: isCollapsed
-              ? undefined // collapse animation handles this
-              : `${stackContainerStyle.transform || ""} rotate(${totalVisualTilt}deg)`.trim(),
-            ...(isCollapsed ? {
-              animation: "stack-collapse 1s cubic-bezier(0.4, 0, 1, 1) forwards",
-              ["--collapse-dir" as string]: collapseDirectionRef.current === "right" ? "25deg" : "-25deg",
-              transformOrigin: `${stackPivotX}px ${stackPivotY}px`,
-            } : {}),
+            ...(phase === "wobbling" ? {
+              animation: "stack-wobble 700ms cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards",
+              ["--wobble-base" as string]: `${tiltRef.current}deg`,
+              ["--wobble-amp" as string]: `${collapseDirectionRef.current === "right" ? 1 : -1}deg`,
+            } : isCollapsed ? {
+              animation: "stack-collapse 800ms cubic-bezier(0.4, 0, 1, 1) forwards",
+              ["--collapse-start" as string]: `${collapseDirectionRef.current === "right" ? tiltRef.current + 8 : tiltRef.current - 8}deg`,
+              ["--collapse-end" as string]: `${collapseDirectionRef.current === "right" ? 35 : -35}deg`,
+            } : {
+              transform: `${stackContainerStyle.transform || ""} rotate(${totalVisualTilt}deg)`.trim(),
+            }),
           }}>
             {stack.map((box, i) => (
               <div key={box.id}>
