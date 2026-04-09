@@ -5,29 +5,37 @@ import { BonusRewardCard, type Modifier } from "@/components/ui/bonus-reward-car
 import pizzaBoxImg from "@/assets/pizza-box.png";
 
 // ── Box geometry ──
-// box.png is 1670×1348, isometric 3/4 view. The visible front-edge strip
-// occupies roughly the bottom 18 % of the image.
-const INITIAL_BOX_WIDTH = 200; // game-coordinate px for a full-size box
-const IMG_ASPECT = 1348 / 1670; // ≈ 0.807
-const BOX_IMG_HEIGHT = Math.round(INITIAL_BOX_WIDTH * IMG_ASPECT); // ≈ 161
-const BOX_EDGE_RATIO = 0.165; // front-edge height as fraction of image height
-const BOX_STACK_OFFSET = Math.round(BOX_IMG_HEIGHT * BOX_EDGE_RATIO); // ≈ 27
+const INITIAL_BOX_WIDTH = 200;
+const IMG_ASPECT = 1348 / 1670;
+const BOX_IMG_HEIGHT = Math.round(INITIAL_BOX_WIDTH * IMG_ASPECT);
+const BOX_EDGE_RATIO = 0.165;
+const BOX_STACK_OFFSET = Math.round(BOX_IMG_HEIGHT * BOX_EDGE_RATIO);
 
 // ── Gameplay tuning ──
 const INITIAL_SPEED = 3;
-const SPEED_INCREMENT = 0.15;
+const SPEED_INCREMENT = 0.12;
 const PRE_STACK_COUNT = 4;
 const PRE_STACK_STAGGER = 200;
 const PRE_STACK_ANIM = 300;
 const PRE_STACK_INITIAL_DELAY = 400;
-const RISE_DURATION = 1200; // ms for the stack to rise into view
-const RISE_OFFSET = 500;   // px below viewport to start
+const RISE_DURATION = 1200;
+const RISE_OFFSET = 500;
 
+// ── Physics tuning ──
+const GRAVITY_STRENGTH = 0.00012;   // tilt acceleration per px offset per frame
+const SWAY_BASE_SPEED = 1.8;       // oscillation speed
+const SWAY_BASE_AMP = 0.3;         // base sway amplitude (degrees)
+const SWAY_IMBALANCE_MULT = 2.5;   // how much imbalance amplifies sway
+const TILT_COLLAPSE_THRESHOLD = 18; // degrees — stack topples
+const TILT_DAMPING = 0.985;        // velocity friction
+const TILT_WARNING_THRESHOLD = 10; // degrees — visual warning
+
+// ── Scoring ──
 const BASE_SCORE = 100;
 const PERFECT_BONUS = 200;
 const GOOD_BONUS = 100;
-const PERFECT_THRESHOLD = 0.9;
-const GOOD_THRESHOLD = 0.5;
+const PERFECT_THRESHOLD = 8;    // px offset for "perfect"
+const GOOD_THRESHOLD = 30;      // px offset for "good"
 
 const COMBO_TIERS = [
   { min: 10, mult: 3 },
@@ -43,14 +51,12 @@ function getComboMultiplier(combo: number): number {
 // ── Types ──
 interface StackedBox {
   id: number;
-  x: number;       // left edge of visible portion (game px)
-  width: number;    // visible width (game px)
-  y: number;        // top edge before viewShift
+  x: number;       // left edge (game px)
+  width: number;
+  y: number;
   landing: boolean;
-  /** px clipped from left of original full-width image */
-  clipLeft: number;
-  /** px clipped from right of original full-width image */
-  clipRight: number;
+  /** Offset from perfect center alignment (px, signed) */
+  offsetFromCenter: number;
 }
 
 interface FloatingScore {
@@ -61,28 +67,16 @@ interface FloatingScore {
   color: string;
 }
 
-interface FallingDebris {
-  id: number;
-  x: number;          // left edge of the debris image
-  clipLeft: number;    // clip from left of full image
-  clipRight: number;   // clip from right of full image
-  y: number;
-  side: "left" | "right";
-}
-
 interface MovingBox {
   x: number;
   width: number;
   direction: 1 | -1;
-  clipLeft: number;
-  clipRight: number;
 }
 
 let _boxId = 0;
 let _scoreId = 0;
-let _debrisId = 0;
 
-// ── Landing + debris keyframes (injected once) ──
+// ── Keyframes ──
 const LANDING_STYLE_ID = "stack-landing-kf";
 if (typeof document !== "undefined" && !document.getElementById(LANDING_STYLE_ID)) {
   const style = document.createElement("style");
@@ -101,13 +95,10 @@ if (typeof document !== "undefined" && !document.getElementById(LANDING_STYLE_ID
       80%  { transform: translateY(1px) scale(0.995); opacity: 1; }
       100% { transform: translateY(0) scale(1); opacity: 1; }
     }
-    @keyframes debris-fall-left {
-      0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-      100% { transform: translate(-30px, 220px) rotate(-18deg); opacity: 0; }
-    }
-    @keyframes debris-fall-right {
-      0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-      100% { transform: translate(30px, 220px) rotate(18deg); opacity: 0; }
+    @keyframes stack-collapse {
+      0%   { transform: rotate(var(--collapse-dir)) translateY(0); opacity: 1; }
+      40%  { opacity: 1; }
+      100% { transform: rotate(calc(var(--collapse-dir) * 3)) translateY(120px); opacity: 0; }
     }
   `;
   document.head.appendChild(style);
@@ -120,7 +111,7 @@ const StackTheParty = () => {
   const isOutro = blastState === "stack_outro";
   const isVisible = isActive || isScore || isOutro;
 
-  const [phase, setPhase] = useState<"building" | "playing" | "ended">("building");
+  const [phase, setPhase] = useState<"building" | "playing" | "collapsing" | "ended">("building");
   const [stack, setStack] = useState<StackedBox[]>([]);
   const [movingBox, setMovingBox] = useState<MovingBox | null>(null);
   const [totalScore, setTotalScore] = useState(0);
@@ -131,9 +122,20 @@ const StackTheParty = () => {
   const [totalDrops, setTotalDrops] = useState(0);
   const [doublePizzaDrops, setDoublePizzaDrops] = useState(0);
   const [floatingScores, setFloatingScores] = useState<FloatingScore[]>([]);
-  const [fallingDebris, setFallingDebris] = useState<FallingDebris[]>([]);
   const [showResult, setShowResult] = useState(false);
   const [resultStep, setResultStep] = useState(0);
+
+  // ── Physics state ──
+  const [tiltAngle, setTiltAngle] = useState(0);
+  const [swayOffset, setSwayOffset] = useState(0);
+  const tiltRef = useRef(0);        // current tilt angle (degrees)
+  const tiltVelRef = useRef(0);     // tilt angular velocity
+  const imbalanceRef = useRef(0);   // cumulative weighted offset
+  const swayTimeRef = useRef(0);
+  const physicsAnimRef = useRef<number>(0);
+  const lastPhysicsTimeRef = useRef(0);
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const collapseDirectionRef = useRef<"left" | "right">("right");
 
   const speedRef = useRef(INITIAL_SPEED);
   const comboRef = useRef(0);
@@ -146,49 +148,51 @@ const StackTheParty = () => {
   const gameEndedRef = useRef(false);
 
   const getViewportCenter = useCallback(() => window.innerWidth / 2, []);
-  // Globe center is at vh*0.88, radius ≈ vmin*0.4 → top of globe arc
   const getGlobeTopY = useCallback(() => {
     const vh = window.innerHeight;
     const vmin = Math.min(window.innerWidth, vh);
     return vh * 0.88 - vmin * 0.35;
   }, []);
 
-  // ── Rise animation: stack starts below viewport, rises with bounce ──
+  // ── Rise animation ──
   const [introReady, setIntroReady] = useState(false);
   const [stackRiseOffset, setStackRiseOffset] = useState(RISE_OFFSET);
   const riseAnimRef = useRef<number>(0);
 
-  // Bounce easing: overshoot then settle
   const bounceEase = (t: number): number => {
     if (t < 0.7) {
-      // ease-out to overshoot
       const p = t / 0.7;
-      return 1 + 0.08 * Math.sin(p * Math.PI) - (1 - p) * (1 - p) * 1;
+      return 1 + 0.08 * Math.sin(p * Math.PI) - (1 - p) * (1 - p);
     }
-    // settle from overshoot
     const p = (t - 0.7) / 0.3;
-    const overshoot = -0.035 * Math.sin(p * Math.PI * 1.5) * (1 - p);
-    return 1 + overshoot;
+    return 1 - 0.035 * Math.sin(p * Math.PI * 1.5) * (1 - p);
   };
 
+  // ── Init ──
   useEffect(() => {
-    if (!isActive) { setIntroReady(false); setStackRiseOffset(RISE_OFFSET); return; }
+    if (!isActive) {
+      setIntroReady(false); setStackRiseOffset(RISE_OFFSET);
+      setTiltAngle(0); setSwayOffset(0); setIsCollapsed(false);
+      tiltRef.current = 0; tiltVelRef.current = 0; imbalanceRef.current = 0;
+      swayTimeRef.current = 0; lastPhysicsTimeRef.current = 0;
+      return;
+    }
     gameEndedRef.current = false;
     setPhase("building");
-    setStack([]);
-    setTotalScore(0); setCombo(0); setBestCombo(0);
+    setStack([]); setTotalScore(0); setCombo(0); setBestCombo(0);
     setPerfectCount(0); setGoodCount(0); setTotalDrops(0);
-    setDoublePizzaDrops(0); setFloatingScores([]); setFallingDebris([]); setShowResult(false); setResultStep(0);
+    setDoublePizzaDrops(0); setFloatingScores([]); setShowResult(false); setResultStep(0);
+    setIsCollapsed(false); setTiltAngle(0); setSwayOffset(0);
     speedRef.current = INITIAL_SPEED;
     comboRef.current = 0; bestComboRef.current = 0;
     perfectCountRef.current = 0; doublePizzaDropsRef.current = 0; totalScoreRef.current = 0;
+    tiltRef.current = 0; tiltVelRef.current = 0; imbalanceRef.current = 0;
 
     const cx = getViewportCenter();
     const baseY = getGlobeTopY();
     const built: StackedBox[] = [];
     const timers: ReturnType<typeof setTimeout>[] = [];
 
-    // Build pre-stack boxes immediately (they start off-screen due to riseOffset)
     timers.push(setTimeout(() => setIntroReady(true), 100));
 
     for (let i = 0; i < PRE_STACK_COUNT; i++) {
@@ -196,7 +200,7 @@ const StackTheParty = () => {
         const box: StackedBox = {
           id: ++_boxId, x: cx - INITIAL_BOX_WIDTH / 2, width: INITIAL_BOX_WIDTH,
           y: baseY - (i + 1) * BOX_STACK_OFFSET,
-          landing: true, clipLeft: 0, clipRight: 0,
+          landing: true, offsetFromCenter: 0,
         };
         built.push(box);
         setStack([...built]);
@@ -204,7 +208,6 @@ const StackTheParty = () => {
       }, PRE_STACK_INITIAL_DELAY + i * PRE_STACK_STAGGER));
     }
 
-    // After all pre-stack boxes are built, start the rise animation
     const riseStartDelay = PRE_STACK_INITIAL_DELAY + PRE_STACK_COUNT * PRE_STACK_STAGGER + PRE_STACK_ANIM + 100;
     timers.push(setTimeout(() => {
       let startTime: number | null = null;
@@ -218,10 +221,9 @@ const StackTheParty = () => {
           riseAnimRef.current = requestAnimationFrame(animateRise);
         } else {
           setStackRiseOffset(0);
-          // Begin gameplay after settling
           setTimeout(() => {
             setPhase("playing");
-            setMovingBox({ x: 0, width: INITIAL_BOX_WIDTH, direction: 1, clipLeft: 0, clipRight: 0 });
+            setMovingBox({ x: 0, width: INITIAL_BOX_WIDTH, direction: 1 });
           }, 200);
         }
       };
@@ -234,7 +236,57 @@ const StackTheParty = () => {
     };
   }, [isActive, getViewportCenter, getGlobeTopY]);
 
-  // ── Oscillation ──
+  // ── Physics simulation (gravity + sway) ──
+  useEffect(() => {
+    if (phase !== "playing") {
+      cancelAnimationFrame(physicsAnimRef.current);
+      return;
+    }
+
+    const tick = (ts: number) => {
+      if (lastPhysicsTimeRef.current === 0) lastPhysicsTimeRef.current = ts;
+      const dt = Math.min(ts - lastPhysicsTimeRef.current, 32); // cap at ~30fps min
+      lastPhysicsTimeRef.current = ts;
+
+      // Gravity pulls tilt toward imbalance direction
+      const imbalance = imbalanceRef.current;
+      const gravityForce = imbalance * GRAVITY_STRENGTH * (dt / 16);
+      tiltVelRef.current += gravityForce;
+      tiltVelRef.current *= TILT_DAMPING;
+      tiltRef.current += tiltVelRef.current * (dt / 16);
+
+      // Sway oscillation — amplitude grows with imbalance
+      swayTimeRef.current += dt * 0.001 * SWAY_BASE_SPEED;
+      const imbalanceFactor = Math.min(Math.abs(imbalance) / 80, 1);
+      const swayAmp = SWAY_BASE_AMP + imbalanceFactor * SWAY_IMBALANCE_MULT;
+      const sway = Math.sin(swayTimeRef.current * Math.PI * 2) * swayAmp;
+
+      setTiltAngle(tiltRef.current);
+      setSwayOffset(sway);
+
+      // Check collapse
+      if (Math.abs(tiltRef.current) >= TILT_COLLAPSE_THRESHOLD && !gameEndedRef.current) {
+        gameEndedRef.current = true;
+        collapseDirectionRef.current = tiltRef.current > 0 ? "right" : "left";
+        setIsCollapsed(true);
+        setPhase("collapsing");
+        setMovingBox(null);
+        setTimeout(() => {
+          setPhase("ended");
+          if (endStackParty) endStackParty(totalScoreRef.current);
+        }, 1200);
+        return;
+      }
+
+      physicsAnimRef.current = requestAnimationFrame(tick);
+    };
+
+    lastPhysicsTimeRef.current = 0;
+    physicsAnimRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(physicsAnimRef.current);
+  }, [phase, endStackParty]);
+
+  // ── Box oscillation ──
   useEffect(() => {
     if (phase !== "playing" || !movingBox) return;
     const vw = window.innerWidth;
@@ -256,31 +308,47 @@ const StackTheParty = () => {
     const top = stack[stack.length - 1];
     if (!top) return;
 
-    const oL = Math.max(movingBox.x, top.x);
-    const oR = Math.min(movingBox.x + movingBox.width, top.x + top.width);
-    const oW = oR - oL;
+    const cx = getViewportCenter();
+    // Box center vs stack center
+    const boxCenter = movingBox.x + movingBox.width / 2;
+    const topCenter = top.x + top.width / 2;
+    const offset = boxCenter - topCenter; // positive = right of center
 
-    if (oW <= 0) {
+    // Check if box has ANY overlap with the top box
+    const oL = Math.max(movingBox.x, top.x - 40); // generous overlap zone
+    const oR = Math.min(movingBox.x + movingBox.width, top.x + top.width + 40);
+    if (oR - oL <= 0) {
+      // Complete miss — immediate end
       gameEndedRef.current = true;
-      setPhase("ended"); setMovingBox(null);
-      setTimeout(() => { if (endStackParty) endStackParty(totalScoreRef.current); }, 800);
+      collapseDirectionRef.current = offset > 0 ? "right" : "left";
+      setIsCollapsed(true);
+      setPhase("collapsing");
+      setMovingBox(null);
+      setTimeout(() => {
+        setPhase("ended");
+        if (endStackParty) endStackParty(totalScoreRef.current);
+      }, 1200);
       return;
     }
 
-    const trimL = oL - movingBox.x;
-    const trimR = (movingBox.x + movingBox.width) - oR;
-    const newClipL = movingBox.clipLeft + trimL;
-    const newClipR = movingBox.clipRight + trimR;
-
+    // Box lands at its current x position (no trimming)
     const newBox: StackedBox = {
-      id: ++_boxId, x: oL, width: oW,
+      id: ++_boxId,
+      x: movingBox.x,
+      width: movingBox.width,
       y: top.y - BOX_STACK_OFFSET,
-      landing: true, clipLeft: newClipL, clipRight: newClipR,
+      landing: true,
+      offsetFromCenter: offset,
     };
 
-    const ratio = oW / movingBox.width;
-    const isPerfect = ratio >= PERFECT_THRESHOLD;
-    const isGood = ratio >= GOOD_THRESHOLD;
+    // Update imbalance — each box adds weighted offset (higher boxes matter more)
+    const heightWeight = 1 + (stack.length * 0.15); // taller = more precarious
+    imbalanceRef.current += offset * heightWeight * 0.08;
+
+    // Scoring based on alignment accuracy
+    const absOffset = Math.abs(offset);
+    const isPerfect = absOffset <= PERFECT_THRESHOLD;
+    const isGood = absOffset <= GOOD_THRESHOLD;
 
     let earned = BASE_SCORE;
     let label = `+${BASE_SCORE}`;
@@ -288,6 +356,8 @@ const StackTheParty = () => {
     if (isPerfect) {
       earned += PERFECT_BONUS; label = `+${BASE_SCORE + PERFECT_BONUS} PERFECT!`;
       color = "hsl(45, 90%, 48%)"; perfectCountRef.current += 1; setPerfectCount(perfectCountRef.current);
+      // Perfect placement slightly corrects imbalance
+      imbalanceRef.current *= 0.85;
     } else if (isGood) {
       earned += GOOD_BONUS; label = `+${BASE_SCORE + GOOD_BONUS} GOOD`;
       color = "hsl(150, 60%, 42%)"; setGoodCount(g => g + 1);
@@ -313,33 +383,8 @@ const StackTheParty = () => {
     }
 
     const fid = ++_scoreId;
-    setFloatingScores(p => [...p, { id: fid, text: label, x: oL + oW / 2, y: newBox.y, color }]);
+    setFloatingScores(p => [...p, { id: fid, text: label, x: movingBox.x + movingBox.width / 2, y: newBox.y, color }]);
     setTimeout(() => setFloatingScores(p => p.filter(s => s.id !== fid)), 900);
-
-    // ── Spawn falling debris for trimmed overhang ──
-    const debrisY = newBox.y;
-    const newDebris: FallingDebris[] = [];
-    if (trimL > 2) {
-      // Left overhang: show the slice that was trimmed from the left
-      newDebris.push({
-        id: ++_debrisId, x: movingBox.x - movingBox.clipLeft,
-        clipLeft: movingBox.clipLeft, clipRight: movingBox.clipRight + (movingBox.width - trimL),
-        y: debrisY, side: "left",
-      });
-    }
-    if (trimR > 2) {
-      // Right overhang: show the slice trimmed from the right
-      newDebris.push({
-        id: ++_debrisId, x: movingBox.x - movingBox.clipLeft,
-        clipLeft: movingBox.clipLeft + (movingBox.width - trimR), clipRight: movingBox.clipRight,
-        y: debrisY, side: "right",
-      });
-    }
-    if (newDebris.length > 0) {
-      setFallingDebris(p => [...p, ...newDebris]);
-      const ids = newDebris.map(d => d.id);
-      setTimeout(() => setFallingDebris(p => p.filter(d => !ids.includes(d.id))), 700);
-    }
 
     const ns = [...stack, newBox];
     setStack(ns);
@@ -347,11 +392,11 @@ const StackTheParty = () => {
 
     speedRef.current += SPEED_INCREMENT;
     setMovingBox({
-      x: movingBox.direction === 1 ? 0 : window.innerWidth - oW,
-      width: oW, direction: movingBox.direction,
-      clipLeft: newClipL, clipRight: newClipR,
+      x: movingBox.direction === 1 ? 0 : window.innerWidth - INITIAL_BOX_WIDTH,
+      width: INITIAL_BOX_WIDTH,
+      direction: movingBox.direction,
     });
-  }, [phase, movingBox, stack, endStackParty]);
+  }, [phase, movingBox, stack, endStackParty, getViewportCenter]);
 
   useEffect(() => {
     if (phase !== "playing") return;
@@ -373,47 +418,38 @@ const StackTheParty = () => {
 
   if (!isVisible) return null;
 
-  // Stack collapse: fade out and slide down during score/outro phases
-  const isCollapsing = isScore || isOutro;
-  const stackStyle: React.CSSProperties = isCollapsing ? {
+  const isCollapsingUI = isScore || isOutro;
+  const stackContainerStyle: React.CSSProperties = isCollapsingUI ? {
     opacity: isOutro ? 0 : 0.6,
     transform: isOutro ? "translateY(60px) scale(0.95)" : "translateY(20px) scale(0.98)",
     transition: "opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
   } : {};
 
+  // The visual tilt + sway applied to the stack pivot
+  const totalVisualTilt = tiltAngle + swayOffset;
+  const tiltDanger = Math.abs(tiltAngle) / TILT_COLLAPSE_THRESHOLD; // 0-1
+
   const modifiers: Modifier[] = [];
   if (bestCombo >= 3) modifiers.push({ icon: "🔥", label: "Best Combo", value: bestCombo, color: "hsl(25, 90%, 50%)" });
   if (perfectCount > 0) modifiers.push({ icon: "🎯", label: "Perfects", value: perfectCount, color: "hsl(45, 85%, 48%)" });
   const acc = totalDrops > 0 ? Math.round(((perfectCount + goodCount) / totalDrops) * 100) : 0;
-  if (totalDrops >= 3) modifiers.push({ icon: "📊", label: "Accuracy", value: acc, color: "hsl(200, 50%, 45%)" });
+  if (totalDrops >= 3) modifiers.push({ icon: "📊", label: "Balance", value: `${Math.round((1 - tiltDanger) * 100)}%`, color: "hsl(200, 50%, 45%)" });
 
-  // ── Isometric box renderer ──
-  // Renders the full pizza-box.png image at INITIAL_BOX_WIDTH × BOX_IMG_HEIGHT,
-  // then uses clip-path: inset() to reveal only the un-trimmed portion.
-  // The <img> preserves the full isometric perspective — no flat rectangles.
+  // ── Isometric box renderer (no clipping — full box always) ──
   const renderIsometricBox = (
     gameX: number, _gameWidth: number,
-    clipL: number, clipR: number,
     topY: number, zIdx: number, isLanding: boolean,
     isPreStack = false,
   ) => {
-    // Clip percentages relative to full image
-    const clipLPct = (clipL / INITIAL_BOX_WIDTH) * 100;
-    const clipRPct = (clipR / INITIAL_BOX_WIDTH) * 100;
-
-    // The full image is positioned so the visible (unclipped) left edge = gameX
-    const imgLeft = gameX - clipL;
-
     return (
       <div
         className="absolute pointer-events-none"
         style={{
-          left: imgLeft,
+          left: gameX,
           top: topY,
           width: INITIAL_BOX_WIDTH,
           height: BOX_IMG_HEIGHT,
           zIndex: zIdx,
-          clipPath: `inset(0 ${clipRPct}% 0 ${clipLPct}%)`,
           animation: isPreStack && isLanding
             ? "pre-stack-rise 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards"
             : isLanding ? "box-land 260ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards" : undefined,
@@ -421,19 +457,16 @@ const StackTheParty = () => {
         }}
       >
         <img
-          src={pizzaBoxImg}
-          alt=""
-          draggable={false}
-          style={{
-            width: INITIAL_BOX_WIDTH,
-            height: BOX_IMG_HEIGHT,
-            display: "block",
-            imageRendering: "auto",
-          }}
+          src={pizzaBoxImg} alt="" draggable={false}
+          style={{ width: INITIAL_BOX_WIDTH, height: BOX_IMG_HEIGHT, display: "block", imageRendering: "auto" }}
         />
       </div>
     );
   };
+
+  // Pivot point for tilt: bottom-center of the stack
+  const stackPivotX = getViewportCenter();
+  const stackPivotY = baseY + viewShift;
 
   return (
     <>
@@ -451,7 +484,7 @@ const StackTheParty = () => {
           {/* ── Arcade HUD ── */}
           <motion.div className="absolute top-0 left-0 right-0 z-[70] pointer-events-none"
             initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: isCollapsing ? 0 : 1, y: isCollapsing ? -20 : 0 }}
+            animate={{ opacity: isCollapsingUI ? 0 : 1, y: isCollapsingUI ? -20 : 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
 
@@ -479,7 +512,7 @@ const StackTheParty = () => {
                 </motion.span>
               </motion.div>
 
-              {/* ── Combo — Top Center (only when active) ── */}
+              {/* ── Combo — Top Center ── */}
               <AnimatePresence>
                 {combo >= 3 && (
                   <motion.div
@@ -521,27 +554,35 @@ const StackTheParty = () => {
                 )}
               </AnimatePresence>
 
-              {/* ── Height — Top Right ── */}
+              {/* ── Balance / Height — Top Right ── */}
               <motion.div
                 className="flex flex-col items-end px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-2xl min-w-[100px] sm:min-w-[130px]"
                 style={{
-                  background: "hsla(0,0%,100%,0.88)",
+                  background: tiltDanger > 0.6
+                    ? `hsla(${Math.round(40 - tiltDanger * 40)}, 90%, 97%, 0.92)`
+                    : "hsla(0,0%,100%,0.88)",
                   backdropFilter: "blur(20px)",
-                  boxShadow: "0 8px 32px hsla(0,0%,0%,0.06), 0 2px 8px hsla(0,0%,0%,0.04), inset 0 1px 0 hsla(0,0%,100%,0.7)",
-                  border: "1px solid hsla(0,0%,100%,0.4)",
+                  boxShadow: tiltDanger > 0.6
+                    ? `0 0 ${Math.round(tiltDanger * 20)}px hsla(0, 70%, 50%, ${tiltDanger * 0.15}), 0 8px 32px hsla(0,0%,0%,0.06)`
+                    : "0 8px 32px hsla(0,0%,0%,0.06), 0 2px 8px hsla(0,0%,0%,0.04), inset 0 1px 0 hsla(0,0%,100%,0.7)",
+                  border: tiltDanger > 0.6
+                    ? `1px solid hsla(0, 60%, 60%, ${tiltDanger * 0.3})`
+                    : "1px solid hsla(0,0%,100%,0.4)",
+                  transition: "background 0.3s, box-shadow 0.3s, border 0.3s",
                 }}>
                 <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.2em] font-medium"
-                  style={{ color: "hsl(var(--foreground) / 0.35)", fontFamily: "Inter, system-ui, sans-serif" }}>Height</span>
+                  style={{ color: tiltDanger > 0.6 ? "hsl(0, 60%, 40%)" : "hsl(var(--foreground) / 0.35)", fontFamily: "Inter, system-ui, sans-serif" }}>
+                  {tiltDanger > 0.6 ? "⚠ Balance" : "Height"}
+                </span>
                 <motion.span
                   key={totalDrops}
                   className="text-2xl sm:text-3xl font-extrabold tabular-nums leading-none mt-0.5"
-                  style={{ color: "hsl(var(--foreground))", fontFamily: "Inter, system-ui, sans-serif" }}
+                  style={{ color: tiltDanger > 0.6 ? "hsl(0, 60%, 35%)" : "hsl(var(--foreground))", fontFamily: "Inter, system-ui, sans-serif" }}
                   initial={{ scale: 1.1 }}
                   animate={{ scale: 1 }}
                   transition={{ type: "spring", stiffness: 400, damping: 20 }}>
                   {totalDrops}
                 </motion.span>
-                {/* Double pizza indicator */}
                 <AnimatePresence>
                   {doublePizzaDrops > 0 && (
                     <motion.span
@@ -557,41 +598,29 @@ const StackTheParty = () => {
             </div>
           </motion.div>
 
-          {/* Stacked boxes + debris — collapse together */}
-          <div style={stackStyle}>
+          {/* ── Stack with tilt + sway ── */}
+          <div style={{
+            ...stackContainerStyle,
+            transformOrigin: `${stackPivotX}px ${stackPivotY}px`,
+            transform: isCollapsed
+              ? undefined // collapse animation handles this
+              : `${stackContainerStyle.transform || ""} rotate(${totalVisualTilt}deg)`.trim(),
+            ...(isCollapsed ? {
+              animation: "stack-collapse 1s cubic-bezier(0.4, 0, 1, 1) forwards",
+              ["--collapse-dir" as string]: collapseDirectionRef.current === "right" ? "25deg" : "-25deg",
+              transformOrigin: `${stackPivotX}px ${stackPivotY}px`,
+            } : {}),
+          }}>
             {stack.map((box, i) => (
               <div key={box.id}>
-                {renderIsometricBox(box.x, box.width, box.clipLeft, box.clipRight, box.y + viewShift, 10 + i, box.landing, phase === "building")}
+                {renderIsometricBox(box.x, box.width, box.y + viewShift, 10 + i, box.landing, phase === "building")}
               </div>
             ))}
-
-            {/* Falling debris — trimmed overhang pieces */}
-            {fallingDebris.map(d => {
-              const clipLPct = (d.clipLeft / INITIAL_BOX_WIDTH) * 100;
-              const clipRPct = (d.clipRight / INITIAL_BOX_WIDTH) * 100;
-              return (
-                <div key={`debris-${d.id}`}
-                  className="absolute pointer-events-none"
-                  style={{
-                    left: d.x,
-                    top: d.y + viewShift,
-                    width: INITIAL_BOX_WIDTH,
-                    height: BOX_IMG_HEIGHT,
-                    zIndex: 9,
-                    clipPath: `inset(0 ${clipRPct}% 0 ${clipLPct}%)`,
-                    animation: `debris-fall-${d.side} 600ms cubic-bezier(0.4, 0, 1, 1) forwards`,
-                    filter: `drop-shadow(0 3px 2px hsla(25, 40%, 20%, 0.12))`,
-                  }}>
-                  <img src={pizzaBoxImg} alt="" draggable={false}
-                    style={{ width: INITIAL_BOX_WIDTH, height: BOX_IMG_HEIGHT, display: "block" }} />
-                </div>
-              );
-            })}
           </div>
 
-          {/* Moving box */}
+          {/* Moving box — NOT affected by tilt (it's in the air) */}
           {movingBox && phase === "playing" && renderIsometricBox(
-            movingBox.x, movingBox.width, movingBox.clipLeft, movingBox.clipRight,
+            movingBox.x, movingBox.width,
             (stack.length > 0 ? stack[stack.length - 1].y - BOX_STACK_OFFSET : baseY - BOX_STACK_OFFSET) + viewShift,
             10 + stack.length + 1, false,
           )}
@@ -613,6 +642,22 @@ const StackTheParty = () => {
               </motion.div>
             ))}
           </AnimatePresence>
+
+          {/* Tilt warning indicator */}
+          {phase === "playing" && tiltDanger > 0.5 && (
+            <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[70] pointer-events-none"
+              style={{ opacity: Math.min(1, (tiltDanger - 0.5) * 3), transition: "opacity 0.3s" }}>
+              <div className="px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase"
+                style={{
+                  background: `hsla(${Math.round(40 - tiltDanger * 40)}, 85%, 50%, 0.15)`,
+                  color: `hsl(${Math.round(40 - tiltDanger * 40)}, 70%, 40%)`,
+                  backdropFilter: "blur(8px)",
+                  border: `1px solid hsla(${Math.round(40 - tiltDanger * 40)}, 60%, 50%, 0.2)`,
+                }}>
+                {tiltDanger > 0.8 ? "🫨 Wobbling!" : "⚖️ Watch your balance"}
+              </div>
+            </div>
+          )}
 
           {/* Tap hint */}
           {phase === "playing" && totalDrops === 0 && (
