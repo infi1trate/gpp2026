@@ -914,8 +914,11 @@ const SkyDrop = () => {
           filter: debuff ? "brightness(1.15) saturate(0.75)" : undefined,
           transition: "top 0.1s ease-out, width 0.3s ease-out, height 0.3s ease-out, opacity 0.3s ease-out",
         }}>
-          <video src={bennyVideoSrc} autoPlay loop muted playsInline className="w-full h-full object-contain"
-            style={{ transform: `rotate(${Math.sin(Date.now() * 0.002) * 5}deg)` }} />
+          <video autoPlay loop muted playsInline className="w-full h-full object-contain"
+            style={{ transform: `rotate(${Math.sin(Date.now() * 0.002) * 5}deg)` }}>
+            <source src={bennyVideoSrc} type='video/quicktime' />
+            <source src="/benny-alpha-1440.webm" type="video/webm" />
+          </video>
           {debuff && (
             <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap"
               style={{ background: "hsla(0,80%,50%,0.85)", color: "hsl(0,0%,100%)" }}>
