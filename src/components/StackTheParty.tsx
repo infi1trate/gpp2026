@@ -204,6 +204,9 @@ const StackTheParty = () => {
   const [floatingScores, setFloatingScores] = useState<FloatingScore[]>([]);
   const [showResult, setShowResult] = useState(false);
   const [resultStep, setResultStep] = useState(0);
+  const [shiftLevel, setShiftLevel] = useState(0);
+  const shiftLevelRef = useRef(0);
+  const isShiftingRef = useRef(false);
 
   // ── Physics state ──
   const [tiltAngle, setTiltAngle] = useState(0);
