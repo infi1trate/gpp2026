@@ -278,13 +278,17 @@ const StackTheParty = () => {
       if (Math.abs(tiltRef.current) >= TILT_COLLAPSE_THRESHOLD && !gameEndedRef.current) {
         gameEndedRef.current = true;
         collapseDirectionRef.current = tiltRef.current > 0 ? "right" : "left";
-        setIsCollapsed(true);
-        setPhase("collapsing");
         setMovingBox(null);
+        // Wobble phase → then collapse
+        setPhase("wobbling");
         setTimeout(() => {
-          setPhase("ended");
-          if (endStackParty) endStackParty(totalScoreRef.current);
-        }, 1200);
+          setIsCollapsed(true);
+          setPhase("collapsing");
+          setTimeout(() => {
+            setPhase("ended");
+            if (endStackParty) endStackParty(totalScoreRef.current);
+          }, 900);
+        }, 700);
         return;
       }
 
