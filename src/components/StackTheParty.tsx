@@ -620,8 +620,8 @@ const StackTheParty = () => {
 
   useEffect(() => {
     if (!isScore) { setShowResult(false); setResultStep(0); return; }
-    const t = [setTimeout(() => setShowResult(true), 500)];
-    for (let i = 0; i <= 4; i++) t.push(setTimeout(() => setResultStep(i), 900 + i * 350));
+    const t = [setTimeout(() => setShowResult(true), 300)];
+    for (let i = 0; i <= 5; i++) t.push(setTimeout(() => setResultStep(i), 650 + i * 250));
     return () => t.forEach(clearTimeout);
   }, [isScore]);
 
