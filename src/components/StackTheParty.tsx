@@ -605,6 +605,11 @@ const StackTheParty = () => {
             pointerEvents: isActive ? "auto" : "none",
           }}>
 
+          {/* ── Soft sky gradient backdrop ── */}
+          <div className="absolute inset-0 pointer-events-none z-[1]" style={{
+            background: "linear-gradient(180deg, hsl(199, 78%, 88%) 0%, hsl(199, 65%, 92%) 35%, hsl(199, 50%, 95%) 65%, hsl(199, 40%, 97%) 100%)",
+          }} />
+
           {/* ── Layered cloud atmosphere ── */}
           {CLOUD_DEFS.map(c => {
             const py = { bg: 0.15, mid: 0.35, fg: 0.6 }[c.layer];
