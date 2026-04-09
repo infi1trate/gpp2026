@@ -47,7 +47,9 @@ const CITY_CAPTIONS: Record<string, string[]> = {
 function buildGalleryFeed(): GalleryPhoto[] {
   const all: GalleryPhoto[] = [];
   for (const city of cityManifest) {
-    for (const photo of city.photos) {
+    const captions = CITY_CAPTIONS[city.slug];
+    for (let i = 0; i < city.photos.length; i++) {
+      const photo = city.photos[i];
       all.push({
         src: photo.src,
         city: city.name,
@@ -55,6 +57,7 @@ function buildGalleryFeed(): GalleryPhoto[] {
         flag: city.flag,
         region: city.region,
         slug: city.slug,
+        caption: captions?.[i % captions.length],
       });
     }
   }
