@@ -24,8 +24,8 @@ const ROUND_DURATION = 14000;
 const EARLY_END = 0.28;
 const MID_END = 0.68;
 
-const BENNY_W = 300;
-const BENNY_H = 360;
+const BENNY_W = 280;
+const BENNY_H = 266;
 const ITEM_SIZE_BASE = 120;
 const CHEST_SIZE_BASE = 160;
 const BITCOIN_SIZE_BASE = 170;
