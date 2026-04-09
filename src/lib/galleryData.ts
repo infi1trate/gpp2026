@@ -22,7 +22,7 @@ const CITY_CAPTIONS: Record<string, string[]> = {
   "lisbon": ["Rooftop gathering"],
   "paris": ["Left Bank, right crust"],
   "berlin": ["Kreuzberg vibes"],
-  "new-york": ["Brooklyn on a rooftop"],
+  "new-york-city": ["Brooklyn on a rooftop"],
   "buenos-aires": ["Tango and margherita"],
   "mexico-city": ["Under the jacarandas"],
   "london": ["Soho after dark"],
@@ -43,6 +43,17 @@ const CITY_CAPTIONS: Record<string, string[]> = {
   "toronto": ["Queen West gathering"],
   "sydney": ["Harbour city party"],
   "melbourne": ["Laneways and dough"],
+  "naples": ["Birthplace of pizza"],
+  "san-francisco": ["Bay Area bites"],
+  "singapore": ["Hawker meets pizza"],
+  "taipei": ["Night market energy"],
+  "shanghai": ["Bund-side gathering"],
+  "rio-de-janeiro": ["Carioca celebrations"],
+  "montreal": ["Mile End pizzeria vibes"],
+  "vancouver": ["Pacific Rim slices"],
+  "oslo": ["Nordic dough nights"],
+  "tel-aviv": ["Mediterranean crust"],
+  "phnom-penh": ["Mekong meetup"],
 };
 
 /** Highlight labels — keyed by slug, only first photo of that city gets it */
@@ -51,7 +62,7 @@ const CITY_HIGHLIGHTS: Record<string, string> = {
   "nairobi": "Featured",
   "tokyo": "Just dropped",
   "lisbon": "Featured",
-  "new-york": "Big turnout",
+  "new-york-city": "Big turnout",
   "buenos-aires": "Just dropped",
   "istanbul": "Featured",
   "cape-town": "Just dropped",
@@ -63,6 +74,14 @@ const CITY_HIGHLIGHTS: Record<string, string> = {
   "mexico-city": "Big turnout",
   "mumbai": "Featured",
   "berlin": "Just dropped",
+  "paris": "Featured",
+  "naples": "Just dropped",
+  "san-francisco": "Big turnout",
+  "singapore": "Featured",
+  "toronto": "Featured",
+  "rio-de-janeiro": "Big turnout",
+  "tel-aviv": "Just dropped",
+  "montreal": "Featured",
 };
 /** Flatten all city photos into a single shuffled global feed */
 function buildGalleryFeed(): GalleryPhoto[] {
