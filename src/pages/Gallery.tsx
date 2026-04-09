@@ -187,6 +187,7 @@ const Gallery = () => {
             chapter={chapter}
             index={chapterIdx}
             onPhotoClick={openSlideshow}
+            sectionRef={(el) => { regionRefs.current[chapter.region] = el; }}
           />
         ))}
       </div>
