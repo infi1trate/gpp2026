@@ -161,7 +161,9 @@ const StackTheParty = () => {
   const getGlobeTopY = useCallback(() => {
     const vh = window.innerHeight;
     const vmin = Math.min(window.innerWidth, vh);
-    return vh * 0.88 - vmin * 0.35;
+    // Globe center at vh*0.88, radius = vmin*0.4 → top of globe surface
+    // Offset slightly into globe so boxes feel grounded on the surface
+    return vh * 0.88 - vmin * 0.38;
   }, []);
 
   // ── Rise animation ──
