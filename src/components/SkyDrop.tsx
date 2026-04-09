@@ -578,18 +578,8 @@ const SkyDrop = () => {
     setScoreBennyOpacity(1);
     setItems([]); itemsRef.current = [];
 
-    // 1. Globe returns to hero (skydropProgress 1→0) over 2s
-    const RETURN_DUR = 2000;
-    const returnStart = performance.now();
-    let returnRaf: number;
-    const animateReturn = (now: number) => {
-      const elapsed = now - returnStart;
-      const t = Math.min(elapsed / RETURN_DUR, 1);
-      const eased = 1 - (1 - t) * (1 - t) * (1 - t); // cubic ease-out
-      setSkydropProgress(1 - eased);
-      if (t < 1) returnRaf = requestAnimationFrame(animateReturn);
-    };
-    returnRaf = requestAnimationFrame(animateReturn);
+    // Globe return animation is now owned by HeroSection via skydrop visual phase.
+    // HeroSection detects skydrop_score and transitions the globe back.
 
     // 2. Simultaneously, Benny merges into globe center (1.8s)
     const MERGE_DUR = 1800;
@@ -655,12 +645,11 @@ const SkyDrop = () => {
     }, MERGE_DUR + 800);
 
     return () => {
-      cancelAnimationFrame(returnRaf);
       cancelAnimationFrame(mergeRaf);
       clearTimeout(t1); clearTimeout(t2);
       stepTimersRef.current.forEach(clearTimeout);
     };
-  }, [isScore, breakdown, setSkydropProgress]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isScore, breakdown]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const stepTimersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
