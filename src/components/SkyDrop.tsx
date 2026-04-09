@@ -379,22 +379,8 @@ const SkyDrop = () => {
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     setIntroPhase("sky-shift");
 
-    // Smoothly animate globe from hero (0) to footer (1) over intro duration
-    const introStart = performance.now();
-    const GLOBE_TRAVEL_DUR = 1000;
-    let introRaf: number;
-    const animateIntro = (now: number) => {
-      const elapsed = now - introStart;
-      const t = Math.min(elapsed / GLOBE_TRAVEL_DUR, 1);
-      // Smooth ease-out cubic
-      const eased = 1 - (1 - t) * (1 - t) * (1 - t);
-      setSkydropProgress(eased);
-
-      if (t < 1) {
-        introRaf = requestAnimationFrame(animateIntro);
-      }
-    };
-    introRaf = requestAnimationFrame(animateIntro);
+    // Globe animation is now owned by HeroSection via frozen endpoints.
+    // We just signal via blastState; HeroSection drives skydropProgress.
 
     // Phase 2 (300ms): Benny drops in from above with smooth cubic ease
     const t1 = setTimeout(() => {
@@ -418,9 +404,8 @@ const SkyDrop = () => {
 
     return () => {
       clearTimeout(t1); clearTimeout(t2);
-      cancelAnimationFrame(introRaf);
     };
-  }, [isIntro, setSkydropProgress]);
+  }, [isIntro]);
 
   // ── Background music ──
   useEffect(() => {
@@ -452,7 +437,7 @@ const SkyDrop = () => {
       const prog = Math.min(elapsed / ROUND_DURATION, 1);
       setProgress(prog);
       // Keep globe locked at footer position during gameplay
-      setSkydropProgress(1);
+      // (HeroSection holds it there via skydropVisualPhase === "active")
       const currentPhase = prog < EARLY_END ? "early" : prog < MID_END ? "mid" : "final";
       setPhase(currentPhase);
 
