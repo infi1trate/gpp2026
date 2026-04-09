@@ -504,7 +504,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
       blastStartTimeoutRef.current = setTimeout(() => {
         setGameState("stack_active");
-      }, 1200);
+      }, 2000);
     }, 1200);
   }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
 

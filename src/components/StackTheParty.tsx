@@ -17,8 +17,9 @@ const BOX_STACK_OFFSET = Math.round(BOX_IMG_HEIGHT * BOX_EDGE_RATIO); // ≈ 27
 const INITIAL_SPEED = 3;
 const SPEED_INCREMENT = 0.15;
 const PRE_STACK_COUNT = 4;
-const PRE_STACK_STAGGER = 180;
-const PRE_STACK_ANIM = 300;
+const PRE_STACK_STAGGER = 240;
+const PRE_STACK_ANIM = 350;
+const PRE_STACK_INITIAL_DELAY = 600; // wait for globe to settle before boxes appear
 
 const BASE_SCORE = 100;
 const PERFECT_BONUS = 200;
@@ -92,6 +93,12 @@ if (typeof document !== "undefined" && !document.getElementById(LANDING_STYLE_ID
       75%  { transform: scaleY(0.98) translateY(0); }
       100% { transform: scaleY(1) translateY(0); }
     }
+    @keyframes pre-stack-rise {
+      0%   { transform: translateY(30px) scale(0.95); opacity: 0; }
+      60%  { transform: translateY(-3px) scale(1.01); opacity: 1; }
+      80%  { transform: translateY(1px) scale(0.995); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
     @keyframes debris-fall-left {
       0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
       100% { transform: translate(-30px, 220px) rotate(-18deg); opacity: 0; }
@@ -137,9 +144,11 @@ const StackTheParty = () => {
   const getViewportCenter = useCallback(() => window.innerWidth / 2, []);
   const getGlobeTopY = useCallback(() => window.innerHeight * 0.82, []);
 
-  // ── Build initial stack ──
+  // ── Build initial stack with anticipation delay ──
+  const [introReady, setIntroReady] = useState(false);
+
   useEffect(() => {
-    if (!isActive) return;
+    if (!isActive) { setIntroReady(false); return; }
     gameEndedRef.current = false;
     setPhase("building");
     setStack([]);
@@ -155,6 +164,10 @@ const StackTheParty = () => {
     const built: StackedBox[] = [];
     const timers: ReturnType<typeof setTimeout>[] = [];
 
+    // Wait for globe to reach position before showing anything
+    timers.push(setTimeout(() => setIntroReady(true), PRE_STACK_INITIAL_DELAY));
+
+    // Stagger pre-stack boxes after the initial delay
     for (let i = 0; i < PRE_STACK_COUNT; i++) {
       timers.push(setTimeout(() => {
         const box: StackedBox = {
@@ -165,13 +178,14 @@ const StackTheParty = () => {
         built.push(box);
         setStack([...built]);
         setTimeout(() => { box.landing = false; setStack([...built]); }, PRE_STACK_ANIM);
-      }, i * PRE_STACK_STAGGER));
+      }, PRE_STACK_INITIAL_DELAY + i * PRE_STACK_STAGGER));
     }
 
+    // Brief pause after pre-stack settles, then begin gameplay
     timers.push(setTimeout(() => {
       setPhase("playing");
       setMovingBox({ x: 0, width: INITIAL_BOX_WIDTH, direction: 1, clipLeft: 0, clipRight: 0 });
-    }, PRE_STACK_COUNT * PRE_STACK_STAGGER + PRE_STACK_ANIM + 200));
+    }, PRE_STACK_INITIAL_DELAY + PRE_STACK_COUNT * PRE_STACK_STAGGER + PRE_STACK_ANIM + 400));
 
     return () => timers.forEach(clearTimeout);
   }, [isActive, getViewportCenter, getGlobeTopY]);
@@ -329,6 +343,7 @@ const StackTheParty = () => {
     gameX: number, _gameWidth: number,
     clipL: number, clipR: number,
     topY: number, zIdx: number, isLanding: boolean,
+    isPreStack = false,
   ) => {
     // Clip percentages relative to full image
     const clipLPct = (clipL / INITIAL_BOX_WIDTH) * 100;
@@ -347,7 +362,9 @@ const StackTheParty = () => {
           height: BOX_IMG_HEIGHT,
           zIndex: zIdx,
           clipPath: `inset(0 ${clipRPct}% 0 ${clipLPct}%)`,
-          animation: isLanding ? "box-land 260ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards" : undefined,
+          animation: isPreStack && isLanding
+            ? "pre-stack-rise 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards"
+            : isLanding ? "box-land 260ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards" : undefined,
           filter: `drop-shadow(0 3px 2px hsla(25, 40%, 20%, 0.18))`,
         }}
       >
@@ -369,7 +386,12 @@ const StackTheParty = () => {
   return (
     <>
       {isActive && (
-        <div ref={containerRef} className="fixed inset-0 z-[65]" style={{ touchAction: "manipulation" }}>
+        <div ref={containerRef} className="fixed inset-0 z-[65]"
+          style={{
+            touchAction: "manipulation",
+            opacity: introReady ? 1 : 0,
+            transition: "opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
+          }}>
 
           {/* ── Arcade HUD ── */}
           <motion.div className="absolute top-0 left-0 right-0 z-[70] pointer-events-none"
@@ -481,7 +503,7 @@ const StackTheParty = () => {
           {/* Stacked boxes — bottom→top z-order */}
           {stack.map((box, i) => (
             <div key={box.id}>
-              {renderIsometricBox(box.x, box.width, box.clipLeft, box.clipRight, box.y + viewShift, 10 + i, box.landing)}
+              {renderIsometricBox(box.x, box.width, box.clipLeft, box.clipRight, box.y + viewShift, 10 + i, box.landing, phase === "building")}
             </div>
           ))}
 
