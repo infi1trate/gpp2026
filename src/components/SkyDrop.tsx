@@ -3,7 +3,7 @@ import { BonusRewardCard } from "@/components/ui/bonus-reward-card";
 import { motion, AnimatePresence } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useModalSlot } from "@/contexts/ModalOrchestratorContext";
-const bennyVideoSrc = "/benny-alpha-1440.webm";
+const bennyVideoSrc = "https://www.dropbox.com/scl/fi/dqhorez4qrn7c3iu5u04y/benny-alpha-450.mov?rlkey=ha4xypc3mze7f9b1hq2knaeat&raw=1";
 import cloud1 from "@/assets/cloud1.png";
 import cloud2 from "@/assets/cloud2.png";
 
