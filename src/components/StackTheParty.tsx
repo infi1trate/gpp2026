@@ -12,28 +12,31 @@ const BOX_EDGE_RATIO = 0.165;
 const BOX_STACK_OFFSET = Math.round(BOX_IMG_HEIGHT * BOX_EDGE_RATIO);
 
 // ── Gameplay tuning ──
-const INITIAL_SPEED = 3;
-const SPEED_INCREMENT = 0.12;
+const INITIAL_SPEED = 4.2;              // faster initial speed
+const SPEED_BASE_INCREMENT = 0.08;      // base increment per drop
+const SPEED_EXPONENT = 1.35;            // exponential curve factor
 const BASE_PRE_STACK_COUNT = 12;
 const PRE_STACK_COUNT = BASE_PRE_STACK_COUNT * 2;
 const RISE_DURATION = 1600;
-// RISE_OFFSET is computed dynamically to ensure stack starts fully below viewport
 
 // ── Physics tuning ──
-const GRAVITY_STRENGTH = 0.00012;   // tilt acceleration per px offset per frame
-const SWAY_BASE_SPEED = 1.8;       // oscillation speed
-const SWAY_BASE_AMP = 0.3;         // base sway amplitude (degrees)
-const SWAY_IMBALANCE_MULT = 2.5;   // how much imbalance amplifies sway
-const TILT_COLLAPSE_THRESHOLD = 18; // degrees — stack topples
-const TILT_DAMPING = 0.985;        // velocity friction
-
+const GRAVITY_STRENGTH = 0.00008;       // reduced — less punishing tilt
+const SWAY_BASE_SPEED = 1.6;
+const SWAY_BASE_AMP = 0.2;             // reduced base sway
+const SWAY_IMBALANCE_MULT = 2.0;
+const TILT_COLLAPSE_THRESHOLD = 22;     // more forgiving threshold
+const TILT_DAMPING = 0.978;             // stronger damping — sway stabilizes
+const TILT_HEIGHT_SCALE_START = 6;      // start scaling instability after N boxes
+const TILT_HEIGHT_SCALE_FACTOR = 0.04;  // per box above threshold
 
 // ── Scoring ──
 const BASE_SCORE = 100;
-const PERFECT_BONUS = 200;
-const GOOD_BONUS = 100;
-const PERFECT_THRESHOLD = 8;    // px offset for "perfect"
-const GOOD_THRESHOLD = 30;      // px offset for "good"
+const PERFECT_BONUS = 250;
+const GREAT_BONUS = 120;
+const GOOD_BONUS = 50;
+const PERFECT_THRESHOLD = 6;
+const GREAT_THRESHOLD = 18;
+const GOOD_THRESHOLD = 35;
 
 const COMBO_TIERS = [
   { min: 10, mult: 3 },
@@ -46,15 +49,20 @@ function getComboMultiplier(combo: number): number {
   return 1;
 }
 
+// ── Speed scaling ──
+function getSpeed(dropsPlaced: number): number {
+  return INITIAL_SPEED + SPEED_BASE_INCREMENT * Math.pow(dropsPlaced, SPEED_EXPONENT);
+}
+
 // ── Types ──
 interface StackedBox {
   id: number;
-  x: number;       // left edge (game px)
+  x: number;
   width: number;
   y: number;
   landing: boolean;
-  /** Offset from perfect center alignment (px, signed) */
   offsetFromCenter: number;
+  tier?: "perfect" | "great" | "good" | null;
 }
 
 interface FloatingScore {
@@ -63,6 +71,7 @@ interface FloatingScore {
   x: number;
   y: number;
   color: string;
+  tier: "perfect" | "great" | "good" | "base";
 }
 
 interface MovingBox {
@@ -74,13 +83,13 @@ interface MovingBox {
 // ── Cloud layer data ──
 interface CloudDef {
   id: number;
-  x: number;      // % from left
-  y: number;      // base px from top
+  x: number;
+  y: number;
   scale: number;
   opacity: number;
-  speed: number;   // px/s horizontal drift
+  speed: number;
   layer: "bg" | "mid" | "fg";
-  width: number;   // px
+  width: number;
 }
 
 const CLOUD_DEFS: CloudDef[] = [
@@ -89,6 +98,7 @@ const CLOUD_DEFS: CloudDef[] = [
   { id: 2,  x: 72,  y: 80,  scale: 2.6,  opacity: 0.10, speed: 2.5, layer: "bg", width: 200 },
   { id: 3,  x: 35,  y: 200, scale: 1.8,  opacity: 0.14, speed: 3.5, layer: "bg", width: 160 },
   { id: 4,  x: 88,  y: 300, scale: 2.0,  opacity: 0.11, speed: 2,   layer: "bg", width: 170 },
+  { id: 14, x: 55,  y: 50,  scale: 2.4,  opacity: 0.09, speed: 1.8, layer: "bg", width: 220 },
   // Mid — medium, moderate
   { id: 5,  x: 15,  y: 180, scale: 1.3,  opacity: 0.22, speed: 5,   layer: "mid", width: 120 },
   { id: 6,  x: 60,  y: 260, scale: 1.5,  opacity: 0.20, speed: 4,   layer: "mid", width: 140 },
@@ -99,6 +109,7 @@ const CLOUD_DEFS: CloudDef[] = [
   { id: 10, x: 42,  y: 220, scale: 0.9,  opacity: 0.35, speed: 8,   layer: "fg", width: 90  },
   { id: 11, x: 55,  y: 320, scale: 0.7,  opacity: 0.30, speed: 9,   layer: "fg", width: 70  },
   { id: 12, x: 30,  y: 160, scale: 0.8,  opacity: 0.28, speed: 7,   layer: "fg", width: 80  },
+  { id: 13, x: 68,  y: 100, scale: 0.65, opacity: 0.25, speed: 10,  layer: "fg", width: 60  },
 ];
 
 const CLOUD_SVG = (w: number, h: number) => `
@@ -120,11 +131,17 @@ if (typeof document !== "undefined" && !document.getElementById(LANDING_STYLE_ID
   style.id = LANDING_STYLE_ID;
   style.textContent = `
     @keyframes box-land {
-      0%   { transform: scaleY(1) translateY(-8px); }
-      30%  { transform: scaleY(0.92) translateY(0); }
-      55%  { transform: scaleY(1.03) translateY(-2px); }
-      75%  { transform: scaleY(0.98) translateY(0); }
+      0%   { transform: scaleY(1) translateY(-6px); }
+      25%  { transform: scaleY(0.93) translateY(0); }
+      50%  { transform: scaleY(1.02) translateY(-1px); }
+      75%  { transform: scaleY(0.99) translateY(0); }
       100% { transform: scaleY(1) translateY(0); }
+    }
+    @keyframes box-land-perfect {
+      0%   { transform: scaleY(1) translateY(-4px); }
+      20%  { transform: scaleY(0.95) scaleX(1.02) translateY(0); }
+      45%  { transform: scaleY(1.01) scaleX(0.99) translateY(-1px); }
+      100% { transform: scaleY(1) scaleX(1) translateY(0); }
     }
     @keyframes pre-stack-rise {
       0%   { transform: translateY(30px) scale(0.95); opacity: 0; }
@@ -153,6 +170,16 @@ if (typeof document !== "undefined" && !document.getElementById(LANDING_STYLE_ID
       50%  { transform: translate3d(calc(var(--cloud-x0) + var(--cloud-dx) * 0.5), var(--cloud-y-bob), 0); }
       75%  { transform: translate3d(calc(var(--cloud-x0) + var(--cloud-dx) * 0.75), calc(var(--cloud-y-bob) + 3px), 0); }
       100% { transform: translate3d(calc(var(--cloud-x0) + var(--cloud-dx)), var(--cloud-y-bob), 0); }
+    }
+    @keyframes tier-pop {
+      0%   { transform: translateX(-50%) scale(0.5); opacity: 0; }
+      40%  { transform: translateX(-50%) scale(1.15); opacity: 1; }
+      100% { transform: translateX(-50%) scale(1); opacity: 1; }
+    }
+    @keyframes perfect-glow {
+      0%   { box-shadow: 0 0 0 0 hsla(45, 100%, 55%, 0.4); }
+      50%  { box-shadow: 0 0 16px 4px hsla(45, 100%, 55%, 0.2); }
+      100% { box-shadow: 0 0 0 0 hsla(45, 100%, 55%, 0); }
     }`;
   document.head.appendChild(style);
 }
@@ -181,21 +208,21 @@ const StackTheParty = () => {
   // ── Physics state ──
   const [tiltAngle, setTiltAngle] = useState(0);
   const [swayOffset, setSwayOffset] = useState(0);
-  const tiltRef = useRef(0);        // current tilt angle (degrees)
-  const tiltVelRef = useRef(0);     // tilt angular velocity
-  const imbalanceRef = useRef(0);   // cumulative weighted offset
+  const tiltRef = useRef(0);
+  const tiltVelRef = useRef(0);
+  const imbalanceRef = useRef(0);
   const swayTimeRef = useRef(0);
   const physicsAnimRef = useRef<number>(0);
   const lastPhysicsTimeRef = useRef(0);
   const [isCollapsed, setIsCollapsed] = useState(false);
   const collapseDirectionRef = useRef<"left" | "right">("right");
 
-  const speedRef = useRef(INITIAL_SPEED);
   const comboRef = useRef(0);
   const bestComboRef = useRef(0);
   const perfectCountRef = useRef(0);
   const doublePizzaDropsRef = useRef(0);
   const totalScoreRef = useRef(0);
+  const totalDropsRef = useRef(0);
   const animRef = useRef<number>(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const gameEndedRef = useRef(false);
@@ -206,32 +233,44 @@ const StackTheParty = () => {
   const getGlobeTopY = useCallback(() => {
     const vh = window.innerHeight;
     const vmin = Math.min(window.innerWidth, vh);
-    // Globe center at vh*1.4, radius = vmin*0.6 → top of globe arc
     return vh * 1.4 - vmin * 0.6 + BOX_STACK_OFFSET;
   }, []);
 
   // ── Rise animation ──
   const [introReady, setIntroReady] = useState(false);
-  const riseOffsetRef = useRef(0); // computed dynamically
+  const riseOffsetRef = useRef(0);
   const [stackRiseOffset, setStackRiseOffset] = useState(0);
   const riseAnimRef = useRef<number>(0);
 
-  // Springy settle ease: fast rise, slight overshoot, gentle bounce
   const bounceEase = (t: number): number => {
     if (t < 0.65) {
-      // Main rise with slight overshoot
       const p = t / 0.65;
-      return p * p * (2.2 * p - 1.2); // cubic with overshoot
+      return p * p * (2.2 * p - 1.2);
     }
     if (t < 0.82) {
-      // Overshoot peak
       const p = (t - 0.65) / 0.17;
       return 1.0 + 0.04 * Math.sin(p * Math.PI);
     }
-    // Settle back
     const p = (t - 0.82) / 0.18;
     return 1.0 + 0.04 * (1 - p) * Math.sin(p * Math.PI * 1.2);
   };
+
+  // ── Trigger collapse helper ──
+  const triggerCollapse = useCallback((direction: "left" | "right") => {
+    if (gameEndedRef.current) return;
+    gameEndedRef.current = true;
+    collapseDirectionRef.current = direction;
+    setMovingBox(null);
+    setPhase("wobbling");
+    setTimeout(() => {
+      setIsCollapsed(true);
+      setPhase("collapsing");
+      setTimeout(() => {
+        setPhase("ended");
+        if (endStackParty) endStackParty(totalScoreRef.current);
+      }, 1200); // extended for smoother exit
+    }, 700);
+  }, [endStackParty]);
 
   // ── Init ──
   useEffect(() => {
@@ -249,16 +288,15 @@ const StackTheParty = () => {
     setPerfectCount(0); setGoodCount(0); setTotalDrops(0);
     setDoublePizzaDrops(0); setFloatingScores([]); setShowResult(false); setResultStep(0);
     setIsCollapsed(false); setTiltAngle(0); setSwayOffset(0);
-    speedRef.current = INITIAL_SPEED;
     comboRef.current = 0; bestComboRef.current = 0;
-    perfectCountRef.current = 0; doublePizzaDropsRef.current = 0; totalScoreRef.current = 0;
+    perfectCountRef.current = 0; doublePizzaDropsRef.current = 0;
+    totalScoreRef.current = 0; totalDropsRef.current = 0;
     tiltRef.current = 0; tiltVelRef.current = 0; imbalanceRef.current = 0;
 
     const cx = getViewportCenter();
     const baseY = getGlobeTopY();
     const vh = window.innerHeight;
 
-    // Build a deeper pre-stack, but keep the gameplay top box anchored to its original height.
     const built: StackedBox[] = [];
     const targetTopBoxY = baseY - BASE_PRE_STACK_COUNT * BOX_STACK_OFFSET;
     for (let i = 0; i < PRE_STACK_COUNT; i++) {
@@ -269,18 +307,14 @@ const StackTheParty = () => {
       });
     }
 
-    // Compute rise offset: entire stack starts fully below viewport bottom
     const riseOffset = Math.max(vh - targetTopBoxY + BOX_IMG_HEIGHT + 120, vh * 0.7);
     riseOffsetRef.current = riseOffset;
     setStackRiseOffset(riseOffset);
     setStack(built);
 
     const timers: ReturnType<typeof setTimeout>[] = [];
-
-    // Phase 1: Globe settle — short pause to let globe drop into position
     timers.push(setTimeout(() => setIntroReady(true), 100));
 
-    // Phase 2: Rising — stack climbs from below after globe is in place
     timers.push(setTimeout(() => {
       setPhase("rising");
       let startTime: number | null = null;
@@ -294,10 +328,8 @@ const StackTheParty = () => {
           riseAnimRef.current = requestAnimationFrame(animateRise);
         } else {
           setStackRiseOffset(0);
-          // Phase 3: Ready — brief settling beat before gameplay
           setPhase("ready");
           timers.push(setTimeout(() => {
-            // Phase 4: Playing — first box enters from the left
             setPhase("playing");
             setMovingBox({ x: -INITIAL_BOX_WIDTH, width: INITIAL_BOX_WIDTH, direction: 1 });
           }, 400));
@@ -312,50 +344,44 @@ const StackTheParty = () => {
     };
   }, [isActive, getViewportCenter, getGlobeTopY]);
 
-  // ── Physics simulation (gravity + sway) ──
+  // ── Physics simulation ──
   useEffect(() => {
     if (phase !== "playing" && phase !== "wobbling") {
       cancelAnimationFrame(physicsAnimRef.current);
       return;
     }
-    if (phase === "wobbling") return; // wobble is CSS-driven
+    if (phase === "wobbling") return;
 
     const tick = (ts: number) => {
       if (lastPhysicsTimeRef.current === 0) lastPhysicsTimeRef.current = ts;
-      const dt = Math.min(ts - lastPhysicsTimeRef.current, 32); // cap at ~30fps min
+      const dt = Math.min(ts - lastPhysicsTimeRef.current, 32);
       lastPhysicsTimeRef.current = ts;
 
-      // Gravity pulls tilt toward imbalance direction
+      // Height-scaled instability
+      const heightAboveThreshold = Math.max(0, totalDropsRef.current - TILT_HEIGHT_SCALE_START);
+      const heightMult = 1 + heightAboveThreshold * TILT_HEIGHT_SCALE_FACTOR;
+
       const imbalance = imbalanceRef.current;
-      const gravityForce = imbalance * GRAVITY_STRENGTH * (dt / 16);
+      const gravityForce = imbalance * GRAVITY_STRENGTH * heightMult * (dt / 16);
       tiltVelRef.current += gravityForce;
       tiltVelRef.current *= TILT_DAMPING;
       tiltRef.current += tiltVelRef.current * (dt / 16);
 
-      // Sway oscillation — amplitude grows with imbalance
+      // Natural stabilization: small damping toward center when imbalance is low
+      if (Math.abs(imbalance) < 10) {
+        tiltRef.current *= 0.998;
+      }
+
       swayTimeRef.current += dt * 0.001 * SWAY_BASE_SPEED;
-      const imbalanceFactor = Math.min(Math.abs(imbalance) / 80, 1);
+      const imbalanceFactor = Math.min(Math.abs(imbalance) / 100, 1);
       const swayAmp = SWAY_BASE_AMP + imbalanceFactor * SWAY_IMBALANCE_MULT;
       const sway = Math.sin(swayTimeRef.current * Math.PI * 2) * swayAmp;
 
       setTiltAngle(tiltRef.current);
       setSwayOffset(sway);
 
-      // Check collapse
       if (Math.abs(tiltRef.current) >= TILT_COLLAPSE_THRESHOLD && !gameEndedRef.current) {
-        gameEndedRef.current = true;
-        collapseDirectionRef.current = tiltRef.current > 0 ? "right" : "left";
-        setMovingBox(null);
-        // Wobble phase → then collapse
-        setPhase("wobbling");
-        setTimeout(() => {
-          setIsCollapsed(true);
-          setPhase("collapsing");
-          setTimeout(() => {
-            setPhase("ended");
-            if (endStackParty) endStackParty(totalScoreRef.current);
-          }, 900);
-        }, 700);
+        triggerCollapse(tiltRef.current > 0 ? "right" : "left");
         return;
       }
 
@@ -365,49 +391,24 @@ const StackTheParty = () => {
     lastPhysicsTimeRef.current = 0;
     physicsAnimRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(physicsAnimRef.current);
-  }, [phase, endStackParty]);
+  }, [phase, triggerCollapse]);
 
   // ── Box single-direction travel ──
   useEffect(() => {
     if (phase !== "playing" || !movingBox) return;
     const vw = window.innerWidth;
     const s = { ...movingBox };
+    const currentSpeed = getSpeed(totalDropsRef.current);
+
     const tick = () => {
-      s.x += speedRef.current * s.direction;
-      // If box exits the far side without being placed → miss
+      s.x += currentSpeed * s.direction;
+      // If box exits without being placed → miss → collapse
       if (s.direction === 1 && s.x > vw + 40) {
-        // Missed — trigger collapse
-        if (!gameEndedRef.current) {
-          gameEndedRef.current = true;
-          collapseDirectionRef.current = "right";
-          setMovingBox(null);
-          setPhase("wobbling");
-          setTimeout(() => {
-            setIsCollapsed(true);
-            setPhase("collapsing");
-            setTimeout(() => {
-              setPhase("ended");
-              if (endStackParty) endStackParty(totalScoreRef.current);
-            }, 900);
-          }, 700);
-        }
+        triggerCollapse("right");
         return;
       }
       if (s.direction === -1 && s.x + s.width < -40) {
-        if (!gameEndedRef.current) {
-          gameEndedRef.current = true;
-          collapseDirectionRef.current = "left";
-          setMovingBox(null);
-          setPhase("wobbling");
-          setTimeout(() => {
-            setIsCollapsed(true);
-            setPhase("collapsing");
-            setTimeout(() => {
-              setPhase("ended");
-              if (endStackParty) endStackParty(totalScoreRef.current);
-            }, 900);
-          }, 700);
-        }
+        triggerCollapse("left");
         return;
       }
       setMovingBox({ ...s });
@@ -415,7 +416,7 @@ const StackTheParty = () => {
     };
     animRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animRef.current);
-  }, [phase, movingBox?.width, movingBox?.direction, endStackParty]);
+  }, [phase, movingBox?.width, movingBox?.direction, triggerCollapse]);
 
   // ── Drop ──
   const handleDrop = useCallback(() => {
@@ -423,12 +424,10 @@ const StackTheParty = () => {
     const top = stack[stack.length - 1];
     if (!top) return;
 
-    // Capture moving box state before clearing it
     const droppedX = movingBox.x;
     const droppedWidth = movingBox.width;
     const droppedDir = movingBox.direction;
 
-    // Box center vs stack center
     const boxCenter = droppedX + droppedWidth / 2;
     const topCenter = top.x + top.width / 2;
     const offset = boxCenter - topCenter;
@@ -437,85 +436,117 @@ const StackTheParty = () => {
     const oL = Math.max(droppedX, top.x - 40);
     const oR = Math.min(droppedX + droppedWidth, top.x + top.width + 40);
     if (oR - oL <= 0) {
-      // Complete miss — wobble then collapse
-      gameEndedRef.current = true;
-      collapseDirectionRef.current = offset > 0 ? "right" : "left";
-      setMovingBox(null);
-      setPhase("wobbling");
-      setTimeout(() => {
-        setIsCollapsed(true);
-        setPhase("collapsing");
-        setTimeout(() => {
-          setPhase("ended");
-          if (endStackParty) endStackParty(totalScoreRef.current);
-        }, 900);
-      }, 700);
+      triggerCollapse(offset > 0 ? "right" : "left");
       return;
     }
 
-    // IMPORTANT: Clear moving box FIRST so there's no visual duplicate
+    // Clear moving box — it becomes the placed box
     setMovingBox(null);
 
-    // The moving box becomes the placed box (same position)
+    const absOffset = Math.abs(offset);
+    const isPerfect = absOffset <= PERFECT_THRESHOLD;
+    const isGreat = !isPerfect && absOffset <= GREAT_THRESHOLD;
+    const isGood = !isPerfect && !isGreat && absOffset <= GOOD_THRESHOLD;
+    const tier: StackedBox["tier"] = isPerfect ? "perfect" : isGreat ? "great" : isGood ? "good" : null;
+
     const placedBox: StackedBox = {
       id: ++_boxId,
-      x: droppedX,
+      x: isPerfect ? top.x : droppedX, // snap to center on perfect
       width: droppedWidth,
       y: top.y - BOX_STACK_OFFSET,
       landing: true,
-      offsetFromCenter: offset,
+      offsetFromCenter: isPerfect ? 0 : offset,
+      tier,
     };
 
-    // Update imbalance
-    const heightWeight = 1 + (stack.length * 0.15);
-    imbalanceRef.current += offset * heightWeight * 0.08;
+    // Update imbalance — reduced sensitivity
+    const heightWeight = 1 + (stack.length * 0.12);
+    const imbalanceContribution = (isPerfect ? 0 : offset) * heightWeight * 0.06;
+    imbalanceRef.current += imbalanceContribution;
 
-    // Scoring
-    const absOffset = Math.abs(offset);
-    const isPerfect = absOffset <= PERFECT_THRESHOLD;
-    const isGood = absOffset <= GOOD_THRESHOLD;
-
-    let earned = BASE_SCORE;
-    let label = `+${BASE_SCORE}`;
-    let color = "hsl(var(--foreground) / 0.7)";
+    // Perfect placement stabilizes
     if (isPerfect) {
-      earned += PERFECT_BONUS; label = `+${BASE_SCORE + PERFECT_BONUS} PERFECT!`;
-      color = "hsl(45, 90%, 48%)"; perfectCountRef.current += 1; setPerfectCount(perfectCountRef.current);
-      imbalanceRef.current *= 0.85;
-    } else if (isGood) {
-      earned += GOOD_BONUS; label = `+${BASE_SCORE + GOOD_BONUS} GOOD`;
-      color = "hsl(150, 60%, 42%)"; setGoodCount(g => g + 1);
+      imbalanceRef.current *= 0.82;
+      tiltVelRef.current *= 0.5;
+    } else if (isGreat) {
+      imbalanceRef.current *= 0.92;
     }
 
-    if (isPerfect || isGood) comboRef.current += 1; else comboRef.current = 0;
+    // Scoring
+    let earned = BASE_SCORE;
+    let label = "";
+    let color = "hsl(var(--foreground) / 0.7)";
+    let scoreTier: FloatingScore["tier"] = "base";
+
+    if (isPerfect) {
+      earned += PERFECT_BONUS;
+      label = "PERFECT";
+      color = "hsl(45, 90%, 48%)";
+      scoreTier = "perfect";
+      perfectCountRef.current += 1;
+      setPerfectCount(perfectCountRef.current);
+    } else if (isGreat) {
+      earned += GREAT_BONUS;
+      label = "GREAT";
+      color = "hsl(150, 65%, 40%)";
+      scoreTier = "great";
+      setGoodCount(g => g + 1);
+    } else if (isGood) {
+      earned += GOOD_BONUS;
+      label = "GOOD";
+      color = "hsl(200, 50%, 45%)";
+      scoreTier = "good";
+      setGoodCount(g => g + 1);
+    }
+
+    // Combo: perfect and great build combo, good maintains, miss resets
+    if (isPerfect || isGreat) {
+      comboRef.current += 1;
+    } else if (!isGood) {
+      comboRef.current = 0;
+    }
     setCombo(comboRef.current);
-    if (comboRef.current > bestComboRef.current) { bestComboRef.current = comboRef.current; setBestCombo(bestComboRef.current); }
+    if (comboRef.current > bestComboRef.current) {
+      bestComboRef.current = comboRef.current;
+      setBestCombo(bestComboRef.current);
+    }
 
     const mult = getComboMultiplier(comboRef.current);
     if (doublePizzaDropsRef.current > 0) {
-      doublePizzaDropsRef.current -= 1; setDoublePizzaDrops(doublePizzaDropsRef.current);
-      earned *= 2; label += " ×2🍕";
+      doublePizzaDropsRef.current -= 1;
+      setDoublePizzaDrops(doublePizzaDropsRef.current);
+      earned *= 2;
     }
     earned = Math.round(earned * mult);
-    if (mult > 1) label += ` (${mult}x)`;
 
-    totalScoreRef.current += earned; setTotalScore(totalScoreRef.current);
-    setTotalDrops(d => d + 1);
+    // Build display label
+    const scoreText = `+${earned}`;
+    const fullLabel = label ? `${scoreText} ${label}` : scoreText;
+    const displayLabel = mult > 1 ? `${fullLabel} (${mult}x)` : fullLabel;
+
+    totalScoreRef.current += earned;
+    setTotalScore(totalScoreRef.current);
+    totalDropsRef.current += 1;
+    setTotalDrops(totalDropsRef.current);
 
     if (perfectCountRef.current > 0 && perfectCountRef.current % 10 === 0) {
-      doublePizzaDropsRef.current = 3; setDoublePizzaDrops(3);
+      doublePizzaDropsRef.current = 3;
+      setDoublePizzaDrops(3);
     }
 
     const fid = ++_scoreId;
-    setFloatingScores(p => [...p, { id: fid, text: label, x: droppedX + droppedWidth / 2, y: placedBox.y, color }]);
-    setTimeout(() => setFloatingScores(p => p.filter(s => s.id !== fid)), 900);
+    setFloatingScores(p => [...p, {
+      id: fid, text: displayLabel,
+      x: droppedX + droppedWidth / 2, y: placedBox.y,
+      color, tier: scoreTier,
+    }]);
+    setTimeout(() => setFloatingScores(p => p.filter(s => s.id !== fid)), 1100);
 
     const ns = [...stack, placedBox];
     setStack(ns);
-    setTimeout(() => { placedBox.landing = false; setStack([...ns]); }, 260);
+    setTimeout(() => { placedBox.landing = false; setStack([...ns]); }, 240);
 
     // Spawn NEXT moving box from the OPPOSITE side
-    speedRef.current += SPEED_INCREMENT;
     const nextDir: 1 | -1 = droppedDir === 1 ? -1 : 1;
     setTimeout(() => {
       if (gameEndedRef.current) return;
@@ -524,8 +555,8 @@ const StackTheParty = () => {
         width: INITIAL_BOX_WIDTH,
         direction: nextDir,
       });
-    }, 180);
-  }, [phase, movingBox, stack, endStackParty]);
+    }, 160);
+  }, [phase, movingBox, stack, triggerCollapse]);
 
   useEffect(() => {
     if (phase !== "playing") return;
@@ -536,8 +567,8 @@ const StackTheParty = () => {
 
   useEffect(() => {
     if (!isScore) { setShowResult(false); setResultStep(0); return; }
-    const t = [setTimeout(() => setShowResult(true), 400)];
-    for (let i = 0; i <= 4; i++) t.push(setTimeout(() => setResultStep(i), 800 + i * 350));
+    const t = [setTimeout(() => setShowResult(true), 500)];
+    for (let i = 0; i <= 4; i++) t.push(setTimeout(() => setResultStep(i), 900 + i * 350));
     return () => t.forEach(clearTimeout);
   }, [isScore]);
 
@@ -545,8 +576,6 @@ const StackTheParty = () => {
   const vh = window.innerHeight;
   const visTop = stack.length > 0 ? Math.min(...stack.map(b => b.y)) : baseY;
   const targetZone = vh * 0.30;
-  // During rise: stackRiseOffset is large positive → pushes everything down below viewport
-  // After rise (0): normal centering kicks in
   const centerShift = stackRiseOffset > 0 ? 0 : Math.max(0, targetZone - visTop);
   const viewShift = centerShift + stackRiseOffset;
 
@@ -556,12 +585,11 @@ const StackTheParty = () => {
   const stackContainerStyle: React.CSSProperties = isCollapsingUI ? {
     opacity: isOutro ? 0 : 0.6,
     transform: isOutro ? "translateY(60px) scale(0.95)" : "translateY(20px) scale(0.98)",
-    transition: "opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
+    transition: "opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1)",
   } : {};
 
-  // The visual tilt + sway applied to the stack pivot
   const totalVisualTilt = tiltAngle + swayOffset;
-  const tiltDanger = Math.abs(tiltAngle) / TILT_COLLAPSE_THRESHOLD; // 0-1
+  const tiltDanger = Math.abs(tiltAngle) / TILT_COLLAPSE_THRESHOLD;
 
   const modifiers: Modifier[] = [];
   if (bonusChainMultiplier > 1) modifiers.push({ icon: "⛓️", label: "Chain Bonus", value: bonusChainMultiplier, isMultiplier: true, color: "hsl(280, 70%, 55%)" });
@@ -569,11 +597,12 @@ const StackTheParty = () => {
   if (perfectCount > 0) modifiers.push({ icon: "🎯", label: "Perfects", value: perfectCount, color: "hsl(45, 85%, 48%)" });
   if (totalDrops >= 3) modifiers.push({ icon: "📊", label: "Balance", value: Math.round((1 - tiltDanger) * 100), color: "hsl(200, 50%, 45%)" });
 
-  // ── Isometric box renderer (no clipping — full box always) ──
+  // ── Isometric box renderer ──
   const renderIsometricBox = (
     gameX: number, _gameWidth: number,
     topY: number, zIdx: number, isLanding: boolean,
     isPreStack = false,
+    tier?: StackedBox["tier"],
   ) => {
     return (
       <div
@@ -586,7 +615,9 @@ const StackTheParty = () => {
           zIndex: zIdx,
           animation: isPreStack && isLanding
             ? "pre-stack-rise 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards"
-            : isLanding ? "box-land 260ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards" : undefined,
+            : isLanding && tier === "perfect"
+            ? "box-land-perfect 220ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards, perfect-glow 600ms ease-out"
+            : isLanding ? "box-land 220ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards" : undefined,
           filter: `drop-shadow(0 3px 2px hsla(25, 40%, 20%, 0.18))`,
         }}
       >
@@ -598,9 +629,7 @@ const StackTheParty = () => {
     );
   };
 
-  // Pivot point for tilt: bottom-center of the stack (base where it meets globe)
   const stackPivotX = getViewportCenter();
-  // The pivot should be at the stack's visual base — the bottommost box position + viewShift
   const stackBaseVisualY = baseY + viewShift;
   const stackPivotY = stackBaseVisualY;
 
@@ -612,10 +641,16 @@ const StackTheParty = () => {
             touchAction: "manipulation",
             opacity: isOutro ? 0 : introReady ? 1 : 0,
             transition: isOutro
-              ? "opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1)"
+              ? "opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1)"
               : "opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
             pointerEvents: isActive ? "auto" : "none",
           }}>
+
+          {/* ── Sky gradient overlay ── */}
+          <div className="absolute inset-0 pointer-events-none z-[4]"
+            style={{
+              background: "linear-gradient(180deg, hsla(210, 60%, 88%, 0.3) 0%, hsla(210, 50%, 82%, 0.15) 40%, transparent 70%)",
+            }} />
 
           {/* ── Layered cloud atmosphere ── */}
           {CLOUD_DEFS.map(c => {
@@ -649,7 +684,7 @@ const StackTheParty = () => {
             );
           })}
 
-          {/* ── Arcade HUD — below navbar ── */}
+          {/* ── HUD — centered above gameplay ── */}
           <motion.div className="absolute left-0 right-0 z-[70] pointer-events-none"
             style={{ top: "60px" }}
             initial={{ opacity: 0, y: -16 }}
@@ -657,120 +692,97 @@ const StackTheParty = () => {
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
 
-            {/* 3-column grid so center stays centered regardless of combo visibility */}
-            <div className="grid grid-cols-3 items-start px-3 sm:px-5 pt-2 gap-2 sm:gap-3">
+            {/* Central HUD container */}
+            <div className="flex flex-col items-center px-3 sm:px-5 pt-2">
+              {/* Primary score — large, centered */}
+              <motion.div
+                className="flex flex-col items-center px-6 sm:px-8 py-2.5 sm:py-3 rounded-2xl"
+                style={{
+                  background: "hsla(0,0%,100%,0.9)",
+                  backdropFilter: "blur(20px)",
+                  boxShadow: "0 4px 24px hsla(0,0%,0%,0.06), 0 1px 4px hsla(0,0%,0%,0.03), inset 0 1px 0 hsla(0,0%,100%,0.7)",
+                  border: "1px solid hsla(0,0%,100%,0.4)",
+                }}>
+                <div className="flex items-baseline gap-4">
+                  <div className="flex flex-col items-center">
+                    <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.18em] font-medium"
+                      style={{ color: "hsl(var(--foreground) / 0.35)", fontFamily: "Inter, system-ui, sans-serif" }}>Score</span>
+                    <motion.span
+                      key={totalScore}
+                      className="text-2xl sm:text-3xl font-extrabold tabular-nums leading-none mt-0.5"
+                      style={{ color: "hsl(var(--foreground))", fontFamily: "Inter, system-ui, sans-serif" }}
+                      initial={{ scale: 1.15, y: -2 }}
+                      animate={{ scale: 1, y: 0 }}
+                      transition={{ type: "spring", stiffness: 500, damping: 20 }}>
+                      {totalScore.toLocaleString()}
+                    </motion.span>
+                  </div>
 
-              {/* ── Score — Left ── */}
-              <div className="flex justify-start">
-                <motion.div
-                  className="flex flex-col items-start px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-2xl"
-                  style={{
-                    background: "hsla(0,0%,100%,0.88)",
-                    backdropFilter: "blur(20px)",
-                    boxShadow: "0 4px 20px hsla(0,0%,0%,0.05), 0 1px 4px hsla(0,0%,0%,0.03), inset 0 1px 0 hsla(0,0%,100%,0.7)",
-                    border: "1px solid hsla(0,0%,100%,0.4)",
-                  }}>
-                  <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.18em] font-medium"
-                    style={{ color: "hsl(var(--foreground) / 0.35)", fontFamily: "Inter, system-ui, sans-serif" }}>Score</span>
-                  <motion.span
-                    key={totalScore}
-                    className="text-xl sm:text-2xl font-extrabold tabular-nums leading-none mt-0.5"
-                    style={{ color: "hsl(var(--foreground))", fontFamily: "Inter, system-ui, sans-serif" }}
-                    initial={{ scale: 1.15, y: -2 }}
-                    animate={{ scale: 1, y: 0 }}
-                    transition={{ type: "spring", stiffness: 500, damping: 20 }}>
-                    {totalScore.toLocaleString()}
-                  </motion.span>
-                </motion.div>
-              </div>
+                  {/* Height — secondary, right of score */}
+                  <div className="flex flex-col items-center pl-3 sm:pl-4"
+                    style={{ borderLeft: "1px solid hsla(0,0%,0%,0.06)" }}>
+                    <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.18em] font-medium"
+                      style={{
+                        color: tiltDanger > 0.6 ? "hsl(0, 60%, 45%)" : "hsl(var(--foreground) / 0.3)",
+                        fontFamily: "Inter, system-ui, sans-serif",
+                        transition: "color 0.3s",
+                      }}>
+                      {tiltDanger > 0.6 ? "⚠️" : ""} Height
+                    </span>
+                    <motion.span
+                      key={totalDrops}
+                      className="text-lg sm:text-xl font-bold tabular-nums leading-none mt-0.5"
+                      style={{
+                        color: tiltDanger > 0.6 ? "hsl(0, 55%, 40%)" : "hsl(var(--foreground) / 0.6)",
+                        fontFamily: "Inter, system-ui, sans-serif",
+                        transition: "color 0.3s",
+                      }}
+                      initial={{ scale: 1.1 }}
+                      animate={{ scale: 1 }}
+                      transition={{ type: "spring", stiffness: 400, damping: 20 }}>
+                      {totalDrops}
+                    </motion.span>
+                  </div>
+                </div>
 
-              {/* ── Combo — Center (always takes space) ── */}
-              <div className="flex justify-center">
+                {/* Combo — directly below score, only when active */}
                 <AnimatePresence>
                   {combo >= 3 && (
                     <motion.div
-                      className="flex flex-col items-center px-4 sm:px-5 py-2 sm:py-2.5 rounded-2xl"
-                      initial={{ opacity: 0, scale: 0.8, y: -8 }}
+                      className="flex items-center gap-1.5 mt-1.5 px-3 py-1 rounded-full"
+                      initial={{ opacity: 0, scale: 0.8, y: -4 }}
                       animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.8, y: -8 }}
-                      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                      exit={{ opacity: 0, scale: 0.8, y: -4 }}
+                      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                       style={{
                         background: combo >= 10
-                          ? "linear-gradient(135deg, hsla(40,100%,55%,0.92), hsla(45,100%,48%,0.92))"
-                          : "hsla(25,90%,97%,0.9)",
-                        backdropFilter: "blur(20px)",
-                        boxShadow: combo >= 10
-                          ? "0 0 20px 3px hsla(45,100%,55%,0.18), 0 4px 20px hsla(45,90%,40%,0.1), inset 0 1px 0 hsla(45,100%,85%,0.6)"
-                          : "0 4px 20px hsla(0,0%,0%,0.05), 0 1px 4px hsla(0,0%,0%,0.03), inset 0 1px 0 hsla(0,0%,100%,0.7)",
-                        border: combo >= 10
-                          ? "1px solid hsla(40,80%,65%,0.5)"
-                          : "1px solid hsla(25,60%,85%,0.4)",
+                          ? "linear-gradient(135deg, hsla(40,100%,55%,0.2), hsla(45,100%,48%,0.15))"
+                          : "hsla(25,80%,50%,0.08)",
                       }}>
-                      <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.18em] font-medium"
-                        style={{ color: combo >= 10 ? "hsla(30,80%,18%,0.7)" : "hsl(var(--foreground) / 0.35)", fontFamily: "Inter, system-ui, sans-serif" }}>
-                        Combo
+                      <span className="text-[9px] font-semibold uppercase tracking-wider"
+                        style={{ color: combo >= 10 ? "hsl(35, 85%, 40%)" : "hsl(25, 60%, 45%)", fontFamily: "Inter, system-ui, sans-serif" }}>
+                        🔥 {combo}× combo
                       </span>
-                      <motion.span
-                        key={combo}
-                        className="text-xl sm:text-2xl font-extrabold leading-none mt-0.5"
-                        style={{ color: combo >= 10 ? "hsl(25,90%,15%)" : "hsl(25,70%,40%)", fontFamily: "Inter, system-ui, sans-serif" }}
-                        initial={{ scale: 1.3, rotate: -4 }}
-                        animate={{ scale: 1, rotate: 0 }}
-                        transition={{ type: "spring", stiffness: 350, damping: 12 }}>
-                        ×{combo}
-                      </motion.span>
-                      <span className="text-[7px] sm:text-[8px] font-medium mt-0.5 tabular-nums"
-                        style={{ color: combo >= 10 ? "hsla(30,70%,25%,0.6)" : "hsl(var(--foreground) / 0.3)", fontFamily: "Inter, system-ui, sans-serif" }}>
-                        {getComboMultiplier(combo)}× bonus
+                      <span className="text-[8px] font-medium tabular-nums"
+                        style={{ color: "hsl(var(--foreground) / 0.35)", fontFamily: "Inter, system-ui, sans-serif" }}>
+                        ({getComboMultiplier(combo)}× bonus)
                       </span>
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </div>
 
-              {/* ── Height — Right ── */}
-              <div className="flex justify-end">
-                <motion.div
-                  className="flex flex-col items-end px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-2xl"
-                  style={{
-                    background: tiltDanger > 0.6
-                      ? `hsla(${Math.round(40 - tiltDanger * 40)}, 90%, 97%, 0.92)`
-                      : "hsla(0,0%,100%,0.88)",
-                    backdropFilter: "blur(20px)",
-                    boxShadow: tiltDanger > 0.6
-                      ? `0 0 ${Math.round(tiltDanger * 16)}px hsla(0, 70%, 50%, ${tiltDanger * 0.12}), 0 4px 20px hsla(0,0%,0%,0.05)`
-                      : "0 4px 20px hsla(0,0%,0%,0.05), 0 1px 4px hsla(0,0%,0%,0.03), inset 0 1px 0 hsla(0,0%,100%,0.7)",
-                    border: tiltDanger > 0.6
-                      ? `1px solid hsla(0, 60%, 60%, ${tiltDanger * 0.25})`
-                      : "1px solid hsla(0,0%,100%,0.4)",
-                    transition: "background 0.3s, box-shadow 0.3s, border 0.3s",
-                  }}>
-                  <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.18em] font-medium"
-                    style={{ color: tiltDanger > 0.6 ? "hsl(0, 60%, 40%)" : "hsl(var(--foreground) / 0.35)", fontFamily: "Inter, system-ui, sans-serif" }}>
-                    {tiltDanger > 0.6 ? "⚠ Balance" : "Height"}
-                  </span>
-                  <motion.span
-                    key={totalDrops}
-                    className="text-xl sm:text-2xl font-extrabold tabular-nums leading-none mt-0.5"
-                    style={{ color: tiltDanger > 0.6 ? "hsl(0, 60%, 35%)" : "hsl(var(--foreground))", fontFamily: "Inter, system-ui, sans-serif" }}
-                    initial={{ scale: 1.1 }}
-                    animate={{ scale: 1 }}
-                    transition={{ type: "spring", stiffness: 400, damping: 20 }}>
-                    {totalDrops}
-                  </motion.span>
-                  <AnimatePresence>
-                    {doublePizzaDrops > 0 && (
-                      <motion.span
-                        className="text-[7px] sm:text-[8px] font-bold mt-0.5 tabular-nums"
-                        style={{ color: "hsl(45,85%,40%)", fontFamily: "Inter, system-ui, sans-serif" }}
-                        initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4 }}>
-                        ×2 🍕 {doublePizzaDrops} left
-                      </motion.span>
-                    )}
-                  </AnimatePresence>
-                </motion.div>
-              </div>
-
+                {/* Double pizza indicator */}
+                <AnimatePresence>
+                  {doublePizzaDrops > 0 && (
+                    <motion.span
+                      className="text-[8px] font-bold mt-1 tabular-nums"
+                      style={{ color: "hsl(45,85%,40%)", fontFamily: "Inter, system-ui, sans-serif" }}
+                      initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4 }}>
+                      ×2 🍕 {doublePizzaDrops} left
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </motion.div>
             </div>
           </motion.div>
 
@@ -792,31 +804,35 @@ const StackTheParty = () => {
           }}>
             {stack.map((box, i) => (
               <div key={box.id}>
-                {renderIsometricBox(box.x, box.width, box.y + viewShift, 10 + i, box.landing, phase === "globe_settle" || phase === "rising")}
+                {renderIsometricBox(box.x, box.width, box.y + viewShift, 10 + i, box.landing, phase === "globe_settle" || phase === "rising", box.tier)}
               </div>
             ))}
           </div>
 
-          {/* Moving box — NOT affected by tilt (it's in the air) */}
+          {/* Moving box — NOT affected by tilt */}
           {movingBox && phase === "playing" && renderIsometricBox(
             movingBox.x, movingBox.width,
             (stack.length > 0 ? stack[stack.length - 1].y - BOX_STACK_OFFSET - 6 : baseY - BOX_STACK_OFFSET - 6) + viewShift,
             10 + stack.length + 1, false,
           )}
 
-          {/* Floating scores */}
+          {/* Floating scores with tier styling */}
           <AnimatePresence>
             {floatingScores.map(fs => (
               <motion.div key={fs.id}
-                className="fixed pointer-events-none z-[72] font-bold text-sm tabular-nums whitespace-nowrap"
+                className="fixed pointer-events-none z-[72] font-bold whitespace-nowrap"
                 style={{
                   left: fs.x, top: fs.y + viewShift, color: fs.color,
                   fontFamily: "Inter, system-ui, sans-serif",
                   transform: "translateX(-50%)",
-                  textShadow: "0 1px 3px hsla(0, 0%, 100%, 0.8)",
+                  textShadow: "0 1px 4px hsla(0, 0%, 100%, 0.9)",
+                  fontSize: fs.tier === "perfect" ? "16px" : fs.tier === "great" ? "14px" : "12px",
+                  animation: fs.tier === "perfect" ? "tier-pop 300ms cubic-bezier(0.16, 1, 0.3, 1)" : undefined,
                 }}
-                initial={{ opacity: 1, y: 0 }} animate={{ opacity: 0, y: -40 }} exit={{ opacity: 0 }}
-                transition={{ duration: 0.8, ease: "easeOut" }}>
+                initial={{ opacity: 1, y: 0, scale: fs.tier === "perfect" ? 1.2 : 1 }}
+                animate={{ opacity: 0, y: -50, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 1, ease: "easeOut" }}>
                 {fs.text}
               </motion.div>
             ))}
@@ -845,12 +861,12 @@ const StackTheParty = () => {
               transition={{ delay: 0.8, duration: 0.5 }}>
               <div className="px-4 py-2 rounded-full text-xs font-medium tracking-wide uppercase"
                 style={{ background: "hsla(210, 20%, 95%, 0.7)", color: "hsl(var(--foreground) / 0.4)", backdropFilter: "blur(8px)" }}>
-                Tap to drop
+                Tap to place
               </div>
             </motion.div>
           )}
 
-          {/* Ready phase pulse — brief "get ready" indicator */}
+          {/* Ready phase pulse */}
           <AnimatePresence>
             {phase === "ready" && (
               <motion.div className="absolute inset-0 flex items-center justify-center z-[70] pointer-events-none"
@@ -872,16 +888,16 @@ const StackTheParty = () => {
         {isScore && showResult && (
           <motion.div className="fixed inset-0 z-[80] flex items-center justify-center"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}>
             <motion.div className="absolute inset-0"
               style={{ background: "hsla(210, 25%, 12%, 0.25)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }} />
+              transition={{ duration: 0.4 }} />
             <motion.div className="relative z-10"
               initial={{ scale: 0.88, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.94, opacity: 0, y: -8 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}>
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}>
               <BonusRewardCard title="Stack the Party" titleIcon="📦"
                 primaryValue={totalScore} primaryLabel="pizzas"
                 modifiers={modifiers} finalTotal={totalScore} revealStep={resultStep} />
