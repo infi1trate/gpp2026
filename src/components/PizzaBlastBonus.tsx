@@ -892,43 +892,37 @@ const PizzaBlastBonus = () => {
       <DeliveryRegions ref={deliveryRegionsRef} active={isActive} />
       <GlobeDeliveryBubbles ref={deliveryBubblesRef} active={isActive} />
 
-      {/* ── Intro Card — proper container, not floating text ── */}
+      {/* ── Intro Card — soft frosted panel ── */}
       <AnimatePresence>
         {(entryPhase === "intro" || (entryPhase === "ready" && !isActive)) && (
           <motion.div
             className="fixed inset-0 z-[162] flex items-center justify-center pointer-events-none"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, y: -30 }}
+            exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
           >
             <motion.div
-              className="flex flex-col items-center gap-2 px-10 sm:px-14 py-7 sm:py-9 rounded-3xl"
+              className="flex flex-col items-center gap-2 px-10 sm:px-14 py-7 sm:py-9 rounded-[28px]"
               style={{
-                background: "hsla(220, 30%, 6%, 0.88)",
-                backdropFilter: "blur(20px)",
-                boxShadow: "0 8px 48px hsla(0, 0%, 0%, 0.5), 0 0 0 1px hsla(0, 0%, 100%, 0.06)",
+                background: "hsla(210, 30%, 98%, 0.85)",
+                backdropFilter: "blur(28px) saturate(1.4)",
+                boxShadow: "0 12px 48px hsla(210, 40%, 20%, 0.18), 0 0 0 1px hsla(210, 30%, 70%, 0.12)",
               }}
-              initial={{ scale: 0.5, opacity: 0 }}
+              initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.85, opacity: 0, y: -20 }}
-              transition={{ type: "spring", stiffness: 400, damping: 22 }}
+              exit={{ scale: 0.9, opacity: 0, y: -16 }}
+              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             >
               <div
-                className="font-hub-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-wide text-center"
-                style={{
-                  color: "hsl(var(--primary))",
-                  textShadow: "0 4px 20px hsla(5, 85%, 50%, 0.45), 0 2px 6px hsla(0, 0%, 0%, 0.5)",
-                }}
+                className="font-hub-display text-2xl sm:text-3xl md:text-4xl font-bold tracking-wide text-center"
+                style={{ color: "hsl(var(--primary))" }}
               >
                 PIZZA BLAST BONUS
               </div>
               <div
-                className="font-display text-base sm:text-lg font-medium tracking-wider text-center"
-                style={{
-                  color: "hsla(0, 0%, 95%, 0.85)",
-                  textShadow: "0 1px 8px hsla(0, 0%, 0%, 0.4)",
-                }}
+                className="font-display text-sm sm:text-base font-medium tracking-wider text-center"
+                style={{ color: "hsl(var(--foreground) / 0.45)" }}
               >
                 Pizza the planet
               </div>
@@ -937,11 +931,12 @@ const PizzaBlastBonus = () => {
         )}
       </AnimatePresence>
 
-      {/* ── Exit celebration summary card — phased ── */}
+      {/* ── Exit celebration summary card ── */}
       <AnimatePresence>
         {showExitSummary && (
           <motion.div
             className="fixed inset-0 z-[190] flex items-center justify-center pointer-events-none"
+            style={{ backdropFilter: "blur(8px)" }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, y: -12 }}
@@ -951,13 +946,12 @@ const PizzaBlastBonus = () => {
               title="BONUS COMPLETE"
               titleIcon="🍕"
               primaryValue={bonusCount}
-              primaryLabel="pizzas"
+              primaryLabel="pizzas delivered"
               modifiers={[
-                { icon: "🌧️", label: "Pizza Rain", value: 500, color: "hsl(var(--pizza-yellow))" },
+                { icon: "🌧️", label: "Pizza Rain", value: 500 },
               ]}
               finalTotal={bonusCount}
               revealStep={exitRevealStep}
-              variant="dark"
             />
           </motion.div>
         )}
@@ -1155,47 +1149,45 @@ const PizzaBlastBonus = () => {
         )}
       </AnimatePresence>
 
-      {/* ── Bonus HUD — polished timer + score ── */}
+      {/* ── Bonus HUD — clean, integrated ── */}
       {isActive && (
         <motion.div
           className="fixed z-[180] pointer-events-none"
           style={{ top: "1.5rem", left: "50%", x: "-50%" }}
           initial={{ y: -60, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          transition={{ type: "spring", stiffness: 300, damping: 25, delay: 0.1 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
         >
           <div
             className="flex flex-col items-center gap-2 px-8 sm:px-10 py-4 sm:py-5 rounded-2xl"
             style={{
-              background: "hsla(220, 30%, 6%, 0.85)",
-              backdropFilter: "blur(16px)",
-              boxShadow: `0 4px 24px hsla(0, 0%, 0%, 0.4), 0 0 ${16 + timerProgress * 20}px hsla(45, 95%, 57%, ${0.1 + timerProgress * 0.2})`,
-              border: "1px solid hsla(0, 0%, 100%, 0.06)",
+              background: "hsla(210, 30%, 98%, 0.82)",
+              backdropFilter: "blur(20px) saturate(1.3)",
+              boxShadow: "0 4px 24px hsla(210, 40%, 20%, 0.12), 0 0 0 1px hsla(210, 30%, 70%, 0.12)",
             }}
           >
             <span
-              className="font-data-xl text-4xl sm:text-5xl"
-              style={{ color: "hsl(var(--pizza-yellow))" }}
+              className="text-4xl sm:text-5xl font-extrabold tabular-nums"
+              style={{ color: "hsl(var(--foreground))", fontFamily: "Inter, system-ui, sans-serif" }}
             >
               +{bonusCount}
             </span>
             {/* Timer bar */}
-            <div className="w-44 sm:w-52 h-2 rounded-full overflow-hidden" style={{ background: "hsla(0, 0%, 100%, 0.1)" }}>
+            <div className="w-44 sm:w-52 h-1.5 rounded-full overflow-hidden" style={{ background: "hsla(210, 20%, 80%, 0.3)" }}>
               <motion.div
                 className="h-full rounded-full"
                 style={{
                   background: timerProgress > 0.75
-                    ? "linear-gradient(90deg, hsl(5, 85%, 50%), hsl(0, 90%, 45%))"
+                    ? "hsl(var(--primary))"
                     : timerProgress > 0.5
-                      ? "linear-gradient(90deg, hsl(30, 90%, 50%), hsl(5, 85%, 50%))"
-                      : "linear-gradient(90deg, hsl(45, 95%, 57%), hsl(30, 90%, 50%))",
-                  boxShadow: timerProgress > 0.75 ? "0 0 8px hsla(5, 85%, 50%, 0.6)" : "none",
+                      ? "hsl(var(--primary) / 0.7)"
+                      : "hsl(var(--foreground) / 0.25)",
                 }}
                 animate={{ width: `${(1 - timerProgress) * 100}%` }}
                 transition={{ duration: 0.1 }}
               />
             </div>
-            <span className="font-data text-xs" style={{ color: "hsla(0, 0%, 100%, 0.5)" }}>
+            <span className="text-[10px] tabular-nums font-medium tracking-wider" style={{ color: "hsl(var(--foreground) / 0.35)" }}>
               {(timeLeft / 1000).toFixed(1)}s
             </span>
           </div>
