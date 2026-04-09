@@ -8,6 +8,8 @@ export interface GalleryPhoto {
   region: string;
   slug: string;
   caption?: string;
+  /** Editorial highlight label — only 1-2 per region */
+  highlight?: string;
 }
 
 /** Lightweight editorial captions — only some photos get them */
