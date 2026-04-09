@@ -223,17 +223,17 @@ interface RegionChapterProps {
   chapter: ReturnType<typeof getRegionChapters>[number];
   index: number;
   onPhotoClick: (photo: GalleryPhoto) => void;
+  sectionRef?: (el: HTMLDivElement | null) => void;
 }
 
-const RegionChapter = ({ chapter, index, onPhotoClick }: RegionChapterProps) => {
+const RegionChapter = ({ chapter, index, onPhotoClick, sectionRef }: RegionChapterProps) => {
   // Skip the featured photo (already shown at top), show rest
   const chapterPhotos = chapter.photos.slice(1);
-  const sectionRef = useRef<HTMLDivElement>(null);
 
   if (chapterPhotos.length === 0) return null;
 
   return (
-    <section ref={sectionRef} className="mb-16 sm:mb-24">
+    <section ref={sectionRef} className="mb-16 sm:mb-24 scroll-mt-16">
       {/* Region header */}
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 mb-6 sm:mb-8">
         {/* Thin accent rule */}
