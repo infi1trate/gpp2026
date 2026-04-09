@@ -60,14 +60,20 @@ const HeroSection = () => {
   const isSkydropTransition = blastState === "skydrop_intro" || blastState === "skydrop_active" || blastState === "skydrop_score" || blastState === "skydrop_outro";
   const isBonusStage = isBlastTransition || isSkydropTransition || blastRoundActive;
 
-  // ── Smooth blast progress interpolation (0 = hero, 1 = center) ──
+  // ── Deterministic blast transition with phase-locked animation ──
+  type BlastVisualPhase = "idle" | "entering" | "centered" | "exiting";
   const [blastProgress, setBlastProgress] = useState(0);
   const blastAnimRef = useRef<number>(0);
   const blastProgressRef = useRef(0);
-  // Track whether we're in a blast visual transition (prevents layout class from removing sizing)
-  const [blastVisualActive, setBlastVisualActive] = useState(false);
+  const [blastVisualPhase, setBlastVisualPhase] = useState<BlastVisualPhase>("idle");
+  const blastVisualPhaseRef = useRef<BlastVisualPhase>("idle");
 
-  // Pre-compute blast globe size BEFORE the transition starts
+  // Frozen endpoints — captured ONCE at intro start, reused for outro
+  const frozenEndpointsRef = useRef<{
+    hx: number; hy: number; hs: number;
+    tx: number; ty: number; ts: number;
+  } | null>(null);
+
   const precomputeBlastSize = useCallback(() => {
     const vw = document.documentElement.clientWidth;
     const vh = window.innerHeight;
@@ -76,22 +82,46 @@ const HeroSection = () => {
     return Math.min(portholeDiameter * 0.82, vw * 0.85, vh * 0.85);
   }, []);
 
+  // Phase transitions — only fire at state boundaries, never restart mid-flight
   useEffect(() => {
+    const phase = blastVisualPhaseRef.current;
+
+    if (blastState === "bonus_blast_intro" && phase === "idle") {
+      // Capture endpoints ONCE
+      const hero = cachedHeroRectRef.current;
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      const targetSize = precomputeBlastSize();
+      setBlastGlobeSize(targetSize);
+      frozenEndpointsRef.current = {
+        hx: hero ? hero.cx : vw * 0.65,
+        hy: hero ? hero.cy : vh * 0.5,
+        hs: hero ? hero.size : Math.min(vw, vh) * 0.45,
+        tx: vw / 2,
+        ty: vh / 2,
+        ts: targetSize,
+      };
+      blastVisualPhaseRef.current = "entering";
+      setBlastVisualPhase("entering");
+    } else if (blastState === "bonus_blast_outro" && (phase === "centered" || phase === "entering")) {
+      blastVisualPhaseRef.current = "exiting";
+      setBlastVisualPhase("exiting");
+    } else if (blastState === "hero_default" && phase !== "idle" && phase !== "exiting") {
+      // Force-reset safety
+      blastVisualPhaseRef.current = "idle";
+      setBlastVisualPhase("idle");
+      blastProgressRef.current = 0;
+      setBlastProgress(0);
+      frozenEndpointsRef.current = null;
+    }
+  }, [blastState, precomputeBlastSize]);
+
+  // Animation loop — driven by visual phase, NEVER restarts on game state changes
+  useEffect(() => {
+    if (blastVisualPhase === "idle" || blastVisualPhase === "centered") return;
     if (blastAnimRef.current) cancelAnimationFrame(blastAnimRef.current);
 
-    const isBlastActive = blastState === "bonus_blast_intro" || blastState === "bonus_blast_active";
-    const isBlastOutro = blastState === "bonus_blast_outro";
-    const target = isBlastActive ? 1 : isBlastOutro ? 0 : 0;
-
-    // If we're going to hero_default and already at 0, skip
-    if (!isBlastActive && !isBlastOutro && blastProgressRef.current === 0) return;
-
-    // On intro: pre-compute size and activate visual mode BEFORE first animation frame
-    if (isBlastActive && blastProgressRef.current === 0) {
-      setBlastGlobeSize(precomputeBlastSize());
-      setBlastVisualActive(true);
-    }
-
+    const target = blastVisualPhase === "entering" ? 1 : 0;
     const duration = 900;
     const start = performance.now();
     const from = blastProgressRef.current;
@@ -99,7 +129,6 @@ const HeroSection = () => {
     const animate = (now: number) => {
       const elapsed = now - start;
       const raw = Math.min(elapsed / duration, 1);
-      // ease-out cubic
       const eased = 1 - Math.pow(1 - raw, 3);
       const val = from + (target - from) * eased;
       blastProgressRef.current = val;
@@ -107,17 +136,23 @@ const HeroSection = () => {
 
       if (raw < 1) {
         blastAnimRef.current = requestAnimationFrame(animate);
-      } else if (target === 0) {
-        // Outro animation complete — release visual mode
-        setBlastVisualActive(false);
+      } else {
+        if (target === 1) {
+          blastVisualPhaseRef.current = "centered";
+          setBlastVisualPhase("centered");
+        } else {
+          blastVisualPhaseRef.current = "idle";
+          setBlastVisualPhase("idle");
+          frozenEndpointsRef.current = null;
+        }
       }
     };
 
     blastAnimRef.current = requestAnimationFrame(animate);
     return () => { if (blastAnimRef.current) cancelAnimationFrame(blastAnimRef.current); };
-  }, [blastState, precomputeBlastSize]);
+  }, [blastVisualPhase]);
 
-  const isBlastAnimating = blastVisualActive || blastProgress > 0.001;
+  const isBlastAnimating = blastVisualPhase !== "idle";
 
   // ── Continuously cache the hero globe rect while in default mode ──
   const cachedHeroRectRef = useRef<{ cx: number; cy: number; size: number } | null>(null);
@@ -148,13 +183,7 @@ const HeroSection = () => {
     };
   }, [isSkydropTransition, isBlastAnimating]);
 
-  // Keep blast globe size updated on resize (but initial value is set synchronously in the animation effect)
-  useEffect(() => {
-    if (!isBlastAnimating) return;
-    const update = () => setBlastGlobeSize(precomputeBlastSize());
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, [isBlastAnimating, precomputeBlastSize]);
+  // No live resize updates during blast — endpoints are frozen
 
 
   const handleSelectCity = useCallback((city: GlobeCity) => {
@@ -360,63 +389,41 @@ const HeroSection = () => {
                 : "relative aspect-square overflow-visible w-full max-w-[18rem] sm:max-w-[24rem] md:max-w-[36rem] lg:max-w-[46rem] xl:max-w-[52rem] 2xl:max-w-[58rem]"
               }
               style={isSkydropTransition ? (() => {
-                const t = skydropProgress; // 0 = hero position, 1 = footer position
+                const t = skydropProgress;
                 const vw = window.innerWidth;
                 const vh = window.innerHeight;
                 const vmin = Math.min(vw, vh);
                 const hero = cachedHeroRectRef.current;
-
-                // Footer gameplay target
                 const footerX = vw / 2;
                 const footerY = vh * 0.88;
                 const footerSize = vmin * 0.55;
-
-                // Use cached hero rect or sensible defaults
                 const hx = hero ? hero.cx : vw * 0.65;
                 const hy = hero ? hero.cy : vh * 0.5;
                 const hs = hero ? hero.size : vmin * 0.45;
-
-                // Simple smooth interpolation: hero(0) ↔ footer(1)
                 const cx = hx + (footerX - hx) * t;
                 const cy = hy + (footerY - hy) * t;
                 const size = hs + (footerSize - hs) * t;
-
                 return {
                   position: "fixed" as const,
-                  left: 0,
-                  top: 0,
+                  left: 0, top: 0,
                   transform: `translate3d(${cx - size / 2}px, ${cy - size / 2}px, 0)`,
-                  width: size,
-                  height: size,
+                  width: size, height: size,
                   zIndex: 61,
                   pointerEvents: "none" as const,
                   willChange: "transform, width, height",
                 };
               })() : isBlastAnimating ? (() => {
                 const t = blastProgress;
-                const vw = window.innerWidth;
-                const vh = window.innerHeight;
-                const hero = cachedHeroRectRef.current;
-
-                const hx = hero ? hero.cx : vw * 0.65;
-                const hy = hero ? hero.cy : vh * 0.5;
-                const hs = hero ? hero.size : Math.min(vw, vh) * 0.45;
-
-                const targetSize = blastGlobeSize || Math.min(vw, vh) * 0.8;
-                const targetX = vw / 2;
-                const targetY = vh / 2;
-
-                const cx = hx + (targetX - hx) * t;
-                const cy = hy + (targetY - hy) * t;
-                const size = hs + (targetSize - hs) * t;
-
+                const ep = frozenEndpointsRef.current;
+                if (!ep) return {};
+                const cx = ep.hx + (ep.tx - ep.hx) * t;
+                const cy = ep.hy + (ep.ty - ep.hy) * t;
+                const size = ep.hs + (ep.ts - ep.hs) * t;
                 return {
                   position: "fixed" as const,
-                  left: 0,
-                  top: 0,
+                  left: 0, top: 0,
                   transform: `translate3d(${cx - size / 2}px, ${cy - size / 2}px, 0)`,
-                  width: size,
-                  height: size,
+                  width: size, height: size,
                   zIndex: 11,
                   pointerEvents: "none" as const,
                   willChange: "transform, width, height",
@@ -432,7 +439,7 @@ const HeroSection = () => {
               <div
                 className="absolute overflow-visible"
                 style={{
-                  inset: isBonusStage ? "-8%" : "0",
+                  inset: blastVisualPhase === "centered" || isSkydropTransition ? "-8%" : "0",
                   transition: "inset 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
                 }}
               >
@@ -443,7 +450,7 @@ const HeroSection = () => {
                   isMobile={isMobile}
                   onPhotoPinClick={handleSelectCity}
                   pinActivityLevel={pinActivityLevel}
-                  isBlastMode={isBonusStage}
+                  isBlastMode={blastVisualPhase === "centered" || isSkydropTransition}
                 />
               </div>
 

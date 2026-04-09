@@ -411,12 +411,13 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       if (activityTimeoutRef.current) clearTimeout(activityTimeoutRef.current);
       activityTimeoutRef.current = setTimeout(() => setPinActivityLevel("idle"), 8000);
 
+      // Delay active state until globe animation (900ms) has settled
       blastStartTimeoutRef.current = setTimeout(() => {
         queuedBonusRef.current = null;
         countRef.current = 0;
         setState({ count: 0, phase: "blast-active" });
         setGameState("bonus_blast_active");
-      }, 500);
+      }, 950);
     }, 1200); // 1.2s pre-bonus breathing
   }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
 
