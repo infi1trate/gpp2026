@@ -331,16 +331,19 @@ const StackTheParty = () => {
     const oL = Math.max(movingBox.x, top.x - 40); // generous overlap zone
     const oR = Math.min(movingBox.x + movingBox.width, top.x + top.width + 40);
     if (oR - oL <= 0) {
-      // Complete miss — immediate end
+      // Complete miss — wobble then collapse
       gameEndedRef.current = true;
       collapseDirectionRef.current = offset > 0 ? "right" : "left";
-      setIsCollapsed(true);
-      setPhase("collapsing");
       setMovingBox(null);
+      setPhase("wobbling");
       setTimeout(() => {
-        setPhase("ended");
-        if (endStackParty) endStackParty(totalScoreRef.current);
-      }, 1200);
+        setIsCollapsed(true);
+        setPhase("collapsing");
+        setTimeout(() => {
+          setPhase("ended");
+          if (endStackParty) endStackParty(totalScoreRef.current);
+        }, 900);
+      }, 700);
       return;
     }
 
