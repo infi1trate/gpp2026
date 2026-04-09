@@ -209,7 +209,6 @@ const EditorialImage = ({
   const isLiveDrop = hash % 13 === 0;
 
   const floatDuration = FLOAT_DURATIONS[hash % FLOAT_DURATIONS.length];
-  ];
 
   // Mouse position for subtle tilt (desktop only)
   const mouseX = useMotionValue(0.5);
