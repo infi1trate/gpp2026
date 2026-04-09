@@ -636,9 +636,15 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
         const queuedNextBonus = checkBonusTrigger(prevTotal, totalPizzasRef.current, restoredCount, true);
         if (queuedNextBonus) {
-          debugLog("CHAINED BONUS AFTER BLAST", { totalPizzas: totalPizzasRef.current });
+          chainCountRef.current += 1;
+          setBonusChainMultiplier(1 + chainCountRef.current * 0.5);
+          debugLog("CHAINED BONUS AFTER BLAST", { totalPizzas: totalPizzasRef.current, chainMultiplier: 1 + chainCountRef.current * 0.5 });
           return;
         }
+
+        // No chain — reset multiplier
+        chainCountRef.current = 0;
+        setBonusChainMultiplier(1);
 
         comboRecoveryRef.current = true;
         setState({ count: restoredCount, phase: "active" });
@@ -817,6 +823,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       frozenComboCount, skydropUsed, lifetimePizzas, totalPizzas,
       skydropProgress, setSkydropProgress,
       stackProgress, setStackProgress,
+      bonusChainMultiplier,
     }}>
       {children}
     </PizzaCounterContext.Provider>
