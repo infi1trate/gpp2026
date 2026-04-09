@@ -261,13 +261,13 @@ const HeroSection = () => {
       const vw = document.documentElement.clientWidth;
       const vh = window.innerHeight;
       const vmin = Math.min(vw, vh);
-      // Target: globe center at 135% vh so ~85% is below viewport
+      // Target: globe center at bottom-center so ~15-20% peeks above bottom edge
       frozenStackEndpointsRef.current = {
         hx: hero ? hero.cx : vw * 0.65,
         hy: hero ? hero.cy : vh * 0.5,
         hs: hero ? hero.size : vmin * 0.45,
         fx: vw / 2,
-        fy: vh * 1.35,
+        fy: vh * 0.88,
         fs: vmin * 0.8,
       };
       stackVisualPhaseRef.current = "entering";
@@ -628,7 +628,9 @@ const HeroSection = () => {
                 className="absolute overflow-visible"
                 style={{
                   inset: blastVisualPhase === "centered" || skydropVisualPhase === "active" || stackVisualPhase === "active" ? "-8%" : "0",
-                  transition: "inset 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
+                  transition: "inset 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s ease, opacity 0.8s ease",
+                  filter: stackVisualPhase === "active" ? "blur(3px) brightness(0.92)" : "none",
+                  opacity: stackVisualPhase === "active" ? 0.55 : 1,
                 }}
               >
                 <GlobeCanvas

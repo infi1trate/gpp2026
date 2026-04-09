@@ -144,7 +144,12 @@ const StackTheParty = () => {
   const gameEndedRef = useRef(false);
 
   const getViewportCenter = useCallback(() => window.innerWidth / 2, []);
-  const getGlobeTopY = useCallback(() => window.innerHeight * 0.82, []);
+  // Globe center is at vh*0.88, radius ≈ vmin*0.4 → top of globe arc
+  const getGlobeTopY = useCallback(() => {
+    const vh = window.innerHeight;
+    const vmin = Math.min(window.innerWidth, vh);
+    return vh * 0.88 - vmin * 0.35;
+  }, []);
 
   // ── Build initial stack with anticipation delay ──
   const [introReady, setIntroReady] = useState(false);
