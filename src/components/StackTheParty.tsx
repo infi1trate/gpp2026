@@ -329,7 +329,15 @@ const StackTheParty = () => {
   const visTop = stack.length > 0 ? Math.min(...stack.map(b => b.y)) : baseY;
   const viewShift = Math.max(0, window.innerHeight * 0.15 - visTop);
 
-  if (!isActive && !isScore) return null;
+  if (!isVisible) return null;
+
+  // Stack collapse: fade out and slide down during score/outro phases
+  const isCollapsing = isScore || isOutro;
+  const stackStyle: React.CSSProperties = isCollapsing ? {
+    opacity: isOutro ? 0 : 0.6,
+    transform: isOutro ? "translateY(60px) scale(0.95)" : "translateY(20px) scale(0.98)",
+    transition: "opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)",
+  } : {};
 
   const modifiers: Modifier[] = [];
   if (bestCombo >= 3) modifiers.push({ icon: "🔥", label: "Best Combo", value: bestCombo, color: "hsl(25, 90%, 50%)" });
