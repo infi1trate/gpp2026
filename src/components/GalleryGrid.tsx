@@ -265,32 +265,42 @@ const EditorialImage = ({
         <div className="absolute inset-0 bg-muted animate-pulse rounded-sm" />
       )}
 
-      {/* Subtle float animation on the image itself */}
-      <motion.img
-        src={photo.src}
-        alt={`${photo.city}, ${photo.country}`}
-        loading="lazy"
-        onLoad={() => setLoaded(true)}
-        className={`absolute inset-0 w-full h-full object-cover ${
-          loaded ? "opacity-100" : "opacity-0"
-        }`}
-        animate={
-          isInView && loaded
-            ? { y: [0, -2, 0, 1.5, 0] }
-            : { y: 0 }
-        }
-        transition={{
-          y: {
-            duration: floatDuration,
-            repeat: Infinity,
-            ease: "easeInOut",
-          },
-          opacity: { duration: 0.4, ease: "easeOut" },
-        }}
-        style={{
-          transition: "opacity 0.4s ease",
-        }}
-      />
+      {/* Image — float animation only on desktop */}
+      {isMobile ? (
+        <img
+          src={photo.src}
+          alt={`${photo.city}, ${photo.country}`}
+          loading="lazy"
+          onLoad={() => setLoaded(true)}
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
+            loaded ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      ) : (
+        <motion.img
+          src={photo.src}
+          alt={`${photo.city}, ${photo.country}`}
+          loading="lazy"
+          onLoad={() => setLoaded(true)}
+          className={`absolute inset-0 w-full h-full object-cover ${
+            loaded ? "opacity-100" : "opacity-0"
+          }`}
+          animate={
+            isInView && loaded
+              ? { y: [0, -2, 0, 1.5, 0] }
+              : { y: 0 }
+          }
+          transition={{
+            y: {
+              duration: floatDuration,
+              repeat: Infinity,
+              ease: "easeInOut",
+            },
+            opacity: { duration: 0.4, ease: "easeOut" },
+          }}
+          style={{ transition: "opacity 0.4s ease" }}
+        />
+      )}
 
       {/* Highlight badge — always visible for highlighted photos */}
       {photo.highlight && (
