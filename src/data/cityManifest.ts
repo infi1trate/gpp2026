@@ -375,6 +375,24 @@ export const cityManifest: CityEntry[] = [
   { slug: "vanadzor", name: "Vanadzor", country: "Armenia", flag: "🇦🇲", region: "Europe", lat: 40.8128, lng: 44.4883, photos: photos("vanadzor", ["01.jpg", "02.jpg", "03.jpg"]) },
   { slug: "vienna", name: "Vienna", country: "Austria", flag: "🇦🇹", region: "Europe", lat: 48.2082, lng: 16.3738, photos: photos("vienna", ["01.jpg", "02.jpg", "03.jpg", "04.jpg", "05.jpg"]) },
   { slug: "vinnytsia", name: "Vinnytsia", country: "Ukraine", flag: "🇺🇦", region: "Europe", lat: 49.2331, lng: 28.4682, photos: photos("vinnytsia", ["01.jpg"]) },
+  { slug: "munich", name: "Munich", country: "Germany", flag: "🇩🇪", region: "Europe", lat: 48.1351, lng: 11.582, photos: photos("munich", ["01.png", "02.png"]) },
+  { slug: "naples", name: "Naples", country: "Italy", flag: "🇮🇹", region: "Europe", lat: 40.8518, lng: 14.2681, photos: photos("naples", ["01.jpg", "02.jpg", "03.jpg", "04.jpg"]) },
+  { slug: "neath", name: "Neath", country: "United Kingdom", flag: "🇬🇧", region: "Europe", lat: 51.6603, lng: -3.8037, photos: photos("neath", ["01.jpg", "02.jpg", "03.jpg"]) },
+  { slug: "olomouc", name: "Olomouc", country: "Czech Republic", flag: "🇨🇿", region: "Europe", lat: 49.5938, lng: 17.2509, photos: photos("olomouc", ["01.jpg", "02.jpg", "03.jpg", "04.jpg"]) },
+  { slug: "oslo", name: "Oslo", country: "Norway", flag: "🇳🇴", region: "Europe", lat: 59.9139, lng: 10.7522, photos: photos("oslo", ["01.jpg", "02.jpg"]) },
+  { slug: "palermo", name: "Palermo", country: "Italy", flag: "🇮🇹", region: "Europe", lat: 38.1157, lng: 13.3615, photos: photos("palermo", ["01.jpg"]) },
+  { slug: "paris", name: "Paris", country: "France", flag: "🇫🇷", region: "Europe", lat: 48.8566, lng: 2.3522, photos: photos("paris", ["01.jpg", "02.jpg", "03.jpg"]) },
+  { slug: "petrozavodsk", name: "Petrozavodsk", country: "Russia", flag: "🇷🇺", region: "Europe", lat: 61.785, lng: 34.3469, photos: photos("petrozavodsk", ["01.jpg", "02.jpg"]) },
+  { slug: "rome", name: "Rome", country: "Italy", flag: "🇮🇹", region: "Europe", lat: 41.9028, lng: 12.4964, photos: photos("rome", ["01.jpg", "02.jpg"]) },
+  { slug: "saint-petersburg", name: "Saint Petersburg", country: "Russia", flag: "🇷🇺", region: "Europe", lat: 59.9343, lng: 30.3351, photos: photos("saint-petersburg", ["01.jpg", "02.jpg", "03.jpg"]) },
+  { slug: "sofia", name: "Sofia", country: "Bulgaria", flag: "🇧🇬", region: "Europe", lat: 42.6977, lng: 23.3219, photos: photos("sofia", ["01.jpg", "02.jpg"]) },
+  { slug: "split", name: "Split", country: "Croatia", flag: "🇭🇷", region: "Europe", lat: 43.5081, lng: 16.4402, photos: photos("split", ["01.jpg"]) },
+  { slug: "tallinn", name: "Tallinn", country: "Estonia", flag: "🇪🇪", region: "Europe", lat: 59.437, lng: 24.7536, photos: photos("tallinn", ["01.jpg", "02.jpg"]) },
+  { slug: "tirana", name: "Tirana", country: "Albania", flag: "🇦🇱", region: "Europe", lat: 41.3275, lng: 19.8187, photos: photos("tirana", ["01.jpg", "02.jpg"]) },
+  { slug: "valencia-spain", name: "Valencia", country: "Spain", flag: "🇪🇸", region: "Europe", lat: 39.4699, lng: -0.3763, photos: photos("valencia-spain", ["01.jpg"]) },
+  { slug: "warsaw", name: "Warsaw", country: "Poland", flag: "🇵🇱", region: "Europe", lat: 52.2297, lng: 21.0122, photos: photos("warsaw", ["01.jpg"]) },
+  { slug: "yerevan", name: "Yerevan", country: "Armenia", flag: "🇦🇲", region: "Europe", lat: 40.1792, lng: 44.4991, photos: photos("yerevan", ["01.jpg", "02.jpg", "03.jpg"]) },
+  { slug: "zagreb", name: "Zagreb", country: "Croatia", flag: "🇭🇷", region: "Europe", lat: 45.815, lng: 15.9819, photos: photos("zagreb", ["01.jpg", "02.jpg"]) },
 
   // ── Middle East ──
   { slug: "alexandria", name: "Alexandria", country: "Egypt", flag: "🇪🇬", region: "Middle East", lat: 31.2186, lng: 29.9491, photos: photos("alexandria", ["01.jpg", "02.jpg"]) },
@@ -390,6 +408,7 @@ export const cityManifest: CityEntry[] = [
   { slug: "karachi", name: "Karachi", country: "Pakistan", flag: "🇵🇰", region: "Middle East", lat: 24.8753, lng: 67.0951, photos: [] },
   { slug: "limassol", name: "Limassol", country: "Cyprus", flag: "🇨🇾", region: "Middle East", lat: 34.6766, lng: 33.0431, photos: [] },
   { slug: "mazar-e-sharif", name: "Mazar-e-Sharif", country: "Afghanistan", flag: "🇦🇫", region: "Middle East", lat: 36.7092, lng: 67.111, photos: [] },
+  { slug: "tel-aviv", name: "Tel Aviv", country: "Israel", flag: "🇮🇱", region: "Middle East", lat: 32.0853, lng: 34.7818, photos: photos("tel-aviv", ["01.jpg", "02.jpg", "03.jpg"]) },
 
   // ── Oceania ──
   { slug: "brisbane", name: "Brisbane", country: "Australia", flag: "🇦🇺", region: "Oceania", lat: -27.4624, lng: 153.0362, photos: photos("brisbane", ["01.jpg", "03.jpg"]) },
