@@ -1,10 +1,11 @@
-import { useMemo, useState, useCallback, useRef } from "react";
+import { useMemo, useState, useCallback, useRef, useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { getGalleryFeed, getRegionChapters, type GalleryPhoto } from "@/lib/galleryData";
 import GalleryGrid from "@/components/GalleryGrid";
 import PhotoSlideshow from "@/components/PhotoSlideshow";
+import MiniGlobeNav from "@/components/gallery/MiniGlobeNav";
 
 const Gallery = () => {
   const chapters = useMemo(() => getRegionChapters(), []);
@@ -17,11 +18,53 @@ const Gallery = () => {
   const [slideshowOpen, setSlideshowOpen] = useState(false);
   const [slideshowIndex, setSlideshowIndex] = useState(0);
 
+  // Region refs for scroll-to and active tracking
+  const regionRefs = useRef<Record<string, HTMLElement | null>>({});
+  const [activeRegion, setActiveRegion] = useState<string | null>(null);
+
   const openSlideshow = useCallback((photo: GalleryPhoto) => {
     const idx = allPhotos.findIndex((p) => p.src === photo.src);
     setSlideshowIndex(idx >= 0 ? idx : 0);
     setSlideshowOpen(true);
   }, [allPhotos]);
+
+  const scrollToRegion = useCallback((regionId: string) => {
+    const el = regionRefs.current[regionId];
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, []);
+
+  // Intersection observer for active region tracking
+  useEffect(() => {
+    const observers: IntersectionObserver[] = [];
+    const entries = Object.entries(regionRefs.current);
+
+    for (const [region, el] of entries) {
+      if (!el) continue;
+      const obs = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) setActiveRegion(region);
+        },
+        { rootMargin: "-30% 0px -60% 0px", threshold: 0 }
+      );
+      obs.observe(el);
+      observers.push(obs);
+    }
+    return () => observers.forEach((o) => o.disconnect());
+  }, [chapters]);
+
+  const globeRegions = useMemo(
+    () =>
+      chapters
+        .filter((c) => c.photos.length > 1)
+        .map((c) => ({
+          id: c.region,
+          label: c.region,
+          photoCount: c.photos.length,
+        })),
+    [chapters]
+  );
 
   return (
     <div className="min-h-screen bg-background">
@@ -44,28 +87,46 @@ const Gallery = () => {
         </div>
       </div>
 
-      {/* Editorial header */}
+      {/* Editorial header with mini globe */}
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 pt-14 sm:pt-20 pb-4">
-        <motion.h1
-          className="font-hub-display text-4xl sm:text-5xl lg:text-[3.6rem] leading-[0.88] tracking-[-0.02em]"
-          style={{ color: "hsl(var(--foreground))" }}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        >
-          The Global
-          <br />
-          Pizza Archive
-        </motion.h1>
-        <motion.p
-          className="text-sm sm:text-[15px] font-body mt-3 max-w-md leading-relaxed"
-          style={{ color: "hsl(var(--muted-foreground))" }}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2, duration: 0.6 }}
-        >
-          Moments from pizza parties around the world.
-        </motion.p>
+        <div className="flex items-start justify-between">
+          <div>
+            <motion.h1
+              className="font-hub-display text-4xl sm:text-5xl lg:text-[3.6rem] leading-[0.88] tracking-[-0.02em]"
+              style={{ color: "hsl(var(--foreground))" }}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            >
+              The Global
+              <br />
+              Pizza Archive
+            </motion.h1>
+            <motion.p
+              className="text-sm sm:text-[15px] font-body mt-3 max-w-md leading-relaxed"
+              style={{ color: "hsl(var(--muted-foreground))" }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.2, duration: 0.6 }}
+            >
+              Moments from pizza parties around the world.
+            </motion.p>
+          </div>
+
+          {/* Mini globe — desktop only */}
+          <motion.div
+            className="hidden sm:block flex-shrink-0 mt-1"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.4, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <MiniGlobeNav
+              regions={globeRegions}
+              activeRegion={activeRegion}
+              onRegionClick={scrollToRegion}
+            />
+          </motion.div>
+        </div>
       </div>
 
       {/* Featured moment */}
@@ -126,6 +187,7 @@ const Gallery = () => {
             chapter={chapter}
             index={chapterIdx}
             onPhotoClick={openSlideshow}
+            sectionRef={(el) => { regionRefs.current[chapter.region] = el; }}
           />
         ))}
       </div>
@@ -161,17 +223,17 @@ interface RegionChapterProps {
   chapter: ReturnType<typeof getRegionChapters>[number];
   index: number;
   onPhotoClick: (photo: GalleryPhoto) => void;
+  sectionRef?: (el: HTMLDivElement | null) => void;
 }
 
-const RegionChapter = ({ chapter, index, onPhotoClick }: RegionChapterProps) => {
+const RegionChapter = ({ chapter, index, onPhotoClick, sectionRef }: RegionChapterProps) => {
   // Skip the featured photo (already shown at top), show rest
   const chapterPhotos = chapter.photos.slice(1);
-  const sectionRef = useRef<HTMLDivElement>(null);
 
   if (chapterPhotos.length === 0) return null;
 
   return (
-    <section ref={sectionRef} className="mb-16 sm:mb-24">
+    <section ref={sectionRef} className="mb-16 sm:mb-24 scroll-mt-16">
       {/* Region header */}
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 mb-6 sm:mb-8">
         {/* Thin accent rule */}
