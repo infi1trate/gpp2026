@@ -340,7 +340,6 @@ const EditorialImage = ({
           </motion.span>
         </motion.div>
       )}
-      )}
 
       {/* Desktop: hover overlay */}
       <div className="absolute inset-0 items-end hidden sm:flex opacity-0 group-hover:opacity-100 transition-opacity duration-300">
