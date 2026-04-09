@@ -655,7 +655,7 @@ const StackTheParty = () => {
           {/* Moving box — NOT affected by tilt (it's in the air) */}
           {movingBox && phase === "playing" && renderIsometricBox(
             movingBox.x, movingBox.width,
-            (stack.length > 0 ? stack[stack.length - 1].y - BOX_STACK_OFFSET : baseY - BOX_STACK_OFFSET) + viewShift,
+            (stack.length > 0 ? stack[stack.length - 1].y - BOX_STACK_OFFSET - 6 : baseY - BOX_STACK_OFFSET - 6) + viewShift,
             10 + stack.length + 1, false,
           )}
 
