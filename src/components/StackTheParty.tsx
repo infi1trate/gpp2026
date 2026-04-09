@@ -291,6 +291,7 @@ const StackTheParty = () => {
     setPerfectCount(0); setGoodCount(0); setTotalDrops(0);
     setDoublePizzaDrops(0); setFloatingScores([]); setShowResult(false); setResultStep(0);
     setIsCollapsed(false); setTiltAngle(0); setSwayOffset(0);
+    setShiftLevel(0); shiftLevelRef.current = 0; isShiftingRef.current = false;
     comboRef.current = 0; bestComboRef.current = 0;
     perfectCountRef.current = 0; doublePizzaDropsRef.current = 0;
     totalScoreRef.current = 0; totalDropsRef.current = 0;
