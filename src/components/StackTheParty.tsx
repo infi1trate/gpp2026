@@ -17,8 +17,9 @@ const BOX_STACK_OFFSET = Math.round(BOX_IMG_HEIGHT * BOX_EDGE_RATIO); // ≈ 27
 const INITIAL_SPEED = 3;
 const SPEED_INCREMENT = 0.15;
 const PRE_STACK_COUNT = 4;
-const PRE_STACK_STAGGER = 180;
-const PRE_STACK_ANIM = 300;
+const PRE_STACK_STAGGER = 240;
+const PRE_STACK_ANIM = 350;
+const PRE_STACK_INITIAL_DELAY = 600; // wait for globe to settle before boxes appear
 
 const BASE_SCORE = 100;
 const PERFECT_BONUS = 200;
