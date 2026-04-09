@@ -513,35 +513,37 @@ const StackTheParty = () => {
             </div>
           </motion.div>
 
-          {/* Stacked boxes — bottom→top z-order */}
-          {stack.map((box, i) => (
-            <div key={box.id}>
-              {renderIsometricBox(box.x, box.width, box.clipLeft, box.clipRight, box.y + viewShift, 10 + i, box.landing, phase === "building")}
-            </div>
-          ))}
-
-          {/* Falling debris — trimmed overhang pieces */}
-          {fallingDebris.map(d => {
-            const clipLPct = (d.clipLeft / INITIAL_BOX_WIDTH) * 100;
-            const clipRPct = (d.clipRight / INITIAL_BOX_WIDTH) * 100;
-            return (
-              <div key={`debris-${d.id}`}
-                className="absolute pointer-events-none"
-                style={{
-                  left: d.x,
-                  top: d.y + viewShift,
-                  width: INITIAL_BOX_WIDTH,
-                  height: BOX_IMG_HEIGHT,
-                  zIndex: 9,
-                  clipPath: `inset(0 ${clipRPct}% 0 ${clipLPct}%)`,
-                  animation: `debris-fall-${d.side} 600ms cubic-bezier(0.4, 0, 1, 1) forwards`,
-                  filter: `drop-shadow(0 3px 2px hsla(25, 40%, 20%, 0.12))`,
-                }}>
-                <img src={pizzaBoxImg} alt="" draggable={false}
-                  style={{ width: INITIAL_BOX_WIDTH, height: BOX_IMG_HEIGHT, display: "block" }} />
+          {/* Stacked boxes + debris — collapse together */}
+          <div style={stackStyle}>
+            {stack.map((box, i) => (
+              <div key={box.id}>
+                {renderIsometricBox(box.x, box.width, box.clipLeft, box.clipRight, box.y + viewShift, 10 + i, box.landing, phase === "building")}
               </div>
-            );
-          })}
+            ))}
+
+            {/* Falling debris — trimmed overhang pieces */}
+            {fallingDebris.map(d => {
+              const clipLPct = (d.clipLeft / INITIAL_BOX_WIDTH) * 100;
+              const clipRPct = (d.clipRight / INITIAL_BOX_WIDTH) * 100;
+              return (
+                <div key={`debris-${d.id}`}
+                  className="absolute pointer-events-none"
+                  style={{
+                    left: d.x,
+                    top: d.y + viewShift,
+                    width: INITIAL_BOX_WIDTH,
+                    height: BOX_IMG_HEIGHT,
+                    zIndex: 9,
+                    clipPath: `inset(0 ${clipRPct}% 0 ${clipLPct}%)`,
+                    animation: `debris-fall-${d.side} 600ms cubic-bezier(0.4, 0, 1, 1) forwards`,
+                    filter: `drop-shadow(0 3px 2px hsla(25, 40%, 20%, 0.12))`,
+                  }}>
+                  <img src={pizzaBoxImg} alt="" draggable={false}
+                    style={{ width: INITIAL_BOX_WIDTH, height: BOX_IMG_HEIGHT, display: "block" }} />
+                </div>
+              );
+            })}
+          </div>
 
           {/* Moving box */}
           {movingBox && phase === "playing" && renderIsometricBox(
