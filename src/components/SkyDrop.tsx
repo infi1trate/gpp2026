@@ -26,7 +26,7 @@ const MID_END = 0.68;
 
 const BENNY_W = 280;
 const BENNY_H = 266;
-const ITEM_SIZE_BASE = 120;
+const ITEM_SIZE_BASE = 30;
 const CHEST_SIZE_BASE = 160;
 const BITCOIN_SIZE_BASE = 170;
 const DAMAGE_SIZE_BASE = 110;
@@ -857,6 +857,8 @@ const SkyDrop = () => {
         const btcPulse = isBtc ? 0.85 + Math.sin(now * 0.004 + item.wobble) * 0.15 : 0;
         const wobbleRotate = Math.sin(now * 0.003 + item.wobble) * 8;
 
+        const isStandardItem = !isBtc && !isDmg && item.type !== "chest";
+
         return (
           <div key={item.id} className="absolute pointer-events-none" style={{
             left: item.x * vw - size / 2,
@@ -865,27 +867,38 @@ const SkyDrop = () => {
             opacity: depthOpacity,
             zIndex: item.depth === 0 ? 4 : item.depth === 1 ? 2 : 1,
           }}>
-            <img
-              src={SPRITE_MAP[item.type]}
-              alt={item.type}
-              className="w-full h-full object-contain select-none"
-              draggable={false}
-              style={{
-                transform: isBtc
-                  ? `rotateY(${btcSpin}deg) scale(${0.95 + btcPulse * 0.08})`
-                  : `rotate(${wobbleRotate}deg)`,
-                filter: [
-                  depthBlur > 0 ? `blur(${depthBlur}px)` : "",
-                  isBtc
-                    ? `drop-shadow(0 0 ${10 + btcPulse * 8}px hsla(45,100%,55%,${0.5 + btcPulse * 0.3}))`
-                    : isDmg
-                    ? "drop-shadow(0 0 6px hsla(0,80%,50%,0.4))"
-                    : item.type === "chest"
-                    ? "drop-shadow(0 0 10px hsla(280,70%,50%,0.4))"
-                    : "drop-shadow(0 0 5px hsla(0,0%,100%,0.5))",
-                ].filter(Boolean).join(" "),
-              }}
-            />
+            <div className="relative w-full h-full overflow-hidden rounded-full">
+              <img
+                src={SPRITE_MAP[item.type]}
+                alt={item.type}
+                className="w-full h-full object-contain select-none"
+                draggable={false}
+                style={{
+                  transform: isBtc
+                    ? `rotateY(${btcSpin}deg) scale(${0.95 + btcPulse * 0.08})`
+                    : isStandardItem ? undefined : `rotate(${wobbleRotate}deg)`,
+                  filter: [
+                    depthBlur > 0 ? `blur(${depthBlur}px)` : "",
+                    isBtc
+                      ? `drop-shadow(0 0 ${10 + btcPulse * 8}px hsla(45,100%,55%,${0.5 + btcPulse * 0.3}))`
+                      : isDmg
+                      ? "drop-shadow(0 0 6px hsla(0,80%,50%,0.4))"
+                      : item.type === "chest"
+                      ? "drop-shadow(0 0 10px hsla(280,70%,50%,0.4))"
+                      : "drop-shadow(0 0 5px hsla(0,0%,100%,0.5))",
+                  ].filter(Boolean).join(" "),
+                }}
+              />
+              {isStandardItem && (
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background: "linear-gradient(105deg, transparent 35%, hsla(0,0%,100%,0.55) 45%, hsla(0,0%,100%,0.25) 55%, transparent 65%)",
+                    animation: `coin-sheen 2.5s ${(item.wobble * 1.2).toFixed(1)}s ease-in-out infinite`,
+                  }}
+                />
+              )}
+            </div>
           </div>
         );
       })}
