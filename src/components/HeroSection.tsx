@@ -114,22 +114,28 @@ const HeroSection = () => {
     const phase = blastVisualPhaseRef.current;
 
     if (blastState === "bonus_blast_intro" && phase === "idle") {
-      // Capture endpoints ONCE
-      const hero = cachedHeroRectRef.current;
-      const vw = document.documentElement.clientWidth;
-      const vh = window.innerHeight;
-      const targetSize = precomputeBlastSize();
-      setBlastGlobeSize(targetSize);
-      frozenEndpointsRef.current = {
-        hx: hero ? hero.cx : vw * 0.65,
-        hy: hero ? hero.cy : vh * 0.5,
-        hs: hero ? hero.size : Math.min(vw, vh) * 0.45,
-        tx: vw / 2,
-        ty: vh / 2,
-        ts: targetSize,
-      };
-      blastVisualPhaseRef.current = "entering";
-      setBlastVisualPhase("entering");
+      // Scroll to top so the hero is in viewport, then measure fresh coordinates
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      requestAnimationFrame(() => {
+        const el = globeWrapperRef.current;
+        const vw = document.documentElement.clientWidth;
+        const vh = window.innerHeight;
+        const targetSize = precomputeBlastSize();
+        setBlastGlobeSize(targetSize);
+
+        // Measure fresh from DOM after scroll
+        const rect = el?.getBoundingClientRect();
+        frozenEndpointsRef.current = {
+          hx: rect ? rect.left + rect.width / 2 : vw * 0.65,
+          hy: rect ? rect.top + rect.height / 2 : vh * 0.5,
+          hs: rect ? Math.max(rect.width, rect.height) : Math.min(vw, vh) * 0.45,
+          tx: vw / 2,
+          ty: vh / 2,
+          ts: targetSize,
+        };
+        blastVisualPhaseRef.current = "entering";
+        setBlastVisualPhase("entering");
+      });
     } else if (blastState === "bonus_blast_outro" && (phase === "centered" || phase === "entering")) {
       // Re-measure hero position so exit targets the actual current layout
       window.scrollTo({ top: 0, behavior: 'instant' });
