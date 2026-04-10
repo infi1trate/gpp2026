@@ -1,60 +1,53 @@
 
+Fix: Stack the Party outro should return the globe from gameplay position to the normal hero position in one continuous motion.
 
-## Fix: Stack the Party Globe Transition — Eliminate Multi-Step Jumping
+What’s actually wrong
+1. `src/contexts/PizzaCounterContext.tsx` fires `stack_outro` at 3000ms, but switches to `hero_default` at 4500ms. The HeroSection stack exit lasts 2000ms, so `hero_default` arrives 500ms before the globe has finished returning.
+2. `src/components/StackTheParty.tsx` fades the full-screen stack layer out in about 1.0–1.2s, which is faster than the globe return. That exposes blank/intermediate frames and makes the motion feel like multiple destinations.
+3. `src/components/HeroSection.tsx` does not have the same `(..._outro || hero_default)` exit safeguard already used for Sky Drop, so the stack return path is less resilient if state timing lands on `hero_default` while the globe is still visually in bonus mode.
 
-### Problem
-The stack intro uses stale `cachedHeroRectRef` coordinates (line 282) instead of freshly measuring from the DOM after scrolling to top — the exact same bug that was already fixed for blast and skydrop intros. This causes the globe to jump to wrong positions before reaching its game position.
+Implementation
+1. Update `src/components/HeroSection.tsx`
+   - Change the stack outro trigger to mirror Sky Drop:
+     - start/continue the smooth exit when `blastState` is `stack_outro` or `hero_default`, while phase is `active` or `entering`
+   - Keep the existing double-`requestAnimationFrame` release at the end so the globe stays fixed until layout has fully settled.
+   - Leave the hard reset branch only as an emergency fallback.
 
-The stack outro (line 297-310) also re-measures `getBoundingClientRect()` while the globe is `position: fixed` at its game position, getting the game coordinates as the "hero" target — same bug fixed for blast/skydrop outros.
+2. Update `src/contexts/PizzaCounterContext.tsx`
+   - Re-time the stack lifecycle so `hero_default` is not emitted until the full return animation is done.
+   - Replace the current mismatch:
+     - `stack_outro` starts at 3000ms
+     - `hero_default` at 4500ms
+   - With synchronized timing:
+     - summary ends
+     - `stack_outro` begins
+     - wait full stack return duration + small buffer
+     - then switch to `hero_default`
 
-### Fix (`src/components/HeroSection.tsx`)
+3. Update `src/components/StackTheParty.tsx`
+   - Match the outro fade/transform timing of the full-screen stack layer to the same duration/easing as the globe return.
+   - This prevents the overlay from disappearing early and revealing the “blank sky / intermediate position” frames seen in the screenshots.
 
-**A. Stack intro (lines 281-296)** — mirror the blast/skydrop fix: scroll to top, rAF, measure fresh:
-```
-if (blastState === "stack_intro" && phase === "idle") {
-  window.scrollTo({ top: 0, behavior: 'instant' });
-  requestAnimationFrame(() => {
-    const el = globeWrapperRef.current;
-    const vw = document.documentElement.clientWidth;
-    const vh = window.innerHeight;
-    const vmin = Math.min(vw, vh);
-    const rect = el?.getBoundingClientRect();
-    frozenStackEndpointsRef.current = {
-      hx: rect ? rect.left + rect.width / 2 : vw * 0.65,
-      hy: rect ? rect.top + rect.height / 2 : vh * 0.5,
-      hs: rect ? Math.max(rect.width, rect.height) : vmin * 0.45,
-      fx: vw / 2,
-      fy: vh * 1.4,
-      fs: vmin * 1.2,
-    };
-    stackVisualPhaseRef.current = "entering";
-    setStackVisualPhase("entering");
-  });
-}
-```
-
-**B. Stack outro (lines 297-310)** — reuse frozen hero endpoints, don't re-measure (globe is position:fixed):
-```
-} else if (blastState === "stack_outro" && (phase === "active" || phase === "entering")) {
-  window.scrollTo({ top: 0, behavior: 'instant' });
-  stackVisualPhaseRef.current = "exiting";
-  setStackVisualPhase("exiting");
-}
+Recommended timing model
+```text
+stack_score visible
+-> summary finishes
+-> stack_outro begins
+-> globe returns over one 2.0s motion
+-> hero_default releases after motion completes
+-> double-rAF settle
+-> normal hero layout resumes
 ```
 
-**C. Stack exit completion (line 358-362)** — add the same double-rAF settled handoff used for skydrop to prevent snap from fixed→flow:
-```
-} else {
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      stackVisualPhaseRef.current = "idle";
-      setStackVisualPhase("idle");
-      frozenStackEndpointsRef.current = null;
-    });
-  });
-}
-```
+Files to edit
+- `src/components/HeroSection.tsx`
+- `src/contexts/PizzaCounterContext.tsx`
+- `src/components/StackTheParty.tsx`
 
-### Files to edit
-- `src/components/HeroSection.tsx` — stack intro endpoint capture, outro reuse, exit settle
+Technical detail
+Use one shared stack outro duration constant for both:
+- the HeroSection return animation
+- the StackTheParty overlay fade
+- the PizzaCounterContext timeout that releases `hero_default`
 
+That removes the current timing drift, which is the main reason the Earth appears to move through multiple positions instead of one deterministic return.
