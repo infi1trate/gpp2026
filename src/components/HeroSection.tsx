@@ -137,19 +137,12 @@ const HeroSection = () => {
         setBlastVisualPhase("entering");
       });
     } else if (blastState === "bonus_blast_outro" && (phase === "centered" || phase === "entering")) {
-      // Re-measure hero position so exit targets the actual current layout
+      // Reuse the hero endpoints captured at intro start — they're already correct
+      // (measured after scroll-to-top). No re-measure needed; the globe is position:fixed
+      // at center so getBoundingClientRect would return the wrong values.
       window.scrollTo({ top: 0, behavior: 'instant' });
-      requestAnimationFrame(() => {
-        const el = globeWrapperRef.current;
-        if (el && frozenEndpointsRef.current) {
-          const rect = el.getBoundingClientRect();
-          frozenEndpointsRef.current.hx = rect.left + rect.width / 2;
-          frozenEndpointsRef.current.hy = rect.top + rect.height / 2;
-          frozenEndpointsRef.current.hs = Math.min(rect.width, rect.height);
-        }
-        blastVisualPhaseRef.current = "exiting";
-        setBlastVisualPhase("exiting");
-      });
+      blastVisualPhaseRef.current = "exiting";
+      setBlastVisualPhase("exiting");
     } else if (blastState === "hero_default" && phase !== "idle" && phase !== "exiting") {
       // Force-reset safety
       blastVisualPhaseRef.current = "idle";
