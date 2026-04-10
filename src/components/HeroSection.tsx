@@ -196,35 +196,30 @@ const HeroSection = () => {
     const phase = skydropVisualPhaseRef.current;
 
     if (blastState === "skydrop_intro" && phase === "idle") {
-      // Capture endpoints ONCE
-      const hero = cachedHeroRectRef.current;
-      const vw = document.documentElement.clientWidth;
-      const vh = window.innerHeight;
-      const vmin = Math.min(vw, vh);
-      frozenSkydropEndpointsRef.current = {
-        hx: hero ? hero.cx : vw * 0.65,
-        hy: hero ? hero.cy : vh * 0.5,
-        hs: hero ? hero.size : vmin * 0.45,
-        fx: vw / 2,
-        fy: vh * 0.88,
-        fs: vmin * 0.55,
-      };
-      skydropVisualPhaseRef.current = "entering";
-      setSkydropVisualPhase("entering");
-    } else if (blastState === "skydrop_outro" && (phase === "active" || phase === "entering")) {
-      // Re-measure hero position so exit targets the actual current layout
+      // Scroll to top and measure fresh from DOM — mirrors blast intro fix
       window.scrollTo({ top: 0, behavior: 'instant' });
       requestAnimationFrame(() => {
         const el = globeWrapperRef.current;
-        if (el && frozenSkydropEndpointsRef.current) {
-          const rect = el.getBoundingClientRect();
-          frozenSkydropEndpointsRef.current.hx = rect.left + rect.width / 2;
-          frozenSkydropEndpointsRef.current.hy = rect.top + rect.height / 2;
-          frozenSkydropEndpointsRef.current.hs = Math.min(rect.width, rect.height);
-        }
-        skydropVisualPhaseRef.current = "exiting";
-        setSkydropVisualPhase("exiting");
+        const vw = document.documentElement.clientWidth;
+        const vh = window.innerHeight;
+        const vmin = Math.min(vw, vh);
+        const rect = el?.getBoundingClientRect();
+        frozenSkydropEndpointsRef.current = {
+          hx: rect ? rect.left + rect.width / 2 : vw * 0.65,
+          hy: rect ? rect.top + rect.height / 2 : vh * 0.5,
+          hs: rect ? Math.max(rect.width, rect.height) : vmin * 0.45,
+          fx: vw / 2,
+          fy: vh * 1.25,
+          fs: vmin * 0.7,
+        };
+        skydropVisualPhaseRef.current = "entering";
+        setSkydropVisualPhase("entering");
       });
+    } else if (blastState === "skydrop_outro" && (phase === "active" || phase === "entering")) {
+      // Reuse frozen hero endpoints — don't re-measure while globe is fixed-positioned
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      skydropVisualPhaseRef.current = "exiting";
+      setSkydropVisualPhase("exiting");
     } else if (blastState === "hero_default" && phase !== "idle" && phase !== "exiting") {
       // Force-reset safety
       skydropVisualPhaseRef.current = "idle";
@@ -663,8 +658,8 @@ const HeroSection = () => {
                   transition: stackVisualPhase === "idle" && stackAnimProgressRef.current < 0.05
                     ? "inset 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 2s cubic-bezier(0.16, 1, 0.3, 1), opacity 2s cubic-bezier(0.16, 1, 0.3, 1)"
                     : "inset 0.8s cubic-bezier(0.16, 1, 0.3, 1), filter 0.8s ease, opacity 0.8s ease",
-                  filter: stackVisualPhase === "active" ? "blur(3px) brightness(0.92)" : "none",
-                  opacity: stackVisualPhase === "active" ? 0.55 : 1,
+                  filter: (stackVisualPhase === "active" || skydropVisualPhase === "active") ? "blur(3px) brightness(0.92)" : "none",
+                  opacity: stackVisualPhase === "active" ? 0.55 : skydropVisualPhase === "active" ? 0.25 : 1,
                 }}
               >
                 <GlobeCanvas
