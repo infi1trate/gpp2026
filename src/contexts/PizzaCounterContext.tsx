@@ -451,7 +451,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         countRef.current = 0;
         setState({ count: 0, phase: "blast-active" });
         setGameState("bonus_blast_active");
-      }, 950);
+      }, 2500);
     }, 1200); // 1.2s pre-bonus breathing
   }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
 
