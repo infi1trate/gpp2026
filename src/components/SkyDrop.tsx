@@ -26,10 +26,10 @@ const MID_END = 0.68;
 
 const BENNY_W = 280;
 const BENNY_H = 266;
-const ITEM_SIZE_BASE = 30;
-const CHEST_SIZE_BASE = 160;
-const BITCOIN_SIZE_BASE = 170;
-const DAMAGE_SIZE_BASE = 110;
+const ITEM_SIZE_BASE = 80;
+const CHEST_SIZE_BASE = 80;
+const BITCOIN_SIZE_BASE = 80;
+const DAMAGE_SIZE_BASE = 80;
 const COLLECT_RADIUS = 180;
 const BENNY_Y_FRAC = 0.20; // Benny sits at 20% from top of viewport
 
@@ -876,7 +876,7 @@ const SkyDrop = () => {
                 style={{
                   transform: isBtc
                     ? `rotateY(${btcSpin}deg) scale(${0.95 + btcPulse * 0.08})`
-                    : isStandardItem ? undefined : `rotate(${wobbleRotate}deg)`,
+                    : undefined,
                   filter: [
                     depthBlur > 0 ? `blur(${depthBlur}px)` : "",
                     isBtc
