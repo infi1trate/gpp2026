@@ -152,7 +152,7 @@ export const cityManifest: CityEntry[] = [
   { slug: "gangtok", name: "Gangtok", country: "India", flag: "🇮🇳", region: "Asia", lat: 27.3632, lng: 88.6218, photos: [] },
   { slug: "goshen", name: "Goshen", country: "USA", flag: "🇺🇸", region: "Americas", lat: 41.5867, lng: -85.8335, photos: [] },
   { slug: "guadalajara", name: "Guadalajara", country: "Mexico", flag: "🇲🇽", region: "Americas", lat: 20.6659, lng: -103.4036, photos: photos("guadalajara", ["01.jpg", "02.jpg"]) },
-  { slug: "gualeguaychu-entre-rios", name: "Gualeguaychú Entre Ríos", country: "Argentina", flag: "🇦🇷", region: "Americas", lat: -33.0278, lng: -58.5095, photos: photos("entre-rios", ["01.jpg"]) },
+  { slug: "gualeguaychu-entre-rios", name: "Gualeguaychú Entre Ríos", country: "Argentina", flag: "🇦🇷", region: "Americas", lat: -33.0278, lng: -58.5095, photos: photos("entre-rios", ["01.jpg", "03.jpg"]) },
   { slug: "guatemala-city", name: "Guatemala City", country: "Guatemala", flag: "🇬🇹", region: "Americas", lat: 14.6331, lng: -90.5559, photos: photos("guatemala-city", ["01.jpg", "02.jpg"]) },
   { slug: "guayaquil", name: "Guayaquil", country: "Ecuador", flag: "🇪🇨", region: "Americas", lat: -2.162, lng: -79.9188, photos: photos("guayaquil", ["01.jpg"]) },
   { slug: "guaynabo", name: "Guaynabo", country: "Puerto Rico", flag: "🇵🇷", region: "Americas", lat: 18.3745, lng: -66.1318, photos: photos("guaynabo", ["01.jpg", "02.jpg"]) },
