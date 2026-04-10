@@ -518,3 +518,9 @@
   0%, 100% { opacity: 0.4; }
   50% { opacity: 0.9; }
 }
+
+/* Coin sheen sweep */
+@keyframes coin-sheen {
+  0%, 70% { transform: translateX(-150%) skewX(-20deg); }
+  100% { transform: translateX(250%) skewX(-20deg); }
+}
