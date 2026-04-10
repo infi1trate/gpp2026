@@ -63,7 +63,7 @@ function spreadAroundTarget(target: { x: number; y: number }, spread: number = 3
 
 // Entry phase durations (ms) — strict sequencing
 // Globe arrives at center during focus phase (~800ms transition), then rings bloom
-const PHASE_FOCUS_DUR = 600; // let globe settle at center before rings
+const PHASE_FOCUS_DUR = 1000; // let globe settle at center before rings
 const PHASE_RINGS_DUR = 300;
 const PHASE_CANNON_DUR = 300;
 const PHASE_INTRO_HOLD = 800; // intro card visible before gameplay
