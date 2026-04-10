@@ -1,44 +1,27 @@
 
 
-## Fix: Globe Overshooting During Blast Outro
+## Shrink Coins + Replace Rotation with Sheen
 
-### Root Cause
-The blast exit animation interpolates the globe from center (progress=1) back to the hero position (progress=0). The hero coordinates (`hx`, `hy`, `hs`) in `frozenEndpointsRef` were captured at **intro start** — potentially at a different scroll position or viewport state. By the time the exit animation runs, these coordinates are stale. The globe animates to the wrong position, then snaps to its actual CSS-flow position when `position: fixed` is removed, causing a visible overshoot and jump.
+### Changes
 
-### Fix (1 file: `src/components/HeroSection.tsx`)
+#### 1. Reduce coin size (`src/components/SkyDrop.tsx`)
+- Change `ITEM_SIZE_BASE` from `120` to `30` (25% of current)
 
-**Re-measure hero position at exit start.** When transitioning the blast visual phase to "exiting":
+#### 2. Remove wobble rotation, add sheen overlay (`src/components/SkyDrop.tsx`)
+- For non-bitcoin, non-risk, non-chest items (i.e. coins/basil/pepper/cheese): remove the `rotate(${wobbleRotate}deg)` transform
+- Wrap the coin `<img>` in a container with `overflow: hidden` and `position: relative`
+- Add a pseudo-element-style sheen overlay: a narrow angled white gradient `<div>` that sweeps across the coin on a looping CSS animation
 
-1. Scroll the page to top instantly (`window.scrollTo({ top: 0, behavior: 'instant' })`) to ensure the hero section is in the viewport
-2. Wait one frame for layout to settle
-3. Measure the globe wrapper's parent container to compute where the globe **should** be in normal CSS flow
-4. Update `frozenEndpointsRef.current.hx/hy/hs` with the fresh hero coordinates
-5. **Then** start the exit animation
-
-This ensures the exit animation targets the actual current layout position, resulting in a single deterministic movement from center to hero with no overshoot or snap.
-
-**Specifically in the phase transition effect (line ~133):**
-```
-} else if (blastState === "bonus_blast_outro" && ...) {
-  // 1. Scroll to top instantly
-  window.scrollTo({ top: 0, behavior: 'instant' });
-  // 2. Recalculate hero rect from parent container
-  const el = globeWrapperRef.current?.parentElement?.parentElement;
-  if (el && frozenEndpointsRef.current) {
-    const rect = el.getBoundingClientRect();
-    // Globe is centered within the right column, aspect-square
-    const size = Math.min(rect.width, rect.height);
-    frozenEndpointsRef.current.hx = rect.left + rect.width / 2;
-    frozenEndpointsRef.current.hy = rect.top + rect.height / 2;
-    frozenEndpointsRef.current.hs = size;
-  }
-  blastVisualPhaseRef.current = "exiting";
-  setBlastVisualPhase("exiting");
+#### 3. Add sheen keyframe (`src/index.css`)
+```css
+@keyframes coin-sheen {
+  0%   { transform: translateX(-150%) skewX(-20deg); }
+  100% { transform: translateX(250%) skewX(-20deg); }
 }
 ```
-
-**Same pattern should be applied to skydrop and stack outro exits** if they exhibit the same issue — re-measure hero position before starting the exit animation in each case.
+Each coin gets a staggered `animation-delay` based on its `wobble` seed so they don't all flash in unison. The animation loops every ~2.5s with a pause built into the keyframe timing.
 
 ### Files to edit
-- `src/components/HeroSection.tsx` — Re-measure hero endpoints at exit start for blast (and defensively for skydrop/stack)
+- `src/components/SkyDrop.tsx` — size constant, remove rotation, add sheen div inside item container
+- `src/index.css` — add `coin-sheen` keyframe
 
