@@ -809,7 +809,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
           }
         }
       }, 8000);
-    }, 4500);
+    }, 5200); // 3000ms (stack_outro delay) + 2000ms (globe return) + 200ms buffer
   }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
 
   useEffect(() => {

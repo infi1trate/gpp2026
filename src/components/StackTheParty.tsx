@@ -697,7 +697,7 @@ const StackTheParty = () => {
             touchAction: "manipulation",
             opacity: isOutro ? 0 : introReady ? 1 : 0,
             transition: isOutro
-              ? "opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1)"
+              ? "opacity 2.0s cubic-bezier(0.16, 1, 0.3, 1)"
               : "opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
             pointerEvents: isActive ? "auto" : "none",
           }}>
