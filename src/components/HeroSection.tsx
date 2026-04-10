@@ -279,35 +279,28 @@ const HeroSection = () => {
     const phase = stackVisualPhaseRef.current;
 
     if (blastState === "stack_intro" && phase === "idle") {
-      const hero = cachedHeroRectRef.current;
-      const vw = document.documentElement.clientWidth;
-      const vh = window.innerHeight;
-      const vmin = Math.min(vw, vh);
-      // Target: globe center well below viewport so only upper arc peeks in
-      frozenStackEndpointsRef.current = {
-        hx: hero ? hero.cx : vw * 0.65,
-        hy: hero ? hero.cy : vh * 0.5,
-        hs: hero ? hero.size : vmin * 0.45,
-        fx: vw / 2,
-        fy: vh * 1.4,
-        fs: vmin * 1.2,
-      };
-      stackVisualPhaseRef.current = "entering";
-      setStackVisualPhase("entering");
-    } else if (blastState === "stack_outro" && (phase === "active" || phase === "entering")) {
-      // Re-measure hero position so exit targets the actual current layout
       window.scrollTo({ top: 0, behavior: 'instant' });
       requestAnimationFrame(() => {
         const el = globeWrapperRef.current;
-        if (el && frozenStackEndpointsRef.current) {
-          const rect = el.getBoundingClientRect();
-          frozenStackEndpointsRef.current.hx = rect.left + rect.width / 2;
-          frozenStackEndpointsRef.current.hy = rect.top + rect.height / 2;
-          frozenStackEndpointsRef.current.hs = Math.min(rect.width, rect.height);
-        }
-        stackVisualPhaseRef.current = "exiting";
-        setStackVisualPhase("exiting");
+        const vw = document.documentElement.clientWidth;
+        const vh = window.innerHeight;
+        const vmin = Math.min(vw, vh);
+        const rect = el?.getBoundingClientRect();
+        frozenStackEndpointsRef.current = {
+          hx: rect ? rect.left + rect.width / 2 : vw * 0.65,
+          hy: rect ? rect.top + rect.height / 2 : vh * 0.5,
+          hs: rect ? Math.max(rect.width, rect.height) : vmin * 0.45,
+          fx: vw / 2,
+          fy: vh * 1.4,
+          fs: vmin * 1.2,
+        };
+        stackVisualPhaseRef.current = "entering";
+        setStackVisualPhase("entering");
       });
+    } else if (blastState === "stack_outro" && (phase === "active" || phase === "entering")) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      stackVisualPhaseRef.current = "exiting";
+      setStackVisualPhase("exiting");
     } else if (blastState === "hero_default" && phase !== "idle" && phase !== "exiting") {
       stackVisualPhaseRef.current = "idle";
       setStackVisualPhase("idle");
@@ -356,9 +349,13 @@ const HeroSection = () => {
           stackVisualPhaseRef.current = "active";
           setStackVisualPhase("active");
         } else {
-          stackVisualPhaseRef.current = "idle";
-          setStackVisualPhase("idle");
-          frozenStackEndpointsRef.current = null;
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              stackVisualPhaseRef.current = "idle";
+              setStackVisualPhase("idle");
+              frozenStackEndpointsRef.current = null;
+            });
+          });
         }
       }
     };
