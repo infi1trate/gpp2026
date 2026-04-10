@@ -297,11 +297,13 @@ const HeroSection = () => {
         stackVisualPhaseRef.current = "entering";
         setStackVisualPhase("entering");
       });
-    } else if (blastState === "stack_outro" && (phase === "active" || phase === "entering")) {
+    } else if ((blastState === "stack_outro" || blastState === "hero_default") && (phase === "active" || phase === "entering")) {
+      // Start or continue smooth exit — mirrors Sky Drop safeguard
       window.scrollTo({ top: 0, behavior: 'instant' });
       stackVisualPhaseRef.current = "exiting";
       setStackVisualPhase("exiting");
     } else if (blastState === "hero_default" && phase !== "idle" && phase !== "exiting") {
+      // Emergency fallback — should rarely fire now that hero_default is delayed
       stackVisualPhaseRef.current = "idle";
       setStackVisualPhase("idle");
       stackAnimProgressRef.current = 0;
