@@ -603,7 +603,7 @@ const SkyDrop = () => {
     // 3. Speech bubble after merge
     const t1 = setTimeout(() => {
       setScoreMergePhase("bubble");
-    }, MERGE_DUR);
+    }, FALL_DUR);
 
     // 4. Score card after bubble (globe is already back by now)
     const t2 = setTimeout(() => {
@@ -639,7 +639,7 @@ const SkyDrop = () => {
       }, totalTime + 600));
 
       stepTimersRef.current = stepTimers;
-    }, MERGE_DUR + 800);
+    }, FALL_DUR + 800);
 
     return () => {
       cancelAnimationFrame(mergeRaf);
