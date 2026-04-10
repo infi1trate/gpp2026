@@ -215,13 +215,13 @@ const HeroSection = () => {
         skydropVisualPhaseRef.current = "entering";
         setSkydropVisualPhase("entering");
       });
-    } else if (blastState === "skydrop_outro" && (phase === "active" || phase === "entering")) {
-      // Reuse frozen hero endpoints — don't re-measure while globe is fixed-positioned
+    } else if ((blastState === "skydrop_outro" || blastState === "hero_default") && (phase === "active" || phase === "entering")) {
+      // Trigger smooth exit — reuse frozen hero endpoints, don't re-measure
       window.scrollTo({ top: 0, behavior: 'instant' });
       skydropVisualPhaseRef.current = "exiting";
       setSkydropVisualPhase("exiting");
     } else if (blastState === "hero_default" && phase !== "idle" && phase !== "exiting") {
-      // Force-reset safety
+      // Force-reset safety — only for unexpected states
       skydropVisualPhaseRef.current = "idle";
       setSkydropVisualPhase("idle");
       skydropAnimProgressRef.current = 0;
