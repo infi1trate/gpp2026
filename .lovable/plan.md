@@ -1,27 +1,48 @@
 
 
-## Shrink Coins + Replace Rotation with Sheen
+## Fix: Blast Intro Globe Drift
 
-### Changes
+### Problem
+When the blast intro starts, the globe's hero position is captured from `cachedHeroRectRef` — but the user may have scrolled down (they've been clicking pizzas to reach the threshold), so the cached viewport-relative coordinates are stale or the hero section is off-screen. The globe snaps to the wrong starting position, then the entering animation moves it to center, causing a visible multi-step movement instead of one smooth glide.
 
-#### 1. Reduce coin size (`src/components/SkyDrop.tsx`)
-- Change `ITEM_SIZE_BASE` from `120` to `30` (25% of current)
+### Fix (`src/components/HeroSection.tsx`)
 
-#### 2. Remove wobble rotation, add sheen overlay (`src/components/SkyDrop.tsx`)
-- For non-bitcoin, non-risk, non-chest items (i.e. coins/basil/pepper/cheese): remove the `rotate(${wobbleRotate}deg)` transform
-- Wrap the coin `<img>` in a container with `overflow: hidden` and `position: relative`
-- Add a pseudo-element-style sheen overlay: a narrow angled white gradient `<div>` that sweeps across the coin on a looping CSS animation
+Mirror the same pattern already used for exits: **scroll to top and re-measure from the DOM** before starting the entering animation.
 
-#### 3. Add sheen keyframe (`src/index.css`)
-```css
-@keyframes coin-sheen {
-  0%   { transform: translateX(-150%) skewX(-20deg); }
-  100% { transform: translateX(250%) skewX(-20deg); }
+In the blast intro branch (line 116-132):
+
+1. Call `window.scrollTo({ top: 0, behavior: 'instant' })` to bring the hero section into view
+2. Wrap the endpoint capture + phase start in `requestAnimationFrame` so layout settles after the scroll
+3. Measure the globe wrapper's actual `getBoundingClientRect()` instead of relying on the cached value
+
+```
+if (blastState === "bonus_blast_intro" && phase === "idle") {
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  requestAnimationFrame(() => {
+    const el = globeWrapperRef.current;
+    const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    const targetSize = precomputeBlastSize();
+    setBlastGlobeSize(targetSize);
+    
+    // Measure fresh from DOM after scroll
+    const rect = el?.getBoundingClientRect();
+    frozenEndpointsRef.current = {
+      hx: rect ? rect.left + rect.width / 2 : vw * 0.65,
+      hy: rect ? rect.top + rect.height / 2 : vh * 0.5,
+      hs: rect ? Math.max(rect.width, rect.height) : Math.min(vw, vh) * 0.45,
+      tx: vw / 2,
+      ty: vh / 2,
+      ts: targetSize,
+    };
+    blastVisualPhaseRef.current = "entering";
+    setBlastVisualPhase("entering");
+  });
 }
 ```
-Each coin gets a staggered `animation-delay` based on its `wobble` seed so they don't all flash in unison. The animation loops every ~2.5s with a pause built into the keyframe timing.
+
+This ensures the starting coordinates exactly match where the globe visually sits, producing one smooth movement from hero position to viewport center.
 
 ### Files to edit
-- `src/components/SkyDrop.tsx` — size constant, remove rotation, add sheen div inside item container
-- `src/index.css` — add `coin-sheen` keyframe
+- `src/components/HeroSection.tsx` — blast intro endpoint capture (lines 116-132)
 
