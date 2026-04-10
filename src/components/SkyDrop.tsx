@@ -568,7 +568,8 @@ const SkyDrop = () => {
     return () => { if (frameRef.current) cancelAnimationFrame(frameRef.current); };
   }, [isActive]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // ── Score transition: globe returns + Benny merge → speech bubble → score card ──
+  // ── Score transition: Benny falls to bottom center → speech bubble → score card ──
+  // Globe stays at footer position — it returns to hero only on skydrop_outro.
   useEffect(() => {
     if (!isScore || !breakdown) return;
     setScoreMergePhase("descend");
@@ -577,35 +578,32 @@ const SkyDrop = () => {
     setScoreBennyOpacity(1);
     setItems([]); itemsRef.current = [];
 
-    // Globe return animation is now owned by HeroSection via skydrop visual phase.
-    // HeroSection detects skydrop_score and transitions the globe back.
-
-    // 2. Simultaneously, Benny merges into globe center (1.8s)
-    const MERGE_DUR = 1800;
-    const mergeStart = performance.now();
-    const targetScale = 16 / BENNY_H;
-    const startX = currentXRef.current; // capture current lane position
+    // Benny falls toward bottom center, shrinks, and fades out (1.2s)
+    const FALL_DUR = 1200;
+    const fallStart = performance.now();
+    const startX = currentXRef.current;
+    const startY = BENNY_Y_FRAC;
     let mergeRaf: number;
-    const animateMerge = (now: number) => {
-      const elapsed = now - mergeStart;
-      const t = Math.min(elapsed / MERGE_DUR, 1);
-      const eased = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) * (-2 * t + 2) / 2;
-      setScoreBennyY(BENNY_Y_FRAC + eased * 0.65);
-      setScoreBennyScale(1 - eased * (1 - targetScale));
-      setScoreBennyOpacity(t > 0.85 ? 1 - ((t - 0.85) / 0.15) : 1);
-      // Move Benny horizontally toward globe's default hero position (right side)
-      const globeTargetX = 0.65;
-      const mergedX = startX + (globeTargetX - startX) * eased;
+    const animateFall = (now: number) => {
+      const elapsed = now - fallStart;
+      const t = Math.min(elapsed / FALL_DUR, 1);
+      // Ease-in for a natural gravity feel
+      const eased = t * t;
+      // Move toward bottom center (x=0.5, y goes off-screen at 1.3)
+      setScoreBennyY(startY + eased * (1.3 - startY));
+      setScoreBennyScale(1 - eased * 0.7);
+      setScoreBennyOpacity(t > 0.6 ? 1 - ((t - 0.6) / 0.4) : 1);
+      const mergedX = startX + (0.5 - startX) * eased;
       currentXRef.current = mergedX;
       setBennyX(mergedX);
-      if (t < 1) mergeRaf = requestAnimationFrame(animateMerge);
+      if (t < 1) mergeRaf = requestAnimationFrame(animateFall);
     };
-    mergeRaf = requestAnimationFrame(animateMerge);
+    mergeRaf = requestAnimationFrame(animateFall);
 
     // 3. Speech bubble after merge
     const t1 = setTimeout(() => {
       setScoreMergePhase("bubble");
-    }, MERGE_DUR);
+    }, FALL_DUR);
 
     // 4. Score card after bubble (globe is already back by now)
     const t2 = setTimeout(() => {
@@ -641,7 +639,7 @@ const SkyDrop = () => {
       }, totalTime + 600));
 
       stepTimersRef.current = stepTimers;
-    }, MERGE_DUR + 800);
+    }, FALL_DUR + 800);
 
     return () => {
       cancelAnimationFrame(mergeRaf);

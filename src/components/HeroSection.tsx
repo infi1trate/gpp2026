@@ -201,7 +201,8 @@ const HeroSection = () => {
       };
       skydropVisualPhaseRef.current = "entering";
       setSkydropVisualPhase("entering");
-    } else if (blastState === "skydrop_score" && (phase === "active" || phase === "entering")) {
+    } else if (blastState === "skydrop_outro" && (phase === "active" || phase === "entering")) {
+      // Globe stays at footer during score phase; only return on outro
       skydropVisualPhaseRef.current = "exiting";
       setSkydropVisualPhase("exiting");
     } else if (blastState === "hero_default" && phase !== "idle" && phase !== "exiting") {
