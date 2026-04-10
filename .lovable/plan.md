@@ -1,31 +1,44 @@
 
 
-## Fix: Globe Jump During Blast Intro
+## Fix: Globe Overshooting During Blast Outro
 
 ### Root Cause
-The concentric rings (z-150) bloom at 600ms while the globe animation (z-11) takes 900ms to reach viewport center. The rings have a circular mask cutout centered at viewport center — so when rings appear and the globe is still off-center, the rings overlap parts of the globe, creating a visible "jump." Once the globe arrives at center (900ms), it aligns with the cutout and looks normal — appearing to "jump back."
+The blast exit animation interpolates the globe from center (progress=1) back to the hero position (progress=0). The hero coordinates (`hx`, `hy`, `hs`) in `frozenEndpointsRef` were captured at **intro start** — potentially at a different scroll position or viewport state. By the time the exit animation runs, these coordinates are stale. The globe animates to the wrong position, then snaps to its actual CSS-flow position when `position: fixed` is removed, causing a visible overshoot and jump.
 
-Additionally, the `bonus_blast_active` game state fires at 950ms, which triggers effect cleanup that cancels the remaining entry phase timers (intro card, ready phase), skipping the "PIZZA BLAST BONUS" announcement entirely.
+### Fix (1 file: `src/components/HeroSection.tsx`)
 
-### Fix (2 files)
+**Re-measure hero position at exit start.** When transitioning the blast visual phase to "exiting":
 
-#### 1. PizzaBlastBonus.tsx — Delay rings until globe has settled
-- Change `PHASE_FOCUS_DUR` from `600` to `1000` (100ms buffer after 900ms globe animation)
-- This ensures the globe is fully centered before the rings SVG with its mask cutout appears
+1. Scroll the page to top instantly (`window.scrollTo({ top: 0, behavior: 'instant' })`) to ensure the hero section is in the viewport
+2. Wait one frame for layout to settle
+3. Measure the globe wrapper's parent container to compute where the globe **should** be in normal CSS flow
+4. Update `frozenEndpointsRef.current.hx/hy/hs` with the fresh hero coordinates
+5. **Then** start the exit animation
 
-#### 2. PizzaCounterContext.tsx — Delay active transition to respect entry sequence
-- Increase the `bonus_blast_active` timeout from `950ms` to `2500ms`
-- This allows the full entry sequence to play out: focus (1000ms) → rings (300ms) → cannon (300ms) → intro (800ms) → ready — before the game starts
-- The "PIZZA BLAST BONUS" intro card will now be visible as intended
+This ensures the exit animation targets the actual current layout position, resulting in a single deterministic movement from center to hero with no overshoot or snap.
 
-### Timing summary (before → after)
-```text
-BEFORE:                         AFTER:
-0ms    focus                    0ms    focus
-600ms  rings (globe at 67%!)    1000ms rings (globe settled ✓)
-900ms  cannon + globe arrives   1300ms cannon
-950ms  blast_active (kills t3)  1600ms intro card
-                                2400ms ready
-                                2500ms blast_active
+**Specifically in the phase transition effect (line ~133):**
 ```
+} else if (blastState === "bonus_blast_outro" && ...) {
+  // 1. Scroll to top instantly
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  // 2. Recalculate hero rect from parent container
+  const el = globeWrapperRef.current?.parentElement?.parentElement;
+  if (el && frozenEndpointsRef.current) {
+    const rect = el.getBoundingClientRect();
+    // Globe is centered within the right column, aspect-square
+    const size = Math.min(rect.width, rect.height);
+    frozenEndpointsRef.current.hx = rect.left + rect.width / 2;
+    frozenEndpointsRef.current.hy = rect.top + rect.height / 2;
+    frozenEndpointsRef.current.hs = size;
+  }
+  blastVisualPhaseRef.current = "exiting";
+  setBlastVisualPhase("exiting");
+}
+```
+
+**Same pattern should be applied to skydrop and stack outro exits** if they exhibit the same issue — re-measure hero position before starting the exit animation in each case.
+
+### Files to edit
+- `src/components/HeroSection.tsx` — Re-measure hero endpoints at exit start for blast (and defensively for skydrop/stack)
 
