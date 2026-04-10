@@ -257,9 +257,15 @@ const HeroSection = () => {
           skydropVisualPhaseRef.current = "active";
           setSkydropVisualPhase("active");
         } else {
-          skydropVisualPhaseRef.current = "idle";
-          setSkydropVisualPhase("idle");
-          frozenSkydropEndpointsRef.current = null;
+          // Keep globe fixed at hero coords momentarily to avoid snap from fixed→flow
+          // Wait two frames for layout to settle before releasing to normal flow
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              skydropVisualPhaseRef.current = "idle";
+              setSkydropVisualPhase("idle");
+              frozenSkydropEndpointsRef.current = null;
+            });
+          });
         }
       }
     };
