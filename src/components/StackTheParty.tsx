@@ -12,9 +12,9 @@ const BOX_EDGE_RATIO = 0.165;
 const BOX_STACK_OFFSET = Math.round(BOX_IMG_HEIGHT * BOX_EDGE_RATIO);
 
 // ── Gameplay tuning ──
-const INITIAL_SPEED = 4.2;              // faster initial speed
-const SPEED_BASE_INCREMENT = 0.08;      // base increment per drop
-const SPEED_EXPONENT = 1.35;            // exponential curve factor
+const INITIAL_SPEED = 6.0;              // faster initial speed
+const SPEED_BASE_INCREMENT = 0.14;      // base increment per drop
+const SPEED_EXPONENT = 1.55;            // exponential curve factor
 const BASE_PRE_STACK_COUNT = 12;
 const PRE_STACK_COUNT = BASE_PRE_STACK_COUNT * 2;
 const RISE_DURATION = 1600;
