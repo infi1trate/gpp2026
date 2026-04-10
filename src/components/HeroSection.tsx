@@ -131,8 +131,19 @@ const HeroSection = () => {
       blastVisualPhaseRef.current = "entering";
       setBlastVisualPhase("entering");
     } else if (blastState === "bonus_blast_outro" && (phase === "centered" || phase === "entering")) {
-      blastVisualPhaseRef.current = "exiting";
-      setBlastVisualPhase("exiting");
+      // Re-measure hero position so exit targets the actual current layout
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      requestAnimationFrame(() => {
+        const el = globeWrapperRef.current;
+        if (el && frozenEndpointsRef.current) {
+          const rect = el.getBoundingClientRect();
+          frozenEndpointsRef.current.hx = rect.left + rect.width / 2;
+          frozenEndpointsRef.current.hy = rect.top + rect.height / 2;
+          frozenEndpointsRef.current.hs = Math.min(rect.width, rect.height);
+        }
+        blastVisualPhaseRef.current = "exiting";
+        setBlastVisualPhase("exiting");
+      });
     } else if (blastState === "hero_default" && phase !== "idle" && phase !== "exiting") {
       // Force-reset safety
       blastVisualPhaseRef.current = "idle";
@@ -202,9 +213,19 @@ const HeroSection = () => {
       skydropVisualPhaseRef.current = "entering";
       setSkydropVisualPhase("entering");
     } else if (blastState === "skydrop_outro" && (phase === "active" || phase === "entering")) {
-      // Globe stays at footer during score phase; only return on outro
-      skydropVisualPhaseRef.current = "exiting";
-      setSkydropVisualPhase("exiting");
+      // Re-measure hero position so exit targets the actual current layout
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      requestAnimationFrame(() => {
+        const el = globeWrapperRef.current;
+        if (el && frozenSkydropEndpointsRef.current) {
+          const rect = el.getBoundingClientRect();
+          frozenSkydropEndpointsRef.current.hx = rect.left + rect.width / 2;
+          frozenSkydropEndpointsRef.current.hy = rect.top + rect.height / 2;
+          frozenSkydropEndpointsRef.current.hs = Math.min(rect.width, rect.height);
+        }
+        skydropVisualPhaseRef.current = "exiting";
+        setSkydropVisualPhase("exiting");
+      });
     } else if (blastState === "hero_default" && phase !== "idle" && phase !== "exiting") {
       // Force-reset safety
       skydropVisualPhaseRef.current = "idle";
@@ -274,8 +295,19 @@ const HeroSection = () => {
       stackVisualPhaseRef.current = "entering";
       setStackVisualPhase("entering");
     } else if (blastState === "stack_outro" && (phase === "active" || phase === "entering")) {
-      stackVisualPhaseRef.current = "exiting";
-      setStackVisualPhase("exiting");
+      // Re-measure hero position so exit targets the actual current layout
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      requestAnimationFrame(() => {
+        const el = globeWrapperRef.current;
+        if (el && frozenStackEndpointsRef.current) {
+          const rect = el.getBoundingClientRect();
+          frozenStackEndpointsRef.current.hx = rect.left + rect.width / 2;
+          frozenStackEndpointsRef.current.hy = rect.top + rect.height / 2;
+          frozenStackEndpointsRef.current.hs = Math.min(rect.width, rect.height);
+        }
+        stackVisualPhaseRef.current = "exiting";
+        setStackVisualPhase("exiting");
+      });
     } else if (blastState === "hero_default" && phase !== "idle" && phase !== "exiting") {
       stackVisualPhaseRef.current = "idle";
       setStackVisualPhase("idle");
