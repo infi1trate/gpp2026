@@ -768,6 +768,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       setGameState("stack_outro");
     }, 3000);
 
+    // Wait for stack_outro + globe return animation (2000ms) + small buffer
     setTimeout(() => {
       gameStateRef.current = "hero_default";
       setGameState("hero_default");
