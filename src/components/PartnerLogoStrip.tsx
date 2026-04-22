@@ -1,23 +1,17 @@
 import { useState } from "react";
 
-import baseLogo from "@/assets/partners/base-logo.png";
 import braveLogo from "@/assets/partners/brave-logo.png";
-import aavegotchiLogo from "@/assets/partners/aavegotchi-logo.png";
 import standwithcryptoLogo from "@/assets/partners/standwithcrypto-logo.png";
-import ethereumLogo from "@/assets/partners/ethereum-logo.png";
-import chainlinkLogo from "@/assets/partners/chainlink-logo.png";
-import polygonLogo from "@/assets/partners/polygon-logo.png";
-import optimismLogo from "@/assets/partners/optimism-logo.png";
+import ownthedogeLogo from "@/assets/partners/ownthedoge-logo.png";
+import worldPizzaChampionsLogo from "@/assets/partners/worldpizzachampions-logo.png";
+import ethconfLogo from "@/assets/partners/ethconf-logo.png";
 
 const partners = [
-  { name: "Base", logo: baseLogo },
   { name: "Brave", logo: braveLogo },
-  { name: "Aavegotchi", logo: aavegotchiLogo },
   { name: "Stand With Crypto", logo: standwithcryptoLogo },
-  { name: "Ethereum", logo: ethereumLogo },
-  { name: "Chainlink", logo: chainlinkLogo },
-  { name: "Polygon", logo: polygonLogo },
-  { name: "Optimism", logo: optimismLogo },
+  { name: "Own The Doge", logo: ownthedogeLogo },
+  { name: "World Pizza Champions", logo: worldPizzaChampionsLogo },
+  { name: "ETHConf", logo: ethconfLogo },
 ];
 
 const PartnerLogoStrip = () => {
