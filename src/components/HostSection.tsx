@@ -100,10 +100,11 @@ const HostSection = () => {
                   className="flex items-center gap-3"
                 >
                   <div
-                    className="w-10 h-10 flex items-center justify-center shrink-0"
+                    className="pixel-chip w-10 h-10 flex items-center justify-center shrink-0 border-2"
                     style={{
                       borderRadius: "var(--radius-control)",
-                      background: "linear-gradient(135deg, hsl(var(--accent) / 0.2), hsl(var(--pizza-yellow) / 0.12))",
+                      background: "linear-gradient(135deg, hsl(var(--accent) / 0.25), hsl(var(--pizza-yellow) / 0.18))",
+                      borderColor: "hsl(var(--accent) / 0.5)",
                     }}
                   >
                     <item.icon className="w-5 h-5 text-primary" />
@@ -141,10 +142,11 @@ const HostSection = () => {
                   className="flex items-center gap-3"
                 >
                   <div
-                    className="w-10 h-10 flex items-center justify-center shrink-0"
+                    className="pixel-chip w-10 h-10 flex items-center justify-center shrink-0 border-2"
                     style={{
                       borderRadius: "var(--radius-control)",
-                      background: "linear-gradient(135deg, hsl(var(--pizza-green) / 0.18), hsl(var(--accent) / 0.1))",
+                      background: "linear-gradient(135deg, hsl(var(--pizza-green) / 0.22), hsl(var(--accent) / 0.15))",
+                      borderColor: "hsl(var(--pizza-green) / 0.45)",
                     }}
                   >
                     <item.icon className="w-5 h-5 text-pizza-green" />
