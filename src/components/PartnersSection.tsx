@@ -105,15 +105,14 @@ const PartnersSection = () => {
                 >
                   <RouterLink
                     to={`/partners/${partner.slug}`}
-                    className="relative flex flex-col items-center justify-center rounded-2xl p-6 sm:p-8 aspect-[16/10] transition-all duration-300 group cursor-pointer"
+                    className="pixel-card relative flex flex-col items-center justify-center rounded-[18px] p-6 sm:p-8 aspect-[16/10] transition-all duration-300 group cursor-pointer border-2"
                     style={{
-                      background: "hsla(0, 0%, 100%, 0.7)",
-                      border: "1px solid hsl(var(--border) / 0.2)",
-                      boxShadow: "0 4px 24px hsla(220, 30%, 15%, 0.06)",
+                      background: "hsla(0, 0%, 100%, 0.85)",
+                      borderColor: "hsl(var(--border) / 0.6)",
                     }}
                     title={partner.name}
                   >
-                    <span className="absolute top-3 right-3 font-hub text-[8px] uppercase tracking-widest text-primary/60 bg-primary/5 px-2 py-0.5 rounded-full">
+                    <span className="pixel-chip absolute top-3 right-3 font-hub text-[8px] uppercase tracking-widest text-primary bg-primary/10 px-2 py-0.5 rounded-[6px] border-2 border-primary/20">
                       Featured
                     </span>
                     <img
@@ -143,11 +142,10 @@ const PartnersSection = () => {
                 >
                   <RouterLink
                     to={`/partners/${partner.slug}`}
-                    className="relative flex flex-col items-center justify-center rounded-2xl p-4 sm:p-5 aspect-[4/3] transition-all duration-300 group cursor-pointer"
+                    className="pixel-card relative flex flex-col items-center justify-center rounded-[14px] p-4 sm:p-5 aspect-[4/3] transition-all duration-300 group cursor-pointer border-2"
                     style={{
-                      background: "hsla(0, 0%, 100%, 0.55)",
-                      border: "1px solid hsl(var(--border) / 0.15)",
-                      boxShadow: "0 2px 12px hsla(220, 30%, 15%, 0.04)",
+                      background: "hsla(0, 0%, 100%, 0.75)",
+                      borderColor: "hsl(var(--border) / 0.5)",
                     }}
                     title={partner.name}
                   >
@@ -172,11 +170,10 @@ const PartnersSection = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="w-full lg:w-72 xl:w-80 shrink-0 rounded-2xl p-6 sm:p-7 flex flex-col"
+            className="pixel-card w-full lg:w-72 xl:w-80 shrink-0 rounded-[18px] p-6 sm:p-7 flex flex-col border-2"
             style={{
-              background: "hsla(0, 0%, 100%, 0.55)",
-              border: "1px solid hsl(var(--border) / 0.15)",
-              boxShadow: "0 2px 12px hsla(220, 30%, 15%, 0.04)",
+              background: "hsla(0, 0%, 100%, 0.85)",
+              borderColor: "hsl(var(--border) / 0.6)",
             }}
           >
             <h3 className="font-hub-display text-lg sm:text-xl text-foreground mb-2">
@@ -231,7 +228,7 @@ const PartnersSection = () => {
               <select
                 id="partner-type"
                 name="type"
-                className="flex h-10 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                className="pixel-input flex h-10 w-full rounded-[10px] border-2 border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-primary/60"
               >
                 <option value="brand">Brand / Company</option>
                 <option value="local">Local Partner</option>
