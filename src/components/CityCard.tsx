@@ -41,6 +41,31 @@ function getAttendeeCount(name: string): number {
   return 18 + Math.abs(hash % 120);
 }
 
+function formatEventDate(iso: string | null, tz: string | null): { date: string; time: string } | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return null;
+  try {
+    const dateFmt = new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: tz ?? undefined,
+    });
+    const timeFmt = new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone: tz ?? undefined,
+    });
+    return { date: dateFmt.format(d), time: timeFmt.format(d) };
+  } catch {
+    return {
+      date: d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+      time: d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
+    };
+  }
+}
+
 const CityCard = ({ city, open, onClose }: CityCardProps) => {
   const [photos, setPhotos] = useState<string[]>([]);
   const [photoIndex, setPhotoIndex] = useState(0);
@@ -49,6 +74,8 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   const [pizzaCount, setPizzaCount] = useState(0);
   const [slideshowOpen, setSlideshowOpen] = useState(false);
   const [notifyOpen, setNotifyOpen] = useState(false);
+  const [rsvpEvent, setRsvpEvent] = useState<RsvpEvent | null>(null);
+  const [rsvpLoading, setRsvpLoading] = useState(false);
   const isMobile = useIsMobile();
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
