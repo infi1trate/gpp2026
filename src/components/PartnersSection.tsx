@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { Link as RouterLink } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Globe, Heart, Users, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { PixelButton } from "@/components/ui/pixel-button";
 import {
   Dialog,

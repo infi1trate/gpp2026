@@ -1,7 +1,6 @@
 import { useParams, Link } from "react-router-dom";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowLeft, ExternalLink, PartyPopper, BookOpen } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { getPartnerBySlug } from "@/data/partnerPages";
 import { useRef, useMemo, type ReactNode } from "react";
