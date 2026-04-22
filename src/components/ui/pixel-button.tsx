@@ -37,17 +37,17 @@ const pixelButton = cva(
           "hover:bg-[hsl(5_85%_54%)]",
         ].join(" "),
         secondary: [
-          "text-white",
-          // softer slate-blue face — grounded but not as heavy as deep navy
-          "bg-[hsl(214_28%_42%)]",
-          "shadow-[0_4px_0_0_hsl(216_32%_28%),inset_0_2px_0_0_hsla(0,0%,100%,0.22),inset_0_-2px_0_0_hsla(0,0%,0%,0.18)]",
-          "hover:-translate-y-[1px] hover:bg-[hsl(214_28%_46%)] hover:shadow-[0_5px_0_0_hsl(216_32%_28%),inset_0_2px_0_0_hsla(0,0%,100%,0.26),inset_0_-2px_0_0_hsla(0,0%,0%,0.18)]",
+          "text-[hsl(220_35%_18%)]",
+          // crisp white face with light-grey bevel — clean cartridge feel
+          "bg-[hsl(0_0%_100%)]",
+          "shadow-[0_4px_0_0_hsl(220_14%_72%),inset_0_2px_0_0_hsla(0,0%,100%,0.9),inset_0_-2px_0_0_hsla(220,15%,60%,0.18)]",
+          "hover:-translate-y-[1px] hover:bg-[hsl(220_20%_98%)] hover:shadow-[0_5px_0_0_hsl(220_14%_72%),inset_0_2px_0_0_hsla(0,0%,100%,0.95),inset_0_-2px_0_0_hsla(220,15%,60%,0.18)]",
         ].join(" "),
         outline: [
-          "text-white",
-          "bg-[hsl(214_28%_42%)]",
-          "shadow-[0_4px_0_0_hsl(216_32%_28%),inset_0_2px_0_0_hsla(0,0%,100%,0.22),inset_0_-2px_0_0_hsla(0,0%,0%,0.18)]",
-          "hover:-translate-y-[1px] hover:bg-[hsl(214_28%_46%)] hover:shadow-[0_5px_0_0_hsl(216_32%_28%),inset_0_2px_0_0_hsla(0,0%,100%,0.26),inset_0_-2px_0_0_hsla(0,0%,0%,0.18)]",
+          "text-[hsl(220_35%_18%)]",
+          "bg-[hsl(0_0%_100%)]",
+          "shadow-[0_4px_0_0_hsl(220_14%_72%),inset_0_2px_0_0_hsla(0,0%,100%,0.9),inset_0_-2px_0_0_hsla(220,15%,60%,0.18)]",
+          "hover:-translate-y-[1px] hover:bg-[hsl(220_20%_98%)] hover:shadow-[0_5px_0_0_hsl(220_14%_72%),inset_0_2px_0_0_hsla(0,0%,100%,0.95),inset_0_-2px_0_0_hsla(220,15%,60%,0.18)]",
         ].join(" "),
         ghost: [
           "text-foreground/80 bg-transparent",
