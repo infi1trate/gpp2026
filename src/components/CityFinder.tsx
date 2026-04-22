@@ -68,8 +68,9 @@ const CityFinder = () => {
           {/* Search */}
           <div className="relative w-full max-w-lg mx-auto mb-5">
             <div
-              className="pixel-input relative flex items-center rounded-[14px] overflow-hidden"
+              className="pixel-input relative flex items-center overflow-hidden"
               style={{
+                borderRadius: "var(--radius-control)",
                 background: "hsl(var(--background))",
                 border: focused
                   ? "2px solid hsl(var(--primary) / 0.55)"
