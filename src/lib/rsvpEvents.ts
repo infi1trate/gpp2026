@@ -139,3 +139,31 @@ export async function getRsvpEvent(
 export function preloadRsvpEvents(): void {
   void fetchEvents();
 }
+
+/**
+ * Returns a Set of normalized keys (slug + city name) for cities that have an
+ * RSVP-open event. Used by globe markers for a subtle "live" visual hint.
+ * Resolves to an empty Set if the API hasn't loaded yet or fails.
+ */
+export async function getRsvpReadyKeys(): Promise<Set<string>> {
+  const map = await fetchEvents();
+  const set = new Set<string>();
+  for (const [key, events] of map.entries()) {
+    if (events.some((e) => e.rsvpOpen)) set.add(key);
+  }
+  return set;
+}
+
+/** Sync read — non-null only after the cache has been populated. */
+export function getRsvpReadyKeysSync(): Set<string> | null {
+  if (!cache) return null;
+  const set = new Set<string>();
+  for (const [key, events] of cache.entries()) {
+    if (events.some((e) => e.rsvpOpen)) set.add(key);
+  }
+  return set;
+}
+
+export function normalizeKey(s: string | null | undefined): string {
+  return normalize(s);
+}
