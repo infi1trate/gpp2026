@@ -2,6 +2,7 @@ import { useParams, Link } from "react-router-dom";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowLeft, ExternalLink, PartyPopper, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PixelButton } from "@/components/ui/pixel-button";
 import { getPartnerBySlug } from "@/data/partnerPages";
 import { useRef, useMemo, type ReactNode } from "react";
 import NotFound from "./NotFound";
@@ -596,44 +597,24 @@ const PartnerPage = () => {
             transition={{ delay: 0.42, type: "spring", stiffness: 100, damping: 20 }}
             className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-6"
           >
-            <Button
-              asChild
-              className="rounded-2xl font-hub text-sm gap-2 flex-1 relative overflow-hidden group transition-transform duration-200 hover:scale-[1.02]"
-              style={{
-                background: `hsla(${bc}, 0.85)`,
-                color: "white",
-                boxShadow: `0 4px 16px hsla(${bc}, 0.15)`,
-              }}
-            >
+            <PixelButton asChild variant="primary" size="lg" className="flex-1">
               <a href={partner.url} target="_blank" rel="noopener noreferrer">
-                <span className="relative z-10 flex items-center gap-2">
-                  Visit {partner.name} <ExternalLink className="w-3.5 h-3.5" />
-                </span>
-                <div
-                  className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                  style={{ background: `hsla(${bc}, 1)`, boxShadow: `0 0 24px hsla(${bc}, 0.35)` }}
-                />
+                Visit {partner.name}
+                <ExternalLink />
               </a>
-            </Button>
-            <Button
-              asChild
-              variant="outline"
-              className="rounded-2xl font-hub text-sm gap-2 flex-1 transition-all duration-200 hover:scale-[1.02]"
-              style={{ borderColor: `hsla(${bc}, 0.2)` }}
-            >
+            </PixelButton>
+            <PixelButton asChild variant="secondary" size="lg" className="flex-1">
               <Link to="/#host">
-                <PartyPopper className="w-3.5 h-3.5" /> Host a Party
+                <PartyPopper />
+                Host a Party
               </Link>
-            </Button>
-            <Button
-              asChild
-              variant="ghost"
-              className="rounded-2xl font-hub text-sm gap-2 flex-1 transition-all duration-200 hover:scale-[1.02]"
-            >
+            </PixelButton>
+            <PixelButton asChild variant="outline" size="lg" className="flex-1">
               <Link to="/#about">
-                <BookOpen className="w-3.5 h-3.5" /> Learn More
+                <BookOpen />
+                Learn More
               </Link>
-            </Button>
+            </PixelButton>
           </motion.div>
         </div>
       </div>
