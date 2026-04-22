@@ -121,8 +121,9 @@ const HostSection = () => {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 100, damping: 18, delay: 0.2 }}
-            className="rounded-3xl p-6 sm:p-8"
+            className="p-6 sm:p-8"
             style={{
+              borderRadius: "var(--radius-card)",
               background: "hsla(0, 0%, 100%, 0.55)",
               boxShadow:
                 "0 8px 32px hsla(30, 40%, 30%, 0.06), inset 0 1px 0 hsla(0, 0%, 100%, 0.7)",
