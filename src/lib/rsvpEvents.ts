@@ -74,15 +74,14 @@ async function fetchEvents(): Promise<Map<string, RsvpEvent[]>> {
         push(normalize(evt.city), evt);
       }
       cache = map;
+      cacheExpiresAt = Date.now() + CACHE_TTL_MS;
       return map;
     } catch (err) {
       console.warn("[rsvpEvents] fetch failed", err);
-      // Cache empty map briefly so we don't hammer on errors; reset after 30s.
+      // Cache empty map briefly so we don't hammer on errors; retry after 30s.
       const empty = new Map<string, RsvpEvent[]>();
       cache = empty;
-      setTimeout(() => {
-        if (cache === empty) cache = null;
-      }, 30_000);
+      cacheExpiresAt = Date.now() + 30_000;
       return empty;
     } finally {
       inflight = null;

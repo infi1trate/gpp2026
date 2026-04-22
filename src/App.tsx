@@ -9,8 +9,12 @@ import Gallery from "./pages/Gallery.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import PartnerPage from "./pages/PartnerPage.tsx";
 import MoltoBenny from "./components/MoltoBenny.tsx";
+import { preloadRsvpEvents } from "@/lib/rsvpEvents";
 
 const queryClient = new QueryClient();
+
+// Warm the RSVP event cache on app boot so the first city card opens instantly.
+preloadRsvpEvents();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
