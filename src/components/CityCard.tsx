@@ -311,10 +311,10 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
                 {/* Pizza drops */}
                 {pizzaCount > 0 && (
                   <div
-                    className="px-2.5 py-1.5 rounded-lg text-[10px] font-medium text-primary/80 flex items-center gap-1"
-                    style={{ background: "hsl(var(--primary) / 0.06)" }}
+                    className="pixel-chip self-start px-2.5 py-1 rounded-[8px] text-[10px] font-bold uppercase tracking-[0.06em] text-primary flex items-center gap-1 border-2"
+                    style={{ background: "hsl(var(--primary) / 0.1)", borderColor: "hsl(var(--primary) / 0.25)" }}
                   >
-                    🍕 +{pizzaCount.toLocaleString()} pizzas dropped here
+                    +{pizzaCount.toLocaleString()} pizzas dropped
                   </div>
                 )}
 
