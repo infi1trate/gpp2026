@@ -77,28 +77,52 @@ export function looksOffTopic(text: string): boolean {
   return OFF_TOPIC_HINTS.some((h) => text.toLowerCase().includes(h));
 }
 
-/* ─── doughy color palette ─── */
+/* ─── doughy palette + 32-bit retro tokens ─── */
 export const dough = {
   bg: "linear-gradient(180deg, hsl(36, 45%, 96%) 0%, hsl(30, 35%, 94%) 100%)",
   bgSolid: "hsl(36, 40%, 95%)",
-  surface: "hsla(36, 35%, 92%, 0.6)",
-  bubbleBg: "hsla(36, 35%, 97%, 0.92)",
-  bubbleBorder: "hsla(36, 25%, 88%, 0.4)",
-  bubbleHighlight: "inset 0 1px 0 hsla(0, 0%, 100%, 0.6)",
+  surface: "hsl(36, 38%, 94%)",
+  bubbleBg: "hsl(36, 40%, 97%)",
+  bubbleBorder: "hsl(30, 28%, 78%)",
+  bubbleHighlight: "inset 0 1px 0 hsla(0, 0%, 100%, 0.7)",
   textPrimary: "hsl(220, 30%, 15%)",
   textSecondary: "hsl(220, 15%, 50%)",
   accent: "hsl(5, 85%, 50%)",
-  accentSoft: "hsla(5, 85%, 50%, 0.08)",
-  accentBorder: "hsla(5, 85%, 50%, 0.18)",
+  accentSoft: "hsl(15, 75%, 95%)",
+  accentBorder: "hsl(5, 65%, 70%)",
   accentText: "hsl(5, 75%, 40%)",
-  insetShadow: "inset 0 2px 8px hsla(36, 30%, 70%, 0.15)",
-  panelShadow: "0 24px 80px hsla(0, 0%, 0%, 0.18), 0 8px 24px hsla(0, 0%, 0%, 0.06)",
-  panelBorder: "1.5px solid hsla(36, 30%, 88%, 0.5)",
-  panelHighlight: "inset 0 1px 0 hsla(0, 0%, 100%, 0.4)",
-  tabBg: "hsla(36, 30%, 91%, 0.5)",
-  tabActive: "hsla(36, 40%, 98%, 0.95)",
-  tabActiveShadow: "0 2px 8px hsla(5, 70%, 50%, 0.1), 0 1px 3px hsla(0,0%,0%,0.06), inset 0 1px 0 hsla(0,0%,100%,0.5)",
-  cardBg: "hsla(36, 35%, 96%, 0.9)",
-  cardBorder: "hsla(36, 25%, 88%, 0.45)",
-  cardShadow: "0 2px 8px hsla(36, 30%, 70%, 0.1), inset 0 1px 0 hsla(0,0%,100%,0.5)",
+  insetShadow: "inset 0 2px 0 hsla(36, 30%, 70%, 0.18)",
+
+  /* Retro 32-bit chunky shadows (hard offsets, no blur) */
+  panelShadow:
+    "0 6px 0 0 hsl(30, 28%, 75%), 0 22px 50px -16px hsla(220, 35%, 18%, 0.35)",
+  panelBorder: "2px solid hsl(30, 30%, 78%)",
+  panelHighlight: "inset 0 2px 0 hsla(0, 0%, 100%, 0.55)",
+
+  /* Tab bar */
+  tabBg: "hsl(36, 32%, 90%)",
+  tabBorder: "2px solid hsl(30, 28%, 80%)",
+  tabActive: "hsl(36, 45%, 99%)",
+  tabActiveShadow:
+    "0 2px 0 0 hsl(5, 60%, 70%), inset 0 1px 0 hsla(0,0%,100%,0.7)",
+
+  /* Cards (Event Help / Get Involved) */
+  cardBg: "hsl(36, 40%, 97%)",
+  cardBorder: "hsl(30, 28%, 80%)",
+  cardShadow:
+    "0 3px 0 0 hsl(30, 25%, 78%), inset 0 1px 0 hsla(0,0%,100%,0.7)",
+
+  /* Chip / quick action */
+  chipShadow:
+    "0 2px 0 0 hsl(5, 50%, 75%), inset 0 1px 0 hsla(0,0%,100%,0.6)",
+
+  /* Input */
+  inputBg: "hsl(36, 45%, 99%)",
+  inputBorder: "2px solid hsl(30, 28%, 78%)",
+  inputShadow:
+    "inset 0 2px 0 hsla(30, 25%, 70%, 0.25), 0 1px 0 hsla(0,0%,100%,0.6)",
+
+  /* Send button (red CTA) */
+  sendShadow:
+    "0 4px 0 0 hsl(5, 70%, 35%), 0 8px 18px -6px hsla(5, 85%, 30%, 0.4), inset 0 1px 0 hsla(0,0%,100%,0.25)",
 };
