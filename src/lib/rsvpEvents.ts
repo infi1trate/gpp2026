@@ -43,10 +43,15 @@ function normalize(s: string | null | undefined): string {
 // Index keyed by normalized slug/city -> list of matching events (handles collisions
 // like multiple "San Jose"s across countries).
 let cache: Map<string, RsvpEvent[]> | null = null;
+let cacheExpiresAt = 0;
 let inflight: Promise<Map<string, RsvpEvent[]>> | null = null;
 
+// Backend already caches for ~5 min; mirror that on the client to stay fresh
+// without piling up requests during a long session.
+const CACHE_TTL_MS = 5 * 60 * 1000;
+
 async function fetchEvents(): Promise<Map<string, RsvpEvent[]>> {
-  if (cache) return cache;
+  if (cache && Date.now() < cacheExpiresAt) return cache;
   if (inflight) return inflight;
 
   inflight = (async () => {
