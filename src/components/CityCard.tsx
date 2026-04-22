@@ -174,11 +174,17 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   const hasGuestCount = hasEvent && typeof rsvpEvent!.guestCount === "number" && rsvpEvent!.guestCount > 0;
   const attendees = hasGuestCount ? rsvpEvent!.guestCount : getAttendeeCount(city.name);
   const venue = hasEvent ? (rsvpEvent!.venueName || rsvpEvent!.address) : null;
-  const eventUrl = hasEvent && rsvpEvent!.url ? rsvpEvent!.url : null;
+  // Deterministic fallback: every manifest city has a landing page at rsv.pizza/{slug}.
+  // Used when API metadata isn't available so we still surface an RSVP CTA instead
+  // of a misleading "Get Notified".
+  const fallbackEventUrl = `https://rsv.pizza/${normalizeKey(city.slug)}`;
+  const eventUrl = hasEvent && rsvpEvent!.url ? rsvpEvent!.url : fallbackEventUrl;
   const rsvpOpen = !!(hasEvent && rsvpEvent!.rsvpOpen);
-  const ctaMode: "rsvp" | "view" | "notify" = eventUrl
+  // With a deterministic fallback, every manifest city gets an RSVP link.
+  // "view" is reserved for cities the API explicitly says are closed.
+  const ctaMode: "rsvp" | "view" | "notify" = hasEvent
     ? rsvpOpen ? "rsvp" : "view"
-    : "notify";
+    : "rsvp";
   const showDateRow = !!eventDateInfo?.date || !hasEvent;
   const showTimeRow = !!eventDateInfo?.time || !hasEvent;
   const showAttendeeRow = hasGuestCount || !hasEvent;
