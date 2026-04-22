@@ -170,9 +170,14 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   const safeIndex = hasPhotos ? Math.min(photoIndex, photos.length - 1) : 0;
   const hasEvent = !!rsvpEvent;
   const eventDateInfo = hasEvent ? formatEventDate(rsvpEvent!.date, rsvpEvent!.timezone) : null;
-  const attendees = hasEvent ? rsvpEvent!.guestCount : getAttendeeCount(city.name);
+  const eventEndInfo = hasEvent ? formatEventDate(rsvpEvent!.endTime, rsvpEvent!.timezone) : null;
+  const hasGuestCount = hasEvent && typeof rsvpEvent!.guestCount === "number" && rsvpEvent!.guestCount > 0;
+  const attendees = hasGuestCount ? rsvpEvent!.guestCount : getAttendeeCount(city.name);
   const venue = hasEvent ? (rsvpEvent!.venueName || rsvpEvent!.address) : null;
-  const rsvpUrl = hasEvent && rsvpEvent!.url ? rsvpEvent!.url : null;
+  const rsvpUrl = hasEvent && rsvpEvent!.rsvpOpen && rsvpEvent!.url ? rsvpEvent!.url : null;
+  const showDateRow = !!eventDateInfo?.date || !hasEvent;
+  const showTimeRow = !!eventDateInfo?.time || !hasEvent;
+  const showAttendeeRow = hasGuestCount || !hasEvent;
 
   const slideVariants = {
     enter: (dir: number) => ({ x: dir > 0 ? 200 : -200, opacity: 0 }),
@@ -337,11 +342,17 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-0.5 flex items-center gap-1">
-                    <MapPin className="w-3 h-3" />
-                    {city.country}
-                    {city.region && <span className="text-muted-foreground/50 ml-1">· {city.region}</span>}
-                  </p>
+                  {(city.country || city.region) && (
+                    <p className="text-[11px] text-muted-foreground mt-0.5 flex items-center gap-1">
+                      <MapPin className="w-3 h-3" />
+                      {city.country}
+                      {city.region && (
+                        <span className="text-muted-foreground/50 ml-1">
+                          {city.country ? "· " : ""}{city.region}
+                        </span>
+                      )}
+                    </p>
+                  )}
                   {venue && (
                     <p className="text-[11px] text-foreground/75 mt-1 font-medium truncate">
                       📍 {venue}
@@ -349,37 +360,52 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
                   )}
                 </div>
 
-                {/* Event metadata */}
-                <div
-                  className="flex flex-wrap items-center gap-2.5 rounded-xl px-3 py-2"
-                  style={{
-                    background: "hsl(var(--muted) / 0.4)",
-                    border: "1px solid hsl(var(--border) / 0.3)",
-                  }}
-                >
-                  <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                    <Calendar className="w-3 h-3" />
-                    <span className="font-medium">
-                      {eventDateInfo?.date ?? "May 22, 2026"}
-                    </span>
+                {/* Event metadata — render only available rows */}
+                {(showDateRow || showTimeRow || showAttendeeRow) && (
+                  <div
+                    className="flex flex-wrap items-center gap-2.5 rounded-xl px-3 py-2"
+                    style={{
+                      background: "hsl(var(--muted) / 0.4)",
+                      border: "1px solid hsl(var(--border) / 0.3)",
+                    }}
+                  >
+                    {showDateRow && (
+                      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                        <Calendar className="w-3 h-3" />
+                        <span className="font-medium">
+                          {eventDateInfo?.date ?? "May 22, 2026"}
+                        </span>
+                      </div>
+                    )}
+                    {showDateRow && showTimeRow && (
+                      <div className="w-px h-3" style={{ background: "hsl(var(--border) / 0.5)" }} />
+                    )}
+                    {showTimeRow && (
+                      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                        <Clock className="w-3 h-3" />
+                        <span className="font-medium">
+                          {eventDateInfo?.time ?? "Evening"}
+                          {hasEvent && eventEndInfo?.time && eventEndInfo.time !== eventDateInfo?.time && (
+                            <> – {eventEndInfo.time}</>
+                          )}
+                        </span>
+                      </div>
+                    )}
+                    {(showDateRow || showTimeRow) && showAttendeeRow && (
+                      <div className="w-px h-3" style={{ background: "hsl(var(--border) / 0.5)" }} />
+                    )}
+                    {showAttendeeRow && (
+                      <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                        <Users className="w-3 h-3" />
+                        <span className="font-medium">
+                          {hasGuestCount
+                            ? `+${attendees.toLocaleString()} going`
+                            : `+${attendees} going`}
+                        </span>
+                      </div>
+                    )}
                   </div>
-                  <div className="w-px h-3" style={{ background: "hsl(var(--border) / 0.5)" }} />
-                  <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                    <Clock className="w-3 h-3" />
-                    <span className="font-medium">
-                      {eventDateInfo?.time ?? "Evening"}
-                    </span>
-                  </div>
-                  <div className="w-px h-3" style={{ background: "hsl(var(--border) / 0.5)" }} />
-                  <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-                    <Users className="w-3 h-3" />
-                    <span className="font-medium">
-                      {hasEvent
-                        ? `${attendees.toLocaleString()} RSVP'd`
-                        : `+${attendees} going`}
-                    </span>
-                  </div>
-                </div>
+                )}
 
                 {/* Pizza drops */}
                 {pizzaCount > 0 && (
