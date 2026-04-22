@@ -91,11 +91,11 @@ const Header = () => {
             </button>
 
             {/* CTA — visible on sm+ */}
-            <a href="https://www.rsv.pizza/gpp" target="_blank" rel="noopener noreferrer" className="hidden sm:block">
-              <Button variant="default" size="sm" className="font-display font-bold rounded-full px-5 sm:px-6 text-[13px]">
+            <PixelButton asChild variant="primary" size="sm" className="hidden sm:inline-flex">
+              <a href="https://www.rsv.pizza/gpp" target="_blank" rel="noopener noreferrer">
                 Host a Party
-              </Button>
-            </a>
+              </a>
+            </PixelButton>
 
             {/* Hamburger — md and below */}
             <button
@@ -198,16 +198,16 @@ const Header = () => {
                   transition={{ delay: 0.15, duration: 0.25 }}
                   className="pt-3 sm:hidden"
                 >
-                  <a
-                    href="https://www.rsv.pizza/gpp"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    <Button variant="default" className="font-display font-bold rounded-full w-full py-3 text-[15px]">
-                      Host a Party 🍕
-                    </Button>
-                  </a>
+                  <PixelButton asChild variant="primary" size="lg" block>
+                    <a
+                      href="https://www.rsv.pizza/gpp"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setMobileOpen(false)}
+                    >
+                      Host a Party
+                    </a>
+                  </PixelButton>
                 </motion.div>
               </div>
             </motion.nav>
