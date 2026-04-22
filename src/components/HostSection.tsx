@@ -79,13 +79,11 @@ const HostSection = () => {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 100, damping: 18, delay: 0.1 }}
-            className="p-6 sm:p-8"
+            className="pixel-card p-6 sm:p-8 border-2"
             style={{
               borderRadius: "var(--radius-card)",
-              background: "hsla(0, 0%, 100%, 0.55)",
-              boxShadow:
-                "0 8px 32px hsla(30, 40%, 30%, 0.06), inset 0 1px 0 hsla(0, 0%, 100%, 0.7)",
-              border: "1px solid hsla(30, 30%, 80%, 0.3)",
+              background: "hsla(0, 0%, 100%, 0.7)",
+              borderColor: "hsl(30 30% 70%)",
             }}
           >
             <h3 className="font-hub-display text-xl sm:text-2xl text-foreground mb-5">
@@ -102,10 +100,11 @@ const HostSection = () => {
                   className="flex items-center gap-3"
                 >
                   <div
-                    className="w-10 h-10 flex items-center justify-center shrink-0"
+                    className="pixel-chip w-10 h-10 flex items-center justify-center shrink-0 border-2"
                     style={{
                       borderRadius: "var(--radius-control)",
-                      background: "linear-gradient(135deg, hsl(var(--accent) / 0.2), hsl(var(--pizza-yellow) / 0.12))",
+                      background: "linear-gradient(135deg, hsl(var(--accent) / 0.25), hsl(var(--pizza-yellow) / 0.18))",
+                      borderColor: "hsl(var(--accent) / 0.5)",
                     }}
                   >
                     <item.icon className="w-5 h-5 text-primary" />
@@ -122,13 +121,11 @@ const HostSection = () => {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 100, damping: 18, delay: 0.2 }}
-            className="p-6 sm:p-8"
+            className="pixel-card p-6 sm:p-8 border-2"
             style={{
               borderRadius: "var(--radius-card)",
-              background: "hsla(0, 0%, 100%, 0.55)",
-              boxShadow:
-                "0 8px 32px hsla(30, 40%, 30%, 0.06), inset 0 1px 0 hsla(0, 0%, 100%, 0.7)",
-              border: "1px solid hsla(30, 30%, 80%, 0.3)",
+              background: "hsla(0, 0%, 100%, 0.7)",
+              borderColor: "hsl(30 30% 70%)",
             }}
           >
             <h3 className="font-hub-display text-xl sm:text-2xl text-foreground mb-5">
@@ -145,10 +142,11 @@ const HostSection = () => {
                   className="flex items-center gap-3"
                 >
                   <div
-                    className="w-10 h-10 flex items-center justify-center shrink-0"
+                    className="pixel-chip w-10 h-10 flex items-center justify-center shrink-0 border-2"
                     style={{
                       borderRadius: "var(--radius-control)",
-                      background: "linear-gradient(135deg, hsl(var(--pizza-green) / 0.18), hsl(var(--accent) / 0.1))",
+                      background: "linear-gradient(135deg, hsl(var(--pizza-green) / 0.22), hsl(var(--accent) / 0.15))",
+                      borderColor: "hsl(var(--pizza-green) / 0.45)",
                     }}
                   >
                     <item.icon className="w-5 h-5 text-pizza-green" />

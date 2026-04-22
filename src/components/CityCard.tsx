@@ -216,12 +216,11 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
           onTouchEnd={handleTouchEnd}
         >
           <div
-            className="overflow-hidden"
+            className="pixel-modal overflow-hidden border-2"
             style={{
-              borderRadius: isMobile ? "32px 32px 0 0" : "var(--radius-card)",
+              borderRadius: isMobile ? "24px 24px 0 0" : "var(--radius-card)",
               background: "hsla(0, 0%, 100%, 0.97)",
-              border: isMobile ? "none" : "1px solid hsl(var(--border) / 0.2)",
-              boxShadow: "0 -4px 40px hsla(220, 30%, 10%, 0.14), 0 2px 12px hsla(220, 30%, 10%, 0.06)",
+              borderColor: isMobile ? "transparent" : "hsl(220 18% 70%)",
               width: isMobile ? "100%" : "380px",
               maxHeight: isMobile ? "80dvh" : "75vh",
               paddingBottom: isMobile ? "env(safe-area-inset-bottom)" : 0,
@@ -373,11 +372,11 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
                 {/* Event metadata — render only available rows */}
                 {(showDateRow || showTimeRow || showAttendeeRow) && (
                   <div
-                    className="flex flex-wrap items-center gap-2.5 px-3 py-2"
+                    className="pixel-chip flex flex-wrap items-center gap-2.5 px-3 py-2 border-2"
                     style={{
                       borderRadius: "var(--radius-control)",
-                      background: "hsl(var(--muted) / 0.4)",
-                      border: "1px solid hsl(var(--border) / 0.3)",
+                      background: "hsl(var(--muted) / 0.55)",
+                      borderColor: "hsl(var(--border))",
                     }}
                   >
                     {showDateRow && (

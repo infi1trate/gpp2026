@@ -78,13 +78,12 @@ const StatsSection = () => {
               whileInView={{ opacity: 1, y: !isMobile ? stat.yOffset : 0, rotate: !isMobile ? stat.rotate : 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.12, type: "spring", stiffness: 120, damping: 16 }}
-              whileHover={!isMobile ? { scale: 1.04, y: stat.yOffset - 4, boxShadow: "0 12px 36px hsla(220, 30%, 15%, 0.10), 0 2px 8px hsla(220, 30%, 15%, 0.04)" } : undefined}
-              className="relative flex flex-col items-center text-center px-6 md:px-10 py-7 cursor-default group transition-all duration-300"
+              whileHover={!isMobile ? { scale: 1.04, y: stat.yOffset - 4 } : undefined}
+              className="pixel-card relative flex flex-col items-center text-center px-6 md:px-10 py-7 cursor-default group transition-all duration-300 border-2"
               style={{
                 borderRadius: "var(--radius-card)",
-                background: `linear-gradient(135deg, ${stat.tint}, hsla(0, 0%, 100%, 0.5))`,
-                border: "1px solid hsl(var(--border) / 0.2)",
-                boxShadow: "0 4px 20px hsla(220, 30%, 15%, 0.05), 0 1px 4px hsla(220, 30%, 15%, 0.02)",
+                background: `linear-gradient(135deg, ${stat.tint}, hsla(0, 0%, 100%, 0.6))`,
+                borderColor: "hsl(220 18% 70%)",
               }}
             >
               <stat.icon className={`w-5 h-5 ${stat.iconColor} mb-2.5 opacity-70`} strokeWidth={2} />
