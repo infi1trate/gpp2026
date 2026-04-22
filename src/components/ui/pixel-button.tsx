@@ -38,10 +38,10 @@ const pixelButton = cva(
         ].join(" "),
         secondary: [
           "text-foreground",
-          "bg-background border border-border/60",
-          "shadow-[0_4px_0_0_hsl(215_20%_58%),inset_0_2px_0_0_hsla(0,0%,100%,0.82),inset_0_-2px_0_0_hsla(215,20%,50%,0.08)]",
-          "hover:-translate-y-[1px] hover:shadow-[0_5px_0_0_hsl(215_20%_58%),inset_0_2px_0_0_hsla(0,0%,100%,0.9),inset_0_-2px_0_0_hsla(215,20%,50%,0.1)]",
-          "hover:bg-background/95",
+          "bg-white",
+          "shadow-[0_4px_0_0_hsl(210_25%_82%),inset_0_2px_0_0_hsla(0,0%,100%,0.9),inset_0_-2px_0_0_hsla(210,20%,70%,0.18)]",
+          "hover:-translate-y-[1px] hover:shadow-[0_5px_0_0_hsl(210_25%_82%),inset_0_2px_0_0_hsla(0,0%,100%,0.95),inset_0_-2px_0_0_hsla(210,20%,70%,0.18)]",
+          "hover:bg-[hsl(0_0%_99%)]",
         ].join(" "),
         outline: [
           "text-foreground bg-[hsla(0,0%,100%,0.85)]",
