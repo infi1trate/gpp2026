@@ -34,10 +34,19 @@ interface RsvpResponse {
 }
 
 // Normalize a slug-ish string for fuzzy matching:
-// "new-york" -> "newyork", "newyork" -> "newyork", "Addis Ababa" -> "addisababa"
+//   "new-york"     -> "newyork"
+//   "São Paulo"    -> "saopaulo"
+//   "Addis Ababa"  -> "addisababa"
+//   "  St. John's" -> "stjohns"
+// Strips diacritics, lowercases, drops punctuation/whitespace.
 function normalize(s: string | null | undefined): string {
   if (!s) return "";
-  return s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "") // strip combining diacritics
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "")
+    .trim();
 }
 
 // Index keyed by normalized slug/city -> list of matching events (handles collisions
