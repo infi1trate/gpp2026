@@ -543,36 +543,16 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.9, duration: 0.6 }}
-            className="flex flex-col sm:flex-row items-stretch sm:items-center lg:items-start gap-2.5 sm:gap-3 mt-5 sm:mt-8 w-full sm:w-auto"
+            className="flex flex-col sm:flex-row items-stretch sm:items-center lg:items-start gap-3 mt-5 sm:mt-8 w-full sm:w-auto"
           >
-            <a
-              href="#cities"
-              className="group inline-flex items-center justify-center gap-2.5 rounded-full px-8 sm:px-11 md:px-14 py-[0.95rem] sm:py-[1.15rem] font-display font-bold text-[0.95rem] sm:text-[1.08rem] whitespace-nowrap transition-all duration-300 hover:scale-[1.04] hover:-translate-y-0.5 active:scale-[0.97]"
-              style={{
-                background: "hsl(var(--primary))",
-                color: "hsl(var(--primary-foreground))",
-                boxShadow:
-                  "0 6px 24px hsla(5, 85%, 50%, 0.35), 0 2px 6px hsla(5, 85%, 50%, 0.2)",
-              }}
-            >
-              Find Your Party
-              <span className="text-lg transition-transform duration-300 group-hover:rotate-12">🌍</span>
-            </a>
-            <a
-              href="https://www.rsv.pizza/gpp"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group inline-flex items-center justify-center gap-2.5 rounded-full px-6 sm:px-8 md:px-11 py-[0.85rem] sm:py-[1.05rem] font-display font-semibold text-[0.88rem] sm:text-[0.95rem] border whitespace-nowrap transition-all duration-300 hover:scale-[1.03] hover:-translate-y-0.5 active:scale-[0.97]"
-              style={{
-                borderColor: "hsl(var(--border))",
-                background: "hsla(0, 0%, 100%, 0.6)",
-                color: "hsl(var(--foreground) / 0.75)",
-                boxShadow: "0 2px 12px hsla(220, 30%, 15%, 0.06)",
-              }}
-            >
-              Host a Party
-              <span className="text-base transition-transform duration-300 group-hover:rotate-6">🍕</span>
-            </a>
+            <PixelButton asChild variant="primary" size="xl">
+              <a href="#cities">Find Your Party</a>
+            </PixelButton>
+            <PixelButton asChild variant="outline" size="xl">
+              <a href="https://www.rsv.pizza/gpp" target="_blank" rel="noopener noreferrer">
+                Host a Party
+              </a>
+            </PixelButton>
           </motion.div>
 
           {/* Partner logos */}
