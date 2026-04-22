@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Mail, Loader2, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { PixelButton } from "./ui/pixel-button";
 
 interface NotifyModalProps {
   open: boolean;

@@ -6,6 +6,7 @@ import { getCityPizzas } from "@/lib/cityPizzas";
 import { useIsMobile } from "@/hooks/use-mobile";
 import PhotoSlideshow from "./PhotoSlideshow";
 import NotifyModal from "./NotifyModal";
+import { PixelButton } from "./ui/pixel-button";
 
 interface CityCardProps {
   city: CityEntry | null;
@@ -324,35 +325,33 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
 
                 {/* CTAs */}
                 <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                  <button
+                  <PixelButton
                     type="button"
+                    variant="primary"
+                    size="md"
+                    className="flex-1"
                     onClick={(e) => {
                       e.stopPropagation();
                       setNotifyOpen(true);
                     }}
-                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-display font-bold text-[12px] transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] min-h-[44px]"
-                    style={{
-                      background: "hsl(var(--primary))",
-                      color: "hsl(var(--primary-foreground))",
-                      boxShadow: "0 4px 16px hsla(5, 85%, 50%, 0.25)",
-                    }}
                   >
-                    Get Notified 🍕
-                  </button>
-                  <a
-                    href={`https://map.pizzadao.xyz/?city=${city.slug}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-[11px] font-medium text-muted-foreground transition-all duration-200 hover:scale-[1.03] active:scale-[0.97] min-h-[44px]"
-                    style={{
-                      background: "hsl(var(--muted) / 0.4)",
-                      border: "1px solid hsl(var(--border) / 0.3)",
-                    }}
+                    Get Notified
+                  </PixelButton>
+                  <PixelButton
+                    asChild
+                    variant="outline"
+                    size="md"
                   >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    View on Map
-                  </a>
+                    <a
+                      href={`https://map.pizzadao.xyz/?city=${city.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <ExternalLink />
+                      View Map
+                    </a>
+                  </PixelButton>
                 </div>
               </div>
             </div>
