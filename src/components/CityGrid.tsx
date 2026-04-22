@@ -50,10 +50,9 @@ const CityGrid = ({ cities, onCityClick }: CityGridProps) => {
         <div className="flex justify-center mt-5">
           <button
             onClick={() => setVisibleCount((c) => c + LOAD_MORE)}
-            className="px-6 py-2.5 rounded-full font-body text-[12px] font-medium text-muted-foreground transition-colors min-h-[44px] active:scale-95"
+            className="pixel-chip px-6 py-2.5 rounded-[10px] font-body text-[12px] font-bold uppercase tracking-[0.08em] text-foreground transition-all duration-150 min-h-[44px] active:translate-y-[2px] active:shadow-none border-2 border-border hover:bg-background"
             style={{
-              background: "hsla(0, 0%, 100%, 0.45)",
-              border: "1px solid hsl(var(--border) / 0.2)",
+              background: "hsl(var(--background))",
             }}
           >
             Show more cities

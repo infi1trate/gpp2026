@@ -298,18 +298,19 @@
    * ---------------------------------------------------------------- */
   .pixel-input {
     box-shadow:
-      0 2px 0 0 hsl(220 18% 78%),
-      inset 0 1px 0 0 hsla(0, 0%, 100%, 0.7),
-      inset 0 -1px 0 0 hsla(220, 18%, 60%, 0.08);
+      0 3px 0 0 hsl(220 18% 75%),
+      inset 0 1px 0 0 hsla(0, 0%, 100%, 0.85),
+      inset 0 -1px 0 0 hsla(220, 18%, 55%, 0.1);
     transition: box-shadow 150ms ease-out, transform 150ms ease-out, border-color 150ms ease-out;
   }
   .pixel-input:focus,
   .pixel-input:focus-visible,
+  .pixel-input:focus-within,
   .pixel-input[data-state="open"] {
     box-shadow:
-      0 2px 0 0 hsl(var(--primary) / 0.55),
-      inset 0 1px 0 0 hsla(0, 0%, 100%, 0.85),
-      inset 0 -1px 0 0 hsla(220, 18%, 60%, 0.06);
+      0 3px 0 0 hsl(var(--primary) / 0.6),
+      inset 0 1px 0 0 hsla(0, 0%, 100%, 0.9),
+      inset 0 -1px 0 0 hsla(220, 18%, 55%, 0.06);
   }
   .pixel-card {
     box-shadow:

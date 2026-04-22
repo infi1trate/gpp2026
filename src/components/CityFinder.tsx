@@ -68,15 +68,12 @@ const CityFinder = () => {
           {/* Search */}
           <div className="relative w-full max-w-lg mx-auto mb-5">
             <div
-              className="relative flex items-center rounded-2xl sm:rounded-full overflow-hidden transition-all duration-300"
+              className="pixel-input relative flex items-center rounded-[14px] overflow-hidden"
               style={{
-                background: "hsla(0, 0%, 100%, 0.55)",
+                background: "hsl(var(--background))",
                 border: focused
-                  ? "1.5px solid hsl(var(--primary) / 0.4)"
-                  : "1.5px solid hsl(var(--border) / 0.35)",
-                boxShadow: focused
-                  ? "0 6px 24px hsla(5, 85%, 50%, 0.08), 0 0 0 3px hsla(5, 85%, 50%, 0.05)"
-                  : "0 2px 12px hsla(220, 30%, 15%, 0.05)",
+                  ? "2px solid hsl(var(--primary) / 0.55)"
+                  : "2px solid hsl(var(--border))",
               }}
             >
               <Search className="absolute left-4 sm:left-5 w-5 h-5 text-muted-foreground pointer-events-none" />
@@ -100,12 +97,11 @@ const CityFinder = () => {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 4, scale: 0.98 }}
                   transition={{ duration: 0.15 }}
-                  className="absolute top-full left-0 right-0 mt-2 rounded-2xl overflow-hidden z-50"
+                  className="pixel-pop absolute top-full left-0 right-0 mt-2 rounded-[14px] overflow-hidden z-50 border-2"
                   style={{
-                    background: "hsla(0, 0%, 100%, 0.95)",
+                    background: "hsla(0, 0%, 100%, 0.97)",
                     backdropFilter: "blur(20px)",
-                    boxShadow: "0 12px 40px hsla(220, 30%, 15%, 0.12), 0 4px 12px hsla(220, 30%, 15%, 0.06)",
-                    border: "1px solid hsl(var(--border) / 0.3)",
+                    borderColor: "hsl(var(--border))",
                   }}
                 >
                   {searchResults.map((city) => (
