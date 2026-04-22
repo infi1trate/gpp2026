@@ -409,7 +409,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
                         onClick={(e) => e.stopPropagation()}
                       >
                         <ExternalLink />
-                        RSVP Now
+                        RSVP
                       </a>
                     </PixelButton>
                   ) : (
