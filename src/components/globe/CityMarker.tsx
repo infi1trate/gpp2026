@@ -3,6 +3,8 @@ import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { GlobeCity, latLngToVector3 } from "./globeData";
+import { useRsvpReady } from "@/hooks/use-rsvp-ready";
+import { normalizeKey } from "@/lib/rsvpEvents";
 
 interface CityMarkerProps {
   city: GlobeCity;
@@ -23,6 +25,11 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
   const pos = useMemo(() => latLngToVector3(city.lat, city.lng, radius + 0.02), [city.lat, city.lng, radius]);
   const isSelected = selectedSlug === city.slug;
   const hasPhotos = city.photos.length > 0;
+  const rsvpReady = useRsvpReady();
+  const isRsvpReady = useMemo(
+    () => rsvpReady.has(normalizeKey(city.slug)) || rsvpReady.has(normalizeKey(city.name)),
+    [rsvpReady, city.slug, city.name],
+  );
 
   const _worldPos = useMemo(() => new THREE.Vector3(), []);
   const _camPos = useMemo(() => new THREE.Vector3(), []);
@@ -81,6 +88,23 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
           onMouseLeave={() => { setHovered(false); document.body.style.cursor = "auto"; }}
           onClick={(e) => { e.stopPropagation(); handleClick(); }}
         >
+          {/* Subtle RSVP-ready ring (live event) */}
+          {isRsvpReady && !isSelected && (
+            <div
+              aria-hidden
+              className="marker-rsvp-ring"
+              style={{
+                position: "absolute",
+                top: -3,
+                left: -3,
+                width: size + 6,
+                height: size + 6,
+                borderRadius: "50%",
+                border: "1.5px solid hsla(5, 85%, 50%, 0.55)",
+                pointerEvents: "none",
+              }}
+            />
+          )}
           {/* The dot */}
           <div
             className={pulseStyle}
@@ -92,7 +116,9 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
               border: `1.5px solid ${stroke}`,
               boxShadow: (hovered || isSelected)
                 ? `0 0 0 3px ${isSelected ? "hsla(45,90%,55%,0.35)" : "hsla(20,85%,52%,0.3)"}`
-                : "0 1px 2px hsla(220,30%,15%,0.15)",
+                : isRsvpReady
+                  ? "0 0 0 1.5px hsla(5,85%,50%,0.18), 0 1px 2px hsla(220,30%,15%,0.15)"
+                  : "0 1px 2px hsla(220,30%,15%,0.15)",
               transition: "all 0.15s ease-out",
               cursor: "pointer",
             }}

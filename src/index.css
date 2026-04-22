@@ -454,6 +454,15 @@
   animation: marker-pulse 3s ease-in-out infinite;
 }
 
+/* Slow, subtle ring around RSVP-ready (live event) city markers */
+@keyframes marker-rsvp-ring {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50%      { opacity: 0.85; transform: scale(1.18); }
+}
+.marker-rsvp-ring {
+  animation: marker-rsvp-ring 2.4s ease-in-out infinite;
+}
+
 /* Floating multiplier indicator */
 @keyframes float-up-fade {
   0% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
