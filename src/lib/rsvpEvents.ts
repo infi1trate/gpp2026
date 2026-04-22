@@ -40,10 +40,12 @@ function normalize(s: string | null | undefined): string {
   return s.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-let cache: Map<string, RsvpEvent> | null = null;
-let inflight: Promise<Map<string, RsvpEvent>> | null = null;
+// Index keyed by normalized slug/city -> list of matching events (handles collisions
+// like multiple "San Jose"s across countries).
+let cache: Map<string, RsvpEvent[]> | null = null;
+let inflight: Promise<Map<string, RsvpEvent[]>> | null = null;
 
-async function fetchEvents(): Promise<Map<string, RsvpEvent>> {
+async function fetchEvents(): Promise<Map<string, RsvpEvent[]>> {
   if (cache) return cache;
   if (inflight) return inflight;
 
@@ -52,20 +54,26 @@ async function fetchEvents(): Promise<Map<string, RsvpEvent>> {
       const res = await fetch(ENDPOINT, { headers: { Accept: "application/json" } });
       if (!res.ok) throw new Error(`RSVP API ${res.status}`);
       const data: RsvpResponse = await res.json();
-      const map = new Map<string, RsvpEvent>();
-      for (const evt of data.events ?? []) {
-        // Index under both customUrl and city name normalized so either matches.
-        const keys = new Set([normalize(evt.customUrl), normalize(evt.city)]);
-        for (const k of keys) {
-          if (k && !map.has(k)) map.set(k, evt);
+      const map = new Map<string, RsvpEvent[]>();
+      const push = (key: string, evt: RsvpEvent) => {
+        if (!key) return;
+        const list = map.get(key);
+        if (list) {
+          if (!list.includes(evt)) list.push(evt);
+        } else {
+          map.set(key, [evt]);
         }
+      };
+      for (const evt of data.events ?? []) {
+        push(normalize(evt.customUrl), evt);
+        push(normalize(evt.city), evt);
       }
       cache = map;
       return map;
     } catch (err) {
       console.warn("[rsvpEvents] fetch failed", err);
       // Cache empty map briefly so we don't hammer on errors; reset after 30s.
-      const empty = new Map<string, RsvpEvent>();
+      const empty = new Map<string, RsvpEvent[]>();
       cache = empty;
       setTimeout(() => {
         if (cache === empty) cache = null;
@@ -79,9 +87,49 @@ async function fetchEvents(): Promise<Map<string, RsvpEvent>> {
   return inflight;
 }
 
-export async function getRsvpEvent(citySlug: string): Promise<RsvpEvent | null> {
+export interface CityLookupHints {
+  /** Manifest country (e.g. "United Kingdom", "Nigeria") for disambiguation. */
+  country?: string | null;
+  /** Manifest region (e.g. "Africa", "Europe") — coarse hemisphere fallback. */
+  region?: string | null;
+}
+
+/**
+ * Match priority:
+ *   1. Exact normalized slug / customUrl
+ *   2. Normalized city name
+ *   3. Among collisions, prefer event whose country matches hint.country
+ *   4. Otherwise prefer event whose region loosely aligns with hint.region
+ *   5. Fall back to the first candidate
+ */
+export async function getRsvpEvent(
+  citySlug: string,
+  hints: CityLookupHints = {},
+): Promise<RsvpEvent | null> {
   const map = await fetchEvents();
-  return map.get(normalize(citySlug)) ?? null;
+  const key = normalize(citySlug);
+  const candidates = map.get(key);
+  if (!candidates || candidates.length === 0) return null;
+  if (candidates.length === 1) return candidates[0];
+
+  const wantCountry = normalize(hints.country);
+  if (wantCountry) {
+    const byCountry = candidates.find((e) => normalize(e.country) === wantCountry);
+    if (byCountry) return byCountry;
+  }
+
+  const wantRegion = normalize(hints.region);
+  if (wantRegion) {
+    // Manifest uses coarse buckets ("Europe", "Africa"); API uses fine-grained
+    // ("western-europe", "east-africa"). Substring match handles both directions.
+    const byRegion = candidates.find((e) => {
+      const r = normalize(e.region);
+      return r && (r.includes(wantRegion) || wantRegion.includes(r));
+    });
+    if (byRegion) return byRegion;
+  }
+
+  return candidates[0];
 }
 
 export function preloadRsvpEvents(): void {

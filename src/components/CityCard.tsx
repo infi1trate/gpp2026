@@ -109,7 +109,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
     let cancelled = false;
     setRsvpEvent(null);
     setRsvpLoading(true);
-    getRsvpEvent(city.slug).then((evt) => {
+    getRsvpEvent(city.slug, { country: city.country, region: city.region }).then((evt) => {
       if (cancelled) return;
       setRsvpEvent(evt);
       setRsvpLoading(false);
