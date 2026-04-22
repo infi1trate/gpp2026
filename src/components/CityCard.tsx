@@ -103,6 +103,20 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
     return () => clearInterval(interval);
   }, [city?.slug, open]);
 
+  // Fetch live RSVP event metadata when card opens
+  useEffect(() => {
+    if (!city || !open) return;
+    let cancelled = false;
+    setRsvpEvent(null);
+    setRsvpLoading(true);
+    getRsvpEvent(city.slug).then((evt) => {
+      if (cancelled) return;
+      setRsvpEvent(evt);
+      setRsvpLoading(false);
+    });
+    return () => { cancelled = true; };
+  }, [city?.slug, open]);
+
   // Close on outside click
   useEffect(() => {
     if (!open) return;
