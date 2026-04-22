@@ -141,7 +141,7 @@ const StorySection = () => {
                 </div>
 
                 {/* Content — micro card */}
-                <div className="min-w-0 px-5 py-4 bg-card/40 border border-border/30 backdrop-blur-[6px]" style={{ borderRadius: "var(--radius-card-sm)" }}>
+                <div className="pixel-card min-w-0 px-5 py-4 border-2" style={{ borderRadius: "var(--radius-card-sm)", background: "hsla(0, 0%, 100%, 0.7)", borderColor: "hsl(220 18% 75%)" }}>
                   <span
                     className="font-data-lg text-xs sm:text-sm font-bold tabular-nums tracking-widest"
                     style={{ color: step.accent }}

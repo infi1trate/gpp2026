@@ -79,13 +79,11 @@ const HostSection = () => {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 100, damping: 18, delay: 0.1 }}
-            className="p-6 sm:p-8"
+            className="pixel-card p-6 sm:p-8 border-2"
             style={{
               borderRadius: "var(--radius-card)",
-              background: "hsla(0, 0%, 100%, 0.55)",
-              boxShadow:
-                "0 8px 32px hsla(30, 40%, 30%, 0.06), inset 0 1px 0 hsla(0, 0%, 100%, 0.7)",
-              border: "1px solid hsla(30, 30%, 80%, 0.3)",
+              background: "hsla(0, 0%, 100%, 0.7)",
+              borderColor: "hsl(30 30% 70%)",
             }}
           >
             <h3 className="font-hub-display text-xl sm:text-2xl text-foreground mb-5">
@@ -122,13 +120,11 @@ const HostSection = () => {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 100, damping: 18, delay: 0.2 }}
-            className="p-6 sm:p-8"
+            className="pixel-card p-6 sm:p-8 border-2"
             style={{
               borderRadius: "var(--radius-card)",
-              background: "hsla(0, 0%, 100%, 0.55)",
-              boxShadow:
-                "0 8px 32px hsla(30, 40%, 30%, 0.06), inset 0 1px 0 hsla(0, 0%, 100%, 0.7)",
-              border: "1px solid hsla(30, 30%, 80%, 0.3)",
+              background: "hsla(0, 0%, 100%, 0.7)",
+              borderColor: "hsl(30 30% 70%)",
             }}
           >
             <h3 className="font-hub-display text-xl sm:text-2xl text-foreground mb-5">
