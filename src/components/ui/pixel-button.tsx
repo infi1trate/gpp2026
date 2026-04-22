@@ -37,18 +37,17 @@ const pixelButton = cva(
           "hover:bg-[hsl(5_85%_54%)]",
         ].join(" "),
         secondary: [
-          "text-[hsl(28_55%_22%)]",
-          // warm cream face, deep amber bevel shadow, soft inner highlight
-          "bg-[hsl(45_92%_88%)]",
-          "shadow-[0_4px_0_0_hsl(32_70%_55%),inset_0_2px_0_0_hsla(45,100%,98%,0.85),inset_0_-2px_0_0_hsla(28,55%,40%,0.18)]",
-          "hover:-translate-y-[1px] hover:bg-[hsl(46_95%_91%)] hover:shadow-[0_5px_0_0_hsl(32_70%_55%),inset_0_2px_0_0_hsla(45,100%,98%,0.9),inset_0_-2px_0_0_hsla(28,55%,40%,0.18)]",
+          "text-white",
+          // deep navy face, near-black bevel shadow, subtle inner highlight
+          "bg-[hsl(220_35%_22%)]",
+          "shadow-[0_4px_0_0_hsl(220_40%_10%),inset_0_2px_0_0_hsla(0,0%,100%,0.18),inset_0_-2px_0_0_hsla(0,0%,0%,0.25)]",
+          "hover:-translate-y-[1px] hover:bg-[hsl(220_35%_26%)] hover:shadow-[0_5px_0_0_hsl(220_40%_10%),inset_0_2px_0_0_hsla(0,0%,100%,0.22),inset_0_-2px_0_0_hsla(0,0%,0%,0.25)]",
         ].join(" "),
         outline: [
-          "text-[hsl(28_55%_22%)]",
-          // matches secondary cartridge: warm cream face, amber bevel, no dark border
-          "bg-[hsl(45_92%_88%)]",
-          "shadow-[0_4px_0_0_hsl(32_70%_55%),inset_0_2px_0_0_hsla(45,100%,98%,0.85),inset_0_-2px_0_0_hsla(28,55%,40%,0.18)]",
-          "hover:-translate-y-[1px] hover:bg-[hsl(46_95%_91%)] hover:shadow-[0_5px_0_0_hsl(32_70%_55%),inset_0_2px_0_0_hsla(45,100%,98%,0.9),inset_0_-2px_0_0_hsla(28,55%,40%,0.18)]",
+          "text-white",
+          "bg-[hsl(220_35%_22%)]",
+          "shadow-[0_4px_0_0_hsl(220_40%_10%),inset_0_2px_0_0_hsla(0,0%,100%,0.18),inset_0_-2px_0_0_hsla(0,0%,0%,0.25)]",
+          "hover:-translate-y-[1px] hover:bg-[hsl(220_35%_26%)] hover:shadow-[0_5px_0_0_hsl(220_40%_10%),inset_0_2px_0_0_hsla(0,0%,100%,0.22),inset_0_-2px_0_0_hsla(0,0%,0%,0.25)]",
         ].join(" "),
         ghost: [
           "text-foreground/80 bg-transparent",
