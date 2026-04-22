@@ -69,6 +69,10 @@
     --radius: 1rem;
     --radius-modal: 36px;
     --radius-modal-inner: 24px;
+    /* "32bit" surface system — every visible container snaps to one of these */
+    --radius-card: 32px;        /* large content cards (Stats, Host, City Card) */
+    --radius-card-sm: 24px;     /* small/inner cards (timeline blocks, metadata pills) */
+    --radius-control: 20px;     /* inputs, dropdowns, icon tiles */
     --glass-bg: 0 0% 100% / 0.85;
     --glass-border: 0 0% 100% / 0.45;
     --glass-shadow: 0 16px 56px hsla(220, 25%, 10%, 0.1), 0 6px 20px hsla(220, 25%, 10%, 0.05), inset 0 1px 0 hsla(0, 0%, 100%, 0.4);
