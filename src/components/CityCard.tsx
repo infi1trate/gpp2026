@@ -172,7 +172,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   const eventDateInfo = hasEvent ? formatEventDate(rsvpEvent!.date, rsvpEvent!.timezone) : null;
   const attendees = hasEvent ? rsvpEvent!.guestCount : getAttendeeCount(city.name);
   const venue = hasEvent ? (rsvpEvent!.venueName || rsvpEvent!.address) : null;
-  const rsvpUrl = hasEvent && rsvpEvent!.rsvpOpen ? rsvpEvent!.url : null;
+  const rsvpUrl = hasEvent && rsvpEvent!.rsvpOpen && rsvpEvent!.url ? rsvpEvent!.url : null;
 
   const slideVariants = {
     enter: (dir: number) => ({ x: dir > 0 ? 200 : -200, opacity: 0 }),
@@ -375,7 +375,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
                     <Users className="w-3 h-3" />
                     <span className="font-medium">
                       {hasEvent
-                        ? `${attendees.toLocaleString()} RSVP'd`
+                        ? `+${attendees.toLocaleString()} going`
                         : `+${attendees} going`}
                     </span>
                   </div>
