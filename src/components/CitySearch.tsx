@@ -43,13 +43,10 @@ const CitySearch = ({ onSelectCity }: CitySearchProps) => {
   return (
     <div ref={wrapperRef} className="relative w-full max-w-sm">
       <div
-        className="relative flex items-center rounded-full overflow-hidden transition-all duration-300"
+        className="pixel-input relative flex items-center rounded-[14px] overflow-hidden"
         style={{
-          background: "hsla(0, 0%, 100%, 0.5)",
-          border: focused ? "1.5px solid hsl(var(--primary) / 0.4)" : "1.5px solid hsl(var(--border) / 0.5)",
-          boxShadow: focused
-            ? "0 4px 20px hsla(5, 85%, 50%, 0.1), 0 0 0 3px hsla(5, 85%, 50%, 0.06)"
-            : "0 2px 8px hsla(220, 30%, 15%, 0.04)",
+          background: "hsl(var(--background))",
+          border: focused ? "2px solid hsl(var(--primary) / 0.55)" : "2px solid hsl(var(--border))",
         }}
       >
         <Search className="absolute left-4 w-4 h-4 text-muted-foreground pointer-events-none" />
@@ -71,12 +68,11 @@ const CitySearch = ({ onSelectCity }: CitySearchProps) => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.98 }}
             transition={{ duration: 0.15 }}
-            className="absolute top-full left-0 right-0 mt-2 rounded-2xl overflow-hidden z-50"
+            className="pixel-pop absolute top-full left-0 right-0 mt-2 rounded-[14px] overflow-hidden z-50 border-2"
             style={{
-              background: "hsla(0, 0%, 100%, 0.95)",
+              background: "hsla(0, 0%, 100%, 0.97)",
               backdropFilter: "blur(20px)",
-              boxShadow: "0 12px 40px hsla(220, 30%, 15%, 0.12), 0 4px 12px hsla(220, 30%, 15%, 0.06)",
-              border: "1px solid hsl(var(--border) / 0.3)",
+              borderColor: "hsl(var(--border))",
             }}
           >
             {results.map((city) => (
