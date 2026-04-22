@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Menu, X, Volume2, VolumeX } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Button } from "./ui/button";
+import { PixelButton } from "./ui/pixel-button";
 import { useSoundEnabled } from "@/contexts/SoundContext";
 import logo from "@/assets/pizzadao-logo.png";
 
