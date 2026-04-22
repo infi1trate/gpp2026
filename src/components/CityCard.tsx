@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, MapPin, Users, ExternalLink, Loader2, Calendar, Clock, X } from "lucide-react";
 import { type CityEntry } from "@/data/cityManifest";
 import { getCityPizzas } from "@/lib/cityPizzas";
+import { getRsvpEvent, type RsvpEvent } from "@/lib/rsvpEvents";
 import { useIsMobile } from "@/hooks/use-mobile";
 import PhotoSlideshow from "./PhotoSlideshow";
 import NotifyModal from "./NotifyModal";
@@ -40,6 +41,31 @@ function getAttendeeCount(name: string): number {
   return 18 + Math.abs(hash % 120);
 }
 
+function formatEventDate(iso: string | null, tz: string | null): { date: string; time: string } | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return null;
+  try {
+    const dateFmt = new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: tz ?? undefined,
+    });
+    const timeFmt = new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      timeZone: tz ?? undefined,
+    });
+    return { date: dateFmt.format(d), time: timeFmt.format(d) };
+  } catch {
+    return {
+      date: d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
+      time: d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
+    };
+  }
+}
+
 const CityCard = ({ city, open, onClose }: CityCardProps) => {
   const [photos, setPhotos] = useState<string[]>([]);
   const [photoIndex, setPhotoIndex] = useState(0);
@@ -48,6 +74,8 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   const [pizzaCount, setPizzaCount] = useState(0);
   const [slideshowOpen, setSlideshowOpen] = useState(false);
   const [notifyOpen, setNotifyOpen] = useState(false);
+  const [rsvpEvent, setRsvpEvent] = useState<RsvpEvent | null>(null);
+  const [rsvpLoading, setRsvpLoading] = useState(false);
   const isMobile = useIsMobile();
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
@@ -73,6 +101,20 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
     setPizzaCount(getCityPizzas(city.slug));
     const interval = setInterval(() => setPizzaCount(getCityPizzas(city.slug)), 500);
     return () => clearInterval(interval);
+  }, [city?.slug, open]);
+
+  // Fetch live RSVP event metadata when card opens
+  useEffect(() => {
+    if (!city || !open) return;
+    let cancelled = false;
+    setRsvpEvent(null);
+    setRsvpLoading(true);
+    getRsvpEvent(city.slug).then((evt) => {
+      if (cancelled) return;
+      setRsvpEvent(evt);
+      setRsvpLoading(false);
+    });
+    return () => { cancelled = true; };
   }, [city?.slug, open]);
 
   // Close on outside click
@@ -126,7 +168,11 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
 
   const hasPhotos = photos.length > 0;
   const safeIndex = hasPhotos ? Math.min(photoIndex, photos.length - 1) : 0;
-  const attendees = getAttendeeCount(city.name);
+  const hasEvent = !!rsvpEvent;
+  const eventDateInfo = hasEvent ? formatEventDate(rsvpEvent!.date, rsvpEvent!.timezone) : null;
+  const attendees = hasEvent ? rsvpEvent!.guestCount : getAttendeeCount(city.name);
+  const venue = hasEvent ? (rsvpEvent!.venueName || rsvpEvent!.address) : null;
+  const rsvpUrl = hasEvent && rsvpEvent!.rsvpOpen ? rsvpEvent!.url : null;
 
   const slideVariants = {
     enter: (dir: number) => ({ x: dir > 0 ? 200 : -200, opacity: 0 }),
@@ -273,15 +319,34 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
               <div className="px-4 pt-3.5 pb-4 space-y-3">
                 {/* City header */}
                 <div>
-                  <h2 className="font-hub-display text-lg leading-tight text-foreground flex items-center gap-2">
-                    <span className="text-lg">{city.flag}</span>
-                    {city.name}
-                  </h2>
+                  <div className="flex items-start justify-between gap-2">
+                    <h2 className="font-hub-display text-lg leading-tight text-foreground flex items-center gap-2">
+                      <span className="text-lg">{city.flag}</span>
+                      {city.name}
+                    </h2>
+                    {!rsvpLoading && !hasEvent && (
+                      <span
+                        className="shrink-0 text-[9px] font-bold uppercase tracking-[0.08em] px-2 py-0.5 rounded-full"
+                        style={{
+                          background: "hsl(var(--muted))",
+                          color: "hsl(var(--muted-foreground))",
+                          border: "1px solid hsl(var(--border) / 0.5)",
+                        }}
+                      >
+                        Coming Soon
+                      </span>
+                    )}
+                  </div>
                   <p className="text-[11px] text-muted-foreground mt-0.5 flex items-center gap-1">
                     <MapPin className="w-3 h-3" />
                     {city.country}
                     {city.region && <span className="text-muted-foreground/50 ml-1">· {city.region}</span>}
                   </p>
+                  {venue && (
+                    <p className="text-[11px] text-foreground/75 mt-1 font-medium truncate">
+                      📍 {venue}
+                    </p>
+                  )}
                 </div>
 
                 {/* Event metadata */}
@@ -294,17 +359,25 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
                 >
                   <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                     <Calendar className="w-3 h-3" />
-                    <span className="font-medium">May 22, 2026</span>
+                    <span className="font-medium">
+                      {eventDateInfo?.date ?? "May 22, 2026"}
+                    </span>
                   </div>
                   <div className="w-px h-3" style={{ background: "hsl(var(--border) / 0.5)" }} />
                   <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                     <Clock className="w-3 h-3" />
-                    <span className="font-medium">Evening</span>
+                    <span className="font-medium">
+                      {eventDateInfo?.time ?? "Evening"}
+                    </span>
                   </div>
                   <div className="w-px h-3" style={{ background: "hsl(var(--border) / 0.5)" }} />
                   <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
                     <Users className="w-3 h-3" />
-                    <span className="font-medium">+{attendees} going</span>
+                    <span className="font-medium">
+                      {hasEvent
+                        ? `${attendees.toLocaleString()} RSVP'd`
+                        : `+${attendees} going`}
+                    </span>
                   </div>
                 </div>
 
@@ -320,28 +393,40 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
 
                 {/* Description */}
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Join the community for free pizza, live music, and good vibes at the {city.name} Global Pizza Party.
+                  {hasEvent
+                    ? `Join ${rsvpEvent!.hostName ?? "the community"} for free pizza, live music, and good vibes at the ${city.name} Global Pizza Party.`
+                    : `An event for ${city.name} hasn't been announced yet — get notified the moment a host steps up.`}
                 </p>
 
                 {/* CTAs */}
                 <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                  <PixelButton
-                    type="button"
-                    variant="primary"
-                    size="md"
-                    className="flex-1"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setNotifyOpen(true);
-                    }}
-                  >
-                    Get Notified
-                  </PixelButton>
-                  <PixelButton
-                    asChild
-                    variant="outline"
-                    size="md"
-                  >
+                  {rsvpUrl ? (
+                    <PixelButton asChild variant="primary" size="md" className="flex-1">
+                      <a
+                        href={rsvpUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <ExternalLink />
+                        RSVP Now
+                      </a>
+                    </PixelButton>
+                  ) : (
+                    <PixelButton
+                      type="button"
+                      variant="primary"
+                      size="md"
+                      className="flex-1"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setNotifyOpen(true);
+                      }}
+                    >
+                      Get Notified
+                    </PixelButton>
+                  )}
+                  <PixelButton asChild variant="outline" size="md">
                     <a
                       href={`https://map.pizzadao.xyz/?city=${city.slug}`}
                       target="_blank"
