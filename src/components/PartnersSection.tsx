@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { Link as RouterLink } from "react-router-dom";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Globe, Heart, Users, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { PixelButton } from "@/components/ui/pixel-button";
 import {
   Dialog,
   DialogContent,
@@ -185,12 +185,15 @@ const PartnersSection = () => {
             <p className="font-hub text-xs sm:text-sm text-muted-foreground leading-relaxed mb-5">
               Help fund events, support local hosts, and bring pizza to communities around the world.
             </p>
-            <Button
+            <PixelButton
+              variant="primary"
+              size="lg"
+              block
               onClick={() => setFormOpen(true)}
-              className="w-full rounded-xl font-hub text-sm gap-2"
             >
-              Partner with us <ArrowRight className="w-3.5 h-3.5" />
-            </Button>
+              Partner With Us
+              <ArrowRight />
+            </PixelButton>
             <button
               onClick={() => setFormOpen(true)}
               className="font-hub text-xs text-muted-foreground/60 hover:text-muted-foreground transition-colors mt-3 text-center"
@@ -240,9 +243,9 @@ const PartnersSection = () => {
               <Label htmlFor="partner-message" className="font-hub text-xs">Message</Label>
               <Textarea id="partner-message" name="message" maxLength={1000} placeholder="How would you like to be involved?" className="rounded-xl min-h-[60px]" />
             </div>
-            <Button type="submit" className="w-full rounded-xl font-hub">
-              Submit
-            </Button>
+            <PixelButton type="submit" variant="primary" size="lg" block>
+              Submit Application
+            </PixelButton>
           </form>
         </DialogContent>
       </Dialog>

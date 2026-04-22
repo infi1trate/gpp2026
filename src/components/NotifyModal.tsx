@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Mail, Loader2, Check } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { PixelButton } from "./ui/pixel-button";
 
 interface NotifyModalProps {
   open: boolean;
@@ -109,7 +110,7 @@ const NotifyModal = ({ open, onClose, citySlug, cityName }: NotifyModalProps) =>
                   You're on the list!
                 </h3>
                 <p className="font-body text-sm text-muted-foreground">
-                  We'll let you know when {cityName} is ready to party. 🍕
+                  We'll let you know when {cityName} is ready to party.
                 </p>
               </div>
             ) : (
@@ -153,25 +154,22 @@ const NotifyModal = ({ open, onClose, citySlug, cityName }: NotifyModalProps) =>
                     <p className="text-xs text-destructive font-body">{errorMsg}</p>
                   )}
 
-                  <button
+                  <PixelButton
                     type="submit"
+                    variant="primary"
+                    size="lg"
+                    block
                     disabled={status === "loading"}
-                    className="w-full h-12 rounded-xl font-display font-bold text-[14px] inline-flex items-center justify-center gap-2 transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] disabled:opacity-70 disabled:hover:scale-100"
-                    style={{
-                      background: "hsl(var(--primary))",
-                      color: "hsl(var(--primary-foreground))",
-                      boxShadow: "0 4px 16px hsla(5, 85%, 50%, 0.25)",
-                    }}
                   >
                     {status === "loading" ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        Saving...
+                        <Loader2 className="animate-spin" />
+                        Saving
                       </>
                     ) : (
-                      <>Notify Me 🍕</>
+                      "Notify Me"
                     )}
-                  </button>
+                  </PixelButton>
 
                   <p className="text-[11px] text-muted-foreground/70 text-center font-body pt-1">
                     No spam. Just pizza updates.

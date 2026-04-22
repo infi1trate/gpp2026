@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { ShoppingBag } from "lucide-react";
 import pizzabox from "@/assets/pizzabox.png";
+import { PixelButton } from "./ui/pixel-button";
 
 const MerchSection = () => {
   return (
@@ -59,15 +60,16 @@ const MerchSection = () => {
               <p className="font-body text-sm sm:text-base text-muted-foreground mb-6 sm:mb-8 leading-relaxed">
                 Every tee sold helps bring more cheese, crust, and community to cities around the world.
               </p>
-              <a
-                href="https://globalpizza.party/store"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-8 sm:px-10 py-3.5 sm:py-4 font-display font-bold text-base sm:text-lg text-primary-foreground hover:scale-105 transition-transform shadow-lg self-center sm:self-start w-full sm:w-auto"
-              >
-                <ShoppingBag className="w-5 h-5" />
-                Get Merch
-              </a>
+              <PixelButton asChild variant="primary" size="xl" className="self-center sm:self-start w-full sm:w-auto">
+                <a
+                  href="https://globalpizza.party/store"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <ShoppingBag />
+                  Shop Merch
+                </a>
+              </PixelButton>
             </motion.div>
           </div>
         </div>

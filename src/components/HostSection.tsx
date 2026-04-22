@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
-import { Globe, MapPin, Sparkles, Users, Pizza, Megaphone, BookOpen, Heart } from "lucide-react";
+import { Globe, MapPin, Sparkles, Users, Pizza, Megaphone, BookOpen, Heart, MessageCircle } from "lucide-react";
+import { PixelButton } from "./ui/pixel-button";
 
 const whatHostsDo = [
   { icon: Users, label: "Bring people together" },
@@ -60,7 +61,7 @@ const HostSection = () => {
           className="text-center max-w-2xl mx-auto mb-12 md:mb-16"
         >
           <h2 className="font-hub-display text-3xl sm:text-4xl md:text-5xl text-foreground mb-6 sm:mb-8">
-            Host a Pizza Party in Your City 🍕
+            Host a Pizza Party in Your City
           </h2>
           <p className="font-body text-lg sm:text-xl text-muted-foreground leading-[1.8] max-w-lg mx-auto">
             Bring people together. We help you make it happen.
@@ -170,37 +171,34 @@ const HostSection = () => {
           transition={{ type: "spring", stiffness: 100, damping: 18, delay: 0.3 }}
           className="text-center"
         >
-          <motion.a
-            href="https://www.rsv.pizza/gpp"
-            target="_blank"
-            rel="noopener noreferrer"
-            whileHover={{ scale: 1.04, y: -2 }}
-            whileTap={{ scale: 0.97 }}
-            className="inline-flex items-center gap-2 font-display text-lg font-bold px-8 py-4 rounded-full text-primary-foreground"
-            style={{
-              background: "linear-gradient(135deg, hsl(var(--primary)), hsl(var(--primary) / 0.85))",
-              boxShadow: "0 6px 24px hsl(var(--primary) / 0.3), 0 2px 8px hsl(var(--primary) / 0.15)",
-            }}
-          >
-            <Megaphone className="w-5 h-5" />
-            Start Hosting
-          </motion.a>
+          <PixelButton asChild variant="primary" size="xl">
+            <a
+              href="https://www.rsv.pizza/gpp"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Megaphone />
+              Start Hosting
+            </a>
+          </PixelButton>
           <p className="font-body text-sm text-muted-foreground mt-3">
             Takes ~2 minutes to create your event
           </p>
 
           {/* Secondary CTA */}
-          <motion.button
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={() => {
-              const bennyBtn = document.querySelector<HTMLButtonElement>("[data-benny-launcher]");
-              if (bennyBtn) bennyBtn.click();
-            }}
-            className="mt-4 inline-flex items-center gap-2 font-body text-sm text-primary hover:text-primary/80 transition-colors underline underline-offset-4 decoration-primary/30"
-          >
-            💬 Talk to Benny about hosting
-          </motion.button>
+          <div className="mt-4">
+            <PixelButton
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                const bennyBtn = document.querySelector<HTMLButtonElement>("[data-benny-launcher]");
+                if (bennyBtn) bennyBtn.click();
+              }}
+            >
+              <MessageCircle />
+              Talk to Benny about hosting
+            </PixelButton>
+          </div>
         </motion.div>
       </div>
     </section>
