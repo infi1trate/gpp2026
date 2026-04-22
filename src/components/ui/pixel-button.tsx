@@ -37,11 +37,11 @@ const pixelButton = cva(
           "hover:bg-[hsl(5_85%_54%)]",
         ].join(" "),
         secondary: [
-          "text-foreground",
-          "bg-white",
-          "shadow-[0_4px_0_0_hsl(210_25%_82%),inset_0_2px_0_0_hsla(0,0%,100%,0.9),inset_0_-2px_0_0_hsla(210,20%,70%,0.18)]",
-          "hover:-translate-y-[1px] hover:shadow-[0_5px_0_0_hsl(210_25%_82%),inset_0_2px_0_0_hsla(0,0%,100%,0.95),inset_0_-2px_0_0_hsla(210,20%,70%,0.18)]",
-          "hover:bg-[hsl(0_0%_99%)]",
+          "text-[hsl(28_55%_22%)]",
+          // warm cream face, deep amber bevel shadow, soft inner highlight
+          "bg-[hsl(45_92%_88%)]",
+          "shadow-[0_4px_0_0_hsl(32_70%_55%),inset_0_2px_0_0_hsla(45,100%,98%,0.85),inset_0_-2px_0_0_hsla(28,55%,40%,0.18)]",
+          "hover:-translate-y-[1px] hover:bg-[hsl(46_95%_91%)] hover:shadow-[0_5px_0_0_hsl(32_70%_55%),inset_0_2px_0_0_hsla(45,100%,98%,0.9),inset_0_-2px_0_0_hsla(28,55%,40%,0.18)]",
         ].join(" "),
         outline: [
           "text-foreground bg-[hsla(0,0%,100%,0.85)]",
