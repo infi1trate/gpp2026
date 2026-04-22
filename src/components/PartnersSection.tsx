@@ -17,12 +17,14 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { partnerPages } from "@/data/partnerPages";
 
-const partners = partnerPages.map((p) => ({
+const allPartners = partnerPages.map((p) => ({
   name: p.name,
   logo: p.logo,
   slug: p.slug,
   featured: p.featured,
 }));
+const featuredPartners = allPartners.filter((p) => p.featured);
+const otherPartners = allPartners.filter((p) => !p.featured);
 
 const impactStats = [
   { icon: Globe, value: "420+", label: "Cities activated" },
@@ -89,9 +91,48 @@ const PartnersSection = () => {
         {/* Two-column layout on desktop: logos + CTA */}
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-10 items-start">
           {/* Logo grid */}
-          <div className="flex-1 w-full">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
-              {partners.map((partner, i) => (
+          <div className="flex-1 w-full space-y-4 sm:space-y-5">
+            {/* Featured partners — larger, 2-up */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
+              {featuredPartners.map((partner, i) => (
+                <motion.div
+                  key={partner.name}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.05, type: "spring", stiffness: 140, damping: 18 }}
+                  whileHover={!isMobile ? { y: -4, scale: 1.02 } : undefined}
+                >
+                  <RouterLink
+                    to={`/partners/${partner.slug}`}
+                    className="relative flex flex-col items-center justify-center rounded-2xl p-6 sm:p-8 aspect-[16/10] transition-all duration-300 group cursor-pointer"
+                    style={{
+                      background: "hsla(0, 0%, 100%, 0.7)",
+                      border: "1px solid hsl(var(--border) / 0.2)",
+                      boxShadow: "0 4px 24px hsla(220, 30%, 15%, 0.06)",
+                    }}
+                    title={partner.name}
+                  >
+                    <span className="absolute top-3 right-3 font-hub text-[8px] uppercase tracking-widest text-primary/60 bg-primary/5 px-2 py-0.5 rounded-full">
+                      Featured
+                    </span>
+                    <img
+                      src={partner.logo}
+                      alt={partner.name}
+                      loading="lazy"
+                      className="h-32 sm:h-40 md:h-48 w-auto max-w-full object-contain opacity-95 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
+                    />
+                    <span className="font-hub text-[11px] sm:text-xs uppercase tracking-[0.18em] text-muted-foreground/60 group-hover:text-muted-foreground transition-all duration-300 mt-3">
+                      {partner.name}
+                    </span>
+                  </RouterLink>
+                </motion.div>
+              ))}
+            </div>
+
+            {/* Other partners — standard grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+              {otherPartners.map((partner, i) => (
                 <motion.div
                   key={partner.name}
                   initial={{ opacity: 0, y: 14 }}
@@ -110,11 +151,6 @@ const PartnersSection = () => {
                     }}
                     title={partner.name}
                   >
-                    {partner.featured && (
-                      <span className="absolute top-2 right-2 font-hub text-[7px] uppercase tracking-widest text-primary/50 bg-primary/5 px-1.5 py-0.5 rounded-full">
-                        Featured
-                      </span>
-                    )}
                     <img
                       src={partner.logo}
                       alt={partner.name}
