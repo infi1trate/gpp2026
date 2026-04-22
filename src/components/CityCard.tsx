@@ -218,7 +218,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
           <div
             className="overflow-hidden"
             style={{
-              borderRadius: isMobile ? "20px 20px 0 0" : "20px",
+              borderRadius: isMobile ? "32px 32px 0 0" : "var(--radius-card)",
               background: "hsla(0, 0%, 100%, 0.97)",
               border: isMobile ? "none" : "1px solid hsl(var(--border) / 0.2)",
               boxShadow: "0 -4px 40px hsla(220, 30%, 10%, 0.14), 0 2px 12px hsla(220, 30%, 10%, 0.06)",
