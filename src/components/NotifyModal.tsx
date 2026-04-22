@@ -143,10 +143,10 @@ const NotifyModal = ({ open, onClose, citySlug, cityName }: NotifyModalProps) =>
                     }}
                     disabled={status === "loading"}
                     maxLength={255}
-                    className="w-full h-12 rounded-xl px-4 font-body text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all disabled:opacity-60"
+                    className="pixel-input w-full h-12 rounded-[10px] px-4 font-body text-[15px] text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/60 transition-all disabled:opacity-60"
                     style={{
-                      background: "hsl(var(--muted) / 0.5)",
-                      border: "1px solid hsl(var(--border) / 0.5)",
+                      background: "hsl(var(--background))",
+                      border: "2px solid hsl(var(--border))",
                     }}
                   />
 
