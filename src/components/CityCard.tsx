@@ -168,7 +168,11 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
 
   const hasPhotos = photos.length > 0;
   const safeIndex = hasPhotos ? Math.min(photoIndex, photos.length - 1) : 0;
-  const attendees = getAttendeeCount(city.name);
+  const hasEvent = !!rsvpEvent;
+  const eventDateInfo = hasEvent ? formatEventDate(rsvpEvent!.date, rsvpEvent!.timezone) : null;
+  const attendees = hasEvent ? rsvpEvent!.guestCount : getAttendeeCount(city.name);
+  const venue = hasEvent ? (rsvpEvent!.venueName || rsvpEvent!.address) : null;
+  const rsvpUrl = hasEvent && rsvpEvent!.rsvpOpen ? rsvpEvent!.url : null;
 
   const slideVariants = {
     enter: (dir: number) => ({ x: dir > 0 ? 200 : -200, opacity: 0 }),
