@@ -1,53 +1,53 @@
 
-Fix: Stack the Party outro should return the globe from gameplay position to the normal hero position in one continuous motion.
 
-What’s actually wrong
-1. `src/contexts/PizzaCounterContext.tsx` fires `stack_outro` at 3000ms, but switches to `hero_default` at 4500ms. The HeroSection stack exit lasts 2000ms, so `hero_default` arrives 500ms before the globe has finished returning.
-2. `src/components/StackTheParty.tsx` fades the full-screen stack layer out in about 1.0–1.2s, which is faster than the globe return. That exposes blank/intermediate frames and makes the motion feel like multiple destinations.
-3. `src/components/HeroSection.tsx` does not have the same `(..._outro || hero_default)` exit safeguard already used for Sky Drop, so the stack return path is less resilient if state timing lands on `hero_default` while the globe is still visually in bonus mode.
+## Fix: Globe cards stuck on "Get Notified" for live RSVP cities
 
-Implementation
-1. Update `src/components/HeroSection.tsx`
-   - Change the stack outro trigger to mirror Sky Drop:
-     - start/continue the smooth exit when `blastState` is `stack_outro` or `hero_default`, while phase is `active` or `entering`
-   - Keep the existing double-`requestAnimationFrame` release at the end so the globe stays fixed until layout has fully settled.
-   - Leave the hard reset branch only as an emergency fallback.
+### Root cause
 
-2. Update `src/contexts/PizzaCounterContext.tsx`
-   - Re-time the stack lifecycle so `hero_default` is not emitted until the full return animation is done.
-   - Replace the current mismatch:
-     - `stack_outro` starts at 3000ms
-     - `hero_default` at 4500ms
-   - With synchronized timing:
-     - summary ends
-     - `stack_outro` begins
-     - wait full stack return duration + small buffer
-     - then switch to `hero_default`
+Two compounding bugs:
 
-3. Update `src/components/StackTheParty.tsx`
-   - Match the outro fade/transform timing of the full-screen stack layer to the same duration/easing as the globe return.
-   - This prevents the overlay from disappearing early and revealing the “blank sky / intermediate position” frames seen in the screenshots.
+1. **The bulk endpoint is broken at high limits.** `GET /api/gpp/events?limit=1000` returns HTTP **500 Internal Server Error** (verified — the same endpoint with `limit=5` returns 200). The browser surfaces this as `Failed to fetch`, so our event cache stays empty and **every** card falls back to "Get Notified", including Philadelphia.
 
-Recommended timing model
-```text
-stack_score visible
--> summary finishes
--> stack_outro begins
--> globe returns over one 2.0s motion
--> hero_default releases after motion completes
--> double-rAF settle
--> normal hero layout resumes
-```
+2. **No deterministic fallback URL.** Even if the API briefly fails, ~360 cities have predictable landing pages at `https://rsv.pizza/{customUrl}`. We currently treat "no API data" as "no event exists", which is wrong.
 
-Files to edit
-- `src/components/HeroSection.tsx`
-- `src/contexts/PizzaCounterContext.tsx`
-- `src/components/StackTheParty.tsx`
+Confirmed from the live API: Philadelphia is present as `customUrl: "philadelphia"`, `rsvpOpen: true`, `url: https://rsv.pizza/philadelphia`. Total dataset: 367 events.
 
-Technical detail
-Use one shared stack outro duration constant for both:
-- the HeroSection return animation
-- the StackTheParty overlay fade
-- the PizzaCounterContext timeout that releases `hero_default`
+### Plan
 
-That removes the current timing drift, which is the main reason the Earth appears to move through multiple positions instead of one deterministic return.
+**1. Fix the fetch in `src/lib/rsvpEvents.ts`**
+
+- Switch from a single `?limit=1000` request to **paginated fetches** of `?limit=200` (the largest size that reliably returns 200). Loop with `offset` until `events.length < limit` or we've collected `total` items, with a hard safety cap (e.g. 10 pages = 2000 events).
+- Run page requests sequentially behind the existing in-flight promise so we still de-duplicate concurrent callers.
+- On any page failure, keep whatever pages succeeded (partial data is far better than none) and shorten the empty-cache TTL so we retry sooner.
+
+**2. Add a deterministic fallback URL in `src/components/CityCard.tsx`**
+
+- Compute `fallbackEventUrl = https://rsv.pizza/{normalizeKey(city.slug)}` for every city.
+- CTA resolution becomes:
+  - API event found + `rsvpOpen` → label **"RSVP"**, link `event.url`
+  - API event found + `rsvpOpen=false` → label **"View Event"**, link `event.url`
+  - **No API event but city is in the manifest** → label **"RSVP"**, link `fallbackEventUrl` *(new — this is what fixes Philadelphia today)*
+  - Only fall back to **"Get Notified"** if we explicitly know the city has no landing page (we don't track this yet, so for now every manifest city gets an RSVP CTA).
+- Image pipeline untouched. Metadata rows (date/time/venue/guests) only render when API data is present, exactly as today — the deterministic-URL path just provides the link.
+
+**3. Globe marker live-ring (`src/components/globe/CityMarker.tsx`)**
+
+No change needed. The pulse ring still requires confirmed `rsvpOpen=true` from the API, so it stays accurate and subtle. Cities using the deterministic fallback simply don't pulse — that's correct.
+
+### Files touched
+
+- `src/lib/rsvpEvents.ts` — paginated fetch, partial-data tolerance
+- `src/components/CityCard.tsx` — deterministic fallback URL + CTA priority
+
+### Out of scope
+
+- No redesign, no new rows, no new visual language.
+- No change to image pipeline, marker visuals, or hooks.
+- Not adding a per-city "has landing page" allowlist yet — every manifest city gets an RSVP link by default. If it turns out some cities legitimately have no page, we can add a `noLanding: true` flag to the manifest later.
+
+### Verification after implementation
+
+- Open Philadelphia card → CTA reads "RSVP" → links to `https://rsv.pizza/philadelphia`.
+- Open a city present in the API (e.g. Hoboken) → CTA "RSVP" + date/venue/guest rows visible.
+- Throttle network / block the API → cards still show "RSVP" with deterministic URL, no broken layout.
+
