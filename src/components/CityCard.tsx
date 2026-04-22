@@ -430,16 +430,16 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
 
                 {/* CTAs */}
                 <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                  {rsvpUrl ? (
+                  {ctaMode !== "notify" && eventUrl ? (
                     <PixelButton asChild variant="primary" size="md" className="flex-1">
                       <a
-                        href={rsvpUrl}
+                        href={eventUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <ExternalLink />
-                        RSVP
+                        {ctaMode === "rsvp" ? "RSVP" : "View Event"}
                       </a>
                     </PixelButton>
                   ) : (
