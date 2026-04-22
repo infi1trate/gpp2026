@@ -373,8 +373,9 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
                 {/* Event metadata — render only available rows */}
                 {(showDateRow || showTimeRow || showAttendeeRow) && (
                   <div
-                    className="flex flex-wrap items-center gap-2.5 rounded-xl px-3 py-2"
+                    className="flex flex-wrap items-center gap-2.5 px-3 py-2"
                     style={{
+                      borderRadius: "var(--radius-control)",
                       background: "hsl(var(--muted) / 0.4)",
                       border: "1px solid hsl(var(--border) / 0.3)",
                     }}
