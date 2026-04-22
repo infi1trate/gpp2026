@@ -367,6 +367,13 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
         open={slideshowOpen}
         onClose={() => setSlideshowOpen(false)}
       />
+
+      <NotifyModal
+        open={notifyOpen}
+        onClose={() => setNotifyOpen(false)}
+        citySlug={city.slug}
+        cityName={city.name}
+      />
     </AnimatePresence>
   );
 };
