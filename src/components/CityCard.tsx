@@ -46,6 +46,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   const [loading, setLoading] = useState(false);
   const [pizzaCount, setPizzaCount] = useState(0);
   const [slideshowOpen, setSlideshowOpen] = useState(false);
+  const [notifyOpen, setNotifyOpen] = useState(false);
   const isMobile = useIsMobile();
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
@@ -323,11 +324,12 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
 
                 {/* CTAs */}
                 <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                  <a
-                    href={`https://www.rsv.pizza/gpp?city=${city.slug}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setNotifyOpen(true);
+                    }}
                     className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-display font-bold text-[12px] transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] min-h-[44px]"
                     style={{
                       background: "hsl(var(--primary))",
@@ -335,8 +337,8 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
                       boxShadow: "0 4px 16px hsla(5, 85%, 50%, 0.25)",
                     }}
                   >
-                    RSVP for {city.name} 🍕
-                  </a>
+                    Get Notified 🍕
+                  </button>
                   <a
                     href={`https://map.pizzadao.xyz/?city=${city.slug}`}
                     target="_blank"
