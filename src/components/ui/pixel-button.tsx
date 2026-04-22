@@ -38,16 +38,16 @@ const pixelButton = cva(
         ].join(" "),
         secondary: [
           "text-white",
-          // deep navy face, near-black bevel shadow, subtle inner highlight
-          "bg-[hsl(220_35%_22%)]",
-          "shadow-[0_4px_0_0_hsl(220_40%_10%),inset_0_2px_0_0_hsla(0,0%,100%,0.18),inset_0_-2px_0_0_hsla(0,0%,0%,0.25)]",
-          "hover:-translate-y-[1px] hover:bg-[hsl(220_35%_26%)] hover:shadow-[0_5px_0_0_hsl(220_40%_10%),inset_0_2px_0_0_hsla(0,0%,100%,0.22),inset_0_-2px_0_0_hsla(0,0%,0%,0.25)]",
+          // softer slate-blue face — grounded but not as heavy as deep navy
+          "bg-[hsl(214_28%_42%)]",
+          "shadow-[0_4px_0_0_hsl(216_32%_28%),inset_0_2px_0_0_hsla(0,0%,100%,0.22),inset_0_-2px_0_0_hsla(0,0%,0%,0.18)]",
+          "hover:-translate-y-[1px] hover:bg-[hsl(214_28%_46%)] hover:shadow-[0_5px_0_0_hsl(216_32%_28%),inset_0_2px_0_0_hsla(0,0%,100%,0.26),inset_0_-2px_0_0_hsla(0,0%,0%,0.18)]",
         ].join(" "),
         outline: [
           "text-white",
-          "bg-[hsl(220_35%_22%)]",
-          "shadow-[0_4px_0_0_hsl(220_40%_10%),inset_0_2px_0_0_hsla(0,0%,100%,0.18),inset_0_-2px_0_0_hsla(0,0%,0%,0.25)]",
-          "hover:-translate-y-[1px] hover:bg-[hsl(220_35%_26%)] hover:shadow-[0_5px_0_0_hsl(220_40%_10%),inset_0_2px_0_0_hsla(0,0%,100%,0.22),inset_0_-2px_0_0_hsla(0,0%,0%,0.25)]",
+          "bg-[hsl(214_28%_42%)]",
+          "shadow-[0_4px_0_0_hsl(216_32%_28%),inset_0_2px_0_0_hsla(0,0%,100%,0.22),inset_0_-2px_0_0_hsla(0,0%,0%,0.18)]",
+          "hover:-translate-y-[1px] hover:bg-[hsl(214_28%_46%)] hover:shadow-[0_5px_0_0_hsl(216_32%_28%),inset_0_2px_0_0_hsla(0,0%,100%,0.26),inset_0_-2px_0_0_hsla(0,0%,0%,0.18)]",
         ].join(" "),
         ghost: [
           "text-foreground/80 bg-transparent",
