@@ -4,8 +4,12 @@
 // The image pipeline (GitHub repo) is intentionally NOT touched here — this module
 // only enriches cards with event metadata (date, venue, attendees, RSVP url).
 
-const ENDPOINT =
-  "https://backend-pizza-dao.vercel.app/api/gpp/events?limit=1000";
+const ENDPOINT_BASE =
+  "https://backend-pizza-dao.vercel.app/api/gpp/events";
+// Backend 500s on large limits; 200 is the largest size that reliably returns 200.
+const PAGE_LIMIT = 200;
+// Hard safety cap: 10 pages * 200 = 2000 events. Current dataset is ~370.
+const MAX_PAGES = 10;
 
 export interface RsvpEvent {
   id: string;
