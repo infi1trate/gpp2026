@@ -170,9 +170,14 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   const safeIndex = hasPhotos ? Math.min(photoIndex, photos.length - 1) : 0;
   const hasEvent = !!rsvpEvent;
   const eventDateInfo = hasEvent ? formatEventDate(rsvpEvent!.date, rsvpEvent!.timezone) : null;
-  const attendees = hasEvent ? rsvpEvent!.guestCount : getAttendeeCount(city.name);
+  const eventEndInfo = hasEvent ? formatEventDate(rsvpEvent!.endTime, rsvpEvent!.timezone) : null;
+  const hasGuestCount = hasEvent && typeof rsvpEvent!.guestCount === "number" && rsvpEvent!.guestCount > 0;
+  const attendees = hasGuestCount ? rsvpEvent!.guestCount : getAttendeeCount(city.name);
   const venue = hasEvent ? (rsvpEvent!.venueName || rsvpEvent!.address) : null;
-  const rsvpUrl = hasEvent && rsvpEvent!.url ? rsvpEvent!.url : null;
+  const rsvpUrl = hasEvent && rsvpEvent!.rsvpOpen && rsvpEvent!.url ? rsvpEvent!.url : null;
+  const showDateRow = !!eventDateInfo?.date || !hasEvent;
+  const showTimeRow = !!eventDateInfo?.time || !hasEvent;
+  const showAttendeeRow = hasGuestCount || !hasEvent;
 
   const slideVariants = {
     enter: (dir: number) => ({ x: dir > 0 ? 200 : -200, opacity: 0 }),
