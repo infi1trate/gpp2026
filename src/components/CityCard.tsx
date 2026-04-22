@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, MapPin, Users, ExternalLink, Loader2, Calendar, Clock, X } from "lucide-react";
 import { type CityEntry } from "@/data/cityManifest";
 import { getCityPizzas } from "@/lib/cityPizzas";
-import { getRsvpEvent, type RsvpEvent } from "@/lib/rsvpEvents";
+import { getRsvpEvent, normalizeKey, type RsvpEvent } from "@/lib/rsvpEvents";
 import { useIsMobile } from "@/hooks/use-mobile";
 import PhotoSlideshow from "./PhotoSlideshow";
 import NotifyModal from "./NotifyModal";
