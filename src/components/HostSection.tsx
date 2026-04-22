@@ -79,8 +79,9 @@ const HostSection = () => {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 100, damping: 18, delay: 0.1 }}
-            className="rounded-3xl p-6 sm:p-8"
+            className="p-6 sm:p-8"
             style={{
+              borderRadius: "var(--radius-card)",
               background: "hsla(0, 0%, 100%, 0.55)",
               boxShadow:
                 "0 8px 32px hsla(30, 40%, 30%, 0.06), inset 0 1px 0 hsla(0, 0%, 100%, 0.7)",
@@ -101,8 +102,9 @@ const HostSection = () => {
                   className="flex items-center gap-3"
                 >
                   <div
-                    className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
+                    className="w-10 h-10 flex items-center justify-center shrink-0"
                     style={{
+                      borderRadius: "var(--radius-control)",
                       background: "linear-gradient(135deg, hsl(var(--accent) / 0.2), hsl(var(--pizza-yellow) / 0.12))",
                     }}
                   >
@@ -120,8 +122,9 @@ const HostSection = () => {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 100, damping: 18, delay: 0.2 }}
-            className="rounded-3xl p-6 sm:p-8"
+            className="p-6 sm:p-8"
             style={{
+              borderRadius: "var(--radius-card)",
               background: "hsla(0, 0%, 100%, 0.55)",
               boxShadow:
                 "0 8px 32px hsla(30, 40%, 30%, 0.06), inset 0 1px 0 hsla(0, 0%, 100%, 0.7)",
@@ -142,8 +145,9 @@ const HostSection = () => {
                   className="flex items-center gap-3"
                 >
                   <div
-                    className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0"
+                    className="w-10 h-10 flex items-center justify-center shrink-0"
                     style={{
+                      borderRadius: "var(--radius-control)",
                       background: "linear-gradient(135deg, hsl(var(--pizza-green) / 0.18), hsl(var(--accent) / 0.1))",
                     }}
                   >

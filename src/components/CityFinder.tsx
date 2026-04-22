@@ -68,8 +68,9 @@ const CityFinder = () => {
           {/* Search */}
           <div className="relative w-full max-w-lg mx-auto mb-5">
             <div
-              className="pixel-input relative flex items-center rounded-[14px] overflow-hidden"
+              className="pixel-input relative flex items-center overflow-hidden"
               style={{
+                borderRadius: "var(--radius-control)",
                 background: "hsl(var(--background))",
                 border: focused
                   ? "2px solid hsl(var(--primary) / 0.55)"
@@ -97,8 +98,9 @@ const CityFinder = () => {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 4, scale: 0.98 }}
                   transition={{ duration: 0.15 }}
-                  className="pixel-pop absolute top-full left-0 right-0 mt-2 rounded-[14px] overflow-hidden z-50 border-2"
+                  className="pixel-pop absolute top-full left-0 right-0 mt-2 overflow-hidden z-50 border-2"
                   style={{
+                    borderRadius: "var(--radius-control)",
                     background: "hsla(0, 0%, 100%, 0.97)",
                     backdropFilter: "blur(20px)",
                     borderColor: "hsl(var(--border))",
