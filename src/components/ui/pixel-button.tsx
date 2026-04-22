@@ -37,12 +37,11 @@ const pixelButton = cva(
           "hover:bg-[hsl(5_85%_54%)]",
         ].join(" "),
         secondary: [
-          "text-[hsl(220_25%_18%)]",
-          "bg-white",
-          // crisp white block, deep navy-slate shadow stack, subtle outline for definition on light bgs
-          "shadow-[0_4px_0_0_hsl(220_30%_22%),inset_0_2px_0_0_hsla(0,0%,100%,0.9),inset_0_-2px_0_0_hsla(220,20%,40%,0.1),inset_0_0_0_2px_hsl(220_30%_22%)]",
-          "hover:-translate-y-[1px] hover:shadow-[0_5px_0_0_hsl(220_30%_22%),inset_0_2px_0_0_hsla(0,0%,100%,0.95),inset_0_-2px_0_0_hsla(220,20%,40%,0.1),inset_0_0_0_2px_hsl(220_30%_22%)]",
-          "hover:bg-[hsl(0_0%_98%)]",
+          "text-foreground",
+          "bg-background border border-border/60",
+          "shadow-[0_4px_0_0_hsl(215_20%_58%),inset_0_2px_0_0_hsla(0,0%,100%,0.82),inset_0_-2px_0_0_hsla(215,20%,50%,0.08)]",
+          "hover:-translate-y-[1px] hover:shadow-[0_5px_0_0_hsl(215_20%_58%),inset_0_2px_0_0_hsla(0,0%,100%,0.9),inset_0_-2px_0_0_hsla(215,20%,50%,0.1)]",
+          "hover:bg-background/95",
         ].join(" "),
         outline: [
           "text-foreground bg-[hsla(0,0%,100%,0.85)]",
