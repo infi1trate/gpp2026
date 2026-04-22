@@ -174,7 +174,11 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   const hasGuestCount = hasEvent && typeof rsvpEvent!.guestCount === "number" && rsvpEvent!.guestCount > 0;
   const attendees = hasGuestCount ? rsvpEvent!.guestCount : getAttendeeCount(city.name);
   const venue = hasEvent ? (rsvpEvent!.venueName || rsvpEvent!.address) : null;
-  const rsvpUrl = hasEvent && rsvpEvent!.rsvpOpen && rsvpEvent!.url ? rsvpEvent!.url : null;
+  const eventUrl = hasEvent && rsvpEvent!.url ? rsvpEvent!.url : null;
+  const rsvpOpen = !!(hasEvent && rsvpEvent!.rsvpOpen);
+  const ctaMode: "rsvp" | "view" | "notify" = eventUrl
+    ? rsvpOpen ? "rsvp" : "view"
+    : "notify";
   const showDateRow = !!eventDateInfo?.date || !hasEvent;
   const showTimeRow = !!eventDateInfo?.time || !hasEvent;
   const showAttendeeRow = hasGuestCount || !hasEvent;
