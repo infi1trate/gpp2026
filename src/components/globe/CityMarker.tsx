@@ -3,6 +3,8 @@ import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { GlobeCity, latLngToVector3 } from "./globeData";
+import { useRsvpReady } from "@/hooks/use-rsvp-ready";
+import { normalizeKey } from "@/lib/rsvpEvents";
 
 interface CityMarkerProps {
   city: GlobeCity;
@@ -23,6 +25,11 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
   const pos = useMemo(() => latLngToVector3(city.lat, city.lng, radius + 0.02), [city.lat, city.lng, radius]);
   const isSelected = selectedSlug === city.slug;
   const hasPhotos = city.photos.length > 0;
+  const rsvpReady = useRsvpReady();
+  const isRsvpReady = useMemo(
+    () => rsvpReady.has(normalizeKey(city.slug)) || rsvpReady.has(normalizeKey(city.name)),
+    [rsvpReady, city.slug, city.name],
+  );
 
   const _worldPos = useMemo(() => new THREE.Vector3(), []);
   const _camPos = useMemo(() => new THREE.Vector3(), []);
