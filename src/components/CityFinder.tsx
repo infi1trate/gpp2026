@@ -136,16 +136,11 @@ const CityFinder = () => {
                 <button
                   key={region}
                   onClick={() => setActiveRegion(region)}
-                  className={`shrink-0 px-4 py-2 sm:px-3.5 sm:py-1.5 rounded-full font-body text-[12px] sm:text-[11px] font-medium tracking-wide transition-all duration-200 min-h-[40px] sm:min-h-[32px] ${
+                  className={`shrink-0 px-4 py-2 sm:px-3.5 sm:py-1.5 rounded-[10px] font-body text-[12px] sm:text-[11px] font-bold uppercase tracking-[0.06em] transition-all duration-150 min-h-[40px] sm:min-h-[32px] ${
                     activeRegion === region
-                      ? "bg-primary/10 text-primary"
-                      : "text-muted-foreground/70 hover:text-foreground hover:bg-secondary/50"
+                      ? "pixel-chip bg-primary/15 text-primary border-2 border-primary/30"
+                      : "text-muted-foreground/70 hover:text-foreground hover:bg-secondary/50 border-2 border-transparent"
                   }`}
-                  style={
-                    activeRegion === region
-                      ? { border: "1px solid hsl(var(--primary) / 0.15)" }
-                      : { border: "1px solid transparent" }
-                  }
                 >
                   {region}
                 </button>
