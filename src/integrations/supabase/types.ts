@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      notify_signups: {
+        Row: {
+          city_name: string | null
+          city_slug: string
+          created_at: string
+          email: string
+          id: string
+        }
+        Insert: {
+          city_name?: string | null
+          city_slug: string
+          created_at?: string
+          email: string
+          id?: string
+        }
+        Update: {
+          city_name?: string | null
+          city_slug?: string
+          created_at?: string
+          email?: string
+          id?: string
+        }
+        Relationships: []
+      }
       players: {
         Row: {
           best_score: number
