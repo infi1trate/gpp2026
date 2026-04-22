@@ -4,8 +4,12 @@
 // The image pipeline (GitHub repo) is intentionally NOT touched here — this module
 // only enriches cards with event metadata (date, venue, attendees, RSVP url).
 
-const ENDPOINT =
-  "https://backend-pizza-dao.vercel.app/api/gpp/events?limit=1000";
+const ENDPOINT_BASE =
+  "https://backend-pizza-dao.vercel.app/api/gpp/events";
+// Backend 500s on large limits; 200 is the largest size that reliably returns 200.
+const PAGE_LIMIT = 200;
+// Hard safety cap: 10 pages * 200 = 2000 events. Current dataset is ~370.
+const MAX_PAGES = 10;
 
 export interface RsvpEvent {
   id: string;
@@ -64,34 +68,51 @@ async function fetchEvents(): Promise<Map<string, RsvpEvent[]>> {
   if (inflight) return inflight;
 
   inflight = (async () => {
-    try {
-      const res = await fetch(ENDPOINT, { headers: { Accept: "application/json" } });
-      if (!res.ok) throw new Error(`RSVP API ${res.status}`);
-      const data: RsvpResponse = await res.json();
-      const map = new Map<string, RsvpEvent[]>();
-      const push = (key: string, evt: RsvpEvent) => {
-        if (!key) return;
-        const list = map.get(key);
-        if (list) {
-          if (!list.includes(evt)) list.push(evt);
-        } else {
-          map.set(key, [evt]);
-        }
-      };
-      for (const evt of data.events ?? []) {
-        push(normalize(evt.customUrl), evt);
-        push(normalize(evt.city), evt);
+    const map = new Map<string, RsvpEvent[]>();
+    const push = (key: string, evt: RsvpEvent) => {
+      if (!key) return;
+      const list = map.get(key);
+      if (list) {
+        if (!list.includes(evt)) list.push(evt);
+      } else {
+        map.set(key, [evt]);
       }
+    };
+
+    let collected = 0;
+    let total = Infinity;
+    let pageFailed = false;
+
+    try {
+      for (let page = 0; page < MAX_PAGES && collected < total; page++) {
+        const offset = page * PAGE_LIMIT;
+        const url = `${ENDPOINT_BASE}?limit=${PAGE_LIMIT}&offset=${offset}`;
+        try {
+          const res = await fetch(url, { headers: { Accept: "application/json" } });
+          if (!res.ok) throw new Error(`RSVP API ${res.status}`);
+          const data: RsvpResponse = await res.json();
+          const events = data.events ?? [];
+          if (typeof data.total === "number") total = data.total;
+          for (const evt of events) {
+            push(normalize(evt.customUrl), evt);
+            push(normalize(evt.city), evt);
+          }
+          collected += events.length;
+          // Last page reached
+          if (events.length < PAGE_LIMIT) break;
+        } catch (err) {
+          console.warn(`[rsvpEvents] page ${page} failed`, err);
+          pageFailed = true;
+          break;
+        }
+      }
+
       cache = map;
-      cacheExpiresAt = Date.now() + CACHE_TTL_MS;
+      // If we got nothing AND a page failed, retry sooner; otherwise full TTL
+      // (partial data is still better than none and uses the normal TTL).
+      cacheExpiresAt =
+        Date.now() + (map.size === 0 && pageFailed ? 30_000 : CACHE_TTL_MS);
       return map;
-    } catch (err) {
-      console.warn("[rsvpEvents] fetch failed", err);
-      // Cache empty map briefly so we don't hammer on errors; retry after 30s.
-      const empty = new Map<string, RsvpEvent[]>();
-      cache = empty;
-      cacheExpiresAt = Date.now() + 30_000;
-      return empty;
     } finally {
       inflight = null;
     }

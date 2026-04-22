@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, MapPin, Users, ExternalLink, Loader2, Calendar, Clock, X } from "lucide-react";
 import { type CityEntry } from "@/data/cityManifest";
 import { getCityPizzas } from "@/lib/cityPizzas";
-import { getRsvpEvent, type RsvpEvent } from "@/lib/rsvpEvents";
+import { getRsvpEvent, normalizeKey, type RsvpEvent } from "@/lib/rsvpEvents";
 import { useIsMobile } from "@/hooks/use-mobile";
 import PhotoSlideshow from "./PhotoSlideshow";
 import NotifyModal from "./NotifyModal";
@@ -174,11 +174,17 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   const hasGuestCount = hasEvent && typeof rsvpEvent!.guestCount === "number" && rsvpEvent!.guestCount > 0;
   const attendees = hasGuestCount ? rsvpEvent!.guestCount : getAttendeeCount(city.name);
   const venue = hasEvent ? (rsvpEvent!.venueName || rsvpEvent!.address) : null;
-  const eventUrl = hasEvent && rsvpEvent!.url ? rsvpEvent!.url : null;
+  // Deterministic fallback: every manifest city has a landing page at rsv.pizza/{slug}.
+  // Used when API metadata isn't available so we still surface an RSVP CTA instead
+  // of a misleading "Get Notified".
+  const fallbackEventUrl = `https://rsv.pizza/${normalizeKey(city.slug)}`;
+  const eventUrl = hasEvent && rsvpEvent!.url ? rsvpEvent!.url : fallbackEventUrl;
   const rsvpOpen = !!(hasEvent && rsvpEvent!.rsvpOpen);
-  const ctaMode: "rsvp" | "view" | "notify" = eventUrl
+  // With a deterministic fallback, every manifest city gets an RSVP link.
+  // "view" is reserved for cities the API explicitly says are closed.
+  const ctaMode: "rsvp" | "view" | "notify" = hasEvent
     ? rsvpOpen ? "rsvp" : "view"
-    : "notify";
+    : "rsvp";
   const showDateRow = !!eventDateInfo?.date || !hasEvent;
   const showTimeRow = !!eventDateInfo?.time || !hasEvent;
   const showAttendeeRow = hasGuestCount || !hasEvent;
@@ -430,32 +436,17 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
 
                 {/* CTAs */}
                 <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                  {ctaMode !== "notify" && eventUrl ? (
-                    <PixelButton asChild variant="primary" size="md" className="flex-1">
-                      <a
-                        href={eventUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <ExternalLink />
-                        {ctaMode === "rsvp" ? "RSVP" : "View Event"}
-                      </a>
-                    </PixelButton>
-                  ) : (
-                    <PixelButton
-                      type="button"
-                      variant="primary"
-                      size="md"
-                      className="flex-1"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setNotifyOpen(true);
-                      }}
+                  <PixelButton asChild variant="primary" size="md" className="flex-1">
+                    <a
+                      href={eventUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      Get Notified
-                    </PixelButton>
-                  )}
+                      <ExternalLink />
+                      {ctaMode === "rsvp" ? "RSVP" : "View Event"}
+                    </a>
+                  </PixelButton>
                   <PixelButton asChild variant="outline" size="md">
                     <a
                       href={`https://map.pizzadao.xyz/?city=${city.slug}`}
