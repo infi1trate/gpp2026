@@ -172,7 +172,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   const eventDateInfo = hasEvent ? formatEventDate(rsvpEvent!.date, rsvpEvent!.timezone) : null;
   const attendees = hasEvent ? rsvpEvent!.guestCount : getAttendeeCount(city.name);
   const venue = hasEvent ? (rsvpEvent!.venueName || rsvpEvent!.address) : null;
-  const rsvpUrl = hasEvent && rsvpEvent!.rsvpOpen ? rsvpEvent!.url : null;
+  const rsvpUrl = hasEvent && rsvpEvent!.url ? rsvpEvent!.url : null;
 
   const slideVariants = {
     enter: (dir: number) => ({ x: dir > 0 ? 200 : -200, opacity: 0 }),
@@ -409,7 +409,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
                         onClick={(e) => e.stopPropagation()}
                       >
                         <ExternalLink />
-                        RSVP Now
+                        RSVP
                       </a>
                     </PixelButton>
                   ) : (
