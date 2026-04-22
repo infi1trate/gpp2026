@@ -196,7 +196,7 @@ const MoltoBenny = () => {
             <div
               className="flex flex-col w-full h-full overflow-hidden relative"
               style={{
-                borderRadius: isMobile ? "36px 36px 0 0" : 36,
+                borderRadius: isMobile ? "24px 24px 0 0" : 24,
                 background: dough.bg,
                 boxShadow: `${dough.panelShadow}, ${dough.panelHighlight}`,
                 border: dough.panelBorder,
@@ -256,11 +256,12 @@ const MoltoBenny = () => {
                 <div className="absolute top-3 right-3 flex items-center gap-2" style={{ zIndex: 3 }}>
                   <button
                     onClick={handleReset}
-                    className="p-2.5 rounded-full transition-colors hover:bg-black/10 cursor-pointer"
+                    className="p-2.5 transition-colors hover:bg-black/5 cursor-pointer"
                     style={{
                       background: dough.surface,
-                      boxShadow: `${dough.insetShadow}, ${dough.bubbleHighlight}`,
-                      borderRadius: 100,
+                      border: `2px solid ${dough.bubbleBorder}`,
+                      boxShadow: "0 2px 0 0 hsl(30, 25%, 78%), inset 0 1px 0 hsla(0,0%,100%,0.6)",
+                      borderRadius: 12,
                     }}
                     aria-label="Start fresh"
                     title="Start fresh"
@@ -269,11 +270,12 @@ const MoltoBenny = () => {
                   </button>
                   <button
                     onClick={() => setOpen(false)}
-                    className="p-2.5 rounded-full transition-colors hover:bg-black/10 cursor-pointer"
+                    className="p-2.5 transition-colors hover:bg-black/5 cursor-pointer"
                     style={{
                       background: dough.surface,
-                      boxShadow: `${dough.insetShadow}, ${dough.bubbleHighlight}`,
-                      borderRadius: 100,
+                      border: `2px solid ${dough.bubbleBorder}`,
+                      boxShadow: "0 2px 0 0 hsl(30, 25%, 78%), inset 0 1px 0 hsla(0,0%,100%,0.6)",
+                      borderRadius: 12,
                     }}
                     aria-label="Close"
                   >
@@ -292,8 +294,9 @@ const MoltoBenny = () => {
                 <div
                   className="flex items-center gap-1 p-1"
                   style={{
-                    borderRadius: 100,
+                    borderRadius: 14,
                     background: dough.tabBg,
+                    border: dough.tabBorder,
                     boxShadow: dough.insetShadow,
                   }}
                 >
@@ -305,23 +308,16 @@ const MoltoBenny = () => {
                         onClick={() => setActiveTab(tab.id)}
                         className="flex-1 text-[12px] font-semibold py-2.5 cursor-pointer relative"
                         style={{
-                          borderRadius: 100,
+                          borderRadius: 10,
                           background: isActive ? dough.tabActive : "transparent",
                           color: isActive ? dough.textPrimary : dough.textSecondary,
+                          border: isActive ? `2px solid ${dough.accentBorder}` : "2px solid transparent",
                           boxShadow: isActive ? dough.tabActiveShadow : "none",
-                          transition: "background 0.15s, color 0.15s, box-shadow 0.15s",
+                          transition: "background 0.15s, color 0.15s, box-shadow 0.15s, border-color 0.15s",
                         }}
                         whileTap={{ scale: 0.95 }}
                       >
                         {tab.label}
-                        {isActive && (
-                          <motion.div
-                            className="absolute inset-0 rounded-full pointer-events-none"
-                            style={{ boxShadow: "0 0 12px hsla(5, 85%, 50%, 0.08)" }}
-                            layoutId="benny-tab-glow"
-                            transition={{ type: "spring", stiffness: 400, damping: 28 }}
-                          />
-                        )}
                       </motion.button>
                     );
                   })}
@@ -380,20 +376,21 @@ const MoltoBenny = () => {
                                 m.role === "assistant"
                                   ? {
                                       padding: "14px 20px 16px 18px",
-                                      borderRadius: "26px 26px 26px 10px",
+                                      borderRadius: "18px 18px 18px 6px",
                                       background: dough.bubbleBg,
                                       color: dough.textPrimary,
-                                      border: `1px solid ${dough.bubbleBorder}`,
-                                      boxShadow: `${dough.insetShadow}, ${dough.bubbleHighlight}`,
+                                      border: `2px solid ${dough.bubbleBorder}`,
+                                      boxShadow: `0 3px 0 0 hsl(30, 25%, 80%), ${dough.bubbleHighlight}`,
                                       fontSize: "0.925rem",
                                       lineHeight: 1.7,
                                     }
                                   : {
                                       padding: "12px 20px 14px 18px",
-                                      borderRadius: "26px 26px 10px 26px",
+                                      borderRadius: "18px 18px 6px 18px",
                                       background: "linear-gradient(135deg, hsl(5, 75%, 52%) 0%, hsl(5, 80%, 48%) 100%)",
                                       color: "hsl(0, 0%, 100%)",
-                                      boxShadow: "0 5px 16px hsla(5, 85%, 40%, 0.22), inset 0 1px 0 hsla(0, 0%, 100%, 0.15)",
+                                      border: "2px solid hsl(5, 65%, 42%)",
+                                      boxShadow: "0 3px 0 0 hsl(5, 70%, 35%), inset 0 1px 0 hsla(0, 0%, 100%, 0.2)",
                                       fontSize: "0.925rem",
                                       lineHeight: 1.7,
                                     }
@@ -419,11 +416,11 @@ const MoltoBenny = () => {
                               className="flex items-center gap-3 italic"
                               style={{
                                 padding: "14px 20px",
-                                borderRadius: "26px 26px 26px 10px",
+                                borderRadius: "18px 18px 18px 6px",
                                 background: dough.bubbleBg,
                                 color: dough.textSecondary,
-                                border: `1px solid ${dough.bubbleBorder}`,
-                                boxShadow: `${dough.insetShadow}, ${dough.bubbleHighlight}`,
+                                border: `2px solid ${dough.bubbleBorder}`,
+                                boxShadow: `0 3px 0 0 hsl(30, 25%, 80%), ${dough.bubbleHighlight}`,
                                 fontSize: "0.85rem",
                               }}
                             >
@@ -460,13 +457,13 @@ const MoltoBenny = () => {
                               <motion.button
                                 key={chip.label}
                                 onClick={() => send(chip.label)}
-                                className="px-5 py-2.5 text-[12.5px] font-medium cursor-pointer"
+                                className="px-5 py-2.5 text-[12.5px] font-semibold cursor-pointer"
                                 style={{
-                                  borderRadius: 100,
+                                  borderRadius: 12,
                                   background: chip.color,
                                   color: dough.accentText,
-                                  border: `1px solid ${chip.border}`,
-                                  boxShadow: `0 3px 10px hsla(30, 30%, 70%, 0.14), ${dough.bubbleHighlight}`,
+                                  border: `2px solid ${chip.border}`,
+                                  boxShadow: `0 2px 0 0 hsla(30, 30%, 65%, 0.5), inset 0 1px 0 hsla(0,0%,100%,0.6)`,
                                 }}
                                 initial={{ opacity: 0, y: 20, scale: 0.82, rotate: rotation * 2.5 }}
                                 animate={{ opacity: 1, y: [0, -3, 0], scale: 1, rotate: rotation }}
@@ -505,9 +502,9 @@ const MoltoBenny = () => {
                             onClick={() => send(card.question)}
                             className="flex flex-col items-center gap-2.5 p-5 cursor-pointer text-center"
                             style={{
-                              borderRadius: 24,
+                              borderRadius: 16,
                               background: dough.cardBg,
-                              border: `1px solid ${dough.cardBorder}`,
+                              border: `2px solid ${dough.cardBorder}`,
                               boxShadow: dough.cardShadow,
                             }}
                             initial={{ opacity: 0, y: 14, scale: 0.92 }}
@@ -516,7 +513,7 @@ const MoltoBenny = () => {
                               type: "spring", stiffness: 320, damping: 20,
                               delay: 0.05 + i * 0.05,
                             }}
-                            whileHover={{ scale: 1.03, y: -2, boxShadow: "0 4px 14px hsla(36, 30%, 60%, 0.18)" }}
+                            whileHover={{ scale: 1.03, y: -2 }}
                             whileTap={{ scale: 0.95 }}
                           >
                             <span className="text-2xl">{card.icon}</span>
@@ -546,9 +543,9 @@ const MoltoBenny = () => {
                             onClick={() => send(card.question)}
                             className="flex flex-col items-center gap-2.5 p-5 cursor-pointer text-center"
                             style={{
-                              borderRadius: 24,
+                              borderRadius: 16,
                               background: dough.cardBg,
-                              border: `1px solid ${dough.cardBorder}`,
+                              border: `2px solid ${dough.cardBorder}`,
                               boxShadow: dough.cardShadow,
                             }}
                             initial={{ opacity: 0, y: 14, scale: 0.92 }}
@@ -557,7 +554,7 @@ const MoltoBenny = () => {
                               type: "spring", stiffness: 320, damping: 20,
                               delay: 0.05 + i * 0.05,
                             }}
-                            whileHover={{ scale: 1.03, y: -2, boxShadow: "0 4px 14px hsla(36, 30%, 60%, 0.18)" }}
+                            whileHover={{ scale: 1.03, y: -2 }}
                             whileTap={{ scale: 0.95 }}
                           >
                             <span className="text-2xl">{card.icon}</span>
@@ -589,14 +586,14 @@ const MoltoBenny = () => {
                       disabled={isStreaming}
                       className="px-4 py-2 text-[11.5px] font-semibold cursor-pointer disabled:opacity-50"
                       style={{
-                        borderRadius: 100,
+                        borderRadius: 12,
                         background: dough.accentSoft,
                         color: dough.accentText,
-                        border: `1px solid ${dough.accentBorder}`,
-                        boxShadow: dough.bubbleHighlight,
+                        border: `2px solid ${dough.accentBorder}`,
+                        boxShadow: dough.chipShadow,
                       }}
                       whileHover={{ scale: 1.05, y: -2 }}
-                      whileTap={{ scale: 0.92 }}
+                      whileTap={{ scale: 0.92, y: 1 }}
                     >
                       {qa.label}
                     </motion.button>
@@ -604,26 +601,21 @@ const MoltoBenny = () => {
                 </div>
 
                 {/* input bar */}
-                <form onSubmit={handleSubmit} className="flex items-center gap-3.5">
+                <form onSubmit={handleSubmit} className="flex items-center gap-3">
                   <div className="relative flex-1">
-                    <motion.div
-                      className="absolute inset-0 rounded-full pointer-events-none"
-                      style={{ background: "radial-gradient(ellipse, hsla(5, 85%, 50%, 0.06) 0%, transparent 70%)" }}
-                      animate={{ opacity: [0, 0.6, 0] }}
-                      transition={{ duration: 2, repeat: Infinity, repeatDelay: 12 }}
-                    />
                     <input
                       ref={inputRef}
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
                       placeholder={placeholder}
                       disabled={isStreaming}
-                      className="w-full px-6 py-4 text-[14px] outline-none disabled:opacity-60"
+                      className="w-full px-5 py-3.5 text-[14px] outline-none disabled:opacity-60"
                       style={{
-                        borderRadius: 100,
-                        background: "hsla(36, 35%, 98%, 0.95)",
+                        borderRadius: 14,
+                        background: dough.inputBg,
                         color: dough.textPrimary,
-                        boxShadow: `inset 0 2px 8px hsla(36, 30%, 70%, 0.2), 0 1px 3px hsla(0,0%,0%,0.04), ${dough.bubbleHighlight}`,
+                        border: dough.inputBorder,
+                        boxShadow: dough.inputShadow,
                       }}
                     />
                   </div>
@@ -632,13 +624,14 @@ const MoltoBenny = () => {
                     disabled={!input.trim() || isStreaming}
                     className="shrink-0 disabled:opacity-40 cursor-pointer flex items-center justify-center"
                     style={{
-                      width: 52, height: 52, borderRadius: 100,
+                      width: 50, height: 50, borderRadius: 14,
                       background: "linear-gradient(135deg, hsl(5, 85%, 52%) 0%, hsl(5, 80%, 46%) 100%)",
                       color: "hsl(0, 0%, 100%)",
-                      boxShadow: "0 6px 20px hsla(5, 85%, 40%, 0.3), inset 0 1px 2px hsla(0, 0%, 100%, 0.2)",
+                      border: "2px solid hsl(5, 65%, 42%)",
+                      boxShadow: dough.sendShadow,
                     }}
-                    whileHover={{ scale: 1.12, y: -2 }}
-                    whileTap={{ scale: 0.85 }}
+                    whileHover={{ scale: 1.08, y: -2 }}
+                    whileTap={{ scale: 0.92, y: 1 }}
                     aria-label="Send message"
                   >
                     <Send size={19} />
