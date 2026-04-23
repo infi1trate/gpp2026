@@ -26,6 +26,17 @@ const allPartners = partnerPages.map((p) => ({
 const featuredPartners = allPartners.filter((p) => p.featured);
 const otherPartners = allPartners.filter((p) => !p.featured);
 
+// Optical sizing per logo. Brave (icon-led, square) reads at full height;
+// wordmarks shrink so the visual x-height matches across all marks.
+const LOGO_SCALE: Record<string, number> = {
+  "brave": 1.0,
+  "stand-with-crypto": 0.62,
+  "own-the-doge": 0.42,
+  "world-pizza-champions": 0.85,
+  "ethconf": 0.6,
+};
+const scaleFor = (slug: string) => LOGO_SCALE[slug] ?? 0.8;
+
 const impactStats = [
   { icon: Globe, value: "420+", label: "Cities activated" },
   { icon: Users, value: "50,000+", label: "People fed" },
@@ -119,7 +130,8 @@ const PartnersSection = () => {
                       src={partner.logo}
                       alt={partner.name}
                       loading="lazy"
-                      className="h-32 sm:h-40 md:h-48 w-auto max-w-full object-contain opacity-95 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
+                      className="w-auto max-w-[80%] object-contain opacity-95 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
+                      style={{ height: `${scaleFor(partner.slug) * 12}rem`, maxHeight: "60%" }}
                     />
                     <span className="font-hub text-[11px] sm:text-xs uppercase tracking-[0.18em] text-muted-foreground/60 group-hover:text-muted-foreground transition-all duration-300 mt-3">
                       {partner.name}
@@ -153,7 +165,8 @@ const PartnersSection = () => {
                       src={partner.logo}
                       alt={partner.name}
                       loading="lazy"
-                      className="h-20 sm:h-24 md:h-28 w-auto max-w-full object-contain opacity-85 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
+                      className="w-auto max-w-[78%] object-contain opacity-85 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
+                      style={{ height: `${scaleFor(partner.slug) * 7}rem`, maxHeight: "62%" }}
                     />
                     <span className="font-hub text-[9px] sm:text-[10px] uppercase tracking-[0.15em] text-muted-foreground/40 group-hover:text-muted-foreground/70 transition-all duration-300 mt-2">
                       {partner.name}
