@@ -26,6 +26,17 @@ const allPartners = partnerPages.map((p) => ({
 const featuredPartners = allPartners.filter((p) => p.featured);
 const otherPartners = allPartners.filter((p) => !p.featured);
 
+// Optical sizing per logo. Brave (icon-led, square) reads at full height;
+// wordmarks shrink so the visual x-height matches across all marks.
+const LOGO_SCALE: Record<string, number> = {
+  "brave": 1.0,
+  "stand-with-crypto": 0.62,
+  "own-the-doge": 0.42,
+  "world-pizza-champions": 0.85,
+  "ethconf": 0.6,
+};
+const scaleFor = (slug: string) => LOGO_SCALE[slug] ?? 0.8;
+
 const impactStats = [
   { icon: Globe, value: "420+", label: "Cities activated" },
   { icon: Users, value: "50,000+", label: "People fed" },
