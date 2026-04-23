@@ -29,8 +29,8 @@ const otherPartners = allPartners.filter((p) => !p.featured);
 // Optical sizing per logo. Brave (icon-led, square) reads at full height;
 // wordmarks shrink so the visual x-height matches across all marks.
 const LOGO_SCALE: Record<string, number> = {
-  "brave": 1.0,
-  "stand-with-crypto": 0.62,
+  "brave": 1.5,
+  "stand-with-crypto": 0.31,
   "own-the-doge": 0.42,
   "world-pizza-champions": 0.85,
   "ethconf": 0.6,
@@ -116,7 +116,7 @@ const PartnersSection = () => {
                 >
                   <RouterLink
                     to={`/partners/${partner.slug}`}
-                    className="pixel-card relative flex flex-col items-center justify-center rounded-[18px] p-6 sm:p-8 aspect-[16/10] transition-all duration-300 group cursor-pointer border-2"
+                    className="pixel-card relative flex items-center justify-center rounded-[18px] p-6 sm:p-8 aspect-[16/10] transition-all duration-300 group cursor-pointer border-2"
                     style={{
                       background: "hsla(0, 0%, 100%, 0.85)",
                       borderColor: "hsl(var(--border) / 0.6)",
@@ -131,9 +131,9 @@ const PartnersSection = () => {
                       alt={partner.name}
                       loading="lazy"
                       className="w-auto max-w-[80%] object-contain opacity-95 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
-                      style={{ height: `${scaleFor(partner.slug) * 12}rem`, maxHeight: "60%" }}
+                      style={{ height: `${scaleFor(partner.slug) * 9}rem`, maxHeight: "62%" }}
                     />
-                    <span className="font-hub text-[11px] sm:text-xs uppercase tracking-[0.18em] text-muted-foreground/60 group-hover:text-muted-foreground transition-all duration-300 mt-3">
+                    <span className="absolute bottom-4 left-1/2 -translate-x-1/2 font-hub text-[11px] sm:text-xs uppercase tracking-[0.18em] text-muted-foreground/60 group-hover:text-muted-foreground transition-all duration-300 whitespace-nowrap">
                       {partner.name}
                     </span>
                   </RouterLink>
@@ -154,7 +154,7 @@ const PartnersSection = () => {
                 >
                   <RouterLink
                     to={`/partners/${partner.slug}`}
-                    className="pixel-card relative flex flex-col items-center justify-center rounded-[14px] p-4 sm:p-5 aspect-[4/3] transition-all duration-300 group cursor-pointer border-2"
+                    className="pixel-card relative flex items-center justify-center rounded-[14px] p-4 sm:p-5 aspect-[4/3] transition-all duration-300 group cursor-pointer border-2"
                     style={{
                       background: "hsla(0, 0%, 100%, 0.75)",
                       borderColor: "hsl(var(--border) / 0.5)",
@@ -166,9 +166,9 @@ const PartnersSection = () => {
                       alt={partner.name}
                       loading="lazy"
                       className="w-auto max-w-[78%] object-contain opacity-85 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
-                      style={{ height: `${scaleFor(partner.slug) * 7}rem`, maxHeight: "62%" }}
+                      style={{ height: `${scaleFor(partner.slug) * 5.5}rem`, maxHeight: "60%" }}
                     />
-                    <span className="font-hub text-[9px] sm:text-[10px] uppercase tracking-[0.15em] text-muted-foreground/40 group-hover:text-muted-foreground/70 transition-all duration-300 mt-2">
+                    <span className="absolute bottom-4 left-1/2 -translate-x-1/2 font-hub text-[9px] sm:text-[10px] uppercase tracking-[0.15em] text-muted-foreground/40 group-hover:text-muted-foreground/70 transition-all duration-300 whitespace-nowrap">
                       {partner.name}
                     </span>
                   </RouterLink>
