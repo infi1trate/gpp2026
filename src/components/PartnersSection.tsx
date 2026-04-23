@@ -29,8 +29,8 @@ const otherPartners = allPartners.filter((p) => !p.featured);
 // Optical sizing per logo. Brave (icon-led, square) reads at full height;
 // wordmarks shrink so the visual x-height matches across all marks.
 const LOGO_SCALE: Record<string, number> = {
-  "brave": 1.0,
-  "stand-with-crypto": 0.62,
+  "brave": 1.5,
+  "stand-with-crypto": 0.31,
   "own-the-doge": 0.42,
   "world-pizza-champions": 0.85,
   "ethconf": 0.6,
