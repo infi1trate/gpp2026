@@ -6,12 +6,16 @@ import ownthedogeLogo from "@/assets/partners/ownthedoge-logo.png";
 import worldPizzaChampionsLogo from "@/assets/partners/worldpizzachampions-logo.png";
 import ethconfLogo from "@/assets/partners/ethconf-logo.png";
 
+// Per-logo optical sizing.
+// `heightScale` normalizes visual weight: tall/square marks render shorter,
+// wide wordmarks render taller, so all logos read at the same x-height.
+// `widthRem` is the slot width (height * trimmed-aspect, rounded for rhythm).
 const partners = [
-  { name: "Brave", logo: braveLogo },
-  { name: "Stand With Crypto", logo: standwithcryptoLogo },
-  { name: "Own The Doge", logo: ownthedogeLogo },
-  { name: "World Pizza Champions", logo: worldPizzaChampionsLogo },
-  { name: "ETHConf", logo: ethconfLogo },
+  { name: "Brave", logo: braveLogo, heightScale: 1.0, widthRem: 4.5 },           // square-ish icon+wordmark, aspect ~0.88
+  { name: "Stand With Crypto", logo: standwithcryptoLogo, heightScale: 0.7, widthRem: 8.5 }, // wide wordmark, aspect ~2.84
+  { name: "Own The Doge", logo: ownthedogeLogo, heightScale: 0.55, widthRem: 11 },           // very wide wordmark, aspect ~6.12
+  { name: "World Pizza Champions", logo: worldPizzaChampionsLogo, heightScale: 1.0, widthRem: 6.5 }, // crest, aspect ~1.5
+  { name: "ETHConf", logo: ethconfLogo, heightScale: 0.7, widthRem: 9 },         // wide wordmark, aspect ~3.05
 ];
 
 const PartnerLogoStrip = () => {
@@ -20,7 +24,8 @@ const PartnerLogoStrip = () => {
   const logoRow = partners.map((p, i) => (
     <div
       key={`${p.name}-${i}`}
-      className="flex h-16 md:h-20 min-w-[5.5rem] md:min-w-[6.75rem] items-center justify-center shrink-0 overflow-visible"
+      className="flex h-16 md:h-20 items-center justify-center shrink-0 overflow-visible"
+      style={{ width: `${p.widthRem}rem` }}
     >
       <img
         src={p.logo}
@@ -28,7 +33,8 @@ const PartnerLogoStrip = () => {
         loading="lazy"
         width={512}
         height={512}
-        className="max-h-full w-auto object-contain grayscale opacity-40 hover:grayscale-0 hover:opacity-90 transition-all duration-300 scale-[1.15]"
+        className="w-auto object-contain grayscale opacity-40 hover:grayscale-0 hover:opacity-90 transition-all duration-300"
+        style={{ maxHeight: `${p.heightScale * 100}%` }}
       />
     </div>
   ));
@@ -48,10 +54,10 @@ const PartnerLogoStrip = () => {
       >
 
         <div
-          className="flex items-center gap-8 animate-marquee"
+          className="flex items-center gap-6 animate-marquee"
           style={{
             animationPlayState: paused ? "paused" : "running",
-            animationDuration: "20s",
+            animationDuration: "28s",
             width: "max-content",
           }}
         >
