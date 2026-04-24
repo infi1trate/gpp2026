@@ -1,164 +1,212 @@
-import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
-
-const steps = [
-  {
-    year: "2010",
-    title: "The Transaction",
-    body: "Two pizzas. 10,000 BTC. The moment cryptocurrency left the screen and entered the real world.",
-    accent: "hsla(5, 85%, 50%, 0.8)",
-  },
-  {
-    year: "2021",
-    title: "The Movement",
-    body: "A handful of crypto believers launched PizzaDAO with one rule: free pizza for everyone. The first Global Pizza Party spanned dozens of cities overnight.",
-    accent: "hsla(45, 95%, 57%, 0.9)",
-  },
-  {
-    year: "2026",
-    title: "The Party",
-    body: "Six years in. 500+ cities. 25,000+ people. What started as homage became the biggest decentralized celebration on Earth.",
-    accent: "hsla(145, 55%, 45%, 0.8)",
-  },
-];
+import { motion } from "framer-motion";
 
 const spring = { type: "spring" as const, stiffness: 100, damping: 18 };
 
+const chapters = [
+  {
+    label: "Chapter I",
+    kicker: "History",
+    title: "The transaction that started it all",
+    body: [
+      "On May 22, 2010, Laszlo Hanyecz completed the first peer-to-peer purchase made entirely online — two pizzas, paid digitally.",
+      "That single moment proved communities built around technology could create real-world value. PizzaDAO has celebrated it every year since 2021.",
+    ],
+    stat: { value: "GPP6", caption: "The sixth edition — and the most ambitious yet." },
+  },
+  {
+    label: "Chapter II",
+    kicker: "Mission",
+    title: "Locally organized. Globally coordinated.",
+    body: [
+      "Local builders run the ground. PizzaDAO and its partners provide the infrastructure, funding, and network. The pizza is always free.",
+      "This is community coordination at unprecedented scale — not a conference, not a brand activation, not a side event. A simultaneous, multi-continent celebration of the people who build technology that matters.",
+    ],
+    stat: { value: "500 cities", caption: "100+ countries. One day." },
+  },
+  {
+    label: "Chapter III",
+    kicker: "Impact",
+    title: "We don't just throw parties. We build year-round.",
+    body: [
+      "Every week, our communities host education sessions, workshops, talks, and hands-on experiences that upskill builders across every city we operate in.",
+      "Between events, we ship real technology. Real products. Real tools. Built by real people from the ground up.",
+    ],
+    stat: { value: "52 weeks", caption: "Of programming between every Global Pizza Party." },
+  },
+];
+
+const timeline = [
+  { year: "2010", label: "The transaction" },
+  { year: "2021", label: "PizzaDAO begins" },
+  { year: "2026", label: "GPP6 — global" },
+];
+
 const StorySection = () => {
-  const quoteRef = useRef<HTMLQuoteElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: quoteRef,
-    offset: ["start end", "end start"],
-  });
-
-  const quoteScale = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [0.92, 1, 1, 0.97]);
-  const quoteY = useTransform(scrollYProgress, [0, 0.3, 0.7, 1], [30, 0, 0, -10]);
-
   return (
-    <section id="about" className="relative py-16 sm:py-20 md:py-28 overflow-hidden">
-      {/* Subtle radial glow behind content */}
+    <section id="about" className="relative py-20 sm:py-28 md:py-36 overflow-hidden">
+      {/* Soft atmospheric wash */}
       <div
         className="pointer-events-none absolute inset-0"
         aria-hidden
         style={{
           background:
-            "radial-gradient(ellipse 60% 50% at 50% 40%, hsla(199,78%,82%,0.25) 0%, transparent 70%), radial-gradient(ellipse 40% 35% at 50% 65%, hsla(45,95%,57%,0.06) 0%, transparent 60%)",
+            "radial-gradient(ellipse 55% 45% at 50% 30%, hsla(199,78%,82%,0.18) 0%, transparent 70%)",
         }}
       />
-      <div className="relative max-w-2xl mx-auto px-5 sm:px-6">
-        {/* ── Label ── */}
-        <motion.span
-          className="block text-center font-hub text-[9px] tracking-[0.35em] uppercase text-muted-foreground/60 mb-5"
+
+      <div className="relative max-w-5xl mx-auto px-5 sm:px-8">
+        {/* ── Eyebrow ── */}
+        <motion.div
           initial={{ opacity: 0, y: 10 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={spring}
+          className="flex items-center justify-center gap-3 mb-10 sm:mb-14"
         >
-          Calling All Earthlings 🌍
-        </motion.span>
-
-        {/* ── Central statement with scroll-driven scale ── */}
-        <motion.blockquote
-          ref={quoteRef}
-          className="relative text-center"
-          style={{
-            scale: quoteScale,
-            y: quoteY,
-            filter: "drop-shadow(0 0 48px hsla(45, 95%, 57%, 0.08)) drop-shadow(0 4px 24px hsla(220, 30%, 15%, 0.06))",
-          }}
-        >
-          <span
-            className="absolute -top-8 left-1/2 -translate-x-1/2 font-hub-display text-[6rem] sm:text-[8rem] leading-none text-primary/[0.04] select-none pointer-events-none"
-            aria-hidden
-          >
-            "
+          <span className="h-px w-8 bg-border" />
+          <span className="font-hub text-[10px] tracking-[0.4em] uppercase text-muted-foreground/70">
+            The Story of GPP
           </span>
-          <p className="font-hub-display text-[1.75rem] sm:text-[2.25rem] md:text-[2.75rem] text-foreground leading-[1.2] tracking-[-0.01em]">
-            10,000 BTC for two pizzas. The most expensive meal in history became
-            the most generous movement on Earth.
-          </p>
-        </motion.blockquote>
+          <span className="h-px w-8 bg-border" />
+        </motion.div>
 
-        {/* ── Supporting paragraph ── */}
-        <motion.p
-          className="prose-editorial text-muted-foreground text-center mt-5 max-w-lg mx-auto"
+        {/* ── Opening editorial statement ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ ...spring, delay: 0.05 }}
+          className="max-w-3xl mx-auto text-center"
+        >
+          <h2 className="font-hub-display text-[2rem] sm:text-[2.75rem] md:text-[3.25rem] text-foreground leading-[1.1] tracking-[-0.015em]">
+            10,000 BTC for two pizzas became
+            <span className="block text-primary/90">the most generous movement on Earth.</span>
+          </h2>
+          <p className="prose-editorial text-muted-foreground mt-6 sm:mt-8 max-w-xl mx-auto">
+            One transaction. Sixteen years. A worldwide celebration of the people who build technology that matters.
+          </p>
+        </motion.div>
+
+        {/* ── Divider ── */}
+        <motion.div
+          className="mx-auto my-16 sm:my-20 md:my-24 w-px h-12 bg-border"
+          initial={{ scaleY: 0 }}
+          whileInView={{ scaleY: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6, ease: "easeOut" }}
+          style={{ transformOrigin: "top" }}
+        />
+
+        {/* ── Three editorial chapters ── */}
+        <div className="flex flex-col gap-16 sm:gap-20 md:gap-24">
+          {chapters.map((ch, i) => (
+            <motion.article
+              key={ch.kicker}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-80px" }}
+              transition={{ ...spring, delay: 0.05 }}
+              className="grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 items-start"
+            >
+              {/* Left rail: chapter marker */}
+              <div className="md:col-span-3">
+                <div className="flex md:flex-col items-baseline md:items-start gap-3 md:gap-2">
+                  <span className="font-data-lg text-[10px] tracking-[0.35em] uppercase text-muted-foreground/60 tabular-nums">
+                    {ch.label}
+                  </span>
+                  <span className="font-hub-display text-2xl sm:text-3xl text-primary/90 leading-none">
+                    {ch.kicker}
+                  </span>
+                </div>
+                <div className="hidden md:block mt-5 h-px w-10 bg-primary/30" />
+              </div>
+
+              {/* Right column: title + body + stat */}
+              <div className="md:col-span-9">
+                <h3 className="font-hub-display text-[1.5rem] sm:text-[1.875rem] md:text-[2.125rem] text-foreground leading-[1.2] tracking-[-0.01em] max-w-2xl">
+                  {ch.title}
+                </h3>
+                <div className="mt-5 sm:mt-6 space-y-4 max-w-2xl">
+                  {ch.body.map((p, idx) => (
+                    <p key={idx} className="prose-editorial text-muted-foreground leading-[1.75]">
+                      {p}
+                    </p>
+                  ))}
+                </div>
+
+                {/* Inline stat callout */}
+                <div className="mt-7 sm:mt-8 flex items-baseline gap-3 pt-5 border-t border-border/60 max-w-2xl">
+                  <span className="font-hub-display text-xl sm:text-2xl text-foreground tabular-nums">
+                    {ch.stat.value}
+                  </span>
+                  <span className="font-body text-sm text-muted-foreground/80">
+                    {ch.stat.caption}
+                  </span>
+                </div>
+              </div>
+            </motion.article>
+          ))}
+        </div>
+
+        {/* ── Minimal timeline (proof, not primary) ── */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={spring}
+          className="mt-20 sm:mt-28 md:mt-32"
+        >
+          <div className="max-w-3xl mx-auto">
+            <div className="flex items-center justify-center gap-3 mb-8">
+              <span className="h-px w-6 bg-border" />
+              <span className="font-hub text-[9px] tracking-[0.4em] uppercase text-muted-foreground/60">
+                Sixteen years in three moments
+              </span>
+              <span className="h-px w-6 bg-border" />
+            </div>
+
+            <div className="relative">
+              {/* Thin spine */}
+              <div className="absolute top-[7px] left-0 right-0 h-px bg-border" />
+              <div className="relative grid grid-cols-3 gap-4">
+                {timeline.map((t, i) => (
+                  <div
+                    key={t.year}
+                    className={`flex flex-col items-${i === 0 ? "start" : i === timeline.length - 1 ? "end" : "center"} text-${i === 0 ? "left" : i === timeline.length - 1 ? "right" : "center"}`}
+                  >
+                    <span
+                      className="w-[14px] h-[14px] rounded-full bg-card border-2 border-primary/60"
+                      aria-hidden
+                    />
+                    <span className="font-data-lg text-sm font-bold tabular-nums text-foreground mt-3">
+                      {t.year}
+                    </span>
+                    <span className="font-body text-xs text-muted-foreground/70 mt-1">
+                      {t.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* ── Closing line ── */}
+        <motion.div
           initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ ...spring, delay: 0.1 }}
+          className="mt-20 sm:mt-28 text-center max-w-2xl mx-auto"
         >
-          One day a year, the world throws a pizza party. No tickets. No borders.
-          Just people, pizza, and the spirit of the most legendary transaction ever made.
-        </motion.p>
-
-        {/* ── Divider ── */}
-        <motion.div
-          className="mx-auto my-10 sm:my-14 w-10 h-px bg-border"
-          initial={{ scaleX: 0 }}
-          whileInView={{ scaleX: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-        />
-
-        {/* ── Timeline ── */}
-        <div className="relative">
-          {/* Animated spine */}
-          <motion.div
-            className="absolute top-0 bottom-0 left-[19px] sm:left-[23px] w-px origin-top"
-            style={{
-              background:
-                "linear-gradient(to bottom, transparent, hsl(var(--border)), hsl(var(--border)), transparent)",
-            }}
-            initial={{ scaleY: 0 }}
-            whileInView={{ scaleY: 1 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-          />
-
-          <div className="flex flex-col gap-10 sm:gap-12">
-            {steps.map((step, i) => (
-              <motion.div
-                key={step.year}
-                className="relative flex items-start gap-6 sm:gap-8"
-                initial={{ opacity: 0, x: -16, y: 16 }}
-                whileInView={{ opacity: 1, x: 0, y: 0 }}
-                viewport={{ once: true, margin: "-60px" }}
-                transition={{ delay: 0.25 + i * 0.15, ...spring }}
-              >
-                {/* Node with pulse on entry */}
-                <div className="relative shrink-0 flex flex-col items-center z-10">
-                  <motion.div
-                    className="w-[10px] h-[10px] sm:w-3 sm:h-3 rounded-full border-[2.5px] border-card"
-                    style={{
-                      background: step.accent,
-                      boxShadow: `0 0 12px ${step.accent.replace(/[\d.]+\)$/, "0.4)")}`,
-                    }}
-                    initial={{ scale: 0 }}
-                    whileInView={{ scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: 0.2 + i * 0.15, type: "spring", stiffness: 300, damping: 15 }}
-                  />
-                </div>
-
-                {/* Content — micro card */}
-                <div className="pixel-card min-w-0 px-5 py-4 border-2" style={{ borderRadius: "var(--radius-card-sm)", background: "hsla(0, 0%, 100%, 0.7)", borderColor: "hsl(220 18% 75%)" }}>
-                  <span
-                    className="font-data-lg text-xs sm:text-sm font-bold tabular-nums tracking-widest"
-                    style={{ color: step.accent }}
-                  >
-                    {step.year}
-                  </span>
-                  <h3 className="font-hub-display text-xl sm:text-2xl text-foreground mt-0.5 mb-1.5">
-                    {step.title}
-                  </h3>
-                  <p className="prose-editorial text-muted-foreground leading-[1.8]">
-                    {step.body}
-                  </p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
+          <div className="mx-auto w-10 h-[2px] rounded-full bg-primary/30 mb-8" />
+          <p className="font-hub-display text-2xl sm:text-3xl md:text-[2.25rem] text-foreground leading-[1.25] tracking-[-0.01em]">
+            GPP6 is not just a moment. It is a movement.
+          </p>
+          <p className="font-body text-base sm:text-lg text-muted-foreground/80 mt-5">
+            Show up. Build something. Eat pizza.
+          </p>
+        </motion.div>
       </div>
     </section>
   );
