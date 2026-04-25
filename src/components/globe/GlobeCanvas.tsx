@@ -69,26 +69,42 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, i
     }, 2500);
   }, []);
 
-  // Double-click to gracefully reset zoom & rotation
-  const handleDoubleClick = useCallback(() => {
+  // Smoothly animate camera distance to a target value
+  const animateToDistance = useCallback((targetDist: number, duration = 500) => {
     const controls = controlsRef.current;
     if (!controls) return;
     const cam = controls.object as THREE.PerspectiveCamera;
-    const target = defaultDistanceRef.current;
     const start = cam.position.length();
+    const clamped = Math.max(3.6, Math.min(8.5, targetDist));
     const startTime = performance.now();
-    const duration = 600;
     const animate = () => {
       const t = Math.min(1, (performance.now() - startTime) / duration);
-      // ease-out cubic
       const eased = 1 - Math.pow(1 - t, 3);
-      const dist = start + (target - start) * eased;
+      const dist = start + (clamped - start) * eased;
       cam.position.setLength(dist);
       controls.update();
       if (t < 1) requestAnimationFrame(animate);
     };
     animate();
   }, []);
+
+  const handleZoomIn = useCallback(() => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+    const cam = controls.object as THREE.PerspectiveCamera;
+    animateToDistance(cam.position.length() * 0.82, 350);
+  }, [animateToDistance]);
+
+  const handleZoomOut = useCallback(() => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+    const cam = controls.object as THREE.PerspectiveCamera;
+    animateToDistance(cam.position.length() * 1.22, 350);
+  }, [animateToDistance]);
+
+  const handleReset = useCallback(() => {
+    animateToDistance(defaultDistanceRef.current, 650);
+  }, [animateToDistance]);
 
   useEffect(() => () => {
     if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
