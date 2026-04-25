@@ -17,7 +17,9 @@ interface CityMarkerProps {
 /* ── Dot sizes in CSS px ── */
 const DOT_SIZE = 7;
 const DOT_SIZE_PHOTO = 10;
-const HIT_SIZE = 28;
+// Generous invisible hit area — forgiving precision in dense regions.
+// Visible dots stay small; the click target is much larger.
+const HIT_SIZE = 44;
 
 const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMarkerProps) => {
   const [hovered, setHovered] = useState(false);
