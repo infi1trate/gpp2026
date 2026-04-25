@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { getGalleryFeed, getRegionChapters, type GalleryPhoto } from "@/lib/galleryData";
 import PhotoSlideshow from "@/components/PhotoSlideshow";
-import MiniGlobeNav from "@/components/gallery/MiniGlobeNav";
 import GalleryHeroSlideshow from "@/components/gallery/GalleryHeroSlideshow";
 import RegionNav from "@/components/gallery/RegionNav";
 import CompactRegionBlock from "@/components/gallery/CompactRegionBlock";
@@ -21,6 +20,8 @@ const Gallery = () => {
   const [activeRegion, setActiveRegion] = useState<string | null>(null);
   const [activeCountry, setActiveCountry] = useState<string | null>(null);
   const regionRefs = useRef<Record<string, HTMLElement | null>>({});
+  // Track manual clicks to avoid the observer immediately overwriting the active region
+  const lockUntilRef = useRef<number>(0);
 
   const openSlideshow = useCallback(
     (photo: GalleryPhoto) => {
@@ -34,6 +35,7 @@ const Gallery = () => {
   const scrollToRegion = useCallback((regionId: string) => {
     setActiveRegion(regionId);
     setActiveCountry(null);
+    lockUntilRef.current = Date.now() + 900;
     const el = regionRefs.current[regionId];
     if (el) {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -44,16 +46,27 @@ const Gallery = () => {
     setActiveCountry(country || null);
   }, []);
 
-  // Intersection observer for active region tracking
+  // Active region tracking via intersection observer (skips during manual scroll lock)
   useEffect(() => {
     const observers: IntersectionObserver[] = [];
+    const visibleSet = new Set<string>();
+
     for (const [region, el] of Object.entries(regionRefs.current)) {
       if (!el) continue;
       const obs = new IntersectionObserver(
         ([entry]) => {
-          if (entry.isIntersecting) setActiveRegion(region);
+          if (entry.isIntersecting) visibleSet.add(region);
+          else visibleSet.delete(region);
+
+          if (Date.now() < lockUntilRef.current) return;
+
+          // Pick the topmost visible region in chapter order
+          const ordered = chapters.map((c) => c.region).filter((r) => visibleSet.has(r));
+          if (ordered.length > 0) {
+            setActiveRegion((prev) => (prev === ordered[0] ? prev : ordered[0]));
+          }
         },
-        { rootMargin: "-20% 0px -70% 0px", threshold: 0 }
+        { rootMargin: "-25% 0px -65% 0px", threshold: 0 }
       );
       obs.observe(el);
       observers.push(obs);
@@ -61,10 +74,10 @@ const Gallery = () => {
     return () => observers.forEach((o) => o.disconnect());
   }, [chapters]);
 
-  const globeRegions = useMemo(
+  const navRegions = useMemo(
     () =>
       chapters
-        .filter((c) => c.photos.length > 1)
+        .filter((c) => c.photos.length > 0)
         .map((c) => ({
           id: c.region,
           label: c.region,
@@ -74,46 +87,73 @@ const Gallery = () => {
   );
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Sticky header with nav */}
+    <div className="min-h-screen bg-background relative">
+      {/* Atmospheric background wash */}
       <div
-        className="sticky top-0 z-50 backdrop-blur-md border-b"
+        className="pointer-events-none fixed inset-0 -z-10"
         style={{
-          background: "hsla(var(--background) / 0.88)",
-          borderColor: "hsl(var(--border) / 0.15)",
+          background:
+            "radial-gradient(80% 50% at 50% 0%, hsl(var(--primary) / 0.05) 0%, transparent 60%), radial-gradient(60% 40% at 80% 100%, hsl(var(--primary) / 0.03) 0%, transparent 70%)",
+        }}
+      />
+
+      {/* Sticky top bar — back link only (clean) */}
+      <div
+        className="sticky top-0 z-50 backdrop-blur-xl border-b"
+        style={{
+          background: "hsla(var(--background) / 0.85)",
+          borderColor: "hsl(var(--border) / 0.18)",
         }}
       >
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 h-14 flex items-center justify-between">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 h-12 sm:h-14 flex items-center justify-between">
           <Link
             to="/"
-            className="flex items-center gap-2 text-foreground/50 hover:text-foreground transition-colors"
+            className="flex items-center gap-1.5 text-foreground/60 hover:text-foreground transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             <span className="text-sm font-body font-medium">Back</span>
           </Link>
-
-          {/* Mini globe — desktop */}
-          <div className="hidden sm:block">
-            <MiniGlobeNav
-              regions={globeRegions}
-              activeRegion={activeRegion}
-              onRegionClick={scrollToRegion}
-            />
-          </div>
+          <span
+            className="hidden sm:block font-body tracking-[0.22em] uppercase"
+            style={{
+              fontSize: "10px",
+              color: "hsl(var(--muted-foreground) / 0.55)",
+            }}
+          >
+            The Global Pizza Archive
+          </span>
+          <span
+            className="hidden sm:block font-body tabular-nums"
+            style={{
+              fontSize: "11px",
+              color: "hsl(var(--muted-foreground) / 0.5)",
+            }}
+          >
+            {allPhotos.length} moments
+          </span>
         </div>
       </div>
 
       {/* Hero section */}
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 pt-10 sm:pt-16">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 pt-10 sm:pt-16 lg:pt-20">
         {/* Title */}
         <motion.div
-          className="mb-6 sm:mb-8"
-          initial={{ opacity: 0, y: 12 }}
+          className="mb-7 sm:mb-10 max-w-3xl"
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
         >
+          <span
+            className="font-body tracking-[0.25em] uppercase block mb-3 sm:mb-4"
+            style={{
+              fontSize: "10px",
+              color: "hsl(var(--primary) / 0.85)",
+            }}
+          >
+            Volume One · 2010 — 2026
+          </span>
           <h1
-            className="font-hub-display text-3xl sm:text-4xl lg:text-[3rem] leading-[0.92] tracking-[-0.02em]"
+            className="font-hub-display text-[2.2rem] sm:text-5xl lg:text-[4rem] leading-[0.92] tracking-[-0.025em]"
             style={{ color: "hsl(var(--foreground))" }}
           >
             The Global
@@ -121,63 +161,93 @@ const Gallery = () => {
             Pizza Archive
           </h1>
           <p
-            className="text-sm font-body mt-2 max-w-md leading-relaxed"
+            className="text-sm sm:text-base font-body mt-4 sm:mt-5 max-w-xl leading-relaxed"
             style={{ color: "hsl(var(--muted-foreground))" }}
           >
-            Moments from pizza parties around the world.
+            A curated record of moments from pizza parties around the world —
+            captured city by city, region by region, year after year.
           </p>
         </motion.div>
 
         {/* Rotating hero collage */}
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15, duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ delay: 0.15, duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
         >
           <GalleryHeroSlideshow photos={allPhotos} onPhotoClick={openSlideshow} />
         </motion.div>
+      </div>
 
-        {/* Region + country navigation */}
-        <motion.div
-          className="mt-6 sm:mt-8"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3, duration: 0.5 }}
-        >
+      {/* STICKY filter bar — sits below the topbar after the hero scrolls past */}
+      <div
+        className="sticky z-40 mt-8 sm:mt-10 backdrop-blur-xl border-b"
+        style={{
+          top: "var(--gallery-topbar, 48px)",
+          background: "hsla(var(--background) / 0.9)",
+          borderColor: "hsl(var(--border) / 0.18)",
+        }}
+      >
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-2.5 sm:py-3">
           <RegionNav
-            regions={globeRegions}
+            regions={navRegions}
             activeRegion={activeRegion}
             onRegionClick={scrollToRegion}
             photos={allPhotos}
             onCountryClick={handleCountryClick}
             activeCountry={activeCountry}
           />
-        </motion.div>
+        </div>
       </div>
 
       {/* Region blocks */}
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 mt-10 sm:mt-14 space-y-12 sm:space-y-16">
-        {chapters.map((chapter) => (
-          <CompactRegionBlock
-            key={chapter.region}
-            region={chapter.region}
-            subtitle={chapter.subtitle}
-            photos={chapter.photos}
-            cityCount={chapter.cityCount}
-            onPhotoClick={openSlideshow}
-            sectionRef={(el) => {
-              regionRefs.current[chapter.region] = el;
-            }}
-            countryFilter={activeRegion === chapter.region ? activeCountry : null}
-          />
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 mt-12 sm:mt-20 space-y-16 sm:space-y-24 lg:space-y-28">
+        {chapters.map((chapter, i) => (
+          <div key={chapter.region}>
+            <CompactRegionBlock
+              region={chapter.region}
+              subtitle={chapter.subtitle}
+              photos={chapter.photos}
+              cityCount={chapter.cityCount}
+              onPhotoClick={openSlideshow}
+              sectionRef={(el) => {
+                regionRefs.current[chapter.region] = el;
+              }}
+              countryFilter={activeRegion === chapter.region ? activeCountry : null}
+              index={i}
+            />
+            {/* Divider between regions */}
+            {i < chapters.length - 1 && (
+              <div className="mt-16 sm:mt-24 lg:mt-28 flex items-center justify-center">
+                <div
+                  className="h-px w-16 sm:w-24"
+                  style={{ background: "hsl(var(--border) / 0.5)" }}
+                />
+                <div
+                  className="mx-3 w-1 h-1 rounded-full"
+                  style={{ background: "hsl(var(--primary) / 0.4)" }}
+                />
+                <div
+                  className="h-px w-16 sm:w-24"
+                  style={{ background: "hsl(var(--border) / 0.5)" }}
+                />
+              </div>
+            )}
+          </div>
         ))}
       </div>
 
       {/* Footer stats */}
-      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-18 text-center">
+      <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 py-20 sm:py-24 text-center">
         <span
-          className="text-[11px] font-body tracking-[0.15em] uppercase"
-          style={{ color: "hsl(var(--muted-foreground) / 0.3)" }}
+          className="text-[10px] font-body tracking-[0.25em] uppercase block"
+          style={{ color: "hsl(var(--muted-foreground) / 0.45)" }}
+        >
+          End of archive
+        </span>
+        <span
+          className="text-xs font-body tabular-nums mt-2 block"
+          style={{ color: "hsl(var(--muted-foreground) / 0.65)" }}
         >
           {allPhotos.length} photos · {new Set(allPhotos.map((p) => p.city)).size} cities ·{" "}
           {chapters.length} regions
