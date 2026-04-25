@@ -110,7 +110,7 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, isHovered = fal
       }
     } else {
       blastElapsedRef.current = 0;
-      const targetSpeed = isDragging ? 0 : 0.07;
+      const targetSpeed = isDragging || isHovered ? 0 : 0.07;
       rotationSpeed.current += (targetSpeed - rotationSpeed.current) * 0.015;
       groupRef.current.rotation.y += delta * rotationSpeed.current;
       // Ease back to neutral tilt
