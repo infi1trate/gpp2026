@@ -12,6 +12,7 @@ interface StylizedGlobeProps {
   onSelectCity: (city: GlobeCity) => void;
   selectedSlug: string | null;
   isDragging: boolean;
+  isHovered?: boolean;
   photoPinSuppressed?: boolean;
   isMobile?: boolean;
   onPhotoPinClick?: (city: CityEntry) => void;
