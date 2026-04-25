@@ -12,6 +12,7 @@ interface StylizedGlobeProps {
   onSelectCity: (city: GlobeCity) => void;
   selectedSlug: string | null;
   isDragging: boolean;
+  isHovered?: boolean;
   photoPinSuppressed?: boolean;
   isMobile?: boolean;
   onPhotoPinClick?: (city: CityEntry) => void;
@@ -67,7 +68,7 @@ const globeFragmentShader = `
 
 const OUTLINE_SCALE = 1.016;
 
-const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle", isBlastMode = false }: StylizedGlobeProps) => {
+const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, isHovered = false, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle", isBlastMode = false }: StylizedGlobeProps) => {
   const groupRef = useRef<THREE.Group>(null!);
   const rotationSpeed = useRef(0.05);
   const blastTiltApplied = useRef(false);
@@ -109,7 +110,7 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, photoPinSuppres
       }
     } else {
       blastElapsedRef.current = 0;
-      const targetSpeed = isDragging ? 0 : 0.07;
+      const targetSpeed = isDragging || isHovered ? 0 : 0.07;
       rotationSpeed.current += (targetSpeed - rotationSpeed.current) * 0.015;
       groupRef.current.rotation.y += delta * rotationSpeed.current;
       // Ease back to neutral tilt
