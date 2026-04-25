@@ -112,10 +112,9 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, i
 
   return (
     <div
-      style={{ width: "100%", height: "100%" }}
+      style={{ width: "100%", height: "100%", position: "relative" }}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
-      onDoubleClick={handleDoubleClick}
     >
       <Canvas
         camera={{ position: [0, 0, 6.6], fov: CAMERA_FOV, near: 0.1, far: 30 }}
@@ -141,7 +140,7 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, i
         </Suspense>
         <OrbitControls
           ref={controlsRef}
-          enableZoom
+          enableZoom={false}
           enablePan={false}
           rotateSpeed={0.25}
           dampingFactor={0.05}
@@ -152,9 +151,53 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, i
           maxPolarAngle={Math.PI * 0.7}
           minDistance={3.6}
           maxDistance={8.5}
-          zoomSpeed={0.55}
         />
       </Canvas>
+
+      {/* Minimal zoom controls — Apple Maps inspired */}
+      {!isBlastMode && (
+        <div
+          className="absolute bottom-3 right-3 z-20 flex flex-col items-center gap-1.5 opacity-70 hover:opacity-100 transition-opacity duration-300"
+          style={{ pointerEvents: "auto" }}
+          onPointerEnter={(e) => e.stopPropagation()}
+        >
+          <div className="flex flex-col rounded-full bg-white/85 backdrop-blur-md border border-black/5 shadow-[0_2px_10px_hsla(220,30%,15%,0.08)] overflow-hidden">
+            <button
+              type="button"
+              aria-label="Zoom in"
+              onClick={handleZoomIn}
+              className="w-8 h-8 flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-black/5 transition-colors"
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                <line x1="7" y1="2.5" x2="7" y2="11.5" />
+                <line x1="2.5" y1="7" x2="11.5" y2="7" />
+              </svg>
+            </button>
+            <div className="h-px bg-black/8 mx-1.5" />
+            <button
+              type="button"
+              aria-label="Zoom out"
+              onClick={handleZoomOut}
+              className="w-8 h-8 flex items-center justify-center text-foreground/70 hover:text-foreground hover:bg-black/5 transition-colors"
+            >
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                <line x1="2.5" y1="7" x2="11.5" y2="7" />
+              </svg>
+            </button>
+          </div>
+          <button
+            type="button"
+            aria-label="Reset view"
+            onClick={handleReset}
+            className="w-8 h-8 flex items-center justify-center rounded-full bg-white/85 backdrop-blur-md border border-black/5 shadow-[0_2px_10px_hsla(220,30%,15%,0.08)] text-foreground/70 hover:text-foreground hover:bg-white transition-colors"
+          >
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="7" cy="7" r="4.5" />
+              <circle cx="7" cy="7" r="1" fill="currentColor" stroke="none" />
+            </svg>
+          </button>
+        </div>
+      )}
     </div>
   );
 };
