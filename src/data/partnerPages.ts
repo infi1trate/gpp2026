@@ -86,6 +86,22 @@ export const partnerPages: PartnerPageData[] = [
     culturalAlignment:
       "PizzaDAO and World Pizza Champions share a love for **pizza as a force for connection.** Both believe that food brings people together in ways nothing else can, and that excellence in craft deserves to be celebrated.\n\nGenerosity, mastery, and an unwavering belief in the power of a shared meal define both communities.",
   },
+  {
+    slug: "ens",
+    name: "ENS",
+    url: "https://ens.domains/",
+    logo: ensLogo,
+    brandColor: "201, 79%, 46%",
+    heroSubhead: "Names for the decentralized world.",
+    whyThisPartner:
+      "ENS represents one of the most important ideas in crypto: **that identity should belong to the people who own it.** PizzaDAO partnered with ENS because the Global Pizza Party is, at its core, about people showing up under their own name, in their own city, for their own community.\n\nA human-readable name is the simplest, most personal piece of infrastructure on the internet. It is the bridge between the wallet and the person.\n\n*Why this matters:* Communities are built on names you can remember and trust.",
+    partnerStory:
+      "ENS, the Ethereum Name Service, is the **decentralized naming protocol that turns long, unreadable wallet addresses into simple, human names** like `pizzadao.eth`. It is one of the most widely used pieces of public infrastructure in the entire Ethereum ecosystem.\n\nGoverned by the ENS DAO, the protocol is owned and stewarded by its community. Millions of names have been registered, and ENS is now integrated across thousands of wallets, apps, and services.\n\nBeyond naming, ENS is quietly becoming **the identity layer of the open internet**, used for profiles, avatars, websites, and reputation across the web3 stack.",
+    whyItMatters:
+      "ENS's partnership gives PizzaDAO a **shared language for identity** across cities, hosts, and attendees. When organizers and partygoers carry an ENS name, they bring a portable, verifiable identity to every event they attend.\n\nIt also reinforces what the Global Pizza Party stands for: a world where people own their name, their data, and their place in the community. ENS is the quiet plumbing that makes that world possible.\n\n*What this unlocks:* A common identity layer for a global, decentralized celebration.",
+    culturalAlignment:
+      "PizzaDAO and ENS share a deep belief in **public goods, open infrastructure, and community ownership.** Both projects are stewarded by their users rather than controlled by a central company.\n\nA commitment to permissionless participation, decentralization, and giving people real ownership of what they build runs through both communities.",
+  },
 ];
 
 export const getPartnerBySlug = (slug: string): PartnerPageData | undefined =>
