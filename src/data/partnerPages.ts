@@ -2,6 +2,7 @@ import braveLogo from "@/assets/partners/brave-logo.png";
 import standwithcryptoLogo from "@/assets/partners/standwithcrypto-logo.png";
 import ownthedogeLogo from "@/assets/partners/ownthedoge-logo.png";
 import worldPizzaChampionsLogo from "@/assets/partners/worldpizzachampions-logo.png";
+import ensLogo from "@/assets/partners/ens-logo.png";
 
 
 export interface PartnerPageData {
