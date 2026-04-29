@@ -10,7 +10,7 @@ import worldPizzaChampionsLogo from "@/assets/partners/worldpizzachampions-logo.
 // wide wordmarks render taller, so all logos read at the same x-height.
 // `widthRem` is the slot width (height * trimmed-aspect, rounded for rhythm).
 const partners = [
-  { name: "Brave", logo: braveLogo, heightScale: 1.15, widthRem: 5 },            // square-ish icon+wordmark, aspect ~0.88
+  { name: "Brave", logo: braveLogo, heightScale: 0.7, widthRem: 9 },             // wide icon+wordmark, aspect ~3.2
   { name: "Stand With Crypto", logo: standwithcryptoLogo, heightScale: 0.7, widthRem: 8.5 }, // wide wordmark, aspect ~2.84
   { name: "Own The Doge", logo: ownthedogeLogo, heightScale: 0.55, widthRem: 11 },           // very wide wordmark, aspect ~6.12
   { name: "World Pizza Champions", logo: worldPizzaChampionsLogo, heightScale: 1.0, widthRem: 6.5 }, // crest, aspect ~1.5
