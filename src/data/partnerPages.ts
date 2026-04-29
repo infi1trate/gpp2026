@@ -2,7 +2,7 @@ import braveLogo from "@/assets/partners/brave-logo.png";
 import standwithcryptoLogo from "@/assets/partners/standwithcrypto-logo.png";
 import ownthedogeLogo from "@/assets/partners/ownthedoge-logo.png";
 import worldPizzaChampionsLogo from "@/assets/partners/worldpizzachampions-logo.png";
-import ethconfLogo from "@/assets/partners/ethconf-logo.png";
+
 
 export interface PartnerPageData {
   slug: string;
