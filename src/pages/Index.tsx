@@ -45,6 +45,9 @@ const Index = () => {
           {/* Unified story — narrative + timeline */}
           <StorySection />
 
+          {/* Partners */}
+          <PartnersSection />
+
           {/* Full-width emphasis — the mission statement */}
           <FullWidthEmphasis
             accent="May 22, 2026"
@@ -60,9 +63,6 @@ const Index = () => {
 
           {/* Host — right-heavy with generous padding */}
           <HostSection />
-
-          {/* Partners */}
-          <PartnersSection />
 
           <Footer />
           <PizzaCounterToast />
