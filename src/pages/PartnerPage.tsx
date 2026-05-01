@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowLeft, ExternalLink, PartyPopper, BookOpen } from "lucide-react";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { getPartnerBySlug } from "@/data/partnerPages";
-import { useRef, useMemo, type ReactNode } from "react";
+import { useRef, useMemo, useEffect, type ReactNode } from "react";
 import NotFound from "./NotFound";
 
 /* ── Inline markdown: **bold** and *italic* ── */
