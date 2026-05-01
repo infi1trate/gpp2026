@@ -19,6 +19,7 @@ const partners = [
   { name: "World Pizza Champions", logo: worldPizzaChampionsLogo, heightScale: 1.0, widthRem: 6.5 }, // crest, aspect ~1.5
   { name: "ENS", logo: ensLogo, heightScale: 0.85, widthRem: 6 },                // icon+wordmark, aspect ~2.4
   { name: "ETHConf", logo: ethconfLogo, heightScale: 0.75, widthRem: 7.5 },
+  { name: "Digital Spenders Club", logo: digitalSpendersClubLogo, heightScale: 0.95, widthRem: 9 },
 ];
 
 const PartnerLogoStrip = () => {
