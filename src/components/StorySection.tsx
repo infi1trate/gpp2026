@@ -106,7 +106,7 @@ const StorySection = () => {
               became
             </span>
             <span className="block text-primary leading-[1.02]">
-              the most generous movement on Earth.
+              a global celebration.
             </span>
           </h2>
           <p className="mt-8 sm:mt-10 max-w-xl mx-auto font-body text-base sm:text-lg text-foreground/65 leading-[1.6]">
