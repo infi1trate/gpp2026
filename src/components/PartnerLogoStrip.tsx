@@ -5,6 +5,7 @@ import standwithcryptoLogo from "@/assets/partners/standwithcrypto-logo.png";
 import ownthedogeLogo from "@/assets/partners/ownthedoge-logo.png";
 import worldPizzaChampionsLogo from "@/assets/partners/worldpizzachampions-logo.png";
 import ensLogo from "@/assets/partners/ens-logo.png";
+import ethconfLogo from "@/assets/partners/ethconf-logo.png";
 
 // Per-logo optical sizing.
 // `heightScale` normalizes visual weight: tall/square marks render shorter,
@@ -16,6 +17,7 @@ const partners = [
   { name: "Own The Doge", logo: ownthedogeLogo, heightScale: 0.55, widthRem: 11 },           // very wide wordmark, aspect ~6.12
   { name: "World Pizza Champions", logo: worldPizzaChampionsLogo, heightScale: 1.0, widthRem: 6.5 }, // crest, aspect ~1.5
   { name: "ENS", logo: ensLogo, heightScale: 0.85, widthRem: 6 },                // icon+wordmark, aspect ~2.4
+  { name: "ETHConf", logo: ethconfLogo, heightScale: 0.75, widthRem: 7.5 },
 ];
 
 const PartnerLogoStrip = () => {
