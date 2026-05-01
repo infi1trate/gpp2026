@@ -393,6 +393,10 @@ const PartnerPage = () => {
   const partner = slug ? getPartnerBySlug(slug) : undefined;
   const heroRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [slug]);
+
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"],
