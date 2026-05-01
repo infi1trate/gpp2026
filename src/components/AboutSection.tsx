@@ -46,7 +46,7 @@ const AboutSection = () => {
           </span>
           <p className="font-hub-display text-2xl sm:text-3xl md:text-4xl lg:text-[2.5rem] text-foreground leading-[1.35] sm:leading-[1.4]">
             10,000 BTC for two pizzas. The most expensive meal in history became
-            the most generous movement on Earth.
+            a global celebration.
           </p>
           <footer className="mt-6 sm:mt-8">
             <span className="font-body text-sm text-muted-foreground/60 tracking-wide">
