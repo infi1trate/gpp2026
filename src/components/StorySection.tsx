@@ -11,7 +11,7 @@ const chapters = [
       "On May 22, 2010, two pizzas changed the world. Laszlo Hanyecz paid 10,000 BTC to Jeremy Sturdivant to order him two pizzas.",
       "It was the first real-world Bitcoin transaction and the spark of a global movement.",
     ],
-    stat: { value: "GPP6", caption: "The sixth edition — and the most ambitious yet." },
+    stat: { value: "2026", caption: "The sixth edition — and the most ambitious yet." },
   },
   {
     label: "Chapter II",
@@ -38,7 +38,7 @@ const chapters = [
 const timeline = [
   { year: "2010", label: "The transaction" },
   { year: "2021", label: "PizzaDAO begins" },
-  { year: "2026", label: "GPP6 — global" },
+  { year: "2026", label: "Global celebration" },
 ];
 
 const StorySection = () => {
