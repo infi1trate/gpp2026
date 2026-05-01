@@ -93,7 +93,6 @@ const CityLanes = ({ cities, onCityClick }: CityLanesProps) => {
         <CityLane
           key={i}
           cities={laneCities}
-          speed={LANE_SPEEDS[i]}
           direction={LANE_DIRECTIONS[i]}
           onCityClick={onCityClick}
         />
