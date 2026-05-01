@@ -562,6 +562,34 @@ const PartnerPage = () => {
           />
         </motion.section>
 
+        {/* CTAs — placed up top, right under the hero */}
+        <div className="w-full max-w-2xl mx-auto px-5 pb-10 sm:pb-14">
+          <motion.div
+            {...fadeUp}
+            transition={{ delay: 0.32, type: "spring", stiffness: 100, damping: 20 }}
+            className="flex flex-col sm:flex-row gap-3 sm:gap-4"
+          >
+            <PixelButton asChild variant="primary" size="lg" className="flex-1">
+              <a href={partner.url} target="_blank" rel="noopener noreferrer">
+                Visit {partner.name}
+                <ExternalLink />
+              </a>
+            </PixelButton>
+            <PixelButton asChild variant="secondary" size="lg" className="flex-1">
+              <Link to="/#host">
+                <PartyPopper />
+                Host a Party
+              </Link>
+            </PixelButton>
+            <PixelButton asChild variant="outline" size="lg" className="flex-1">
+              <Link to="/#about">
+                <BookOpen />
+                Learn More
+              </Link>
+            </PixelButton>
+          </motion.div>
+        </div>
+
         {/* Content sections */}
         <div className="w-full max-w-2xl mx-auto px-5 space-y-16 sm:space-y-24 pb-16 sm:pb-24">
           <SectionCard title="Why This Partner" delay={0.05} brandColor={bc} index={0}>
