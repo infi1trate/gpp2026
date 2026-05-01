@@ -103,6 +103,22 @@ export const partnerPages: PartnerPageData[] = [
     culturalAlignment:
       "PizzaDAO and ENS share a deep belief in **public goods, open infrastructure, and community ownership.** Both projects are stewarded by their users rather than controlled by a central company.\n\nA commitment to permissionless participation, decentralization, and giving people real ownership of what they build runs through both communities.",
   },
+  {
+    slug: "ethconf",
+    name: "ETHConf",
+    url: "https://ethconf.org/",
+    logo: ethconfLogo,
+    brandColor: "230, 60%, 55%",
+    heroSubhead: "The global gathering of Ethereum builders.",
+    whyThisPartner:
+      "ETHConf brings together the **builders, researchers, and communities shaping the future of Ethereum.** PizzaDAO partnered with ETHConf because the people who attend their conferences are the same people who show up to host, fund, and feed Global Pizza Parties around the world.\n\nWhere ETHConf gathers builders to share ideas, the Global Pizza Party gathers them to share a meal. The two are natural companions.\n\n*Why this matters:* The communities that build the open internet deserve real places to meet — both online and around a table.",
+    partnerStory:
+      "ETHConf is a **global series of Ethereum-focused conferences** that bring together developers, founders, researchers, and community organizers from across the ecosystem. Each event is a chance to learn from the people pushing the protocol forward and to connect with others building on top of it.\n\nThe conferences are known for their **technical depth, community spirit, and openness**. They are spaces where independent builders, core contributors, and newcomers all stand on equal footing.\n\nETHConf has become one of the key gathering points for the Ethereum community as it continues to grow into a truly global network.",
+    whyItMatters:
+      "ETHConf's partnership connects PizzaDAO directly with the **heart of the Ethereum builder community.** Their support helps Global Pizza Party reach the people most likely to host, organize, and contribute back to their local cities.\n\nIt also reinforces something important: the future of Ethereum is not just protocols and apps — it is **the in-person culture that grows around them.**\n\n*What this unlocks:* A bridge between the global Ethereum conference circuit and the cities that host real-world celebrations.",
+    culturalAlignment:
+      "PizzaDAO and ETHConf share a belief in **open ecosystems, public goods, and community-led growth.** Both are built around the conviction that the most important work in crypto is done by people who care more about the mission than the headlines.\n\nA commitment to accessibility, education, and bringing builders together drives both communities.",
+  },
 ];
 
 export const getPartnerBySlug = (slug: string): PartnerPageData | undefined =>
