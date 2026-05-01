@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 import braveLogo from "@/assets/partners/brave-logo.png";
 import standwithcryptoLogo from "@/assets/partners/standwithcrypto-logo.png";
@@ -13,22 +14,25 @@ import digitalSpendersClubLogo from "@/assets/partners/digitalspendersclub-logo.
 // wide wordmarks render taller, so all logos read at the same x-height.
 // `widthRem` is the slot width (height * trimmed-aspect, rounded for rhythm).
 const partners = [
-  { name: "Brave", logo: braveLogo, heightScale: 0.7, widthRem: 9 },             // wide icon+wordmark, aspect ~3.2
-  { name: "Stand With Crypto", logo: standwithcryptoLogo, heightScale: 0.7, widthRem: 8.5 }, // wide wordmark, aspect ~2.84
-  { name: "Own The Doge", logo: ownthedogeLogo, heightScale: 0.55, widthRem: 11 },           // very wide wordmark, aspect ~6.12
-  { name: "World Pizza Champions", logo: worldPizzaChampionsLogo, heightScale: 1.0, widthRem: 6.5 }, // crest, aspect ~1.5
-  { name: "ENS", logo: ensLogo, heightScale: 0.85, widthRem: 6 },                // icon+wordmark, aspect ~2.4
-  { name: "ETHConf", logo: ethconfLogo, heightScale: 0.75, widthRem: 7.5 },
-  { name: "Digital Spenders Club", logo: digitalSpendersClubLogo, heightScale: 0.95, widthRem: 9 },
+  { name: "Brave", slug: "brave", logo: braveLogo, heightScale: 0.7, widthRem: 9 },
+  { name: "Stand With Crypto", slug: "stand-with-crypto", logo: standwithcryptoLogo, heightScale: 0.7, widthRem: 8.5 },
+  { name: "Own The Doge", slug: "own-the-doge", logo: ownthedogeLogo, heightScale: 0.55, widthRem: 11 },
+  { name: "World Pizza Champions", slug: "world-pizza-champions", logo: worldPizzaChampionsLogo, heightScale: 1.0, widthRem: 6.5 },
+  { name: "ENS", slug: "ens", logo: ensLogo, heightScale: 0.85, widthRem: 6 },
+  { name: "ETHConf", slug: "ethconf", logo: ethconfLogo, heightScale: 0.75, widthRem: 7.5 },
+  { name: "Digital Spenders Club", slug: "digital-spenders-club", logo: digitalSpendersClubLogo, heightScale: 0.95, widthRem: 9 },
 ];
 
 const PartnerLogoStrip = () => {
   const [paused, setPaused] = useState(false);
 
   const logoRow = partners.map((p, i) => (
-    <div
+    <Link
       key={`${p.name}-${i}`}
-      className="flex h-16 md:h-20 items-center justify-center shrink-0 overflow-visible"
+      to={`/partners/${p.slug}`}
+      aria-label={p.name}
+      title={p.name}
+      className="flex h-16 md:h-20 items-center justify-center shrink-0 overflow-visible focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 rounded-lg"
       style={{ width: `${p.widthRem}rem` }}
     >
       <img
@@ -40,7 +44,7 @@ const PartnerLogoStrip = () => {
         className="w-auto object-contain grayscale opacity-40 hover:grayscale-0 hover:opacity-90 transition-all duration-300"
         style={{ maxHeight: `${p.heightScale * 100}%` }}
       />
-    </div>
+    </Link>
   ));
 
   return (
