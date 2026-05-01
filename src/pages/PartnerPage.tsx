@@ -621,32 +621,6 @@ const PartnerPage = () => {
           <SectionCard title="Cultural Alignment" delay={0.35} brandColor={bc} index={3}>
             {renderParagraphs(partner.culturalAlignment)}
           </SectionCard>
-
-          {/* CTAs */}
-          <motion.div
-            {...fadeUp}
-            transition={{ delay: 0.42, type: "spring", stiffness: 100, damping: 20 }}
-            className="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-6"
-          >
-            <PixelButton asChild variant="primary" size="lg" className="flex-1">
-              <a href={partner.url} target="_blank" rel="noopener noreferrer">
-                Visit {partner.name}
-                <ExternalLink />
-              </a>
-            </PixelButton>
-            <PixelButton asChild variant="secondary" size="lg" className="flex-1">
-              <Link to="/#host">
-                <PartyPopper />
-                Host a Party
-              </Link>
-            </PixelButton>
-            <PixelButton asChild variant="outline" size="lg" className="flex-1">
-              <Link to="/#about">
-                <BookOpen />
-                Learn More
-              </Link>
-            </PixelButton>
-          </motion.div>
         </div>
       </div>
     </div>
