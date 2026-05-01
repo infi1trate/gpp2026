@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, MapPin, Users, ExternalLink, Loader2, Calend
 import { type CityEntry } from "@/data/cityManifest";
 import { getCityPizzas } from "@/lib/cityPizzas";
 import { getRsvpEvent, normalizeKey, type RsvpEvent } from "@/lib/rsvpEvents";
+import { isRsvpComingSoon } from "@/data/comingSoonCities";
 import { useIsMobile } from "@/hooks/use-mobile";
 import PhotoSlideshow from "./PhotoSlideshow";
 import NotifyModal from "./NotifyModal";
@@ -436,17 +437,23 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
 
                 {/* CTAs */}
                 <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                  <PixelButton asChild variant="primary" size="md" className="flex-1">
-                    <a
-                      href={eventUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <ExternalLink />
-                      {ctaMode === "rsvp" ? "RSVP" : "View Event"}
-                    </a>
-                  </PixelButton>
+                  {isRsvpComingSoon(city.slug) ? (
+                    <PixelButton variant="primary" size="md" className="flex-1" disabled>
+                      Coming Soon
+                    </PixelButton>
+                  ) : (
+                    <PixelButton asChild variant="primary" size="md" className="flex-1">
+                      <a
+                        href={eventUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <ExternalLink />
+                        {ctaMode === "rsvp" ? "RSVP" : "View Event"}
+                      </a>
+                    </PixelButton>
+                  )}
                   <PixelButton asChild variant="outline" size="md">
                     <a
                       href={`https://map.pizzadao.xyz/?city=${city.slug}`}
