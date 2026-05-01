@@ -29,7 +29,7 @@ const chapters = [
     title: "Our community builds year-round.",
     body: [
       "Every week, our communities host education sessions, workshops, talks, and hands-on experiences that upskill builders across every city we operate in.",
-      "Between events, we ship real technology. Real products. Real tools. Built by real people from the ground up.",
+      "Between events, we ship real technology. Real products. Real tools. Built from the ground up.",
     ],
     stat: { value: "52 weeks", caption: "Of programming between every Global Pizza Party." },
   },
