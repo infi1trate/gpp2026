@@ -8,8 +8,8 @@ const chapters = [
     kicker: "History",
     title: "The transaction that started it all",
     body: [
-      "On May 22, 2010, Laszlo Hanyecz completed the first peer-to-peer purchase made entirely online — two pizzas, paid digitally.",
-      "That single moment proved communities built around technology could create real-world value. PizzaDAO has celebrated it every year since 2021.",
+      "On May 22, 2010, two pizzas changed the world. Laszlo Hanyecz paid 10,000 BTC to Jeremy Sturdivant to order him two pizzas.",
+      "It was the first real-world Bitcoin transaction and the spark of a global movement.",
     ],
     stat: { value: "GPP6", caption: "The sixth edition — and the most ambitious yet." },
   },
