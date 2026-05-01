@@ -1,7 +1,10 @@
 import { useMemo, useRef } from "react";
 import { type CityEntry } from "@/data/cityManifest";
 
-const LANE_SPEEDS = [65, 50, 72, 45, 58];
+// Constant pixel-per-second speed across all lanes for visual consistency.
+// Duration is computed per-lane from the actual track width so lanes with
+// more or fewer cities all scroll at the same perceived speed.
+const PIXELS_PER_SECOND = 32;
 const LANE_DIRECTIONS = [1, -1, 1, -1, 1];
 
 function buildLanes(cities: CityEntry[], count: number): CityEntry[][] {
@@ -13,17 +16,22 @@ function buildLanes(cities: CityEntry[], count: number): CityEntry[][] {
 
 const CityLane = ({
   cities,
-  speed,
   direction,
   onCityClick,
 }: {
   cities: CityEntry[];
-  speed: number;
   direction: number;
   onCityClick: (city: CityEntry) => void;
 }) => {
   const trackRef = useRef<HTMLDivElement>(null);
   const doubled = [...cities, ...cities];
+
+  // Estimate track width from city count so all lanes scroll at the same
+  // pixels-per-second regardless of how many cities they contain.
+  // Avg pill width (~110px including gap) * number of cities in the duplicated track.
+  const AVG_PILL_PX = 110;
+  const halfTrackPx = cities.length * AVG_PILL_PX;
+  const duration = Math.max(20, halfTrackPx / PIXELS_PER_SECOND);
 
   return (
     <div
@@ -34,7 +42,7 @@ const CityLane = ({
         ref={trackRef}
         className="flex gap-2.5 w-max group-hover/lane:[animation-play-state:paused]"
         style={{
-          animation: `${direction > 0 ? "lane-scroll-left" : "lane-scroll-right"} ${speed}s ease-in-out infinite`,
+          animation: `${direction > 0 ? "lane-scroll-left" : "lane-scroll-right"} ${duration}s linear infinite`,
         }}
       >
         {doubled.map((city, i) => (
@@ -85,7 +93,6 @@ const CityLanes = ({ cities, onCityClick }: CityLanesProps) => {
         <CityLane
           key={i}
           cities={laneCities}
-          speed={LANE_SPEEDS[i]}
           direction={LANE_DIRECTIONS[i]}
           onCityClick={onCityClick}
         />
