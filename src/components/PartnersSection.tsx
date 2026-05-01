@@ -205,12 +205,14 @@ const PartnersSection = () => {
               Partner With Us
               <ArrowRight />
             </PixelButton>
-            <button
-              onClick={() => setFormOpen(true)}
+            <a
+              href="https://pizzadao.xyz/info"
+              target="_blank"
+              rel="noopener noreferrer"
               className="font-hub text-xs text-muted-foreground/60 hover:text-muted-foreground transition-colors mt-3 text-center"
             >
               Learn more
-            </button>
+            </a>
           </motion.div>
         </div>
       </div>
