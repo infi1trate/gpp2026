@@ -1,7 +1,10 @@
 import { useMemo, useRef } from "react";
 import { type CityEntry } from "@/data/cityManifest";
 
-const LANE_SPEEDS = [65, 50, 72, 45, 58];
+// Constant pixel-per-second speed across all lanes for visual consistency.
+// Duration is computed per-lane from the actual track width so lanes with
+// more or fewer cities all scroll at the same perceived speed.
+const PIXELS_PER_SECOND = 32;
 const LANE_DIRECTIONS = [1, -1, 1, -1, 1];
 
 function buildLanes(cities: CityEntry[], count: number): CityEntry[][] {
