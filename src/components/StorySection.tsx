@@ -298,29 +298,6 @@ const StorySection = () => {
           </div>
         </motion.div>
 
-        {/* ── Poster-like finale ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ ...spring, delay: 0.1 }}
-          className="mt-28 sm:mt-36 md:mt-44 text-center max-w-3xl mx-auto"
-        >
-          <div className="flex items-center justify-center gap-3 mb-10">
-            <span className="h-px w-6 bg-primary/50" />
-            <span className="w-1.5 h-1.5 rounded-full bg-primary/70" aria-hidden />
-            <span className="h-px w-6 bg-primary/50" />
-          </div>
-
-          <p className="font-hub-display text-[2rem] sm:text-[3rem] md:text-[3.75rem] text-foreground leading-[1.05] tracking-[-0.025em]">
-            GPP6 is not just a moment.
-            <span className="block text-primary mt-2">It is a movement.</span>
-          </p>
-
-          <p className="font-hub text-sm sm:text-base tracking-[0.35em] uppercase text-foreground/55 mt-10 font-semibold">
-            Show up · Build something · Eat pizza
-          </p>
-        </motion.div>
       </div>
     </section>
   );
