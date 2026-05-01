@@ -26,7 +26,7 @@ const chapters = [
   {
     label: "Chapter III",
     kicker: "Impact",
-    title: "We don't just throw parties. We build year-round.",
+    title: "Our community builds year-round.",
     body: [
       "Every week, our communities host education sessions, workshops, talks, and hands-on experiences that upskill builders across every city we operate in.",
       "Between events, we ship real technology. Real products. Real tools. Built by real people from the ground up.",
