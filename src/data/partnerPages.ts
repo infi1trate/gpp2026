@@ -120,6 +120,22 @@ export const partnerPages: PartnerPageData[] = [
     culturalAlignment:
       "PizzaDAO and ETHConf share a belief in **open ecosystems, public goods, and community-led growth.** Both are built around the conviction that the most important work in crypto is done by people who care more about the mission than the headlines.\n\nA commitment to accessibility, education, and bringing builders together drives both communities.",
   },
+  {
+    slug: "digital-spenders-club",
+    name: "Digital Spenders Club",
+    url: "https://digitalspendersclub.com/",
+    logo: digitalSpendersClubLogo,
+    brandColor: "0, 0%, 10%",
+    heroSubhead: "A community for the people spending on-chain.",
+    whyThisPartner:
+      "Digital Spenders Club represents a quiet but powerful idea: **crypto is most meaningful when people actually use it.** PizzaDAO partnered with them because the Global Pizza Party is, in many cities, one of the few places where on-chain spending and real-world experience meet.\n\nWhere most of crypto still revolves around trading and speculation, Digital Spenders Club focuses on **everyday utility** — the cards, wallets, and habits that turn digital assets into lived experience.\n\n*Why this matters:* The future of crypto looks a lot more like buying a slice with friends than charting candles alone.",
+    partnerStory:
+      "Digital Spenders Club is a **community for people who actually spend their crypto**, not just hold it. They bring together cardholders, on-chain consumers, and builders working on the next generation of payments and rewards.\n\nThe club exists at the intersection of **culture and consumer crypto**: members share where they are spending, what is working, and how digital money fits into real life. It is part network, part product feedback loop, part celebration of a quietly emerging behavior.\n\nTheir focus on the user experience side of crypto — checkout, rewards, daily use — makes them a natural fit for events that take crypto out into the streets.",
+    whyItMatters:
+      "Digital Spenders Club's partnership connects PizzaDAO with **the people putting on-chain payments to work in the real world.** Their members are the early adopters who pay for meals, travel, and culture with crypto, and who set the standard for what good consumer experiences look like.\n\nThat alignment matters for the Global Pizza Party, where local hosts, vendors, and partners increasingly experiment with on-chain payments and rewards alongside the celebration itself.\n\n*What this unlocks:* A direct line between everyday on-chain spending and one of the world's largest in-person crypto gatherings.",
+    culturalAlignment:
+      "PizzaDAO and Digital Spenders Club share a belief that **crypto becomes real the moment it leaves the screen.** Both communities are built around use, not just ownership — around the small, repeated actions that make a technology part of daily life.\n\nUtility, taste, and a respect for the people actually showing up and spending define both groups.",
+  },
 ];
 
 export const getPartnerBySlug = (slug: string): PartnerPageData | undefined =>

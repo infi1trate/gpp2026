@@ -6,6 +6,7 @@ import ownthedogeLogo from "@/assets/partners/ownthedoge-logo.png";
 import worldPizzaChampionsLogo from "@/assets/partners/worldpizzachampions-logo.png";
 import ensLogo from "@/assets/partners/ens-logo.png";
 import ethconfLogo from "@/assets/partners/ethconf-logo.png";
+import digitalSpendersClubLogo from "@/assets/partners/digitalspendersclub-logo.png";
 
 // Per-logo optical sizing.
 // `heightScale` normalizes visual weight: tall/square marks render shorter,
