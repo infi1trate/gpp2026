@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { PixelButton } from "./ui/pixel-button";
 import { useSoundEnabled } from "@/contexts/SoundContext";
+import { trackButtonClick } from "@/lib/analytics";
 import logo from "@/assets/pizzadao-logo.png";
 
 const navLinks = [
@@ -92,7 +93,12 @@ const Header = () => {
 
             {/* CTA — visible on sm+ */}
             <PixelButton asChild variant="primary" size="sm" className="hidden sm:inline-flex">
-              <a href="https://www.rsv.pizza/gpp" target="_blank" rel="noopener noreferrer">
+              <a
+                href="https://www.rsv.pizza/gpp"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackButtonClick("host_a_party", { location: "header_desktop" })}
+              >
                 Host a Party
               </a>
             </PixelButton>
@@ -203,7 +209,10 @@ const Header = () => {
                       href="https://www.rsv.pizza/gpp"
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => setMobileOpen(false)}
+                      onClick={() => {
+                        trackButtonClick("host_a_party", { location: "header_mobile" });
+                        setMobileOpen(false);
+                      }}
                     >
                       Host a Party
                     </a>

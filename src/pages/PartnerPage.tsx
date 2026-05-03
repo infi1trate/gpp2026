@@ -4,6 +4,7 @@ import { ArrowLeft, ExternalLink, PartyPopper, BookOpen } from "lucide-react";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { getPartnerBySlug } from "@/data/partnerPages";
 import { useRef, useMemo, useEffect, type ReactNode } from "react";
+import { trackButtonClick, trackSponsorClick } from "@/lib/analytics";
 import NotFound from "./NotFound";
 
 /* ── Inline markdown: **bold** and *italic* ── */
@@ -570,19 +571,30 @@ const PartnerPage = () => {
             className="flex flex-col sm:flex-row gap-3 sm:gap-4"
           >
             <PixelButton asChild variant="primary" size="lg" className="flex-1">
-              <a href={partner.url} target="_blank" rel="noopener noreferrer">
+              <a
+                href={partner.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackSponsorClick(partner.slug, { source: "partner_page_visit", name: partner.name, href: partner.url })}
+              >
                 Visit {partner.name}
                 <ExternalLink />
               </a>
             </PixelButton>
             <PixelButton asChild variant="secondary" size="lg" className="flex-1">
-              <Link to="/#host">
+              <Link
+                to="/#host"
+                onClick={() => trackButtonClick("host_a_party", { location: "partner_page", partner: partner.slug })}
+              >
                 <PartyPopper />
                 Host a Party
               </Link>
             </PixelButton>
             <PixelButton asChild variant="outline" size="lg" className="flex-1">
-              <Link to="/#about">
+              <Link
+                to="/#about"
+                onClick={() => trackButtonClick("learn_more", { location: "partner_page", partner: partner.slug })}
+              >
                 <BookOpen />
                 Learn More
               </Link>

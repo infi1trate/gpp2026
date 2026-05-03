@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Globe, MapPin, Sparkles, Users, Pizza, Megaphone, BookOpen, Heart, MessageCircle } from "lucide-react";
 import { PixelButton } from "./ui/pixel-button";
+import { trackButtonClick, useImpression } from "@/lib/analytics";
 
 const whatHostsDo = [
   { icon: Users, label: "Bring people together" },
@@ -24,8 +25,10 @@ const floatVariants = {
 };
 
 const HostSection = () => {
+  const sectionRef = useImpression("host_section");
   return (
     <section
+      ref={sectionRef}
       id="host"
       className="relative py-24 md:py-36 overflow-hidden"
       style={{
@@ -178,6 +181,7 @@ const HostSection = () => {
               href="https://www.rsv.pizza/gpp"
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackButtonClick("start_hosting", { location: "host_section" })}
             >
               <Megaphone />
               Start Hosting
@@ -193,6 +197,7 @@ const HostSection = () => {
               variant="ghost"
               size="sm"
               onClick={() => {
+                trackButtonClick("talk_to_benny", { location: "host_section" });
                 const bennyBtn = document.querySelector<HTMLButtonElement>("[data-benny-launcher]");
                 if (bennyBtn) bennyBtn.click();
               }}

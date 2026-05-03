@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { partnerPages } from "@/data/partnerPages";
+import { trackButtonClick, trackSponsorClick, useImpression } from "@/lib/analytics";
 
 const allPartners = partnerPages.map((p) => ({
   name: p.name,
@@ -48,6 +49,7 @@ const PartnersSection = () => {
   const isMobile = useIsMobile();
   const [formOpen, setFormOpen] = useState(false);
   const { toast } = useToast();
+  const sectionRef = useImpression("partners_section");
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -63,7 +65,7 @@ const PartnersSection = () => {
   };
 
   return (
-    <section id="partners" className="py-24 md:py-32 overflow-hidden">
+    <section ref={sectionRef} id="partners" className="py-24 md:py-32 overflow-hidden">
       <div className="w-full px-5 sm:px-6 max-w-5xl mx-auto">
         {/* Story header */}
         <motion.div
@@ -117,6 +119,7 @@ const PartnersSection = () => {
                 >
                   <RouterLink
                     to={`/partners/${partner.slug}`}
+                    onClick={() => trackSponsorClick(partner.slug, { source: "partners_grid_featured", name: partner.name })}
                     className="pixel-card relative flex items-center justify-center rounded-[18px] p-6 sm:p-8 aspect-[16/10] transition-all duration-300 group cursor-pointer border-2"
                     style={{
                       background: "hsla(0, 0%, 100%, 0.85)",
@@ -155,6 +158,7 @@ const PartnersSection = () => {
                 >
                   <RouterLink
                     to={`/partners/${partner.slug}`}
+                    onClick={() => trackSponsorClick(partner.slug, { source: "partners_grid", name: partner.name })}
                     className="pixel-card relative flex items-center justify-center rounded-[14px] p-4 sm:p-5 aspect-[4/3] transition-all duration-300 group cursor-pointer border-2"
                     style={{
                       background: "hsla(0, 0%, 100%, 0.75)",
@@ -200,7 +204,10 @@ const PartnersSection = () => {
               variant="primary"
               size="lg"
               block
-              onClick={() => setFormOpen(true)}
+              onClick={() => {
+                trackButtonClick("partner_with_us", { location: "partners_section" });
+                setFormOpen(true);
+              }}
             >
               Partner With Us
               <ArrowRight />
@@ -209,6 +216,7 @@ const PartnersSection = () => {
               href="https://pizzadao.xyz/info"
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackButtonClick("partners_learn_more", { href: "https://pizzadao.xyz/info" })}
               className="font-hub text-xs text-muted-foreground/60 hover:text-muted-foreground transition-colors mt-3 text-center"
             >
               Learn more

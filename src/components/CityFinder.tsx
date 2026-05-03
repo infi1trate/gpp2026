@@ -7,6 +7,7 @@ import CityCard from "./CityCard";
 import CityLanes from "./CityLanes";
 import CityGrid from "./CityGrid";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
+import { useImpression } from "@/lib/analytics";
 
 const allCities = cityManifest;
 const regions = ["All", ...getRegions()];
@@ -17,6 +18,7 @@ const CityFinder = () => {
   const [focused, setFocused] = useState(false);
   const isMobile = useIsMobile();
   const { setSelectedCitySlug } = usePizzaCounter();
+  const sectionRef = useImpression("city_finder");
 
   const [cardCity, setCardCity] = useState<CityEntry | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
@@ -45,7 +47,7 @@ const CityFinder = () => {
   const showDropdown = focused && searchResults.length > 0;
 
   return (
-    <section id="cities" className="py-14 sm:py-20 md:py-24 overflow-hidden">
+    <section ref={sectionRef} id="cities" className="py-14 sm:py-20 md:py-24 overflow-hidden">
       <div className="w-full max-w-5xl mx-auto px-5 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
