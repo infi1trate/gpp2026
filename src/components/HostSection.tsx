@@ -25,8 +25,10 @@ const floatVariants = {
 };
 
 const HostSection = () => {
+  const sectionRef = useImpression("host_section");
   return (
     <section
+      ref={sectionRef as React.RefObject<HTMLElement>}
       id="host"
       className="relative py-24 md:py-36 overflow-hidden"
       style={{
