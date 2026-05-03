@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Globe, MapPin, Sparkles, Users, Pizza, Megaphone, BookOpen, Heart, MessageCircle } from "lucide-react";
 import { PixelButton } from "./ui/pixel-button";
-import { trackButtonClick } from "@/lib/analytics";
+import { trackButtonClick, useImpression } from "@/lib/analytics";
 
 const whatHostsDo = [
   { icon: Users, label: "Bring people together" },
