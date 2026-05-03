@@ -37,6 +37,7 @@ const CityFinder = () => {
   }, [search]);
 
   const handleCityClick = useCallback((city: CityEntry) => {
+    track("city_card_open", { slug: city.slug, name: city.name, country: city.country, source: "city_finder" });
     setCardCity(city);
     setCardOpen(true);
     setSelectedCitySlug(city.slug);
