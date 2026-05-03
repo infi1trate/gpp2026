@@ -31,6 +31,7 @@ const PartnerLogoStrip = () => {
     <Link
       key={`${p.name}-${i}`}
       to={`/partners/${p.slug}`}
+      onClick={() => trackSponsorClick(p.slug, { source: "logo_strip", name: p.name })}
       aria-label={p.name}
       title={p.name}
       className="flex h-16 md:h-20 items-center justify-center shrink-0 overflow-visible focus:outline-none focus-visible:ring-2 focus-visible:ring-foreground/30 rounded-lg"
