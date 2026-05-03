@@ -13,6 +13,7 @@ import {
 import { useRotatingPhrase, useRotatingPlaceholder } from "./benny/bennyHooks";
 import { streamBennyChat } from "./benny/bennyStream";
 import SendPizzaFlow from "./benny/SendPizzaFlow";
+import { track } from "@/lib/analytics";
 
 /* ─── types ─── */
 interface ChatMessage {
