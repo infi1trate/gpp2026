@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
 import { PixelButton } from "./ui/pixel-button";
 import { useSoundEnabled } from "@/contexts/SoundContext";
+import { trackButtonClick } from "@/lib/analytics";
 import logo from "@/assets/pizzadao-logo.png";
 
 const navLinks = [
