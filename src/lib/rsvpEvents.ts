@@ -30,6 +30,7 @@ export interface RsvpEvent {
   hostName: string | null;
   guestCount: number;
   rsvpOpen: boolean;
+  approved: boolean;
 }
 
 interface RsvpResponse {
@@ -179,7 +180,7 @@ export async function getRsvpReadyKeys(): Promise<Set<string>> {
   const map = await fetchEvents();
   const set = new Set<string>();
   for (const [key, events] of map.entries()) {
-    if (events.some((e) => e.rsvpOpen)) set.add(key);
+    if (events.some((e) => e.rsvpOpen && e.approved)) set.add(key);
   }
   return set;
 }
@@ -189,7 +190,7 @@ export function getRsvpReadyKeysSync(): Set<string> | null {
   if (!cache) return null;
   const set = new Set<string>();
   for (const [key, events] of cache.entries()) {
-    if (events.some((e) => e.rsvpOpen)) set.add(key);
+    if (events.some((e) => e.rsvpOpen && e.approved)) set.add(key);
   }
   return set;
 }

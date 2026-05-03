@@ -4,7 +4,6 @@ import { ChevronLeft, ChevronRight, MapPin, Users, ExternalLink, Loader2, Calend
 import { type CityEntry } from "@/data/cityManifest";
 import { getCityPizzas } from "@/lib/cityPizzas";
 import { getRsvpEvent, normalizeKey, type RsvpEvent } from "@/lib/rsvpEvents";
-import { isRsvpComingSoon } from "@/data/comingSoonCities";
 import { useIsMobile } from "@/hooks/use-mobile";
 import PhotoSlideshow from "./PhotoSlideshow";
 import NotifyModal from "./NotifyModal";
@@ -339,7 +338,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
                       <span className="text-lg">{city.flag}</span>
                       {city.name}
                     </h2>
-                    {!rsvpLoading && !hasEvent && (
+                    {!rsvpLoading && (!hasEvent || !rsvpEvent?.approved) && (
                       <span
                         className="shrink-0 text-[9px] font-bold uppercase tracking-[0.08em] px-2 py-0.5 rounded-full"
                         style={{
@@ -437,7 +436,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
 
                 {/* CTAs */}
                 <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                  {isRsvpComingSoon(city.slug) ? (
+                  {!hasEvent || !rsvpEvent?.approved ? (
                     <PixelButton variant="primary" size="md" className="flex-1" disabled>
                       Coming Soon
                     </PixelButton>
