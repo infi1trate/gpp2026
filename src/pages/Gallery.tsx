@@ -27,6 +27,7 @@ const Gallery = () => {
   const openSlideshow = useCallback(
     (photo: GalleryPhoto) => {
       const idx = allPhotos.findIndex((p) => p.src === photo.src);
+      track("gallery_photo_open", { city: photo.city, country: photo.country, index: idx });
       setSlideshowIndex(idx >= 0 ? idx : 0);
       setSlideshowOpen(true);
     },
