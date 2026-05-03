@@ -10,11 +10,14 @@ import NotFound from "./pages/NotFound.tsx";
 import PartnerPage from "./pages/PartnerPage.tsx";
 import MoltoBenny from "./components/MoltoBenny.tsx";
 import { preloadRsvpEvents } from "@/lib/rsvpEvents";
+import { initAnalytics, RouteTracker } from "@/lib/analytics";
 
 const queryClient = new QueryClient();
 
 // Warm the RSVP event cache on app boot so the first city card opens instantly.
 preloadRsvpEvents();
+// Initialize PostHog analytics as early as possible.
+initAnalytics();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
