@@ -203,7 +203,10 @@ const PartnersSection = () => {
               variant="primary"
               size="lg"
               block
-              onClick={() => setFormOpen(true)}
+              onClick={() => {
+                trackButtonClick("partner_with_us", { location: "partners_section" });
+                setFormOpen(true);
+              }}
             >
               Partner With Us
               <ArrowRight />
@@ -212,6 +215,7 @@ const PartnersSection = () => {
               href="https://pizzadao.xyz/info"
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackButtonClick("partners_learn_more", { href: "https://pizzadao.xyz/info" })}
               className="font-hub text-xs text-muted-foreground/60 hover:text-muted-foreground transition-colors mt-3 text-center"
             >
               Learn more
