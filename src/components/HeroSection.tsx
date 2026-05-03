@@ -12,6 +12,7 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useInViewport } from "@/hooks/use-performance";
 import { PixelButton } from "./ui/pixel-button";
+import { track } from "@/lib/analytics";
 
 const SHOUT_PHRASES = [
   "Global Pizza Party! 🍕",
