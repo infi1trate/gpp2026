@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { trackSponsorClick } from "@/lib/analytics";
 
 import braveLogo from "@/assets/partners/brave-logo.png";
 import standwithcryptoLogo from "@/assets/partners/standwithcrypto-logo.png";
