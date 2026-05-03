@@ -7,7 +7,7 @@ import CityCard from "./CityCard";
 import CityLanes from "./CityLanes";
 import CityGrid from "./CityGrid";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
-import { useImpression } from "@/lib/analytics";
+import { useImpression, track } from "@/lib/analytics";
 
 const allCities = cityManifest;
 const regions = ["All", ...getRegions()];
