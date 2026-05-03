@@ -18,6 +18,7 @@ const CityFinder = () => {
   const [focused, setFocused] = useState(false);
   const isMobile = useIsMobile();
   const { setSelectedCitySlug } = usePizzaCounter();
+  const sectionRef = useImpression("city_finder");
 
   const [cardCity, setCardCity] = useState<CityEntry | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
