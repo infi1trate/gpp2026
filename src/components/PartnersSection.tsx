@@ -157,6 +157,7 @@ const PartnersSection = () => {
                 >
                   <RouterLink
                     to={`/partners/${partner.slug}`}
+                    onClick={() => trackSponsorClick(partner.slug, { source: "partners_grid", name: partner.name })}
                     className="pixel-card relative flex items-center justify-center rounded-[14px] p-4 sm:p-5 aspect-[4/3] transition-all duration-300 group cursor-pointer border-2"
                     style={{
                       background: "hsla(0, 0%, 100%, 0.75)",
