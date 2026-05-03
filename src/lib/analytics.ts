@@ -63,8 +63,11 @@ export function RouteTracker() {
 }
 
 /** Hook: fire a single section_impression when the element first enters view. */
-export function useImpression(name: string, props?: Props) {
-  const ref = useRef<HTMLElement | null>(null);
+export function useImpression<T extends HTMLElement = HTMLElement>(
+  name: string,
+  props?: Props,
+) {
+  const ref = useRef<T | null>(null);
   const fired = useRef(false);
   useEffect(() => {
     const el = ref.current;
