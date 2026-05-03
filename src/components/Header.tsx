@@ -209,7 +209,10 @@ const Header = () => {
                       href="https://www.rsv.pizza/gpp"
                       target="_blank"
                       rel="noopener noreferrer"
-                      onClick={() => setMobileOpen(false)}
+                      onClick={() => {
+                        trackButtonClick("host_a_party", { location: "header_mobile" });
+                        setMobileOpen(false);
+                      }}
                     >
                       Host a Party
                     </a>
