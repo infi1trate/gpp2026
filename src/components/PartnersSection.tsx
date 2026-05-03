@@ -16,7 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { partnerPages } from "@/data/partnerPages";
-import { trackButtonClick, trackSponsorClick } from "@/lib/analytics";
+import { trackButtonClick, trackSponsorClick, useImpression } from "@/lib/analytics";
 
 const allPartners = partnerPages.map((p) => ({
   name: p.name,
