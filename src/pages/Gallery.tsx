@@ -7,6 +7,7 @@ import PhotoSlideshow from "@/components/PhotoSlideshow";
 import GalleryHeroSlideshow from "@/components/gallery/GalleryHeroSlideshow";
 import RegionNav from "@/components/gallery/RegionNav";
 import CompactRegionBlock from "@/components/gallery/CompactRegionBlock";
+import { track } from "@/lib/analytics";
 
 const Gallery = () => {
   const chapters = useMemo(() => getRegionChapters(), []);
