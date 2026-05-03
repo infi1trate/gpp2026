@@ -47,7 +47,7 @@ const CityFinder = () => {
   const showDropdown = focused && searchResults.length > 0;
 
   return (
-    <section ref={sectionRef as React.RefObject<HTMLElement>} id="cities" className="py-14 sm:py-20 md:py-24 overflow-hidden">
+    <section ref={sectionRef} id="cities" className="py-14 sm:py-20 md:py-24 overflow-hidden">
       <div className="w-full max-w-5xl mx-auto px-5 sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

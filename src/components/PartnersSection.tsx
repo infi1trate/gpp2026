@@ -65,7 +65,7 @@ const PartnersSection = () => {
   };
 
   return (
-    <section ref={sectionRef as React.RefObject<HTMLElement>} id="partners" className="py-24 md:py-32 overflow-hidden">
+    <section ref={sectionRef} id="partners" className="py-24 md:py-32 overflow-hidden">
       <div className="w-full px-5 sm:px-6 max-w-5xl mx-auto">
         {/* Story header */}
         <motion.div
