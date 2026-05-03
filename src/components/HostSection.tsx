@@ -179,6 +179,7 @@ const HostSection = () => {
               href="https://www.rsv.pizza/gpp"
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => trackButtonClick("start_hosting", { location: "host_section" })}
             >
               <Megaphone />
               Start Hosting
@@ -194,6 +195,7 @@ const HostSection = () => {
               variant="ghost"
               size="sm"
               onClick={() => {
+                trackButtonClick("talk_to_benny", { location: "host_section" });
                 const bennyBtn = document.querySelector<HTMLButtonElement>("[data-benny-launcher]");
                 if (bennyBtn) bennyBtn.click();
               }}
