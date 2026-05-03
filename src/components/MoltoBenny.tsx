@@ -143,7 +143,7 @@ const MoltoBenny = () => {
         {!open && (
           <motion.button
             key="launcher"
-            onClick={() => setOpen(true)}
+            onClick={() => { track("benny_open"); setOpen(true); }}
             className="fixed z-[9998] cursor-pointer"
             style={{
               bottom: isMobile ? 24 : 28,
