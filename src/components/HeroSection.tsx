@@ -402,6 +402,7 @@ const HeroSection = () => {
 
   const handleSelectCity = useCallback((city: GlobeCity) => {
     if (blastState !== "hero_default") return;
+    track("city_card_open", { slug: city.slug, name: city.name, source: "globe" });
     setCardCity(city);
     setCardOpen(true);
     setSelectedCitySlug(city.slug);
