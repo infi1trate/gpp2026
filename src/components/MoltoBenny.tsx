@@ -13,6 +13,7 @@ import {
 import { useRotatingPhrase, useRotatingPlaceholder } from "./benny/bennyHooks";
 import { streamBennyChat } from "./benny/bennyStream";
 import SendPizzaFlow from "./benny/SendPizzaFlow";
+import { track } from "@/lib/analytics";
 
 /* ─── types ─── */
 interface ChatMessage {
@@ -75,10 +76,12 @@ const MoltoBenny = () => {
 
     // Intercept pizza flow trigger
     if (isPizzaTrigger(trimmed)) {
+      track("benny_send_pizza_open");
       setShowPizzaFlow(true);
       setInput("");
       return;
     }
+    track("benny_message_sent", { length: trimmed.length });
 
     const userMsg: ChatMessage = { id: nextId(), role: "user", content: trimmed };
     const assistantId = nextId();
@@ -142,7 +145,7 @@ const MoltoBenny = () => {
         {!open && (
           <motion.button
             key="launcher"
-            onClick={() => setOpen(true)}
+            onClick={() => { track("benny_open"); setOpen(true); }}
             className="fixed z-[9998] cursor-pointer"
             style={{
               bottom: isMobile ? 24 : 28,
