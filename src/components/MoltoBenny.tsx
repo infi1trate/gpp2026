@@ -76,10 +76,12 @@ const MoltoBenny = () => {
 
     // Intercept pizza flow trigger
     if (isPizzaTrigger(trimmed)) {
+      track("benny_send_pizza_open");
       setShowPizzaFlow(true);
       setInput("");
       return;
     }
+    track("benny_message_sent", { length: trimmed.length });
 
     const userMsg: ChatMessage = { id: nextId(), role: "user", content: trimmed };
     const assistantId = nextId();
