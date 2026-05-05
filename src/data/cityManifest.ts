@@ -234,6 +234,7 @@ export const cityManifest: CityEntry[] = [
   { slug: "vancouver", name: "Vancouver", country: "Canada", flag: "🇨🇦", region: "Americas", lat: 49.2827, lng: -123.1207, photos: photos("vancouver", ["01.jpg", "02.jpg", "03.jpg"]) },
   { slug: "washington-dc", name: "Washington DC", country: "USA", flag: "🇺🇸", region: "Americas", lat: 38.9072, lng: -77.0369, photos: photos("washington-dc", ["01.jpg"]) },
   { slug: "waterloo", name: "Waterloo", country: "Canada", flag: "🇨🇦", region: "Americas", lat: 43.4643, lng: -80.5204, photos: photos("waterloo", ["01.jpg", "02.jpg"]) },
+  { slug: "winnipeg", name: "Winnipeg", country: "Canada", flag: "🇨🇦", region: "Americas", lat: 49.8954, lng: -97.1385, photos: [] },
   { slug: "oklahoma-city", name: "Oklahoma City", country: "United States", flag: "🇺🇸", region: "Americas", lat: 35.4676, lng: -97.5164, photos: photos("oklahoma-city", ["01.jpg"]) },
   { slug: "san-salvador", name: "San Salvador", country: "El Salvador", flag: "🇸🇻", region: "Americas", lat: 13.6929, lng: -89.2182, photos: photos("san-salvador", ["01.jpg", "02.jpg"]) },
 
