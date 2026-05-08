@@ -137,6 +137,22 @@ export const partnerPages: PartnerPageData[] = [
     culturalAlignment:
       "PizzaDAO and Digital Spenders Club share a belief that **crypto becomes real the moment it leaves the screen.** Both communities are built around use, not just ownership — around the small, repeated actions that make a technology part of daily life.\n\nUtility, taste, and a respect for the people actually showing up and spending define both groups.",
   },
+  {
+    slug: "onchain-media",
+    name: "Onchain Media",
+    url: "https://onchain.media/",
+    logo: onchainMediaLogo,
+    brandColor: "0, 0%, 8%",
+    heroSubhead: "Telling the stories of the onchain world.",
+    whyThisPartner:
+      "Onchain Media represents something the crypto space has been missing for too long: **thoughtful, independent storytelling about the people and movements shaping the onchain world.** PizzaDAO partnered with them because the Global Pizza Party is, at its heart, a story worth telling — one of strangers becoming neighbors, one slice at a time.\n\nWhere much of crypto media chases markets, Onchain Media chases meaning.\n\n*Why this matters:* Movements grow when their stories are told well.",
+    partnerStory:
+      "Onchain Media is an **independent media studio covering the culture, communities, and creators building onchain.** They produce video, written features, and long-form storytelling that goes beyond price action and into the human side of the ecosystem.\n\nTheir work spotlights the builders, organizers, and everyday users who make crypto feel like more than a market. They cover the moments that don't make headlines but define the movement: meetups, neighborhoods, art shows, and yes — pizza parties.\n\nWith a sharp editorial eye and a deep respect for the communities they cover, Onchain Media has become one of the most trusted storytellers in the space.",
+    whyItMatters:
+      "Onchain Media's partnership helps PizzaDAO reach **people who care about the why behind crypto, not just the what.** Their audience is made of builders, creators, and curious newcomers who want to understand the culture, not just the charts.\n\nTheir storytelling brings the Global Pizza Party to life beyond the event itself, capturing the energy of cities around the world and turning local moments into shared global memory.\n\n*What this unlocks:* A megaphone for the human side of the onchain movement.",
+    culturalAlignment:
+      "PizzaDAO and Onchain Media share a belief that **crypto's most important stories are about people, not protocols.** Both communities are built on care for craft, respect for community, and the conviction that culture is what makes a movement endure.\n\nIndependent voice, editorial integrity, and a love for the communities they document define both groups.",
+  },
 ];
 
 export const getPartnerBySlug = (slug: string): PartnerPageData | undefined =>
