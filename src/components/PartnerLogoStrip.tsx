@@ -9,6 +9,7 @@ import worldPizzaChampionsLogo from "@/assets/partners/worldpizzachampions-logo.
 import ensLogo from "@/assets/partners/ens-logo.png";
 import ethconfLogo from "@/assets/partners/ethconf-logo.png";
 import digitalSpendersClubLogo from "@/assets/partners/digitalspendersclub-logo.png";
+import onchainMediaLogo from "@/assets/partners/onchainmedia-logo.png";
 
 // Per-logo optical sizing.
 // `heightScale` normalizes visual weight: tall/square marks render shorter,
@@ -22,6 +23,7 @@ const partners = [
   { name: "ENS", slug: "ens", logo: ensLogo, heightScale: 0.85, widthRem: 6 },
   { name: "ETHConf", slug: "ethconf", logo: ethconfLogo, heightScale: 0.75, widthRem: 7.5 },
   { name: "Digital Spenders Club", slug: "digital-spenders-club", logo: digitalSpendersClubLogo, heightScale: 0.95, widthRem: 9 },
+  { name: "Onchain Media", slug: "onchain-media", logo: onchainMediaLogo, heightScale: 0.95, widthRem: 8 },
 ];
 
 const PartnerLogoStrip = () => {
