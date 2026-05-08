@@ -23,7 +23,7 @@ const partners = [
   { name: "ENS", slug: "ens", logo: ensLogo, heightScale: 0.85, widthRem: 6 },
   { name: "ETHConf", slug: "ethconf", logo: ethconfLogo, heightScale: 0.75, widthRem: 7.5 },
   { name: "Digital Spenders Club", slug: "digital-spenders-club", logo: digitalSpendersClubLogo, heightScale: 0.95, widthRem: 9 },
-  { name: "Onchain Media", slug: "onchain-media", logo: onchainMediaLogo, heightScale: 0.95, widthRem: 8 },
+  { name: "Onchain Media", slug: "onchain-media", logo: onchainMediaLogo, heightScale: 1.0, widthRem: 10.4 },
 ];
 
 const PartnerLogoStrip = () => {
