@@ -5,6 +5,7 @@ import worldPizzaChampionsLogo from "@/assets/partners/worldpizzachampions-logo.
 import ensLogo from "@/assets/partners/ens-logo.png";
 import ethconfLogo from "@/assets/partners/ethconf-logo.png";
 import digitalSpendersClubLogo from "@/assets/partners/digitalspendersclub-logo.png";
+import onchainMediaLogo from "@/assets/partners/onchainmedia-logo.png";
 
 
 export interface PartnerPageData {
