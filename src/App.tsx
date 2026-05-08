@@ -8,7 +8,6 @@ import Index from "./pages/Index.tsx";
 import Gallery from "./pages/Gallery.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import PartnerPage from "./pages/PartnerPage.tsx";
-import MoltoBenny from "./components/MoltoBenny.tsx";
 import { preloadRsvpEvents } from "@/lib/rsvpEvents";
 import { initAnalytics, RouteTracker } from "@/lib/analytics";
 
