@@ -30,8 +30,15 @@ const freshGreeting = () => GREETINGS[Math.floor(Math.random() * GREETINGS.lengt
 /* ═══════════════════════════════════════
    COMPONENT
    ═══════════════════════════════════════ */
-const MoltoBenny = () => {
+interface MoltoBennyProps { hideLauncher?: boolean }
+const MoltoBenny = ({ hideLauncher = false }: MoltoBennyProps = {}) => {
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const handler = () => { track("benny_open"); setOpen(true); };
+    window.addEventListener("open-benny", handler);
+    return () => window.removeEventListener("open-benny", handler);
+  }, []);
   const [activeTab, setActiveTab] = useState<BennyTab>("ask");
   const [messages, setMessages] = useState<ChatMessage[]>(() => [
     { id: nextId(), role: "assistant", content: freshGreeting() },
@@ -142,9 +149,10 @@ const MoltoBenny = () => {
     <>
       {/* ─── LAUNCHER ─── */}
       <AnimatePresence>
-        {!open && (
+        {!open && !hideLauncher && (
           <motion.button
             key="launcher"
+            data-benny-launcher
             onClick={() => { track("benny_open"); setOpen(true); }}
             className="fixed z-[9998] cursor-pointer"
             style={{

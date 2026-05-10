@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SoundProvider } from "@/contexts/SoundContext";
 import Index from "./pages/Index.tsx";
+import MoltoBenny from "./components/MoltoBenny.tsx";
 import Gallery from "./pages/Gallery.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import PartnerPage from "./pages/PartnerPage.tsx";
@@ -33,6 +34,7 @@ const App = () => (
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
+          <MoltoBenny hideLauncher />
         </BrowserRouter>
       </TooltipProvider>
     </SoundProvider>
