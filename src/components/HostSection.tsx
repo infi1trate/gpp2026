@@ -198,8 +198,7 @@ const HostSection = () => {
               size="sm"
               onClick={() => {
                 trackButtonClick("talk_to_benny", { location: "host_section" });
-                const bennyBtn = document.querySelector<HTMLButtonElement>("[data-benny-launcher]");
-                if (bennyBtn) bennyBtn.click();
+                window.dispatchEvent(new CustomEvent("open-benny"));
               }}
             >
               <MessageCircle />

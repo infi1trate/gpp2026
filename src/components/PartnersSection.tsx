@@ -36,7 +36,7 @@ const LOGO_SCALE: Record<string, number> = {
   "world-pizza-champions": 0.85,
   "ethconf": 0.6,
   "digital-spenders-club": 0.7,
-  "onchain-media": 2.4,
+  "onchain-media": 3.84,
 };
 const scaleFor = (slug: string) => LOGO_SCALE[slug] ?? 0.8;
 
