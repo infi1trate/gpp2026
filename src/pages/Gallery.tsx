@@ -259,6 +259,7 @@ const Gallery = () => {
       {/* Slideshow */}
       <PhotoSlideshow
         photos={allPhotos.map((p) => p.src)}
+        cityNames={allPhotos.map((p) => `${p.city} ${p.flag}`)}
         initialIndex={slideshowIndex}
         cityName={
           allPhotos[slideshowIndex]
