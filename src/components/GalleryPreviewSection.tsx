@@ -91,6 +91,7 @@ const GalleryPreviewSection = () => {
 
       <PhotoSlideshow
         photos={preview.map((p) => p.src)}
+        cityNames={preview.map((p) => `${p.city} ${p.flag}`)}
         initialIndex={slideshowIndex}
         cityName={preview[slideshowIndex]
           ? `${preview[slideshowIndex].city} ${preview[slideshowIndex].flag}`

@@ -6,6 +6,7 @@ interface PhotoSlideshowProps {
   photos: string[];
   initialIndex: number;
   cityName: string;
+  cityNames?: string[];
   open: boolean;
   onClose: () => void;
 }
@@ -16,7 +17,7 @@ const slideVariants = {
   exit: (dir: number) => ({ x: dir > 0 ? "-100%" : "100%", opacity: 0 }),
 };
 
-const PhotoSlideshow = ({ photos, initialIndex, cityName, open, onClose }: PhotoSlideshowProps) => {
+const PhotoSlideshow = ({ photos, initialIndex, cityName, cityNames, open, onClose }: PhotoSlideshowProps) => {
   const [index, setIndex] = useState(initialIndex);
   const [direction, setDirection] = useState(0);
   const touchStartX = useRef<number | null>(null);
@@ -102,7 +103,7 @@ const PhotoSlideshow = ({ photos, initialIndex, cityName, open, onClose }: Photo
               className="text-xs font-display font-medium px-3 py-1.5 rounded-full"
               style={{ background: "hsla(0,0%,100%,0.1)", color: "hsla(0,0%,100%,0.7)" }}
             >
-              {cityName}
+              {cityNames?.[index] ?? cityName}
             </span>
           </div>
 
