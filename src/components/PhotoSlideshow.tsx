@@ -17,7 +17,7 @@ const slideVariants = {
   exit: (dir: number) => ({ x: dir > 0 ? "-100%" : "100%", opacity: 0 }),
 };
 
-const PhotoSlideshow = ({ photos, initialIndex, cityName, open, onClose }: PhotoSlideshowProps) => {
+const PhotoSlideshow = ({ photos, initialIndex, cityName, cityNames, open, onClose }: PhotoSlideshowProps) => {
   const [index, setIndex] = useState(initialIndex);
   const [direction, setDirection] = useState(0);
   const touchStartX = useRef<number | null>(null);
