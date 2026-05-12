@@ -103,7 +103,7 @@ const PhotoSlideshow = ({ photos, initialIndex, cityName, cityNames, open, onClo
               className="text-xs font-display font-medium px-3 py-1.5 rounded-full"
               style={{ background: "hsla(0,0%,100%,0.1)", color: "hsla(0,0%,100%,0.7)" }}
             >
-              {cityName}
+              {cityNames?.[index] ?? cityName}
             </span>
           </div>
 
