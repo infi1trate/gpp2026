@@ -21,9 +21,12 @@ import CityFinder from "@/components/CityFinder";
 import GalleryPreviewSection from "@/components/GalleryPreviewSection";
 import PartnersSection from "@/components/PartnersSection";
 import HostSection from "@/components/HostSection";
+import MerchPreorderSection from "@/components/MerchPreorderSection";
 import Footer from "@/components/Footer";
+import { useCartSync } from "@/hooks/useCartSync";
 
 const Index = () => {
+  useCartSync();
   useEffect(() => {
     const handler = () => { preloadAudio(); window.removeEventListener("pointerdown", handler); };
     window.addEventListener("pointerdown", handler, { once: true });
@@ -44,6 +47,9 @@ const Index = () => {
 
           {/* Unified story — narrative + timeline */}
           <StorySection />
+
+          {/* Merch pre-order — collectible campaign drop */}
+          <MerchPreorderSection />
 
           {/* Partners */}
           <PartnersSection />
