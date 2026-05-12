@@ -6,6 +6,7 @@ interface PhotoSlideshowProps {
   photos: string[];
   initialIndex: number;
   cityName: string;
+  cityNames?: string[];
   open: boolean;
   onClose: () => void;
 }
