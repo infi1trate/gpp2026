@@ -71,6 +71,7 @@ const HeroBus = () => {
   const [duration, setDuration] = useState(28);
   const [bursts, setBursts] = useState<Burst[]>([]);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const lastTapRef = useRef(0);
   const { increment, selectedCitySlug, state, blastState } = usePizzaCounter();
   const blastActive = state.phase === "blast-announce" || state.phase === "blast-active";
   const bonusActive = blastState !== "hero_default";
