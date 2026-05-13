@@ -71,6 +71,7 @@ const HeroBus = () => {
   const [duration, setDuration] = useState(28);
   const [bursts, setBursts] = useState<Burst[]>([]);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
+  const lastTapRef = useRef(0);
   const { increment, selectedCitySlug, state, blastState } = usePizzaCounter();
   const blastActive = state.phase === "blast-announce" || state.phase === "blast-active";
   const bonusActive = blastState !== "hero_default";
@@ -115,7 +116,14 @@ const HeroBus = () => {
     if (blastActive) return;
     e.preventDefault();
     e.stopPropagation();
-    playSound("/sounds/moltobene.ogg", { volume: 0.35 });
+    const now = Date.now();
+    const inStreak = now - lastTapRef.current < 2000;
+    lastTapRef.current = now;
+    if (inStreak) {
+      playSound("/sounds/bitcoin-collect.mp3", { volume: 0.3 });
+    } else {
+      playSound("/sounds/moltobene.ogg", { volume: 0.35 });
+    }
 
     increment(40);
     if (selectedCitySlug) addCityPizzas(selectedCitySlug, 40);
