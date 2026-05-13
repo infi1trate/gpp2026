@@ -8,6 +8,8 @@ const PRELOAD_PATHS = [
   "/sounds/wow.mp3",
   "/sounds/power-up.mp3",
   "/sounds/bitcoin-collect.mp3",
+  "/sounds/tarantella.mp3",
+  "/sounds/pizza-box-open.mp3",
 ];
 
 let preloaded = false;
