@@ -1,25 +1,32 @@
+## Problem
 
+The first pizza box click has a noticeable audio delay because `preloadAudio()` is currently gated on the user's first `pointerdown` — which is often the same click that plays the sound. So the fetch + decode happens *during* the first click instead of before it.
 
-## Replace 4 partner logos
+Browsers don't actually require a user gesture to **fetch/decode** audio (only to *play* it), so we can warm the cache as soon as the page loads.
 
-Overwrite the existing logo PNGs in `src/assets/partners/` with the new uploads. Filenames stay identical, so all imports in `PartnerLogoStrip.tsx` and `partnerPages.ts` continue to work — no code changes needed.
+## Fix
 
-### File replacements
+In `src/pages/Index.tsx`, replace the `pointerdown`-gated preload with an immediate preload on mount, scheduled via `requestIdleCallback` (with a `setTimeout` fallback) so it doesn't compete with critical render work.
 
-| Upload | Destination |
-|---|---|
-| `user-uploads://swc.png` | `src/assets/partners/standwithcrypto-logo.png` |
-| `user-uploads://otd.png` | `src/assets/partners/ownthedoge-logo.png` |
-| `user-uploads://wpc.png` | `src/assets/partners/worldpizzachampions-logo.png` |
-| `user-uploads://ethconf.png` | `src/assets/partners/ethconf-logo.png` |
+```ts
+useEffect(() => {
+  const run = () => preloadAudio();
+  if ("requestIdleCallback" in window) {
+    (window as any).requestIdleCallback(run, { timeout: 1500 });
+  } else {
+    setTimeout(run, 800);
+  }
+}, []);
+```
 
-### Untouched
-- `brave-logo.png` — kept as-is per your note
-- `PartnerLogoStrip.tsx`, `partnerPages.ts`, `PartnersSection.tsx` — no changes (paths are stable)
-- All current logo styling (grayscale fade, hover transition, marquee sizing) continues to apply to the new files
+`audioPreloader.ts` already calls `el.load()` and caches per-path, and `playSound` clones the cached element — so once preload runs, the first real click is instant.
 
-### Verification
-- Homepage marquee shows the 4 new logos alongside Brave
-- Partner detail pages (`/partners/own-the-doge`, etc.) render the new hero logos
-- No broken image references
+## Optional small improvement
 
+Add the two sounds currently missing from `PRELOAD_PATHS` so other first-interactions are also instant:
+- `/sounds/tarantella.mp3` (Pizza Blast / Sky Drop intro)
+- `/sounds/pizza-box-open.mp3` (Sky Drop)
+
+## Out of scope
+
+No changes to playback logic, sound toggle behavior, or the audio files themselves.

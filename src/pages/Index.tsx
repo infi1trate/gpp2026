@@ -28,9 +28,14 @@ import { useCartSync } from "@/hooks/useCartSync";
 const Index = () => {
   useCartSync();
   useEffect(() => {
-    const handler = () => { preloadAudio(); window.removeEventListener("pointerdown", handler); };
-    window.addEventListener("pointerdown", handler, { once: true });
-    return () => window.removeEventListener("pointerdown", handler);
+    const run = () => preloadAudio();
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number };
+    if (typeof w.requestIdleCallback === "function") {
+      w.requestIdleCallback(run, { timeout: 1500 });
+    } else {
+      const t = setTimeout(run, 800);
+      return () => clearTimeout(t);
+    }
   }, []);
 
   return (
