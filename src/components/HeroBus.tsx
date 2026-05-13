@@ -116,7 +116,14 @@ const HeroBus = () => {
     if (blastActive) return;
     e.preventDefault();
     e.stopPropagation();
-    playSound("/sounds/moltobene.ogg", { volume: 0.35 });
+    const now = Date.now();
+    const inStreak = now - lastTapRef.current < 2000;
+    lastTapRef.current = now;
+    if (inStreak) {
+      playSound("/sounds/bitcoin-collect.mp3", { volume: 0.3 });
+    } else {
+      playSound("/sounds/moltobene.ogg", { volume: 0.35 });
+    }
 
     increment(40);
     if (selectedCitySlug) addCityPizzas(selectedCitySlug, 40);
