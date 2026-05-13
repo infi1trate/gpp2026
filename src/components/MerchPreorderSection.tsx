@@ -25,7 +25,7 @@ const MerchPreorderSection = () => {
   const [loading, setLoading] = useState(true);
   const [size, setSize] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
-  const [view, setView] = useState<"front" | "back">("front");
+  const [view, setView] = useState<"front" | "back">("back");
 
   const addItem = useCartStore((s) => s.addItem);
   const isCartLoading = useCartStore((s) => s.isLoading);
