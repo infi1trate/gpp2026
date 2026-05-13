@@ -10,7 +10,6 @@ import cloud1 from "@/assets/cloud1.png";
 import cloud2 from "@/assets/cloud2.png";
 
 const MICRO_DETAILS = [
-  "Ships before May 22",
   "Worldwide delivery",
   "Premium heavyweight blanks",
   "Supports local organizers",
@@ -297,7 +296,7 @@ const MerchPreorderSection = () => {
                 ) : (
                   <>
                     <ShoppingBag />
-                    Pre-order Yours
+                    Order your shirt
                     <ExternalLink className="opacity-70" />
                   </>
                 )}
