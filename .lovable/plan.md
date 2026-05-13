@@ -1,32 +1,30 @@
-## Problem
+## Goal
+Stop crawlers and legacy clients from receiving the default Lovable favicon when they request `/favicon.ico` directly.
 
-The first pizza box click has a noticeable audio delay because `preloadAudio()` is currently gated on the user's first `pointerdown` — which is often the same click that plays the sound. So the fetch + decode happens *during* the first click instead of before it.
-
-Browsers don't actually require a user gesture to **fetch/decode** audio (only to *play* it), so we can warm the cache as soon as the page loads.
+## Root cause
+- `index.html` only references `/favicon.svg`.
+- `public/` has no `favicon.ico`.
+- The Lovable hosting layer serves a default `favicon.ico` for any missing request, so direct `/favicon.ico` hits return the Lovable mark instead of PizzaDAO. Google caches whichever it last crawled, which is why the SERP icon flips between the two.
 
 ## Fix
+1. Generate a multi-resolution `favicon.ico` (16, 32, 48 px) from the existing PizzaDAO `public/favicon.svg`, and a 180×180 `apple-touch-icon.png` for iOS.
+2. Add to `public/`:
+   - `public/favicon.ico`
+   - `public/favicon-32.png`
+   - `public/favicon-16.png`
+   - `public/apple-touch-icon.png`
+3. Update `index.html` `<head>` to declare them explicitly so every client picks the PizzaDAO mark, and `.ico` is preferred for legacy/crawler requests:
+   ```html
+   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+   <link rel="alternate icon" href="/favicon.ico" />
+   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+   ```
+4. Verify after deploy:
+   - `curl -I https://globalpizza.party/favicon.ico` returns the new file (different `etag` than today's `9f504444…`).
+   - Re-request the favicon in Google Search Console so the SERP cache refreshes.
 
-In `src/pages/Index.tsx`, replace the `pointerdown`-gated preload with an immediate preload on mount, scheduled via `requestIdleCallback` (with a `setTimeout` fallback) so it doesn't compete with critical render work.
-
-```ts
-useEffect(() => {
-  const run = () => preloadAudio();
-  if ("requestIdleCallback" in window) {
-    (window as any).requestIdleCallback(run, { timeout: 1500 });
-  } else {
-    setTimeout(run, 800);
-  }
-}, []);
-```
-
-`audioPreloader.ts` already calls `el.load()` and caches per-path, and `playSound` clones the cached element — so once preload runs, the first real click is instant.
-
-## Optional small improvement
-
-Add the two sounds currently missing from `PRELOAD_PATHS` so other first-interactions are also instant:
-- `/sounds/tarantella.mp3` (Pizza Blast / Sky Drop intro)
-- `/sounds/pizza-box-open.mp3` (Sky Drop)
-
-## Out of scope
-
-No changes to playback logic, sound toggle behavior, or the audio files themselves.
+## Notes
+- No app/UI code changes; purely static assets + `index.html` `<head>`.
+- Google's cached SERP favicons can take days to update even after the file is correct — that's expected and not a regression.
