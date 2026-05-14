@@ -1,13 +1,16 @@
-import { useRef, useMemo } from "react";
+import { useRef, useMemo, useState, useCallback } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { getDeviceTier } from "@/hooks/use-performance";
 import CityMarker from "./CityMarker";
+import ClusterMarker, { buildClusters } from "./ClusterMarker";
 import LivePhotoPinMarker from "./LivePhotoPinMarker";
 import { GlobeCity } from "./globeData";
 import { createEarthTexture } from "./earthTexture";
 import { type CityEntry } from "@/data/cityManifest";
 import { useMergedCities } from "@/hooks/use-merged-cities";
+import { useRsvpReady } from "@/hooks/use-rsvp-ready";
+import { normalizeKey } from "@/lib/rsvpEvents";
 
 interface StylizedGlobeProps {
   onSelectCity: (city: GlobeCity) => void;
