@@ -91,12 +91,11 @@ export function usePizzaCounterOptional() {
   return useContext(PizzaCounterContext);
 }
 
-// ── Milestone thresholds ──
-const BLAST_MILESTONES = [1_000, 40_000, 70_000, 110_000];
-const SKYDROP_THRESHOLD = 8_000;
-const STACK_THRESHOLD = 25_000;
+// ── Milestone thresholds (sourced from gameConstants) ──
+const BLAST_MILESTONES = [FIRST_BONUS_SCORE];
+const SKYDROP_THRESHOLD = SECOND_BONUS_SCORE;
+const STACK_THRESHOLD = FINAL_BONUS_SCORE;
 const ALL_MILESTONES_SORTED = [...BLAST_MILESTONES, SKYDROP_THRESHOLD, STACK_THRESHOLD].sort((a, b) => a - b);
-// Result: [1000, 8000, 20000, 40000, 70000, 110000]
 
 const SHARE_THRESHOLD = 40;
 const SIMULATED_BASE = 847_293;
