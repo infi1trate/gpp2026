@@ -4,6 +4,7 @@ import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { cityManifest, type CityEntry } from "@/data/cityManifest";
 import { latLngToVector3 } from "./globeData";
+import CircleFlag from "@/components/ui/CircleFlag";
 
 interface LivePhotoPinMarkerProps {
   radius: number;
@@ -188,7 +189,7 @@ const SinglePin = ({
             {/* Minimal text below */}
             <div style={{ padding: "6px 10px 8px" }}>
               <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
-                <span style={{ fontSize: 13, lineHeight: 1 }}>{pin.city.flag}</span>
+                <CircleFlag flag={pin.city.flag} size={14} title={pin.city.country} />
                 <span
                   style={{
                     fontFamily: "'Fredoka', sans-serif",

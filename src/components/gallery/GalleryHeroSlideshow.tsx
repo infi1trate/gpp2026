@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { GalleryPhoto } from "@/lib/galleryData";
+import CircleFlag from "@/components/ui/CircleFlag";
 
 interface Props {
   photos: GalleryPhoto[];
@@ -77,7 +78,7 @@ const GalleryHeroSlideshow = ({ photos, onPhotoClick }: Props) => {
                 >
                   {current.city}, {current.country}
                 </span>
-                <span style={{ color: "hsla(0, 0%, 100%, 0.5)" }}>{current.flag}</span>
+                <CircleFlag flag={current.flag} size={16} title={current.country} style={{ opacity: 0.85 }} />
               </div>
             </div>
             {/* Progress dots */}

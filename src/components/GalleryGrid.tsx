@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { motion, useMotionValue, useTransform, useSpring, useInView } from "framer-motion";
 import type { GalleryPhoto } from "@/lib/galleryData";
+import CircleFlag from "@/components/ui/CircleFlag";
 
 interface GalleryGridProps {
   photos: GalleryPhoto[];
@@ -374,9 +375,7 @@ const EditorialImage = ({
             >
               {photo.city}
             </span>
-            <span style={{ color: "hsla(0, 0%, 100%, 0.5)", fontSize: slot.featured ? "12px" : "10px" }}>
-              {photo.flag}
-            </span>
+            <CircleFlag flag={photo.flag} size={slot.featured ? 14 : 12} title={photo.country} style={{ opacity: 0.8 }} />
           </div>
           {photo.caption && (
             <span
@@ -403,14 +402,14 @@ const EditorialImage = ({
           }}
         >
           <span
-            className="font-body drop-shadow-sm"
+            className="font-body drop-shadow-sm inline-flex items-center gap-1"
             style={{
               color: "hsla(0, 0%, 100%, 0.6)",
               fontSize: "9px",
               letterSpacing: "0.03em",
             }}
           >
-            {photo.city} {photo.flag}
+            {photo.city} <CircleFlag flag={photo.flag} size={10} title={photo.country} />
           </span>
           {photo.highlight && photo.caption && (
             <span

@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import type { GalleryPhoto } from "@/lib/galleryData";
+import CircleFlag from "@/components/ui/CircleFlag";
 
 interface Props {
   region: string;
@@ -273,14 +274,7 @@ const PhotoTile = ({ photo, onClick, className = "", aspect = "aspect-square", s
           >
             {photo.city}
           </span>
-          <span
-            style={{
-              color: "hsla(0, 0%, 100%, 0.65)",
-              fontSize: size === "hero" ? "13px" : "11px",
-            }}
-          >
-            {photo.flag}
-          </span>
+          <CircleFlag flag={photo.flag} size={size === "hero" ? 14 : 12} title={photo.country} style={{ opacity: 0.85 }} />
         </div>
         {photo.caption && size === "hero" && (
           <span

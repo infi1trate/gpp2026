@@ -68,7 +68,7 @@ const GalleryPreviewSection = () => {
                       className="text-[11px] font-body font-medium opacity-0 group-hover:opacity-100 transition-opacity duration-200 drop-shadow-md"
                       style={{ color: "white" }}
                     >
-                      {photo.city} {photo.flag}
+                      {photo.city}
                     </span>
                   </div>
                 </motion.button>
@@ -91,11 +91,9 @@ const GalleryPreviewSection = () => {
 
       <PhotoSlideshow
         photos={preview.map((p) => p.src)}
-        cityNames={preview.map((p) => `${p.city} ${p.flag}`)}
+        cityNames={preview.map((p) => p.city)}
         initialIndex={slideshowIndex}
-        cityName={preview[slideshowIndex]
-          ? `${preview[slideshowIndex].city} ${preview[slideshowIndex].flag}`
-          : ""}
+        cityName={preview[slideshowIndex]?.city ?? ""}
         open={slideshowOpen}
         onClose={() => setSlideshowOpen(false)}
       />
