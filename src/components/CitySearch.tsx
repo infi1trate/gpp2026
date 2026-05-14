@@ -109,6 +109,19 @@ const CitySearch = ({ onSelectCity, onShowAllInFinder, placeholder = "Search you
               </button>
             ))}
 
+            {results.length > 0 && onShowAllInFinder && (
+              <button
+                type="button"
+                onClick={() => { onShowAllInFinder(trimmed); setFocused(false); }}
+                className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left border-t border-border/60 bg-secondary/30 hover:bg-secondary/60 transition-colors"
+              >
+                <span className="text-[11px] font-hub uppercase tracking-[0.08em] text-foreground/70">
+                  See all nearby parties
+                </span>
+                <span className="text-[11px] font-body text-primary">→</span>
+              </button>
+            )}
+
             {results.length === 0 && fallback.status === "loading" && (
               <div className="px-4 py-4 text-xs font-body text-muted-foreground">
                 Looking for the closest parties…
