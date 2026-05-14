@@ -152,8 +152,25 @@ export function expandQuery(raw: string): { tokens: string[]; segments: string[]
 }
 
 /**
- * True when any expanded token appears in the city's name OR country.
+ * True when any expanded token matches the city's name or country.
+ *
+ * Uses word-boundary matching (not raw substring) so short alias tokens like
+ * "us" don't accidentally match "Russia" or "Australia", and "jersey"
+ * doesn't match unrelated places. Long multi-word tokens (≥ 2 words) must
+ * appear contiguously in the field; single-word tokens must match a whole
+ * word.
  */
+function wordMatch(haystack: string, token: string): boolean {
+  if (!token) return false;
+  if (token.includes(" ")) {
+    // Phrase: require it to appear as a contiguous run, padded by boundaries.
+    const padded = ` ${haystack} `;
+    return padded.includes(` ${token} `) || padded.includes(` ${token},`) || padded.includes(`,${token} `);
+  }
+  // Single word: word-boundary regex.
+  return new RegExp(`(^|[^\\p{L}\\p{N}])${token}([^\\p{L}\\p{N}]|$)`, "u").test(haystack);
+}
+
 export function matchesCity(
   city: { name: string; country: string },
   tokens: string[],
@@ -163,7 +180,12 @@ export function matchesCity(
   const country = normalize(city.country);
   for (const t of tokens) {
     if (!t) continue;
-    if (name.includes(t) || country.includes(t)) return true;
+    // Skip very short ambiguous tokens unless they exactly equal the field.
+    if (t.length < 3) {
+      if (name === t || country === t) return true;
+      continue;
+    }
+    if (wordMatch(name, t) || wordMatch(country, t)) return true;
     // Also try the reverse for short queries: "new jersey" should match a
     // city whose name starts with "new" only if country also matches —
     // skip that fuzziness to avoid noise; substring is enough.
