@@ -33,7 +33,7 @@ interface CircleFlagProps {
 // Pinned to a stable version (instead of @latest) so the CDN can serve
 // long-lived cached responses and the browser can hit its disk cache.
 const CDN_BASE =
-  "https://cdn.jsdelivr.net/gh/HatScripts/circle-flags@0.0.2/flags";
+  "https://cdn.jsdelivr.net/npm/circle-flags@2.8.3/flags";
 
 const FALLBACK_BG = "hsl(var(--muted))";
 
