@@ -306,6 +306,55 @@ export interface ApiSourcedCity {
   apiSourced: true;
 }
 
+/** Lightweight manifest fingerprint passed in for dedupe. */
+export interface ManifestFingerprint {
+  /** Normalized slug set (existing behaviour). */
+  slugs: Set<string>;
+  /** Set of `${normName}|${normCountry}` for name+country dedupe. */
+  nameCountry: Set<string>;
+  /** Per-country list of [lat, lng] for proximity dedupe. */
+  byCountry: Map<string, Array<[number, number]>>;
+}
+
+/** Build a fingerprint from the static manifest. */
+export function buildManifestFingerprint(
+  entries: Array<{ slug: string; name: string; country: string; lat: number; lng: number }>,
+): ManifestFingerprint {
+  const slugs = new Set<string>();
+  const nameCountry = new Set<string>();
+  const byCountry = new Map<string, Array<[number, number]>>();
+  for (const e of entries) {
+    slugs.add(normalize(e.slug));
+    const country = normalize(e.country);
+    nameCountry.add(`${normalize(e.name)}|${country}`);
+    if (country) {
+      const list = byCountry.get(country) ?? [];
+      list.push([e.lat, e.lng]);
+      byCountry.set(country, list);
+    }
+  }
+  return { slugs, nameCountry, byCountry };
+}
+
+// Approx km per degree (good enough at this scale for a "same place" check).
+const PROX_KM_THRESHOLD = 8;
+
+function isWithinProximity(
+  lat: number,
+  lng: number,
+  country: string,
+  fp: ManifestFingerprint,
+): boolean {
+  const list = fp.byCountry.get(country);
+  if (!list) return false;
+  for (const [mlat, mlng] of list) {
+    const dx = (lat - mlat) * 111;
+    const dy = (lng - mlng) * 111 * Math.cos((lat * Math.PI) / 180);
+    if (Math.hypot(dx, dy) < PROX_KM_THRESHOLD) return true;
+  }
+  return false;
+}
+
 /**
  * Synthesize CityEntry-shaped objects from approved API events that don't
  * exist in the static manifest. Returns `null` if the cache hasn't loaded yet.
@@ -314,11 +363,30 @@ export interface ApiSourcedCity {
  *   - Event must be approved (rsvpOpen alone isn't enough).
  *   - Must have valid lat/lng (otherwise nowhere to put it on the globe).
  *   - Slug must not collide with any manifest entry (manifest wins).
+ *   - Normalized name+country must not match an existing manifest entry.
+ *   - Coordinates must not sit within ~8km of an existing manifest entry in
+ *     the same country (catches e.g. "Hue" vs "Hue City", "Pachuca de Soto"
+ *     vs "Pachuca").
+ *   - API events are also deduped against each other by name+country and
+ *     proximity so we don't surface two near-identical entries.
+ *
+ * Accepts either a plain Set of slugs (legacy) or a full ManifestFingerprint
+ * for the stricter dedupe.
  */
-export function getApiOnlyCitiesSync(manifestSlugs: Set<string>): ApiSourcedCity[] | null {
+export function getApiOnlyCitiesSync(
+  manifest: Set<string> | ManifestFingerprint,
+): ApiSourcedCity[] | null {
   if (!cache) return null;
-  const seen = new Set<string>();
+  const fp: ManifestFingerprint =
+    manifest instanceof Set
+      ? { slugs: manifest, nameCountry: new Set(), byCountry: new Map() }
+      : manifest;
+
+  const seenSlugs = new Set<string>();
+  const seenNameCountry = new Set<string>(fp.nameCountry);
+  const apiCoordsByCountry = new Map<string, Array<[number, number]>>();
   const out: ApiSourcedCity[] = [];
+
   for (const events of cache.values()) {
     for (const evt of events) {
       if (!evt.approved) continue;
@@ -327,9 +395,33 @@ export function getApiOnlyCitiesSync(manifestSlugs: Set<string>): ApiSourcedCity
       const slug = (evt.customUrl || "").trim().toLowerCase();
       if (!slug) continue;
       const normSlug = normalize(slug);
-      if (manifestSlugs.has(normSlug)) continue; // manifest wins
-      if (seen.has(normSlug)) continue;
-      seen.add(normSlug);
+      if (fp.slugs.has(normSlug)) continue; // manifest wins
+      if (seenSlugs.has(normSlug)) continue;
+
+      const country = normalize(evt.country);
+      const nameKey = `${normalize(evt.city)}|${country}`;
+      // Dedupe against manifest + previously accepted API entries.
+      if (nameKey !== "|" && seenNameCountry.has(nameKey)) continue;
+      // Proximity vs manifest.
+      if (isWithinProximity(evt.latitude, evt.longitude, country, fp)) continue;
+      // Proximity vs already-accepted API entries (same country).
+      const apiList = apiCoordsByCountry.get(country);
+      if (apiList) {
+        let tooClose = false;
+        for (const [lat2, lng2] of apiList) {
+          const dx = (evt.latitude - lat2) * 111;
+          const dy = (evt.longitude - lng2) * 111 * Math.cos((evt.latitude * Math.PI) / 180);
+          if (Math.hypot(dx, dy) < PROX_KM_THRESHOLD) { tooClose = true; break; }
+        }
+        if (tooClose) continue;
+      }
+
+      seenSlugs.add(normSlug);
+      if (nameKey !== "|") seenNameCountry.add(nameKey);
+      const apiList2 = apiCoordsByCountry.get(country) ?? [];
+      apiList2.push([evt.latitude, evt.longitude]);
+      apiCoordsByCountry.set(country, apiList2);
+
       out.push({
         slug,
         name: evt.city || slug,

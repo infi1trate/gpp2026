@@ -4,17 +4,16 @@ import {
   type CityEntry,
 } from "@/data/cityManifest";
 import {
+  buildManifestFingerprint,
   getApiOnlyCitiesSync,
-  normalizeKey,
   preloadRsvpEvents,
   subscribeRsvpEvents,
 } from "@/lib/rsvpEvents";
 
-// Pre-compute the set of normalized manifest slugs once. Manifest is static,
-// so doing this at module scope avoids recomputing on every render/event.
-const manifestNormalizedSlugs = new Set(
-  cityManifest.map((c) => normalizeKey(c.slug)),
-);
+// Pre-compute a manifest fingerprint (slug + name+country + per-country
+// coordinate list) once. Used to dedupe API-sourced cities against the
+// curated manifest by slug, name, AND geographic proximity.
+const manifestFingerprint = buildManifestFingerprint(cityManifest);
 
 /**
  * Returns the curated `cityManifest` plus any API-sourced cities (from
@@ -35,7 +34,7 @@ export function useMergedCities(): CityEntry[] {
   }, []);
 
   return useMemo(() => {
-    const apiOnly = getApiOnlyCitiesSync(manifestNormalizedSlugs);
+    const apiOnly = getApiOnlyCitiesSync(manifestFingerprint);
     if (!apiOnly || apiOnly.length === 0) return cityManifest;
 
     // Adapt ApiSourcedCity -> CityEntry shape (empty photos[]).
