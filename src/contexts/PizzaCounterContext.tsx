@@ -577,6 +577,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
   const increment = useCallback((amount = 1) => {
     if (bonusPendingRef.current || gameStateRef.current !== "hero_default") return;
+    if (finaleTriggeredRef.current) return;
 
     setHasParticipated(true);
 
