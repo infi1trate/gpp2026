@@ -1,28 +1,38 @@
-## Goal
+## Diagnosis
 
-Make every bonus easier to reach by boosting per-action scores and streak bonuses. Thresholds (1k / 10k / 30k / 50k finale) stay the same for cleanliness.
+There is no missing library — `CircleFlag` is wired up everywhere. The flags are invisible because the CDN URL I pinned in the last pass returns **404** for every country:
 
-## Changes — `src/lib/gameConstants.ts` only
+- `https://cdn.jsdelivr.net/gh/HatScripts/circle-flags@0.0.2/flags/ng.svg` → 404 (the `0.0.2` tag does not exist on the GitHub repo)
+- `https://cdn.jsdelivr.net/gh/HatScripts/circle-flags/flags/ng.svg` → 200 ✓
+- `https://cdn.jsdelivr.net/npm/circle-flags@latest/flags/ng.svg` → 200 ✓
 
-Per-action scoring (roughly 2x):
-- `PIZZA_BOX_SCORE`: 10 → **20**
-- `PIZZA_SLICE_SCORE`: 5 → **10**
-- `BUS_SMASH_SCORE`: 50 → **100**
+When the `<img>` 404s, `CircleFlag` swaps to its neutral muted-disk fallback — which is what you're seeing (or, on dark backgrounds, basically nothing).
 
-Streak bonuses (roughly 2x):
-- 5 hits: 25 → **50**
-- 10 hits: 75 → **150**
-- 20 hits: 200 → **400**
-- 50 hits: 750 → **1500**
+## Fix
 
-Thresholds unchanged: Bonus 1 at 1,000 · Bonus 2 at 10,000 · Final Bonus at 30,000 · Finale at 50,000.
+Switch the CDN base in `src/components/ui/CircleFlag.tsx` to a URL that actually resolves and is still cache-friendly. Recommended:
 
-## Expected pacing impact
+```
+https://cdn.jsdelivr.net/npm/circle-flags@<pinned-version>/flags
+```
 
-- First Pizza Blast (1k): ~50 boxes instead of ~100.
-- Sky Drop (10k): reachable in roughly half the time.
-- Stack the Party (30k) and Finale (50k): same proportionally easier curve.
+Using the **npm package** is better than the GH repo because:
+- npm packages are immutable per version → jsDelivr can cache them forever
+- We get a real semver pin (e.g. `circle-flags@0.5.1`) instead of relying on a git tag that may not exist
+- Same SVG assets, same circular crop
 
-## Out of scope
+No other changes needed. Lazy loading, fallback disk, accessibility labels, and intrinsic sizing all stay as they are.
 
-No threshold changes, no UI/copy changes, no context/component logic edits — pure constants tune.
+## Optional follow-up (only if you want zero CDN dependency)
+
+Install the package locally so flags ship with the bundle and work offline:
+
+```
+bun add circle-flags
+```
+
+Then resolve `import.meta.glob('circle-flags/flags/*.svg', { as: 'url', eager: true })` and look up by ISO code. Heavier (~3MB of SVGs), but no third-party CDN and no network round-trip per flag. Happy to do this instead if you'd prefer it — let me know.
+
+## Files touched
+
+- `src/components/ui/CircleFlag.tsx` — change the `CDN_BASE` constant only.
