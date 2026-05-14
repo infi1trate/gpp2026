@@ -436,3 +436,61 @@ export function getApiOnlyCitiesSync(
   }
   return out;
 }
+
+/**
+ * Returns ALL approved API-sourced cities (deduped against each other only).
+ * Use this when the API should be the source of truth and the manifest is just
+ * a photo/copy enrichment layer. Returns `null` if the cache hasn't loaded.
+ */
+export function getAllApiCitiesSync(): ApiSourcedCity[] | null {
+  if (!cache) return null;
+  const seenSlugs = new Set<string>();
+  const seenNameCountry = new Set<string>();
+  const apiCoordsByCountry = new Map<string, Array<[number, number]>>();
+  const out: ApiSourcedCity[] = [];
+
+  for (const events of cache.values()) {
+    for (const evt of events) {
+      if (!evt.approved) continue;
+      if (evt.latitude == null || evt.longitude == null) continue;
+      if (Number.isNaN(evt.latitude) || Number.isNaN(evt.longitude)) continue;
+      const slug = (evt.customUrl || "").trim().toLowerCase();
+      if (!slug) continue;
+      const normSlug = normalize(slug);
+      if (seenSlugs.has(normSlug)) continue;
+
+      const country = normalize(evt.country);
+      const nameKey = `${normalize(evt.city)}|${country}`;
+      if (nameKey !== "|" && seenNameCountry.has(nameKey)) continue;
+
+      const apiList = apiCoordsByCountry.get(country);
+      if (apiList) {
+        let tooClose = false;
+        for (const [lat2, lng2] of apiList) {
+          const dx = (evt.latitude - lat2) * 111;
+          const dy = (evt.longitude - lng2) * 111 * Math.cos((evt.latitude * Math.PI) / 180);
+          if (Math.hypot(dx, dy) < PROX_KM_THRESHOLD) { tooClose = true; break; }
+        }
+        if (tooClose) continue;
+      }
+
+      seenSlugs.add(normSlug);
+      if (nameKey !== "|") seenNameCountry.add(nameKey);
+      const apiList2 = apiCoordsByCountry.get(country) ?? [];
+      apiList2.push([evt.latitude, evt.longitude]);
+      apiCoordsByCountry.set(country, apiList2);
+
+      out.push({
+        slug,
+        name: evt.city || slug,
+        country: evt.country || "",
+        flag: flagFor(evt.country),
+        region: regionFromApi(evt.region, evt.latitude),
+        lat: evt.latitude,
+        lng: evt.longitude,
+        apiSourced: true,
+      });
+    }
+  }
+  return out;
+}
