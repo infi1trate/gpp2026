@@ -232,6 +232,7 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
       )}
     </div>
   );
-};
+});
+GlobeCanvas.displayName = "GlobeCanvas";
 
 export default GlobeCanvas;
