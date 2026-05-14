@@ -151,12 +151,15 @@ export function buildClusters(
   hasActive: (c: GlobeCity) => boolean,
 ): GlobeMarkerEntry[] {
   // No clustering when zoomed in close — each marker stands on its own.
-  if (camDist < 4.0) {
+  // Keep individual dots visible across the whole default zoom range.
+  // Only cluster when truly far out, and even then use a tight angular
+  // threshold so visible density survives.
+  if (camDist < 6.2) {
     return cities.map((c) => ({ kind: "single", city: c }));
   }
-  // Map distance → angular threshold (radians). Wider clusters when farther.
-  const t = Math.min(1, (camDist - 4.0) / (8.5 - 4.0));
-  const threshold = 0.045 + t * 0.10; // ~2.6° → ~8.3°
+  // Map distance → angular threshold (radians). Tight clusters only.
+  const t = Math.min(1, (camDist - 6.2) / (8.5 - 6.2));
+  const threshold = 0.018 + t * 0.035; // ~1.0° → ~3.0°
   const cosT = Math.cos(threshold);
 
   // Pre-sort: prefer cities with photos / active state as cluster seeds so
