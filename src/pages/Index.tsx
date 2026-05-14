@@ -10,6 +10,7 @@ import PizzaBlastBonus from "@/components/PizzaBlastBonus";
 import SkyDrop from "@/components/SkyDrop";
 import StreakLeaderboard from "@/components/StreakLeaderboard";
 import StackTheParty from "@/components/StackTheParty";
+import FinaleOverlay from "@/components/FinaleOverlay";
 import { PizzaCounterProvider } from "@/contexts/PizzaCounterContext";
 import { ModalOrchestratorProvider } from "@/contexts/ModalOrchestratorContext";
 import { preloadAudio } from "@/lib/audioPreloader";
@@ -92,6 +93,7 @@ const Index = () => {
           <SkyDrop />
           <StackTheParty />
           <StreakLeaderboard />
+          <FinaleOverlay />
         </div>
       </PizzaCounterProvider>
     </ModalOrchestratorProvider>

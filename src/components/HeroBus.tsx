@@ -4,6 +4,7 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { addCityPizzas } from "@/lib/cityPizzas";
 import { playSound } from "@/lib/audioPreloader";
 import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance";
+import { BUS_SMASH_SCORE } from "@/lib/gameConstants";
 
 interface BurstParticle {
   id: number;
@@ -125,8 +126,8 @@ const HeroBus = () => {
       playSound("/sounds/moltobene.ogg", { volume: 0.35 });
     }
 
-    increment(40);
-    if (selectedCitySlug) addCityPizzas(selectedCitySlug, 40);
+    increment(BUS_SMASH_SCORE);
+    if (selectedCitySlug) addCityPizzas(selectedCitySlug, BUS_SMASH_SCORE);
 
     if (!reduced) {
       const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();

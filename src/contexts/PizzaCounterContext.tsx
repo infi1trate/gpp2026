@@ -1,6 +1,15 @@
 import { createContext, useContext, useCallback, useRef, useState, useEffect, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useModalOrchestrator } from "@/contexts/ModalOrchestratorContext";
+import {
+  FIRST_BONUS_SCORE,
+  SECOND_BONUS_SCORE,
+  FINAL_BONUS_SCORE,
+  GAME_COMPLETE_SCORE,
+} from "@/lib/gameConstants";
+
+// ── Finale phases (after GAME_COMPLETE_SCORE is reached) ──
+export type FinalePhase = "idle" | "transition" | "video" | "endcard";
 
 // ── Explicit game states ──
 export type GameState =
@@ -67,6 +76,12 @@ interface PizzaCounterContextValue {
   stackProgress: number;
   setStackProgress: (p: number) => void;
   bonusChainMultiplier: number;
+  // ── Finale ──
+  finalePhase: FinalePhase;
+  startFinaleVideo: () => void;
+  finishFinaleVideo: () => void;
+  playAgain: () => void;
+  closeFinale: () => void;
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
@@ -82,12 +97,11 @@ export function usePizzaCounterOptional() {
   return useContext(PizzaCounterContext);
 }
 
-// ── Milestone thresholds ──
-const BLAST_MILESTONES = [1_000, 40_000, 70_000, 110_000];
-const SKYDROP_THRESHOLD = 8_000;
-const STACK_THRESHOLD = 25_000;
+// ── Milestone thresholds (sourced from gameConstants) ──
+const BLAST_MILESTONES = [FIRST_BONUS_SCORE];
+const SKYDROP_THRESHOLD = SECOND_BONUS_SCORE;
+const STACK_THRESHOLD = FINAL_BONUS_SCORE;
 const ALL_MILESTONES_SORTED = [...BLAST_MILESTONES, SKYDROP_THRESHOLD, STACK_THRESHOLD].sort((a, b) => a - b);
-// Result: [1000, 8000, 20000, 40000, 70000, 110000]
 
 const SHARE_THRESHOLD = 40;
 const SIMULATED_BASE = 847_293;
@@ -238,6 +252,14 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const preBlastCountRef = useRef(0);
   const chainCountRef = useRef(0);
   const [bonusChainMultiplier, setBonusChainMultiplier] = useState(1);
+
+  // ── Finale state ──
+  const [finalePhase, setFinalePhase] = useState<FinalePhase>("idle");
+  const finaleTriggeredRef = useRef(false);
+
+  const startFinaleVideo = useCallback(() => setFinalePhase("video"), []);
+  const finishFinaleVideo = useCallback(() => setFinalePhase("endcard"), []);
+  const closeFinale = useCallback(() => setFinalePhase("idle"), []);
 
   const STREAK_WARMUP = 3;
   const warmupRef = useRef(0);
@@ -555,6 +577,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
   const increment = useCallback((amount = 1) => {
     if (bonusPendingRef.current || gameStateRef.current !== "hero_default") return;
+    if (finaleTriggeredRef.current) return;
 
     setHasParticipated(true);
 
@@ -591,6 +614,19 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     const newTotal = sessionCommittedRef.current + uncommittedDelta;
     const lifetimePreview = lifetimeTotalRef.current + uncommittedDelta;
     updateTotalPizzas(newTotal, lifetimePreview);
+
+    // ── Finale trigger: 50,000 pizzas delivered ──
+    if (!finaleTriggeredRef.current && newTotal >= GAME_COMPLETE_SCORE) {
+      finaleTriggeredRef.current = true;
+      clearAllTimeouts();
+      // Clamp committed totals to GAME_COMPLETE_SCORE so HUD doesn't overshoot
+      const overflow = newTotal - GAME_COMPLETE_SCORE;
+      sessionCommittedRef.current = Math.min(sessionCommittedRef.current, GAME_COMPLETE_SCORE);
+      committedVisibleBaseRef.current = Math.max(0, nextCount - overflow);
+      updateTotalPizzas(GAME_COMPLETE_SCORE, lifetimeTotalRef.current);
+      setFinalePhase("transition");
+      return;
+    }
 
     const didQueueBonus = checkBonusTrigger(prevTotal, newTotal, nextCount);
     if (didQueueBonus || bonusPendingRef.current) return;
@@ -820,6 +856,32 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(id);
   }, []);
 
+  // ── Full reset for "Play Again" ──
+  const playAgain = useCallback(() => {
+    clearAllTimeouts();
+    finaleTriggeredRef.current = false;
+    setFinalePhase("idle");
+    sessionCommittedRef.current = 0;
+    committedVisibleBaseRef.current = 0;
+    claimedRef.current = new Set();
+    queuedBonusRef.current = null;
+    bonusPendingRef.current = false;
+    skydropUsedRef.current = false;
+    setSkydropUsed(false);
+    stackUsedRef.current = false;
+    setStackUsed(false);
+    chainCountRef.current = 0;
+    setBonusChainMultiplier(1);
+    countRef.current = 0;
+    warmupRef.current = 0;
+    setStreakSummary(null);
+    setIsMilestoneStreak(false);
+    setBlastRoundActive(false);
+    setGameState("hero_default");
+    setState({ count: 0, phase: "idle" });
+    updateTotalPizzas(0, lifetimeTotalRef.current);
+  }, [clearAllTimeouts, updateTotalPizzas]);
+
   return (
     <PizzaCounterContext.Provider value={{
       state, increment, hasParticipated, globalCount, streakSummary, dismissShare,
@@ -831,6 +893,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       skydropProgress, setSkydropProgress,
       stackProgress, setStackProgress,
       bonusChainMultiplier,
+      finalePhase, startFinaleVideo, finishFinaleVideo, playAgain, closeFinale,
     }}>
       {children}
     </PizzaCounterContext.Provider>
