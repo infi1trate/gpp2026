@@ -1,8 +1,8 @@
-import { Suspense, useState, useCallback, useLayoutEffect, useRef, useEffect } from "react";
+import { Suspense, useState, useCallback, useLayoutEffect, useRef, useEffect, forwardRef, useImperativeHandle } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import StylizedGlobe from "./StylizedGlobe";
-import { GlobeCity } from "./globeData";
+import { GlobeCity, latLngToVector3 } from "./globeData";
 import { type CityEntry } from "@/data/cityManifest";
 import * as THREE from "three";
 
@@ -14,6 +14,10 @@ interface GlobeCanvasProps {
   onPhotoPinClick?: (city: CityEntry) => void;
   pinActivityLevel?: "idle" | "active" | "burst";
   isBlastMode?: boolean;
+}
+
+export interface GlobeCanvasHandle {
+  focusOnLatLng: (lat: number, lng: number) => void;
 }
 
 const CAMERA_FOV = 50;
