@@ -11,6 +11,7 @@ const FinaleOverlay = () => {
   const reduced = usePrefersReducedMotion();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
   const advancedRef = useRef(false);
 
   // Lock body scroll while overlay is active
@@ -105,12 +106,21 @@ const FinaleOverlay = () => {
               ref={videoRef}
               src={FINALE_VIDEO_URL}
               autoPlay
-              muted
+              muted={isMuted}
               playsInline
               preload="auto"
               className="absolute inset-0 w-full h-full object-cover"
               onEnded={finishFinaleVideo}
               onError={() => setVideoFailed(true)}
+              onCanPlay={(e) => {
+                const v = e.currentTarget;
+                v.play().catch(() => {
+                  // Autoplay with sound blocked — retry muted
+                  setIsMuted(true);
+                  v.muted = true;
+                  v.play().catch(() => {});
+                });
+              }}
             />
             {/* Warm vignette */}
             <div
@@ -121,6 +131,27 @@ const FinaleOverlay = () => {
                   "radial-gradient(ellipse at center, transparent 55%, hsla(15, 60%, 5%, 0.55) 100%)",
               }}
             />
+            {isMuted && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMuted(false);
+                  if (videoRef.current) {
+                    videoRef.current.muted = false;
+                    videoRef.current.play().catch(() => {});
+                  }
+                }}
+                className="absolute bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 text-xs font-display uppercase tracking-wider rounded-full flex items-center gap-2"
+                style={{
+                  background: "hsla(0, 0%, 0%, 0.55)",
+                  color: "hsla(40, 50%, 95%, 0.95)",
+                  border: "1px solid hsla(40, 60%, 80%, 0.4)",
+                  backdropFilter: "blur(6px)",
+                }}
+              >
+                🔊 Tap for sound
+              </button>
+            )}
             <button
               type="button"
               onClick={finishFinaleVideo}
