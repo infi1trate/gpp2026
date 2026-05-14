@@ -75,7 +75,7 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, i
     if (!controls) return;
     const cam = controls.object as THREE.PerspectiveCamera;
     const start = cam.position.length();
-    const clamped = Math.max(3.6, Math.min(8.5, targetDist));
+    const clamped = Math.max(2.9, Math.min(8.5, targetDist));
     const startTime = performance.now();
     const animate = () => {
       const t = Math.min(1, (performance.now() - startTime) / duration);
