@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { Search, MapPin } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getRegions, type CityEntry } from "@/data/cityManifest";
@@ -12,6 +12,7 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useImpression, track } from "@/lib/analytics";
 import { useSearchFallback } from "@/hooks/use-search-fallback";
 import { formatDistance } from "@/lib/geocode";
+import { subscribeCityFinderSearch } from "@/lib/cityFinderBus";
 
 const regions = ["All", ...getRegions()];
 
