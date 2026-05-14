@@ -106,6 +106,31 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, i
     animateToDistance(defaultDistanceRef.current, 650);
   }, [animateToDistance]);
 
+  // Cluster click → smoothly orbit camera toward the cluster's world position
+  // and zoom in. Stops at the lower clamp so users can keep going themselves.
+  const handleZoomToTarget = useCallback((target: THREE.Vector3) => {
+    const controls = controlsRef.current;
+    if (!controls) return;
+    const cam = controls.object as THREE.PerspectiveCamera;
+    const startPos = cam.position.clone();
+    const startDist = startPos.length();
+    const targetDist = Math.max(2.9, startDist * 0.62);
+    // Direction from globe center toward the cluster.
+    const dir = target.clone().normalize();
+    const endPos = dir.multiplyScalar(targetDist);
+    const startTime = performance.now();
+    const duration = 700;
+    const animate = () => {
+      const t = Math.min(1, (performance.now() - startTime) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      cam.position.lerpVectors(startPos, endPos, eased);
+      cam.lookAt(0, 0, 0);
+      controls.update();
+      if (t < 1) requestAnimationFrame(animate);
+    };
+    animate();
+  }, []);
+
   useEffect(() => () => {
     if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
   }, []);
@@ -136,6 +161,7 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, i
             onPhotoPinClick={onPhotoPinClick}
             pinActivityLevel={pinActivityLevel}
             isBlastMode={isBlastMode}
+            onZoomToTarget={handleZoomToTarget}
           />
         </Suspense>
         <OrbitControls

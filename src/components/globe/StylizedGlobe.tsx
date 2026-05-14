@@ -1,13 +1,16 @@
-import { useRef, useMemo } from "react";
+import { useRef, useMemo, useState, useCallback } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { getDeviceTier } from "@/hooks/use-performance";
 import CityMarker from "./CityMarker";
+import ClusterMarker, { buildClusters } from "./ClusterMarker";
 import LivePhotoPinMarker from "./LivePhotoPinMarker";
 import { GlobeCity } from "./globeData";
 import { createEarthTexture } from "./earthTexture";
 import { type CityEntry } from "@/data/cityManifest";
 import { useMergedCities } from "@/hooks/use-merged-cities";
+import { useRsvpReady } from "@/hooks/use-rsvp-ready";
+import { normalizeKey } from "@/lib/rsvpEvents";
 
 interface StylizedGlobeProps {
   onSelectCity: (city: GlobeCity) => void;
@@ -19,6 +22,7 @@ interface StylizedGlobeProps {
   onPhotoPinClick?: (city: CityEntry) => void;
   pinActivityLevel?: "idle" | "active" | "burst";
   isBlastMode?: boolean;
+  onZoomToTarget?: (target: THREE.Vector3) => void;
 }
 
 const GLOBE_RADIUS = 1.98;
@@ -69,13 +73,33 @@ const globeFragmentShader = `
 
 const OUTLINE_SCALE = 1.016;
 
-const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, isHovered = false, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle", isBlastMode = false }: StylizedGlobeProps) => {
+const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, isHovered = false, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle", isBlastMode = false, onZoomToTarget }: StylizedGlobeProps) => {
   const groupRef = useRef<THREE.Group>(null!);
   const rotationSpeed = useRef(0.05);
   const blastTiltApplied = useRef(false);
   const tier = useMemo(() => getDeviceTier(), []);
   const segments = tier === "low" ? 48 : tier === "mid" ? 64 : 96;
   const globeCities = useMergedCities();
+
+  // Track camera distance bucket so clustering re-evaluates only when zoom
+  // crosses meaningful thresholds (not every frame).
+  const [zoomBucket, setZoomBucket] = useState(6.6);
+  const lastBucketRef = useRef(6.6);
+
+  const rsvpReady = useRsvpReady();
+  const hasActive = useCallback(
+    (c: GlobeCity) => c.photos.length > 0 || rsvpReady.has(normalizeKey(c.slug)) || rsvpReady.has(normalizeKey(c.name)),
+    [rsvpReady],
+  );
+
+  const markerEntries = useMemo(
+    () => buildClusters(globeCities, zoomBucket, GLOBE_RADIUS, hasActive),
+    [globeCities, zoomBucket, hasActive],
+  );
+
+  const handleClusterZoom = useCallback((target: THREE.Vector3) => {
+    if (onZoomToTarget) onZoomToTarget(target);
+  }, [onZoomToTarget]);
 
   const globeGeo = useMemo(() => new THREE.SphereGeometry(GLOBE_RADIUS, segments, Math.round(segments * 0.67)), [segments]);
   const earthTexture = useMemo(() => createEarthTexture(), []);
@@ -92,8 +116,17 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, isHovered = fal
 
   const blastElapsedRef = useRef(0);
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     if (!groupRef.current) return;
+
+    // Bucket camera distance into 0.4 steps so clustering re-evaluates
+    // smoothly without thrashing on every frame.
+    const camDist = camera.position.length();
+    const bucket = Math.round(camDist / 0.4) * 0.4;
+    if (bucket !== lastBucketRef.current) {
+      lastBucketRef.current = bucket;
+      setZoomBucket(bucket);
+    }
 
     if (isBlastMode) {
       blastElapsedRef.current += delta;
@@ -158,17 +191,30 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, isHovered = fal
         <meshBasicMaterial color="#c4dfef" transparent opacity={0.08} side={THREE.BackSide} />
       </mesh>
 
-      {/* City markers */}
-      {globeCities.map((city) => (
-        <CityMarker
-          key={city.slug}
-          city={city}
-          radius={GLOBE_RADIUS}
-          onSelect={onSelectCity}
-          selectedSlug={selectedSlug}
-          globeRef={groupRef}
-        />
-      ))}
+      {/* City markers — clustered when zoomed out, individual when close */}
+      {markerEntries.map((entry) => {
+        if (entry.kind === "single") {
+          return (
+            <CityMarker
+              key={`m-${entry.city.slug}`}
+              city={entry.city}
+              radius={GLOBE_RADIUS}
+              onSelect={onSelectCity}
+              selectedSlug={selectedSlug}
+              globeRef={groupRef}
+            />
+          );
+        }
+        return (
+          <ClusterMarker
+            key={`c-${entry.primary.slug}-${entry.cities.length}`}
+            position={entry.position}
+            count={entry.cities.length}
+            hasActive={entry.hasActive}
+            onZoomToCluster={handleClusterZoom}
+          />
+        );
+      })}
 
       {/* Live photo pin — anchored to globe */}
       <LivePhotoPinMarker
