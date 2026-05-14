@@ -4,16 +4,16 @@
  */
 
 // ── Per-action scoring ──
-export const PIZZA_BOX_SCORE = 10;
-export const PIZZA_SLICE_SCORE = 5;
-export const BUS_SMASH_SCORE = 50;
+export const PIZZA_BOX_SCORE = 20;
+export const PIZZA_SLICE_SCORE = 10;
+export const BUS_SMASH_SCORE = 100;
 
 // ── Streak hit bonuses (flat, awarded once when reaching N hits in a row) ──
 export const STREAK_BONUSES: ReadonlyArray<{ hits: number; bonus: number }> = [
-  { hits: 5, bonus: 25 },
-  { hits: 10, bonus: 75 },
-  { hits: 20, bonus: 200 },
-  { hits: 50, bonus: 750 },
+  { hits: 5, bonus: 50 },
+  { hits: 10, bonus: 150 },
+  { hits: 20, bonus: 400 },
+  { hits: 50, bonus: 1500 },
 ];
 
 // ── Bonus thresholds (session-total points) ──
