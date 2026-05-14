@@ -219,3 +219,127 @@ export function getRsvpReadyKeysSync(): Set<string> | null {
 export function normalizeKey(s: string | null | undefined): string {
   return normalize(s);
 }
+
+// ─── Region mapping (API → manifest's coarse buckets) ───
+const API_REGION_TO_MANIFEST: Array<[RegExp, "Americas" | "Europe" | "Asia" | "Africa" | "Oceania" | "Middle East"]> = [
+  [/middle.?east|gulf|levant/, "Middle East"],
+  [/africa/, "Africa"],
+  [/europe/, "Europe"],
+  [/oceania|australia|pacific|polynesia/, "Oceania"],
+  [/america|caribbean|latin/, "Americas"],
+  [/asia|asean|south.?asia|east.?asia/, "Asia"],
+];
+
+function regionFromApi(apiRegion: string | null, lat: number | null): "Americas" | "Europe" | "Asia" | "Africa" | "Oceania" | "Middle East" {
+  const r = (apiRegion || "").toLowerCase();
+  for (const [pattern, bucket] of API_REGION_TO_MANIFEST) {
+    if (pattern.test(r)) return bucket;
+  }
+  // Crude lat/lng-free fallback by latitude only.
+  if (lat == null) return "Asia";
+  if (lat < -10) return "Oceania";
+  if (lat > 35) return "Europe";
+  return "Africa";
+}
+
+// Country → flag emoji (covers most API events; falls back to 🍕 if unknown).
+const COUNTRY_FLAGS: Record<string, string> = {
+  "united states": "🇺🇸", "usa": "🇺🇸", "us": "🇺🇸",
+  "united kingdom": "🇬🇧", "uk": "🇬🇧", "england": "🇬🇧",
+  "canada": "🇨🇦", "mexico": "🇲🇽", "brazil": "🇧🇷", "argentina": "🇦🇷",
+  "chile": "🇨🇱", "colombia": "🇨🇴", "peru": "🇵🇪", "venezuela": "🇻🇪",
+  "uruguay": "🇺🇾", "ecuador": "🇪🇨", "bolivia": "🇧🇴", "paraguay": "🇵🇾",
+  "guatemala": "🇬🇹", "honduras": "🇭🇳", "el salvador": "🇸🇻", "nicaragua": "🇳🇮",
+  "costa rica": "🇨🇷", "panama": "🇵🇦", "cuba": "🇨🇺", "jamaica": "🇯🇲",
+  "haiti": "🇭🇹", "dominican republic": "🇩🇴", "trinidad and tobago": "🇹🇹",
+  "bahamas": "🇧🇸", "belize": "🇧🇿",
+  "france": "🇫🇷", "germany": "🇩🇪", "italy": "🇮🇹", "spain": "🇪🇸",
+  "portugal": "🇵🇹", "netherlands": "🇳🇱", "belgium": "🇧🇪", "switzerland": "🇨🇭",
+  "austria": "🇦🇹", "sweden": "🇸🇪", "norway": "🇳🇴", "denmark": "🇩🇰",
+  "finland": "🇫🇮", "ireland": "🇮🇪", "poland": "🇵🇱", "czech republic": "🇨🇿",
+  "czechia": "🇨🇿", "slovakia": "🇸🇰", "hungary": "🇭🇺", "romania": "🇷🇴",
+  "bulgaria": "🇧🇬", "greece": "🇬🇷", "croatia": "🇭🇷", "serbia": "🇷🇸",
+  "ukraine": "🇺🇦", "russia": "🇷🇺", "lithuania": "🇱🇹", "latvia": "🇱🇻",
+  "estonia": "🇪🇪", "iceland": "🇮🇸", "luxembourg": "🇱🇺", "malta": "🇲🇹",
+  "slovenia": "🇸🇮", "albania": "🇦🇱", "north macedonia": "🇲🇰", "moldova": "🇲🇩",
+  "japan": "🇯🇵", "china": "🇨🇳", "south korea": "🇰🇷", "korea": "🇰🇷",
+  "india": "🇮🇳", "pakistan": "🇵🇰", "bangladesh": "🇧🇩", "sri lanka": "🇱🇰",
+  "nepal": "🇳🇵", "bhutan": "🇧🇹", "myanmar": "🇲🇲", "thailand": "🇹🇭",
+  "vietnam": "🇻🇳", "cambodia": "🇰🇭", "laos": "🇱🇦", "malaysia": "🇲🇾",
+  "singapore": "🇸🇬", "indonesia": "🇮🇩", "philippines": "🇵🇭", "taiwan": "🇹🇼",
+  "hong kong": "🇭🇰", "mongolia": "🇲🇳", "kazakhstan": "🇰🇿", "uzbekistan": "🇺🇿",
+  "afghanistan": "🇦🇫", "iran": "🇮🇷", "iraq": "🇮🇶", "saudi arabia": "🇸🇦",
+  "uae": "🇦🇪", "united arab emirates": "🇦🇪", "qatar": "🇶🇦", "kuwait": "🇰🇼",
+  "bahrain": "🇧🇭", "oman": "🇴🇲", "yemen": "🇾🇪", "jordan": "🇯🇴",
+  "lebanon": "🇱🇧", "syria": "🇸🇾", "israel": "🇮🇱", "palestine": "🇵🇸",
+  "turkey": "🇹🇷", "cyprus": "🇨🇾", "azerbaijan": "🇦🇿", "armenia": "🇦🇲",
+  "georgia": "🇬🇪",
+  "egypt": "🇪🇬", "morocco": "🇲🇦", "tunisia": "🇹🇳", "algeria": "🇩🇿",
+  "libya": "🇱🇾", "sudan": "🇸🇩", "ethiopia": "🇪🇹", "kenya": "🇰🇪",
+  "tanzania": "🇹🇿", "uganda": "🇺🇬", "rwanda": "🇷🇼", "burundi": "🇧🇮",
+  "south africa": "🇿🇦", "nigeria": "🇳🇬", "ghana": "🇬🇭", "ivory coast": "🇨🇮",
+  "côte d'ivoire": "🇨🇮", "senegal": "🇸🇳", "mali": "🇲🇱", "niger": "🇳🇪",
+  "cameroon": "🇨🇲", "angola": "🇦🇴", "zambia": "🇿🇲", "zimbabwe": "🇿🇼",
+  "botswana": "🇧🇼", "namibia": "🇳🇦", "mozambique": "🇲🇿", "madagascar": "🇲🇬",
+  "togo": "🇹🇬", "benin": "🇧🇯", "burkina faso": "🇧🇫", "liberia": "🇱🇷",
+  "sierra leone": "🇸🇱", "gambia": "🇬🇲", "guinea": "🇬🇳", "congo": "🇨🇬",
+  "drc": "🇨🇩", "democratic republic of the congo": "🇨🇩",
+  "australia": "🇦🇺", "new zealand": "🇳🇿", "fiji": "🇫🇯",
+  "french polynesia": "🇵🇫", "papua new guinea": "🇵🇬",
+};
+
+function flagFor(country: string | null): string {
+  if (!country) return "🍕";
+  return COUNTRY_FLAGS[country.trim().toLowerCase()] ?? "🍕";
+}
+
+export interface ApiSourcedCity {
+  slug: string;
+  name: string;
+  country: string;
+  flag: string;
+  region: "Americas" | "Europe" | "Asia" | "Africa" | "Oceania" | "Middle East";
+  lat: number;
+  lng: number;
+  /** Marker flag so consumers can distinguish from the curated manifest. */
+  apiSourced: true;
+}
+
+/**
+ * Synthesize CityEntry-shaped objects from approved API events that don't
+ * exist in the static manifest. Returns `null` if the cache hasn't loaded yet.
+ *
+ * Skip rules:
+ *   - Event must be approved (rsvpOpen alone isn't enough).
+ *   - Must have valid lat/lng (otherwise nowhere to put it on the globe).
+ *   - Slug must not collide with any manifest entry (manifest wins).
+ */
+export function getApiOnlyCitiesSync(manifestSlugs: Set<string>): ApiSourcedCity[] | null {
+  if (!cache) return null;
+  const seen = new Set<string>();
+  const out: ApiSourcedCity[] = [];
+  for (const events of cache.values()) {
+    for (const evt of events) {
+      if (!evt.approved) continue;
+      if (evt.latitude == null || evt.longitude == null) continue;
+      if (Number.isNaN(evt.latitude) || Number.isNaN(evt.longitude)) continue;
+      const slug = (evt.customUrl || "").trim().toLowerCase();
+      if (!slug) continue;
+      const normSlug = normalize(slug);
+      if (manifestSlugs.has(normSlug)) continue; // manifest wins
+      if (seen.has(normSlug)) continue;
+      seen.add(normSlug);
+      out.push({
+        slug,
+        name: evt.city || slug,
+        country: evt.country || "",
+        flag: flagFor(evt.country),
+        region: regionFromApi(evt.region, evt.latitude),
+        lat: evt.latitude,
+        lng: evt.longitude,
+        apiSourced: true,
+      });
+    }
+  }
+  return out;
+}
