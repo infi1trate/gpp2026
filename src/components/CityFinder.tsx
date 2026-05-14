@@ -19,6 +19,7 @@ const CityFinder = () => {
   const isMobile = useIsMobile();
   const { setSelectedCitySlug } = usePizzaCounter();
   const sectionRef = useImpression("city_finder");
+  const allCities = useMergedCities();
 
   const [cardCity, setCardCity] = useState<CityEntry | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
@@ -26,7 +27,7 @@ const CityFinder = () => {
   const filtered = useMemo(() => {
     if (activeRegion === "All") return allCities;
     return allCities.filter((c) => c.region === activeRegion);
-  }, [activeRegion]);
+  }, [activeRegion, allCities]);
 
   const searchResults = useMemo(() => {
     if (!search || search.length < 2) return [];
@@ -34,7 +35,7 @@ const CityFinder = () => {
     return allCities
       .filter((c) => c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q))
       .slice(0, 8);
-  }, [search]);
+  }, [search, allCities]);
 
   const handleCityClick = useCallback((city: CityEntry) => {
     track("city_card_open", { slug: city.slug, name: city.name, country: city.country, source: "city_finder" });
