@@ -14,22 +14,54 @@ export interface GeocodeResult {
 const cache = new Map<string, GeocodeResult | null>();
 const inflight = new Map<string, Promise<GeocodeResult | null>>();
 
-import { geocodingQuery, expandQuery } from "./searchAliases";
+import { geocodingQuery, expandQuery, PLACE_COUNTRY_HINT, normalize } from "./searchAliases";
 
-async function geocodeOnce(term: string): Promise<GeocodeResult | null> {
+interface RawHit {
+  name: string;
+  country?: string;
+  admin1?: string;
+  latitude: number;
+  longitude: number;
+  feature_code?: string;
+  population?: number;
+}
+
+// Prefer admin regions (states/provinces) and big populated places over
+// random villages that happen to share a name.
+const FEATURE_RANK: Record<string, number> = {
+  ADM1: 100, ADM2: 80, ADM3: 60,
+  PPLC: 95, PPLA: 90, PPLA2: 85, PPLA3: 75, PPL: 50,
+  PCLI: 110, PCL: 100,
+};
+
+async function geocodeOnce(term: string, countryHint?: string): Promise<GeocodeResult | null> {
   try {
-    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(term)}&count=1&language=en&format=json`;
+    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(term)}&count=10&language=en&format=json`;
     const res = await fetch(url);
     if (!res.ok) return null;
     const json = await res.json();
-    const hit = json?.results?.[0];
-    if (!hit || typeof hit.latitude !== "number" || typeof hit.longitude !== "number") return null;
+    const hits: RawHit[] = Array.isArray(json?.results) ? json.results : [];
+    if (!hits.length) return null;
+
+    const hint = countryHint ? normalize(countryHint) : "";
+    const scored = hits
+      .filter((h) => typeof h.latitude === "number" && typeof h.longitude === "number")
+      .map((h) => {
+        const featureScore = FEATURE_RANK[h.feature_code ?? ""] ?? 30;
+        const pop = Math.log10(Math.max(1, h.population ?? 1)) * 5;
+        const countryMatch = hint && h.country && normalize(h.country) === hint ? 200 : 0;
+        return { h, score: featureScore + pop + countryMatch };
+      })
+      .sort((a, b) => b.score - a.score);
+
+    const best = scored[0]?.h;
+    if (!best) return null;
     return {
-      name: hit.name,
-      country: hit.country,
-      admin1: hit.admin1,
-      lat: hit.latitude,
-      lng: hit.longitude,
+      name: best.name,
+      country: best.country,
+      admin1: best.admin1,
+      lat: best.latitude,
+      lng: best.longitude,
     };
   } catch {
     return null;
@@ -45,21 +77,37 @@ export async function geocodeQuery(raw: string): Promise<GeocodeResult | null> {
 
   const promise = (async () => {
     try {
-      // Build an ordered list of candidate query strings:
-      // 1. The alias-resolved primary segment ("NJ" → "New Jersey")
-      // 2. The raw trimmed query ("New Jersey, United States")
-      // 3. Each comma segment individually
-      // 4. Each alias-expanded token
-      const candidates = new Set<string>();
-      candidates.add(geocodingQuery(raw));
-      candidates.add(raw.trim());
       const { segments, tokens } = expandQuery(raw);
-      segments.forEach((s) => candidates.add(s));
-      tokens.forEach((t) => candidates.add(t));
+
+      // Derive a country hint: explicit segment that appears in tokens as a
+      // country name, OR PLACE_COUNTRY_HINT lookup on any segment.
+      let countryHint: string | undefined;
+      for (const seg of segments) {
+        if (PLACE_COUNTRY_HINT[seg]) { countryHint = PLACE_COUNTRY_HINT[seg]; break; }
+      }
+      if (!countryHint) {
+        // Comma segments after the first often name a country: "Paris, France"
+        for (let i = 1; i < segments.length; i++) {
+          countryHint = segments[i];
+          break;
+        }
+      }
+
+      // Build an ordered list of candidate query strings.
+      const candidates: string[] = [];
+      const seen = new Set<string>();
+      const push = (s: string) => {
+        const v = s.trim();
+        if (v && v.length >= 2 && !seen.has(v)) { seen.add(v); candidates.push(v); }
+      };
+      push(geocodingQuery(raw));
+      push(raw.trim());
+      segments.forEach(push);
+      // Alias tokens last (broadest fallback).
+      tokens.forEach(push);
 
       for (const term of candidates) {
-        if (!term || term.length < 2) continue;
-        const hit = await geocodeOnce(term);
+        const hit = await geocodeOnce(term, countryHint);
         if (hit) {
           cache.set(q, hit);
           return hit;

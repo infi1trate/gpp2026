@@ -95,6 +95,39 @@ const ALIASES: Record<string, string[]> = {
 };
 
 /**
+ * Full place name → country hint. Used by the geocoder to disambiguate
+ * places that exist in multiple countries (e.g. "New Jersey" → United States,
+ * not the small village in Venezuela).
+ */
+export const PLACE_COUNTRY_HINT: Record<string, string> = {
+  // US states (full names)
+  "alabama": "united states", "alaska": "united states", "arizona": "united states",
+  "arkansas": "united states", "california": "united states", "colorado": "united states",
+  "connecticut": "united states", "delaware": "united states", "florida": "united states",
+  "georgia": "united states", "hawaii": "united states", "idaho": "united states",
+  "illinois": "united states", "indiana": "united states", "iowa": "united states",
+  "kansas": "united states", "kentucky": "united states", "louisiana": "united states",
+  "maine": "united states", "maryland": "united states", "massachusetts": "united states",
+  "michigan": "united states", "minnesota": "united states", "mississippi": "united states",
+  "missouri": "united states", "montana": "united states", "nebraska": "united states",
+  "nevada": "united states", "new hampshire": "united states", "new jersey": "united states",
+  "new mexico": "united states", "new york": "united states", "north carolina": "united states",
+  "north dakota": "united states", "ohio": "united states", "oklahoma": "united states",
+  "oregon": "united states", "pennsylvania": "united states", "rhode island": "united states",
+  "south carolina": "united states", "south dakota": "united states", "tennessee": "united states",
+  "texas": "united states", "utah": "united states", "vermont": "united states",
+  "virginia": "united states", "washington": "united states", "west virginia": "united states",
+  "wisconsin": "united states", "wyoming": "united states",
+  // Canadian provinces
+  "ontario": "canada", "quebec": "canada", "british columbia": "canada",
+  "alberta": "canada", "manitoba": "canada", "saskatchewan": "canada",
+  "nova scotia": "canada", "new brunswick": "canada", "newfoundland": "canada",
+  // UK nations
+  "scotland": "united kingdom", "wales": "united kingdom",
+  "northern ireland": "united kingdom",
+};
+
+/**
  * Expand a raw query into a set of normalized tokens we should try matching
  * against city.name + city.country. Handles commas ("New Jersey, USA"),
  * abbreviations ("NJ"), and falls back to the original normalized string.
