@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { type CityEntry } from "@/data/cityManifest";
 import { useMergedCities } from "@/hooks/use-merged-cities";
 import CircleFlag from "@/components/ui/CircleFlag";
+import { useSearchFallback } from "@/hooks/use-search-fallback";
+import { formatDistance } from "@/lib/geocode";
 
 interface CitySearchProps {
   onSelectCity: (city: CityEntry) => void;
