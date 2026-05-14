@@ -239,100 +239,107 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
             )}
 
             <div className="overflow-y-auto" style={{ maxHeight: isMobile ? "calc(80dvh - 20px)" : "75vh" }}>
-              {/* Image carousel */}
-              <div
-                className="relative w-full overflow-hidden"
-                style={{ aspectRatio: "16/10", background: "hsl(var(--muted))" }}
-              >
-                {loading && !hasPhotos && (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <Loader2 className="w-7 h-7 text-muted-foreground animate-spin" />
-                  </div>
-                )}
+              {/* Image carousel — hidden entirely when there are no photos */}
+              {(loading || hasPhotos) && (
+                <div
+                  className="relative w-full overflow-hidden"
+                  style={{ aspectRatio: "16/10", background: "hsl(var(--muted))" }}
+                >
+                  {loading && !hasPhotos && (
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <Loader2 className="w-7 h-7 text-muted-foreground animate-spin" />
+                    </div>
+                  )}
 
-                {hasPhotos && (
-                  <AnimatePresence custom={direction} mode="popLayout">
-                    <motion.img
-                      key={`${city.slug}-${safeIndex}`}
-                      custom={direction}
-                      variants={slideVariants}
-                      initial="enter"
-                      animate="center"
-                      exit="exit"
-                      transition={{ type: "spring", damping: 30, stiffness: 300 }}
-                      src={photos[safeIndex]}
-                      alt={`${city.name} photo ${safeIndex + 1}`}
-                      className="absolute inset-0 w-full h-full object-cover cursor-pointer"
-                      onClick={(e) => { e.stopPropagation(); setSlideshowOpen(true); }}
-                    />
-                  </AnimatePresence>
-                )}
-
-                {!loading && !hasPhotos && !hasEvent && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
-                    <span className="text-4xl">🍕</span>
-                    <p className="text-sm font-display font-bold text-foreground/60">Photos coming soon</p>
-                  </div>
-                )}
-
-                {/* Nav arrows (desktop) */}
-                {hasPhotos && photos.length > 1 && (
-                  <>
-                    <button
-                      onClick={(e) => { e.stopPropagation(); setDirection(-1); setPhotoIndex((i) => (i - 1 + photos.length) % photos.length); }}
-                      className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full hidden sm:flex items-center justify-center transition-all hover:scale-110"
-                      style={{ background: "hsla(0,0%,100%,0.85)" }}
-                    >
-                      <ChevronLeft className="w-4 h-4 text-foreground" />
-                    </button>
-                    <button
-                      onClick={(e) => { e.stopPropagation(); setDirection(1); setPhotoIndex((i) => (i + 1) % photos.length); }}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full hidden sm:flex items-center justify-center transition-all hover:scale-110"
-                      style={{ background: "hsla(0,0%,100%,0.85)" }}
-                    >
-                      <ChevronRight className="w-4 h-4 text-foreground" />
-                    </button>
-                  </>
-                )}
-
-                {/* Dots */}
-                {hasPhotos && photos.length > 1 && photos.length <= 10 && (
-                  <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex gap-1">
-                    {photos.map((_, i) => (
-                      <button
-                        key={i}
-                        onClick={(e) => { e.stopPropagation(); setDirection(i > safeIndex ? 1 : -1); setPhotoIndex(i); }}
-                        className="w-2 h-2 rounded-full transition-all duration-200"
-                        style={{
-                          background: i === safeIndex ? "white" : "hsla(0,0%,100%,0.4)",
-                          transform: i === safeIndex ? "scale(1.3)" : "scale(1)",
-                        }}
+                  {hasPhotos && (
+                    <AnimatePresence custom={direction} mode="popLayout">
+                      <motion.img
+                        key={`${city.slug}-${safeIndex}`}
+                        custom={direction}
+                        variants={slideVariants}
+                        initial="enter"
+                        animate="center"
+                        exit="exit"
+                        transition={{ type: "spring", damping: 30, stiffness: 300 }}
+                        src={photos[safeIndex]}
+                        alt={`${city.name} photo ${safeIndex + 1}`}
+                        className="absolute inset-0 w-full h-full object-cover cursor-pointer"
+                        onClick={(e) => { e.stopPropagation(); setSlideshowOpen(true); }}
                       />
-                    ))}
-                  </div>
-                )}
+                    </AnimatePresence>
+                  )}
 
-                {/* Photo counter */}
-                {hasPhotos && photos.length > 1 && (
-                  <div className="absolute top-2 left-2 z-10">
-                    <span
-                      className="text-[10px] font-display font-bold tabular-nums px-2 py-0.5 rounded-full"
-                      style={{ background: "hsla(0,0%,0%,0.4)", color: "white" }}
-                    >
-                      {safeIndex + 1}/{photos.length}
-                    </span>
-                  </div>
-                )}
+                  {/* Nav arrows (desktop) */}
+                  {hasPhotos && photos.length > 1 && (
+                    <>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); setDirection(-1); setPhotoIndex((i) => (i - 1 + photos.length) % photos.length); }}
+                        className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full hidden sm:flex items-center justify-center transition-all hover:scale-110"
+                        style={{ background: "hsla(0,0%,100%,0.85)" }}
+                      >
+                        <ChevronLeft className="w-4 h-4 text-foreground" />
+                      </button>
+                      <button
+                        onClick={(e) => { e.stopPropagation(); setDirection(1); setPhotoIndex((i) => (i + 1) % photos.length); }}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full hidden sm:flex items-center justify-center transition-all hover:scale-110"
+                        style={{ background: "hsla(0,0%,100%,0.85)" }}
+                      >
+                        <ChevronRight className="w-4 h-4 text-foreground" />
+                      </button>
+                    </>
+                  )}
 
-                {/* Close button */}
+                  {/* Dots */}
+                  {hasPhotos && photos.length > 1 && photos.length <= 10 && (
+                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex gap-1">
+                      {photos.map((_, i) => (
+                        <button
+                          key={i}
+                          onClick={(e) => { e.stopPropagation(); setDirection(i > safeIndex ? 1 : -1); setPhotoIndex(i); }}
+                          className="w-2 h-2 rounded-full transition-all duration-200"
+                          style={{
+                            background: i === safeIndex ? "white" : "hsla(0,0%,100%,0.4)",
+                            transform: i === safeIndex ? "scale(1.3)" : "scale(1)",
+                          }}
+                        />
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Photo counter */}
+                  {hasPhotos && photos.length > 1 && (
+                    <div className="absolute top-2 left-2 z-10">
+                      <span
+                        className="text-[10px] font-display font-bold tabular-nums px-2 py-0.5 rounded-full"
+                        style={{ background: "hsla(0,0%,0%,0.4)", color: "white" }}
+                      >
+                        {safeIndex + 1}/{photos.length}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Close button */}
+                  <button
+                    onClick={(e) => { e.stopPropagation(); onClose(); }}
+                    className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full flex items-center justify-center transition-all hover:scale-110"
+                    style={{ background: "hsla(0,0%,100%,0.85)" }}
+                  >
+                    <X className="w-4 h-4 text-foreground" />
+                  </button>
+                </div>
+              )}
+
+              {/* Floating close button when no image area is rendered */}
+              {!loading && !hasPhotos && (
                 <button
                   onClick={(e) => { e.stopPropagation(); onClose(); }}
-                  className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full flex items-center justify-center transition-all hover:scale-110"
-                  style={{ background: "hsla(0,0%,100%,0.85)" }}
+                  className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full flex items-center justify-center transition-all hover:scale-110"
+                  style={{ background: "hsla(0,0%,100%,0.92)", boxShadow: "0 2px 8px hsla(220,30%,15%,0.18)" }}
+                  aria-label="Close"
                 >
                   <X className="w-4 h-4 text-foreground" />
                 </button>
-              </div>
+              )}
 
               {/* Content */}
               <div className="px-4 pt-3.5 pb-4 space-y-3">
