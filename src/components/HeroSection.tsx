@@ -1,7 +1,9 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
-import GlobeCanvas from "./globe/GlobeCanvas";
+import GlobeCanvas, { type GlobeCanvasHandle } from "./globe/GlobeCanvas";
+import CitySearch from "./CitySearch";
+import { applySearchToCityFinder } from "@/lib/cityFinderBus";
 import CityCard from "./CityCard";
 import PartnerLogoStrip from "./PartnerLogoStrip";
 import HeroBus from "./HeroBus";
