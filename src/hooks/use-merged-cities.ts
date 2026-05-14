@@ -34,7 +34,7 @@ export function useMergedCities(): CityEntry[] {
   }, []);
 
   return useMemo(() => {
-    const apiOnly = getApiOnlyCitiesSync(manifestNormalizedSlugs);
+    const apiOnly = getApiOnlyCitiesSync(manifestFingerprint);
     if (!apiOnly || apiOnly.length === 0) return cityManifest;
 
     // Adapt ApiSourcedCity -> CityEntry shape (empty photos[]).
