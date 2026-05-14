@@ -11,33 +11,59 @@
     <link rel="preload" href="/fonts/Hub-191-Display.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/Hub-191-Regular.otf" as="font" type="font/otf" crossorigin />
     <link rel="preload" href="/fonts/Hub-191-Rounded.otf" as="font" type="font/otf" crossorigin />
-    <!-- TODO: Set the document title to the name of your application -->
-    <title>Global Pizza Party 2026 by PizzaDAO</title>
-    <meta name="description" content="The 6th annual Global Pizza Party brought to you by PizzaDAO. In celebration of Bitcoin Pizza Day">
-    <meta name="author" content="Lovable" />
 
-    <!-- TODO: Update og:title to match your application name -->
-    
-    
+    <title>Global Pizza Party 2026 by PizzaDAO</title>
+    <meta name="description" content="The 6th annual Global Pizza Party brought to you by PizzaDAO. In celebration of Bitcoin Pizza Day — May 22, 2026, in 460+ cities worldwide." />
+    <meta name="author" content="PizzaDAO" />
+
+    <!-- Sitewide Open Graph fallback (replaced per-route via react-helmet-async on JS-executing crawlers) -->
+    <meta property="og:title" content="Global Pizza Party 2026 by PizzaDAO" />
+    <meta property="og:description" content="The 6th annual Global Pizza Party brought to you by PizzaDAO. In celebration of Bitcoin Pizza Day — May 22, 2026, in 460+ cities worldwide." />
+    <meta property="og:url" content="https://globalpizza.party/" />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/KXuVHPNWX9VgPEtDg8btH0hoz2L2/social-images/social-1775009504576-opengraph.webp">
+    <meta property="og:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/KXuVHPNWX9VgPEtDg8btH0hoz2L2/social-images/social-1775009504576-opengraph.webp" />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@Lovable" />
-    <meta name="twitter:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/KXuVHPNWX9VgPEtDg8btH0hoz2L2/social-images/social-1775009504576-opengraph.webp">
-    
-  
-  
-  
-  
-  
-  
-  
-  <meta property="og:title" content="Global Pizza Party 2026 by PizzaDAO">
-  <meta name="twitter:title" content="Global Pizza Party 2026 by PizzaDAO">
-  <meta property="og:description" content="The 6th annual Global Pizza Party brought to you by PizzaDAO. In celebration of Bitcoin Pizza Day">
-  <meta name="twitter:description" content="The 6th annual Global Pizza Party brought to you by PizzaDAO. In celebration of Bitcoin Pizza Day">
-</head>
+    <meta name="twitter:site" content="@pizza_dao" />
+    <meta name="twitter:title" content="Global Pizza Party 2026 by PizzaDAO" />
+    <meta name="twitter:description" content="The 6th annual Global Pizza Party brought to you by PizzaDAO. In celebration of Bitcoin Pizza Day — May 22, 2026, in 460+ cities worldwide." />
+    <meta name="twitter:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/KXuVHPNWX9VgPEtDg8btH0hoz2L2/social-images/social-1775009504576-opengraph.webp" />
+
+    <!-- Sitewide structured data — Organization + Event for the Global Pizza Party 2026 -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://globalpizza.party/#org",
+            "name": "PizzaDAO",
+            "url": "https://globalpizza.party/",
+            "logo": "https://globalpizza.party/favicon.svg",
+            "sameAs": [
+              "https://x.com/pizza_dao",
+              "https://pizzadao.xyz"
+            ]
+          },
+          {
+            "@type": "Event",
+            "name": "Global Pizza Party 2026",
+            "startDate": "2026-05-22",
+            "eventStatus": "https://schema.org/EventScheduled",
+            "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+            "description": "The 6th annual Global Pizza Party — a worldwide celebration of Bitcoin Pizza Day across 460+ cities.",
+            "url": "https://globalpizza.party/",
+            "location": {
+              "@type": "VirtualLocation",
+              "url": "https://globalpizza.party/#cities"
+            },
+            "organizer": { "@id": "https://globalpizza.party/#org" },
+            "image": "https://storage.googleapis.com/gpt-engineer-file-uploads/KXuVHPNWX9VgPEtDg8btH0hoz2L2/social-images/social-1775009504576-opengraph.webp"
+          }
+        ]
+      }
+    </script>
+  </head>
 
   <body>
     <div id="root"></div>
