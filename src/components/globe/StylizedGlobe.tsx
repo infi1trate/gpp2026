@@ -4,9 +4,10 @@ import * as THREE from "three";
 import { getDeviceTier } from "@/hooks/use-performance";
 import CityMarker from "./CityMarker";
 import LivePhotoPinMarker from "./LivePhotoPinMarker";
-import { globeCities, GlobeCity } from "./globeData";
+import { GlobeCity } from "./globeData";
 import { createEarthTexture } from "./earthTexture";
 import { type CityEntry } from "@/data/cityManifest";
+import { useMergedCities } from "@/hooks/use-merged-cities";
 
 interface StylizedGlobeProps {
   onSelectCity: (city: GlobeCity) => void;
@@ -74,6 +75,7 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, isHovered = fal
   const blastTiltApplied = useRef(false);
   const tier = useMemo(() => getDeviceTier(), []);
   const segments = tier === "low" ? 48 : tier === "mid" ? 64 : 96;
+  const globeCities = useMergedCities();
 
   const globeGeo = useMemo(() => new THREE.SphereGeometry(GLOBE_RADIUS, segments, Math.round(segments * 0.67)), [segments]);
   const earthTexture = useMemo(() => createEarthTexture(), []);

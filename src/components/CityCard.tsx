@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, MapPin, Users, ExternalLink, Loader2, Calendar, Clock, X } from "lucide-react";
 import { type CityEntry } from "@/data/cityManifest";
 import { getCityPizzas } from "@/lib/cityPizzas";
-import { getRsvpEvent, normalizeKey, type RsvpEvent } from "@/lib/rsvpEvents";
+import { getRsvpEvent, normalizeKey, preloadRsvpEvents, getRsvpCacheAgeMs, type RsvpEvent } from "@/lib/rsvpEvents";
 import { useIsMobile } from "@/hooks/use-mobile";
 import PhotoSlideshow from "./PhotoSlideshow";
 import NotifyModal from "./NotifyModal";
@@ -103,12 +103,17 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
     return () => clearInterval(interval);
   }, [city?.slug, open]);
 
-  // Fetch live RSVP event metadata when card opens
+  // Fetch live RSVP event metadata when card opens. If the cache is older
+  // than 60s, force a refresh so a freshly-approved event lights up the CTA
+  // without waiting for the global 5-min TTL.
   useEffect(() => {
     if (!city || !open) return;
     let cancelled = false;
     setRsvpEvent(null);
     setRsvpLoading(true);
+    if (getRsvpCacheAgeMs() > 60_000) {
+      preloadRsvpEvents({ force: true });
+    }
     getRsvpEvent(city.slug, { country: city.country, region: city.region }).then((evt) => {
       if (cancelled) return;
       setRsvpEvent(evt);
