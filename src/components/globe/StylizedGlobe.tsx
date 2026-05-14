@@ -191,17 +191,30 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, isHovered = fal
         <meshBasicMaterial color="#c4dfef" transparent opacity={0.08} side={THREE.BackSide} />
       </mesh>
 
-      {/* City markers */}
-      {globeCities.map((city) => (
-        <CityMarker
-          key={city.slug}
-          city={city}
-          radius={GLOBE_RADIUS}
-          onSelect={onSelectCity}
-          selectedSlug={selectedSlug}
-          globeRef={groupRef}
-        />
-      ))}
+      {/* City markers — clustered when zoomed out, individual when close */}
+      {markerEntries.map((entry) => {
+        if (entry.kind === "single") {
+          return (
+            <CityMarker
+              key={`m-${entry.city.slug}`}
+              city={entry.city}
+              radius={GLOBE_RADIUS}
+              onSelect={onSelectCity}
+              selectedSlug={selectedSlug}
+              globeRef={groupRef}
+            />
+          );
+        }
+        return (
+          <ClusterMarker
+            key={`c-${entry.primary.slug}-${entry.cities.length}`}
+            position={entry.position}
+            count={entry.cities.length}
+            hasActive={entry.hasActive}
+            onZoomToCluster={handleClusterZoom}
+          />
+        );
+      })}
 
       {/* Live photo pin — anchored to globe */}
       <LivePhotoPinMarker
