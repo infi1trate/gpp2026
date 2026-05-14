@@ -1,5 +1,6 @@
 import { useParams, Link } from "react-router-dom";
 import { motion, useScroll, useTransform } from "framer-motion";
+import { Helmet } from "react-helmet-async";
 import { ArrowLeft, ExternalLink, PartyPopper, BookOpen } from "lucide-react";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { getPartnerBySlug } from "@/data/partnerPages";
@@ -415,6 +416,28 @@ const PartnerPage = () => {
 
   return (
     <div className="min-h-screen relative overflow-hidden" style={{ background: "hsl(var(--background))" }}>
+      <Helmet>
+        <title>{`${partner.name} — Global Pizza Party 2026 partner`}</title>
+        <meta name="description" content={`${partner.name} is a partner of the Global Pizza Party 2026. ${partner.heroSubhead}`} />
+        <link rel="canonical" href={`https://globalpizza.party/partners/${partner.slug}`} />
+        <meta property="og:title" content={`${partner.name} — Global Pizza Party 2026 partner`} />
+        <meta property="og:description" content={partner.heroSubhead} />
+        <meta property="og:url" content={`https://globalpizza.party/partners/${partner.slug}`} />
+        <meta property="og:type" content="article" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          "name": partner.name,
+          "url": partner.url,
+          "description": partner.heroSubhead,
+          "subjectOf": {
+            "@type": "Event",
+            "name": "Global Pizza Party 2026",
+            "url": "https://globalpizza.party/",
+            "startDate": "2026-05-22"
+          }
+        })}</script>
+      </Helmet>
       {/* Background gradient — per-partner spread */}
       <div
         className="fixed inset-0 pointer-events-none z-0"
