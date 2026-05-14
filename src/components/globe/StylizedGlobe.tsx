@@ -75,6 +75,7 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, isHovered = fal
   const blastTiltApplied = useRef(false);
   const tier = useMemo(() => getDeviceTier(), []);
   const segments = tier === "low" ? 48 : tier === "mid" ? 64 : 96;
+  const globeCities = useMergedCities();
 
   const globeGeo = useMemo(() => new THREE.SphereGeometry(GLOBE_RADIUS, segments, Math.round(segments * 0.67)), [segments]);
   const earthTexture = useMemo(() => createEarthTexture(), []);
