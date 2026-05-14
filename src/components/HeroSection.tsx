@@ -56,6 +56,7 @@ const HeroSection = () => {
   const heroRef = useRef<HTMLElement>(null);
   const heroInView = useInViewport(heroRef);
   const globeWrapperRef = useRef<HTMLDivElement>(null);
+  const globeRef = useRef<GlobeCanvasHandle>(null);
   const [blastGlobeSize, setBlastGlobeSize] = useState(0);
   const [shouts, setShouts] = useState<ShoutBubble[]>([]);
   const [rainTrigger] = useState(0);
