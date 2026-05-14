@@ -653,6 +653,7 @@ const HeroSection = () => {
                 }}
               >
                 <GlobeCanvas
+                  ref={globeRef}
                   onSelectCity={handleSelectCity}
                   selectedSlug={cardCity?.slug ?? null}
                   photoPinSuppressed={blastRoundActive || cardOpen || pinActivityLevel !== "idle"}
