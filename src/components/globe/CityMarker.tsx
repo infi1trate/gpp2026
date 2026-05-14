@@ -143,35 +143,51 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
             }}
           />
 
-          {/* Label chip — hover / selected only */}
+          {/* Compact tooltip — hover / selected only */}
           {(hovered || isSelected) && (
             <div
               style={{
                 position: "absolute",
-                bottom: size + 6,
+                bottom: size + 8,
                 left: "50%",
                 transform: "translateX(-50%)",
                 whiteSpace: "nowrap",
-                padding: "3px 10px",
-                fontSize: "10px",
+                padding: "6px 10px 6px 8px",
                 fontFamily: "'Fredoka', sans-serif",
-                fontWeight: isSelected ? 700 : 600,
-                letterSpacing: "0.01em",
-                borderRadius: "9999px",
-                background: isSelected ? "hsl(5, 85%, 50%)" : "hsla(0,0%,100%,0.97)",
-                color: isSelected ? "white" : "hsl(220,25%,25%)",
-                border: `1.5px solid ${isSelected ? "hsl(5,85%,42%)" : "hsla(220,20%,70%,0.6)"}`,
-                boxShadow: isSelected
-                  ? "0 2px 10px hsla(5,85%,50%,0.35)"
-                  : "0 2px 8px hsla(220,30%,15%,0.12)",
+                borderRadius: 12,
+                background: "hsla(0,0%,100%,0.97)",
+                border: "1.5px solid hsla(220,20%,70%,0.55)",
+                boxShadow: "0 6px 18px hsla(220,30%,15%,0.16)",
                 display: "flex",
                 alignItems: "center",
-                gap: "4px",
+                gap: 8,
                 pointerEvents: "auto",
               }}
+              onClick={(e) => { e.stopPropagation(); handleClick(); }}
             >
-              <CircleFlag flag={city.flag} size={11} title={city.country} />
-              <span>{city.name}</span>
+              <CircleFlag flag={city.flag} size={14} title={city.country} />
+              <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.05, alignItems: "flex-start" }}>
+                <span style={{ fontSize: 11, fontWeight: 700, color: "hsl(220,25%,18%)" }}>
+                  {city.name}
+                </span>
+                <span style={{ fontSize: 9, fontWeight: 500, color: "hsl(220,15%,45%)", letterSpacing: "0.01em" }}>
+                  {city.country}
+                </span>
+              </div>
+              <span
+                style={{
+                  fontSize: 9,
+                  fontWeight: 700,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.06em",
+                  padding: "4px 8px",
+                  borderRadius: 9999,
+                  background: isActiveRed ? "hsl(5, 85%, 50%)" : "hsl(220, 25%, 25%)",
+                  color: "white",
+                }}
+              >
+                View party
+              </span>
             </div>
           )}
         </div>
