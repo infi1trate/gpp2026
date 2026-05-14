@@ -33,15 +33,28 @@ const ClusterMarker = ({ position, count, hasActive, onZoomToCluster }: ClusterM
     onZoomToCluster(_worldPos.clone());
   }, [onZoomToCluster, _worldPos]);
 
-  // Visible dot stays small (matches single-city dots). Soft halo grows
-  // gently with cluster size to suggest density without analytics-y badges.
-  const DOT = 8;
-  const haloSize = Math.min(34, 14 + Math.log2(Math.max(2, count)) * 4);
+  // Render a cluster as a small "field" of overlapping dots (not a single
+  // analytics-y badge). Preserves the sense of density at-a-glance.
+  const DOT = 7;
   const HIT = 44;
+  // Up to 5 visible mini-dots arranged in a tight scatter.
+  const visibleDots = Math.min(5, count);
+  const scatterRadius = Math.min(11, 5 + Math.log2(Math.max(2, count)) * 1.6);
+  const scatter = useMemo(() => {
+    const pts: { x: number; y: number; s: number }[] = [];
+    for (let i = 0; i < visibleDots; i++) {
+      if (i === 0) { pts.push({ x: 0, y: 0, s: 1 }); continue; }
+      const a = (i / visibleDots) * Math.PI * 2 + 0.6;
+      const r = scatterRadius * (0.55 + 0.45 * ((i % 2) ? 1 : 0.7));
+      pts.push({ x: Math.cos(a) * r, y: Math.sin(a) * r, s: 0.85 - i * 0.05 });
+    }
+    return pts;
+  }, [visibleDots, scatterRadius]);
 
   const dotFill = hasActive ? "hsl(5, 85%, 50%)" : "hsl(30, 50%, 55%)";
   const dotStroke = hasActive ? "hsl(5, 70%, 38%)" : "hsl(30, 35%, 40%)";
-  const haloColor = hasActive ? "hsla(5, 85%, 55%, 0.22)" : "hsla(30, 55%, 55%, 0.18)";
+  const haloColor = hasActive ? "hsla(5, 85%, 55%, 0.16)" : "hsla(30, 55%, 55%, 0.14)";
+  const haloSize = Math.min(38, 18 + Math.log2(Math.max(2, count)) * 3);
 
   return (
     <group position={position}>
@@ -72,7 +85,7 @@ const ClusterMarker = ({ position, count, hasActive, onZoomToCluster }: ClusterM
           aria-label={`${count} parties — zoom in`}
           title={`${count} parties nearby`}
         >
-          {/* Soft density halo — radial gradient, no border, no number */}
+          {/* Soft density halo behind the dot field */}
           <div
             aria-hidden
             style={{
@@ -81,26 +94,32 @@ const ClusterMarker = ({ position, count, hasActive, onZoomToCluster }: ClusterM
               height: haloSize,
               borderRadius: "50%",
               background: `radial-gradient(circle, ${haloColor} 0%, transparent 70%)`,
-              transform: hovered ? "scale(1.25)" : "scale(1)",
+              transform: hovered ? "scale(1.2)" : "scale(1)",
               transition: "transform 0.18s ease-out",
               pointerEvents: "none",
             }}
           />
-          {/* Primary dot — same vocabulary as a single CityMarker */}
-          <div
-            style={{
-              position: "relative",
-              width: DOT,
-              height: DOT,
-              borderRadius: "50%",
-              background: dotFill,
-              border: `1.5px solid ${dotStroke}`,
-              boxShadow: hovered
-                ? `0 0 0 3px ${hasActive ? "hsla(5,85%,50%,0.28)" : "hsla(30,50%,55%,0.28)"}`
-                : "0 1px 2px hsla(220,30%,15%,0.18)",
-              transition: "box-shadow 0.15s ease-out",
-            }}
-          />
+          {/* Mini-dot field — preserves perceived density */}
+          {scatter.map((p, i) => (
+            <div
+              key={i}
+              aria-hidden={i > 0}
+              style={{
+                position: "absolute",
+                width: DOT * p.s,
+                height: DOT * p.s,
+                borderRadius: "50%",
+                background: dotFill,
+                border: `1.25px solid ${dotStroke}`,
+                transform: `translate(${p.x}px, ${p.y}px)`,
+                boxShadow: i === 0 && hovered
+                  ? `0 0 0 3px ${hasActive ? "hsla(5,85%,50%,0.28)" : "hsla(30,50%,55%,0.28)"}`
+                  : "0 1px 2px hsla(220,30%,15%,0.18)",
+                transition: "box-shadow 0.15s ease-out",
+                zIndex: i === 0 ? 2 : 1,
+              }}
+            />
+          ))}
         </div>
       </Html>
     </group>
@@ -132,12 +151,15 @@ export function buildClusters(
   hasActive: (c: GlobeCity) => boolean,
 ): GlobeMarkerEntry[] {
   // No clustering when zoomed in close — each marker stands on its own.
-  if (camDist < 4.0) {
+  // Keep individual dots visible across the whole default zoom range.
+  // Only cluster when truly far out, and even then use a tight angular
+  // threshold so visible density survives.
+  if (camDist < 6.2) {
     return cities.map((c) => ({ kind: "single", city: c }));
   }
-  // Map distance → angular threshold (radians). Wider clusters when farther.
-  const t = Math.min(1, (camDist - 4.0) / (8.5 - 4.0));
-  const threshold = 0.045 + t * 0.10; // ~2.6° → ~8.3°
+  // Map distance → angular threshold (radians). Tight clusters only.
+  const t = Math.min(1, (camDist - 6.2) / (8.5 - 6.2));
+  const threshold = 0.018 + t * 0.035; // ~1.0° → ~3.0°
   const cosT = Math.cos(threshold);
 
   // Pre-sort: prefer cities with photos / active state as cluster seeds so
