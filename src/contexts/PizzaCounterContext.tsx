@@ -855,6 +855,32 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(id);
   }, []);
 
+  // ── Full reset for "Play Again" ──
+  const playAgain = useCallback(() => {
+    clearAllTimeouts();
+    finaleTriggeredRef.current = false;
+    setFinalePhase("idle");
+    sessionCommittedRef.current = 0;
+    committedVisibleBaseRef.current = 0;
+    claimedRef.current = new Set();
+    queuedBonusRef.current = null;
+    bonusPendingRef.current = false;
+    skydropUsedRef.current = false;
+    setSkydropUsed(false);
+    stackUsedRef.current = false;
+    setStackUsed(false);
+    chainCountRef.current = 0;
+    setBonusChainMultiplier(1);
+    countRef.current = 0;
+    warmupRef.current = 0;
+    setStreakSummary(null);
+    setIsMilestoneStreak(false);
+    setBlastRoundActive(false);
+    setGameState("hero_default");
+    setState({ count: 0, phase: "idle" });
+    updateTotalPizzas(0, lifetimeTotalRef.current);
+  }, [clearAllTimeouts, updateTotalPizzas]);
+
   return (
     <PizzaCounterContext.Provider value={{
       state, increment, hasParticipated, globalCount, streakSummary, dismissShare,
@@ -866,6 +892,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       skydropProgress, setSkydropProgress,
       stackProgress, setStackProgress,
       bonusChainMultiplier,
+      finalePhase, startFinaleVideo, finishFinaleVideo, playAgain, closeFinale,
     }}>
       {children}
     </PizzaCounterContext.Provider>
