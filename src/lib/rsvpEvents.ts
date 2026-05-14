@@ -127,6 +127,7 @@ async function fetchEvents(force = false): Promise<Map<string, RsvpEvent[]>> {
       // (partial data is still better than none and uses the normal TTL).
       cacheExpiresAt =
         Date.now() + (map.size === 0 && pageFailed ? 30_000 : CACHE_TTL_MS);
+      notifyListeners();
       return map;
     } finally {
       inflight = null;
