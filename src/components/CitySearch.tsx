@@ -9,9 +9,13 @@ import { formatDistance } from "@/lib/geocode";
 
 interface CitySearchProps {
   onSelectCity: (city: CityEntry) => void;
+  /** When set, the dropdown shows "See all nearby parties" / "View all results"
+   *  footers that hand the current query off to the lower CityFinder section. */
+  onShowAllInFinder?: (query: string) => void;
+  placeholder?: string;
 }
 
-const CitySearch = ({ onSelectCity }: CitySearchProps) => {
+const CitySearch = ({ onSelectCity, onShowAllInFinder, placeholder = "Search your city…" }: CitySearchProps) => {
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
