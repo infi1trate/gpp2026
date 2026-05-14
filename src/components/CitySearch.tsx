@@ -66,7 +66,7 @@ const CitySearch = ({ onSelectCity, onShowAllInFinder, placeholder = "Search you
         <input
           ref={inputRef}
           type="text"
-          placeholder="Search your city…"
+          placeholder={placeholder}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => setFocused(true)}
