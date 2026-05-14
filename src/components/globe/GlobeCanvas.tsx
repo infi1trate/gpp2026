@@ -161,6 +161,7 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, i
             onPhotoPinClick={onPhotoPinClick}
             pinActivityLevel={pinActivityLevel}
             isBlastMode={isBlastMode}
+            onZoomToTarget={handleZoomToTarget}
           />
         </Suspense>
         <OrbitControls
