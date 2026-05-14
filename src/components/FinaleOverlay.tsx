@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { usePrefersReducedMotion } from "@/hooks/use-performance";
-import { FINALE_VIDEO_URL, GAME_COMPLETE_SCORE } from "@/lib/gameConstants";
+import { FINALE_VIDEO_URL, FINALE_UNLOCK_SCORE } from "@/lib/gameConstants";
 
 const TRANSITION_MS = 1500;
 
 const FinaleOverlay = () => {
-  const { finalePhase, startFinaleVideo, finishFinaleVideo, playAgain, closeFinale } = usePizzaCounter();
+  const { finalePhase, startFinaleVideo, finishFinaleVideo, closeFinale } = usePizzaCounter();
   const reduced = usePrefersReducedMotion();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [videoFailed, setVideoFailed] = useState(false);
@@ -87,13 +87,13 @@ const FinaleOverlay = () => {
               className="font-display text-4xl sm:text-6xl md:text-7xl tracking-tight"
               style={{ color: "hsl(45, 95%, 70%)", textShadow: "0 0 30px hsla(28, 100%, 50%, 0.6)" }}
             >
-              {GAME_COMPLETE_SCORE.toLocaleString()} PIZZAS DELIVERED
+              {FINALE_UNLOCK_SCORE.toLocaleString()} PIZZAS DELIVERED
             </h2>
             <p
               className="mt-3 text-base sm:text-lg font-display"
               style={{ color: "hsla(40, 50%, 90%, 0.85)" }}
             >
-              The world has been fed.
+              The world has been fed. Keep the party going.
             </p>
           </motion.div>
         )}
@@ -149,15 +149,15 @@ const FinaleOverlay = () => {
               className="font-display text-3xl sm:text-5xl tracking-tight"
               style={{ color: "hsl(45, 95%, 72%)", textShadow: "0 0 24px hsla(28, 100%, 50%, 0.5)" }}
             >
-              GLOBAL PIZZA PARTY COMPLETE
+              FINALE UNLOCKED
             </h2>
             <p className="mt-3 text-sm sm:text-base font-display" style={{ color: "hsla(40, 50%, 92%, 0.85)" }}>
-              {GAME_COMPLETE_SCORE.toLocaleString()} pizzas delivered. See you May 22.
+              {FINALE_UNLOCK_SCORE.toLocaleString()} pizzas delivered. Keep climbing the leaderboard.
             </p>
             <div className="mt-7 flex flex-col sm:flex-row gap-3 justify-center">
               <button
                 type="button"
-                onClick={playAgain}
+                onClick={closeFinale}
                 className="px-5 py-3 rounded-full font-display text-sm uppercase tracking-wider"
                 style={{
                   background: "linear-gradient(135deg, hsl(15, 90%, 55%), hsl(35, 95%, 55%))",
@@ -165,7 +165,7 @@ const FinaleOverlay = () => {
                   boxShadow: "0 8px 24px hsla(15, 80%, 40%, 0.5)",
                 }}
               >
-                Play Again
+                Keep Playing
               </button>
               <button
                 type="button"
