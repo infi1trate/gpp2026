@@ -116,8 +116,17 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, isHovered = fal
 
   const blastElapsedRef = useRef(0);
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
     if (!groupRef.current) return;
+
+    // Bucket camera distance into 0.4 steps so clustering re-evaluates
+    // smoothly without thrashing on every frame.
+    const camDist = camera.position.length();
+    const bucket = Math.round(camDist / 0.4) * 0.4;
+    if (bucket !== lastBucketRef.current) {
+      lastBucketRef.current = bucket;
+      setZoomBucket(bucket);
+    }
 
     if (isBlastMode) {
       blastElapsedRef.current += delta;
