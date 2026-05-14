@@ -135,10 +135,14 @@ const CitySearch = ({ onSelectCity, onShowAllInFinder, placeholder = "Search you
 
             {results.length === 0 && fallback.status === "ready" && fallback.results.length > 0 && (
               <>
-                <div className="px-4 pt-3 pb-2 text-[11px] font-body text-muted-foreground leading-snug">
-                  No party listed in <span className="font-semibold text-foreground">{fallback.geocoded?.name}</span>
+                <div className="px-4 pt-3 pb-1 text-xs font-body text-foreground/80 leading-snug">
+                  No party listed in{" "}
+                  <span className="font-semibold text-foreground">{fallback.geocoded?.name}</span>
                   {fallback.geocoded?.admin1 ? `, ${fallback.geocoded.admin1}` : fallback.geocoded?.country ? `, ${fallback.geocoded.country}` : ""}
-                  {" "}yet. Here are the closest ones.
+                  {" "}yet.
+                </div>
+                <div className="px-4 pb-2 text-[11px] font-hub uppercase tracking-[0.08em] text-muted-foreground">
+                  Closest parties nearby
                 </div>
                 {fallback.results.map((city) => (
                   <button
@@ -152,7 +156,7 @@ const CitySearch = ({ onSelectCity, onShowAllInFinder, placeholder = "Search you
                         {city.name}
                       </span>
                       <span className="text-xs text-muted-foreground truncate">
-                        {city.country} · {formatDistance(city.distanceKm)} away
+                        {city.country} · {Number.isFinite(city.distanceKm) ? `${formatDistance(city.distanceKm)} away` : "Nearby"}
                       </span>
                     </div>
                     <span className="text-[10px] font-hub uppercase tracking-wider text-primary/70 shrink-0">
