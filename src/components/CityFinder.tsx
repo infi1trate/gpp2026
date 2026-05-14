@@ -106,6 +106,7 @@ const CityFinder = () => {
             >
               <Search className="absolute left-4 sm:left-5 w-5 h-5 text-muted-foreground pointer-events-none" />
               <input
+                ref={inputRef}
                 type="text"
                 placeholder="Search city or country…"
                 value={search}
