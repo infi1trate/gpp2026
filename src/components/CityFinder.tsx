@@ -27,6 +27,19 @@ const CityFinder = () => {
 
   const [cardCity, setCardCity] = useState<CityEntry | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Listen for hand-off from the hero search: pre-fill query + region, focus input.
+  useEffect(() => {
+    return subscribeCityFinderSearch(({ query, region }) => {
+      setSearch(query);
+      if (region) setActiveRegion(region);
+      setFocused(true);
+      // Focus the input on the next frame so the dropdown re-opens cleanly.
+      requestAnimationFrame(() => inputRef.current?.focus());
+      track("city_finder_search_handoff", { query, region: region ?? "All" });
+    });
+  }, []);
 
   const filtered = useMemo(() => {
     if (activeRegion === "All") return allCities;
