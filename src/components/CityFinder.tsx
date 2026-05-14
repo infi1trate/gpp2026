@@ -40,6 +40,18 @@ const CityFinder = () => {
       .slice(0, 8);
   }, [search, allCities]);
 
+  const searchResults = useMemo(() => {
+    if (!search || search.length < 2) return [];
+    const q = search.toLowerCase();
+    return allCities
+      .filter((c) => c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q))
+      .slice(0, 8);
+  }, [search, allCities]);
+
+  const trimmedSearch = search.trim();
+  const fallbackEnabled = trimmedSearch.length >= 2 && searchResults.length === 0;
+  const fallback = useSearchFallback(trimmedSearch, allCities, fallbackEnabled, 5);
+
   const handleCityClick = useCallback((city: CityEntry) => {
     track("city_card_open", { slug: city.slug, name: city.name, country: city.country, source: "city_finder" });
     setCardCity(city);
@@ -49,7 +61,7 @@ const CityFinder = () => {
     setFocused(false);
   }, [setSelectedCitySlug]);
 
-  const showDropdown = focused && searchResults.length > 0;
+  const showDropdown = focused && (searchResults.length > 0 || fallbackEnabled);
 
   return (
     <section ref={sectionRef} id="cities" className="py-14 sm:py-20 md:py-24 overflow-hidden">
