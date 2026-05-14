@@ -167,7 +167,7 @@ const CitySearch = ({ onSelectCity, onShowAllInFinder, placeholder = "Search you
                     className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left border-t border-border/60 bg-secondary/30 hover:bg-secondary/60 transition-colors"
                   >
                     <span className="text-[11px] font-hub uppercase tracking-[0.08em] text-foreground/70">
-                      View all results
+                      Browse all parties
                     </span>
                     <span className="text-[11px] font-body text-primary">→</span>
                   </button>
