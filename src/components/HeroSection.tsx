@@ -411,6 +411,20 @@ const HeroSection = () => {
     setSelectedCitySlug(city.slug);
   }, [setSelectedCitySlug, blastState]);
 
+  const handleHeroSearchSelect = useCallback((city: GlobeCity) => {
+    if (blastState !== "hero_default") return;
+    track("hero_search_select", { slug: city.slug, name: city.name });
+    globeRef.current?.focusOnLatLng(city.lat, city.lng);
+    setCardCity(city);
+    setCardOpen(true);
+    setSelectedCitySlug(city.slug);
+  }, [setSelectedCitySlug, blastState]);
+
+  const handleShowAllInFinder = useCallback((query: string) => {
+    track("hero_search_show_all", { query });
+    applySearchToCityFinder({ query });
+  }, []);
+
   const handleHeadlineTap = useCallback(() => {
     if (blastState !== "hero_default") return;
     const wrapper = globeWrapperRef.current;
