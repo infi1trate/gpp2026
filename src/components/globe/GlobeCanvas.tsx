@@ -135,6 +135,21 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
     animate();
   }, []);
 
+  // Expose imperative API for hero search etc.
+  useImperativeHandle(ref, () => ({
+    focusOnLatLng: (lat: number, lng: number) => {
+      const [x, y, z] = latLngToVector3(lat, lng, 1);
+      // Briefly pause auto-rotation so the city stays under the camera.
+      setIsHovered(true);
+      if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = window.setTimeout(() => {
+        setIsHovered(false);
+        hoverTimerRef.current = null;
+      }, 4000);
+      handleZoomToTarget(new THREE.Vector3(x, y, z));
+    },
+  }), [handleZoomToTarget]);
+
   useEffect(() => () => {
     if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
   }, []);
