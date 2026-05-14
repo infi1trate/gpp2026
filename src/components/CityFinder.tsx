@@ -119,10 +119,10 @@ const CityFinder = () => {
                     >
                       <CircleFlag flag={city.flag} size={20} title={city.country} />
                       <div className="flex-1 min-w-0">
-                        <span className="font-display font-bold text-sm text-foreground block truncate">
+                        <span className="font-display font-bold text-sm text-foreground block truncate leading-tight">
                           {city.name}
                         </span>
-                        <span className="text-xs text-muted-foreground">{city.country}</span>
+                        <span className="text-xs text-muted-foreground leading-tight">{city.country}</span>
                       </div>
                       <MapPin className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />
                     </button>
