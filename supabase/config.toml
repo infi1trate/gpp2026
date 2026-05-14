@@ -1,1 +1,4 @@
 project_id = "xccsnjxevazdqxxfjymv"
+
+[functions.rsvp-events]
+verify_jwt = false
