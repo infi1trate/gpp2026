@@ -1,7 +1,7 @@
 import { useState, useMemo, useCallback } from "react";
 import { Search, MapPin } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { cityManifest, getRegions, type CityEntry } from "@/data/cityManifest";
+import { getRegions, type CityEntry } from "@/data/cityManifest";
 import { useMergedCities } from "@/hooks/use-merged-cities";
 import { useIsMobile } from "@/hooks/use-mobile";
 import CityCard from "./CityCard";
