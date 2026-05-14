@@ -22,6 +22,7 @@ interface StylizedGlobeProps {
   onPhotoPinClick?: (city: CityEntry) => void;
   pinActivityLevel?: "idle" | "active" | "burst";
   isBlastMode?: boolean;
+  onZoomToTarget?: (target: THREE.Vector3) => void;
 }
 
 const GLOBE_RADIUS = 1.98;
