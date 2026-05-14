@@ -76,6 +76,12 @@ interface PizzaCounterContextValue {
   stackProgress: number;
   setStackProgress: (p: number) => void;
   bonusChainMultiplier: number;
+  // ── Finale ──
+  finalePhase: FinalePhase;
+  startFinaleVideo: () => void;
+  finishFinaleVideo: () => void;
+  playAgain: () => void;
+  closeFinale: () => void;
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
