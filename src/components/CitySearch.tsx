@@ -6,6 +6,7 @@ import { useMergedCities } from "@/hooks/use-merged-cities";
 import CircleFlag from "@/components/ui/CircleFlag";
 import { useSearchFallback } from "@/hooks/use-search-fallback";
 import { formatDistance } from "@/lib/geocode";
+import { expandQuery, matchesCity } from "@/lib/searchAliases";
 
 interface CitySearchProps {
   onSelectCity: (city: CityEntry) => void;
@@ -23,11 +24,9 @@ const CitySearch = ({ onSelectCity, onShowAllInFinder, placeholder = "Search you
   const cities = useMergedCities();
 
   const results = useMemo(() => {
-    if (!query || query.length < 2) return [];
-    const q = query.toLowerCase();
-    return cities
-      .filter((c) => c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q))
-      .slice(0, 6);
+    if (!query || query.trim().length < 2) return [];
+    const { tokens } = expandQuery(query);
+    return cities.filter((c) => matchesCity(c, tokens)).slice(0, 6);
   }, [query, cities]);
 
   const trimmed = query.trim();

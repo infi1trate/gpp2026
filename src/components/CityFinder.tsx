@@ -13,6 +13,7 @@ import { useImpression, track } from "@/lib/analytics";
 import { useSearchFallback } from "@/hooks/use-search-fallback";
 import { formatDistance } from "@/lib/geocode";
 import { subscribeCityFinderSearch } from "@/lib/cityFinderBus";
+import { expandQuery, matchesCity } from "@/lib/searchAliases";
 
 const regions = ["All", ...getRegions()];
 
@@ -49,11 +50,9 @@ const CityFinder = () => {
 
 
   const searchResults = useMemo(() => {
-    if (!search || search.length < 2) return [];
-    const q = search.toLowerCase();
-    return allCities
-      .filter((c) => c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q))
-      .slice(0, 8);
+    if (!search || search.trim().length < 2) return [];
+    const { tokens } = expandQuery(search);
+    return allCities.filter((c) => matchesCity(c, tokens)).slice(0, 8);
   }, [search, allCities]);
 
   const trimmedSearch = search.trim();

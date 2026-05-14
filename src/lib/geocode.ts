@@ -14,6 +14,28 @@ export interface GeocodeResult {
 const cache = new Map<string, GeocodeResult | null>();
 const inflight = new Map<string, Promise<GeocodeResult | null>>();
 
+import { geocodingQuery, expandQuery } from "./searchAliases";
+
+async function geocodeOnce(term: string): Promise<GeocodeResult | null> {
+  try {
+    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(term)}&count=1&language=en&format=json`;
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const json = await res.json();
+    const hit = json?.results?.[0];
+    if (!hit || typeof hit.latitude !== "number" || typeof hit.longitude !== "number") return null;
+    return {
+      name: hit.name,
+      country: hit.country,
+      admin1: hit.admin1,
+      lat: hit.latitude,
+      lng: hit.longitude,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function geocodeQuery(raw: string): Promise<GeocodeResult | null> {
   const q = raw.trim().toLowerCase();
   if (!q || q.length < 2) return null;
@@ -23,28 +45,26 @@ export async function geocodeQuery(raw: string): Promise<GeocodeResult | null> {
 
   const promise = (async () => {
     try {
-      const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(raw.trim())}&count=1&language=en&format=json`;
-      const res = await fetch(url);
-      if (!res.ok) {
-        cache.set(q, null);
-        return null;
+      // Build an ordered list of candidate query strings:
+      // 1. The alias-resolved primary segment ("NJ" → "New Jersey")
+      // 2. The raw trimmed query ("New Jersey, United States")
+      // 3. Each comma segment individually
+      // 4. Each alias-expanded token
+      const candidates = new Set<string>();
+      candidates.add(geocodingQuery(raw));
+      candidates.add(raw.trim());
+      const { segments, tokens } = expandQuery(raw);
+      segments.forEach((s) => candidates.add(s));
+      tokens.forEach((t) => candidates.add(t));
+
+      for (const term of candidates) {
+        if (!term || term.length < 2) continue;
+        const hit = await geocodeOnce(term);
+        if (hit) {
+          cache.set(q, hit);
+          return hit;
+        }
       }
-      const json = await res.json();
-      const hit = json?.results?.[0];
-      if (!hit || typeof hit.latitude !== "number" || typeof hit.longitude !== "number") {
-        cache.set(q, null);
-        return null;
-      }
-      const result: GeocodeResult = {
-        name: hit.name,
-        country: hit.country,
-        admin1: hit.admin1,
-        lat: hit.latitude,
-        lng: hit.longitude,
-      };
-      cache.set(q, result);
-      return result;
-    } catch {
       cache.set(q, null);
       return null;
     } finally {
