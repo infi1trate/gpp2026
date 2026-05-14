@@ -1,6 +1,15 @@
 import { createContext, useContext, useCallback, useRef, useState, useEffect, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useModalOrchestrator } from "@/contexts/ModalOrchestratorContext";
+import {
+  FIRST_BONUS_SCORE,
+  SECOND_BONUS_SCORE,
+  FINAL_BONUS_SCORE,
+  GAME_COMPLETE_SCORE,
+} from "@/lib/gameConstants";
+
+// ── Finale phases (after GAME_COMPLETE_SCORE is reached) ──
+export type FinalePhase = "idle" | "transition" | "video" | "endcard";
 
 // ── Explicit game states ──
 export type GameState =
