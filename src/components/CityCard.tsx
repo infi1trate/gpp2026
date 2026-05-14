@@ -268,7 +268,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
                   </AnimatePresence>
                 )}
 
-                {!loading && !hasPhotos && (
+                {!loading && !hasPhotos && !hasEvent && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
                     <span className="text-4xl">🍕</span>
                     <p className="text-sm font-display font-bold text-foreground/60">Photos coming soon</p>
