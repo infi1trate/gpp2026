@@ -33,10 +33,15 @@ const ClusterMarker = ({ position, count, hasActive, onZoomToCluster }: ClusterM
     onZoomToCluster(_worldPos.clone());
   }, [onZoomToCluster, _worldPos]);
 
-  // Size scales mildly with cluster size, capped to stay tidy.
-  const size = Math.min(28, 16 + Math.log2(Math.max(2, count)) * 3);
-  const fill = hasActive ? "hsl(5, 85%, 50%)" : "hsl(30, 50%, 55%)";
-  const stroke = hasActive ? "hsl(5, 70%, 38%)" : "hsl(30, 35%, 40%)";
+  // Visible dot stays small (matches single-city dots). Soft halo grows
+  // gently with cluster size to suggest density without analytics-y badges.
+  const DOT = 8;
+  const haloSize = Math.min(34, 14 + Math.log2(Math.max(2, count)) * 4);
+  const HIT = 44;
+
+  const dotFill = hasActive ? "hsl(5, 85%, 50%)" : "hsl(30, 50%, 55%)";
+  const dotStroke = hasActive ? "hsl(5, 70%, 38%)" : "hsl(30, 35%, 40%)";
+  const haloColor = hasActive ? "hsla(5, 85%, 55%, 0.22)" : "hsla(30, 55%, 55%, 0.18)";
 
   return (
     <group position={position}>
@@ -56,35 +61,44 @@ const ClusterMarker = ({ position, count, hasActive, onZoomToCluster }: ClusterM
           onClick={handleClick}
           style={{
             position: "relative",
-            width: size,
-            height: size,
-            borderRadius: "50%",
-            background: fill,
-            border: `1.5px solid ${stroke}`,
-            color: "white",
-            fontFamily: "'Fredoka', sans-serif",
-            fontWeight: 700,
-            fontSize: Math.max(10, Math.min(13, size * 0.45)),
+            width: HIT,
+            height: HIT,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             cursor: "zoom-in",
-            boxShadow: hovered
-              ? `0 0 0 4px ${hasActive ? "hsla(5,85%,50%,0.28)" : "hsla(30,50%,55%,0.28)"}, 0 2px 8px hsla(220,30%,15%,0.18)`
-              : "0 1px 3px hsla(220,30%,15%,0.2)",
-            transition: "box-shadow 0.15s ease-out",
             userSelect: "none",
           }}
           aria-label={`${count} parties — zoom in`}
-          title={`${count} parties nearby — click to zoom in`}
+          title={`${count} parties nearby`}
         >
-          {count}
-          {/* Generous invisible hit ring */}
+          {/* Soft density halo — radial gradient, no border, no number */}
           <div
+            aria-hidden
             style={{
               position: "absolute",
-              inset: -((44 - size) / 2),
+              width: haloSize,
+              height: haloSize,
               borderRadius: "50%",
+              background: `radial-gradient(circle, ${haloColor} 0%, transparent 70%)`,
+              transform: hovered ? "scale(1.25)" : "scale(1)",
+              transition: "transform 0.18s ease-out",
+              pointerEvents: "none",
+            }}
+          />
+          {/* Primary dot — same vocabulary as a single CityMarker */}
+          <div
+            style={{
+              position: "relative",
+              width: DOT,
+              height: DOT,
+              borderRadius: "50%",
+              background: dotFill,
+              border: `1.5px solid ${dotStroke}`,
+              boxShadow: hovered
+                ? `0 0 0 3px ${hasActive ? "hsla(5,85%,50%,0.28)" : "hsla(30,50%,55%,0.28)"}`
+                : "0 1px 2px hsla(220,30%,15%,0.18)",
+              transition: "box-shadow 0.15s ease-out",
             }}
           />
         </div>
