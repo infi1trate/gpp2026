@@ -1,0 +1,26 @@
+# Global Pizza Party
+
+> The 6th annual Global Pizza Party brought to you by PizzaDAO — a worldwide celebration of Bitcoin Pizza Day on May 22, 2026, with free pizza events in 460+ cities across every continent.
+
+PizzaDAO is a decentralized community that organizes the largest synchronized pizza party in the world. The Global Pizza Party brings together local hosts, pizzerias, partners, and crypto-curious newcomers to share a meal in their own city on the same day. Every event is free, open, and community-run.
+
+## Pages
+
+- [Home](/): Find your city, RSVP to a local event, and learn about the Global Pizza Party 2026.
+- [Gallery](/gallery): Photo archive from past Global Pizza Parties across 460+ cities.
+
+## Partners
+
+- [Brave](/partners/brave): Privacy-focused web browser supporting the Global Pizza Party.
+- [Stand With Crypto](/partners/stand-with-crypto): Grassroots advocacy organization for the crypto community.
+- [Own The Doge](/partners/own-the-doge): Community partner celebrating internet culture.
+- [World Pizza Champions](/partners/world-pizza-champions): Elite pizzaiolo collective collaborating on the event.
+- [ENS](/partners/ens): Ethereum Name Service.
+- [ETHConf](/partners/ethconf): Ethereum conference partner.
+- [Digital Spenders Club](/partners/digital-spenders-club): Community partner.
+- [Onchain Media](/partners/onchain-media): Onchain media partner covering the party.
+
+## Optional
+
+- [PizzaDAO map](https://map.pizzadao.xyz/): External city map maintained by PizzaDAO.
+- [RSVP backend](https://rsv.pizza/): Source of truth for event RSVPs.

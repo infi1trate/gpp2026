@@ -1,6 +1,7 @@
 import { useMemo, useState, useCallback, useRef, useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Helmet } from "react-helmet-async";
 import { motion } from "framer-motion";
 import { getGalleryFeed, getRegionChapters, type GalleryPhoto } from "@/lib/galleryData";
 import PhotoSlideshow from "@/components/PhotoSlideshow";
@@ -90,6 +91,23 @@ const Gallery = () => {
 
   return (
     <div className="min-h-screen bg-background relative">
+      <Helmet>
+        <title>Global Pizza Archive — photos from 460+ cities | Global Pizza Party</title>
+        <meta name="description" content="Browse the Global Pizza Archive: photos from past Global Pizza Party events across 460+ cities and every continent, organized by region." />
+        <link rel="canonical" href="https://globalpizza.party/gallery" />
+        <meta property="og:title" content="Global Pizza Archive — photos from 460+ cities" />
+        <meta property="og:description" content="A curated photo archive from past Global Pizza Party events across 460+ cities worldwide." />
+        <meta property="og:url" content="https://globalpizza.party/gallery" />
+        <meta property="og:type" content="website" />
+        <script type="application/ld+json">{JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          "name": "Global Pizza Archive",
+          "description": "Photo archive from past Global Pizza Party events across 460+ cities.",
+          "url": "https://globalpizza.party/gallery",
+          "isPartOf": { "@type": "WebSite", "name": "Global Pizza Party", "url": "https://globalpizza.party/" }
+        })}</script>
+      </Helmet>
       {/* Atmospheric background wash */}
       <div
         className="pointer-events-none fixed inset-0 -z-10"
