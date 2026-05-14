@@ -614,6 +614,19 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     const lifetimePreview = lifetimeTotalRef.current + uncommittedDelta;
     updateTotalPizzas(newTotal, lifetimePreview);
 
+    // ── Finale trigger: 50,000 pizzas delivered ──
+    if (!finaleTriggeredRef.current && newTotal >= GAME_COMPLETE_SCORE) {
+      finaleTriggeredRef.current = true;
+      clearAllTimeouts();
+      // Clamp committed totals to GAME_COMPLETE_SCORE so HUD doesn't overshoot
+      const overflow = newTotal - GAME_COMPLETE_SCORE;
+      sessionCommittedRef.current = Math.min(sessionCommittedRef.current, GAME_COMPLETE_SCORE);
+      committedVisibleBaseRef.current = Math.max(0, nextCount - overflow);
+      updateTotalPizzas(GAME_COMPLETE_SCORE, lifetimeTotalRef.current);
+      setFinalePhase("transition");
+      return;
+    }
+
     const didQueueBonus = checkBonusTrigger(prevTotal, newTotal, nextCount);
     if (didQueueBonus || bonusPendingRef.current) return;
 
