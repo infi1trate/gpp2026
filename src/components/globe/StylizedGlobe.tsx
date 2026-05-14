@@ -4,9 +4,10 @@ import * as THREE from "three";
 import { getDeviceTier } from "@/hooks/use-performance";
 import CityMarker from "./CityMarker";
 import LivePhotoPinMarker from "./LivePhotoPinMarker";
-import { globeCities, GlobeCity } from "./globeData";
+import { GlobeCity } from "./globeData";
 import { createEarthTexture } from "./earthTexture";
 import { type CityEntry } from "@/data/cityManifest";
+import { useMergedCities } from "@/hooks/use-merged-cities";
 
 interface StylizedGlobeProps {
   onSelectCity: (city: GlobeCity) => void;
