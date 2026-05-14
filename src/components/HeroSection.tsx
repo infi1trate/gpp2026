@@ -575,6 +575,20 @@ const HeroSection = () => {
             </PixelButton>
           </motion.div>
 
+          {/* Hero search — direct hand-off to the lower Find Your Party section */}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.05, duration: 0.5 }}
+            className="mt-4 sm:mt-5 w-full sm:max-w-sm relative z-[20]"
+          >
+            <CitySearch
+              onSelectCity={handleHeroSearchSelect}
+              onShowAllInFinder={handleShowAllInFinder}
+              placeholder="Search city or country…"
+            />
+          </motion.div>
+
           {/* Partner logos */}
           <motion.div
             initial={{ opacity: 0 }}
