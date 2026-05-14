@@ -5,6 +5,7 @@ import { addCityPizzas } from "@/lib/cityPizzas";
 import { playSound } from "@/lib/audioPreloader";
 import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance";
 import SpeechBubble, { getRandomCopy } from "./SpeechBubble";
+import { PIZZA_BOX_SCORE, STREAK_BONUSES } from "@/lib/gameConstants";
 
 // ── Click combo multiplier tiers ──
 function getClickMultiplier(combo: number): { mult: number; label: string } {
@@ -12,6 +13,16 @@ function getClickMultiplier(combo: number): { mult: number; label: string } {
   if (combo >= 5) return { mult: 2, label: "x2!" };
   if (combo >= 3) return { mult: 1.5, label: "x1.5!" };
   return { mult: 1, label: "" };
+}
+
+/** Returns the streak bonus newly earned when crossing a threshold this hit */
+function getStreakBonus(prevCombo: number, newCombo: number): { bonus: number; label: string } | null {
+  for (const tier of STREAK_BONUSES) {
+    if (prevCombo < tier.hits && newCombo >= tier.hits) {
+      return { bonus: tier.bonus, label: `${tier.hits} STREAK +${tier.bonus}` };
+    }
+  }
+  return null;
 }
 
 interface FloatingMult {
