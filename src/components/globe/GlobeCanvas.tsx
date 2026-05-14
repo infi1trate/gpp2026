@@ -1,8 +1,8 @@
-import { Suspense, useState, useCallback, useLayoutEffect, useRef, useEffect } from "react";
+import { Suspense, useState, useCallback, useLayoutEffect, useRef, useEffect, forwardRef, useImperativeHandle } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import StylizedGlobe from "./StylizedGlobe";
-import { GlobeCity } from "./globeData";
+import { GlobeCity, latLngToVector3 } from "./globeData";
 import { type CityEntry } from "@/data/cityManifest";
 import * as THREE from "three";
 
@@ -14,6 +14,10 @@ interface GlobeCanvasProps {
   onPhotoPinClick?: (city: CityEntry) => void;
   pinActivityLevel?: "idle" | "active" | "burst";
   isBlastMode?: boolean;
+}
+
+export interface GlobeCanvasHandle {
+  focusOnLatLng: (lat: number, lng: number) => void;
 }
 
 const CAMERA_FOV = 50;
@@ -41,7 +45,7 @@ const CameraAutoFit = ({ defaultDistanceRef }: { defaultDistanceRef: React.Mutab
   return null;
 };
 
-const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle", isBlastMode = false }: GlobeCanvasProps) => {
+const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectCity, selectedSlug, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle", isBlastMode = false }, ref) => {
   const [isDragging, setIsDragging] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const hoverTimerRef = useRef<number | null>(null);
@@ -130,6 +134,21 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, i
     };
     animate();
   }, []);
+
+  // Expose imperative API for hero search etc.
+  useImperativeHandle(ref, () => ({
+    focusOnLatLng: (lat: number, lng: number) => {
+      const [x, y, z] = latLngToVector3(lat, lng, 1);
+      // Briefly pause auto-rotation so the city stays under the camera.
+      setIsHovered(true);
+      if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = window.setTimeout(() => {
+        setIsHovered(false);
+        hoverTimerRef.current = null;
+      }, 4000);
+      handleZoomToTarget(new THREE.Vector3(x, y, z));
+    },
+  }), [handleZoomToTarget]);
 
   useEffect(() => () => {
     if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
@@ -228,6 +247,7 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, i
       )}
     </div>
   );
-};
+});
+GlobeCanvas.displayName = "GlobeCanvas";
 
 export default GlobeCanvas;

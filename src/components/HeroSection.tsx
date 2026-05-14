@@ -1,7 +1,9 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import pizzadaoLogo from "@/assets/pizzadao-logo.png";
-import GlobeCanvas from "./globe/GlobeCanvas";
+import GlobeCanvas, { type GlobeCanvasHandle } from "./globe/GlobeCanvas";
+import CitySearch from "./CitySearch";
+import { applySearchToCityFinder } from "@/lib/cityFinderBus";
 import CityCard from "./CityCard";
 import PartnerLogoStrip from "./PartnerLogoStrip";
 import HeroBus from "./HeroBus";
@@ -54,6 +56,7 @@ const HeroSection = () => {
   const heroRef = useRef<HTMLElement>(null);
   const heroInView = useInViewport(heroRef);
   const globeWrapperRef = useRef<HTMLDivElement>(null);
+  const globeRef = useRef<GlobeCanvasHandle>(null);
   const [blastGlobeSize, setBlastGlobeSize] = useState(0);
   const [shouts, setShouts] = useState<ShoutBubble[]>([]);
   const [rainTrigger] = useState(0);
@@ -408,6 +411,20 @@ const HeroSection = () => {
     setSelectedCitySlug(city.slug);
   }, [setSelectedCitySlug, blastState]);
 
+  const handleHeroSearchSelect = useCallback((city: GlobeCity) => {
+    if (blastState !== "hero_default") return;
+    track("hero_search_select", { slug: city.slug, name: city.name });
+    globeRef.current?.focusOnLatLng(city.lat, city.lng);
+    setCardCity(city);
+    setCardOpen(true);
+    setSelectedCitySlug(city.slug);
+  }, [setSelectedCitySlug, blastState]);
+
+  const handleShowAllInFinder = useCallback((query: string) => {
+    track("hero_search_show_all", { query });
+    applySearchToCityFinder({ query });
+  }, []);
+
   const handleHeadlineTap = useCallback(() => {
     if (blastState !== "hero_default") return;
     const wrapper = globeWrapperRef.current;
@@ -558,6 +575,20 @@ const HeroSection = () => {
             </PixelButton>
           </motion.div>
 
+          {/* Hero search — direct hand-off to the lower Find Your Party section */}
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.05, duration: 0.5 }}
+            className="mt-4 sm:mt-5 w-full sm:max-w-sm relative z-[20]"
+          >
+            <CitySearch
+              onSelectCity={handleHeroSearchSelect}
+              onShowAllInFinder={handleShowAllInFinder}
+              placeholder="Search city or country…"
+            />
+          </motion.div>
+
           {/* Partner logos */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -651,6 +682,7 @@ const HeroSection = () => {
                 }}
               >
                 <GlobeCanvas
+                  ref={globeRef}
                   onSelectCity={handleSelectCity}
                   selectedSlug={cardCity?.slug ?? null}
                   photoPinSuppressed={blastRoundActive || cardOpen || pinActivityLevel !== "idle"}

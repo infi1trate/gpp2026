@@ -9,9 +9,13 @@ import { formatDistance } from "@/lib/geocode";
 
 interface CitySearchProps {
   onSelectCity: (city: CityEntry) => void;
+  /** When set, the dropdown shows "See all nearby parties" / "View all results"
+   *  footers that hand the current query off to the lower CityFinder section. */
+  onShowAllInFinder?: (query: string) => void;
+  placeholder?: string;
 }
 
-const CitySearch = ({ onSelectCity }: CitySearchProps) => {
+const CitySearch = ({ onSelectCity, onShowAllInFinder, placeholder = "Search your city…" }: CitySearchProps) => {
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -62,7 +66,7 @@ const CitySearch = ({ onSelectCity }: CitySearchProps) => {
         <input
           ref={inputRef}
           type="text"
-          placeholder="Search your city…"
+          placeholder={placeholder}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => setFocused(true)}
@@ -105,6 +109,19 @@ const CitySearch = ({ onSelectCity }: CitySearchProps) => {
               </button>
             ))}
 
+            {results.length > 0 && onShowAllInFinder && (
+              <button
+                type="button"
+                onClick={() => { onShowAllInFinder(trimmed); setFocused(false); }}
+                className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left border-t border-border/60 bg-secondary/30 hover:bg-secondary/60 transition-colors"
+              >
+                <span className="text-[11px] font-hub uppercase tracking-[0.08em] text-foreground/70">
+                  See all nearby parties
+                </span>
+                <span className="text-[11px] font-body text-primary">→</span>
+              </button>
+            )}
+
             {results.length === 0 && fallback.status === "loading" && (
               <div className="px-4 py-4 text-xs font-body text-muted-foreground">
                 Looking for the closest parties…
@@ -144,6 +161,18 @@ const CitySearch = ({ onSelectCity }: CitySearchProps) => {
                     </span>
                   </button>
                 ))}
+                {onShowAllInFinder && (
+                  <button
+                    type="button"
+                    onClick={() => { onShowAllInFinder(trimmed); setFocused(false); }}
+                    className="w-full flex items-center justify-between gap-2 px-4 py-2.5 text-left border-t border-border/60 bg-secondary/30 hover:bg-secondary/60 transition-colors"
+                  >
+                    <span className="text-[11px] font-hub uppercase tracking-[0.08em] text-foreground/70">
+                      View all results
+                    </span>
+                    <span className="text-[11px] font-body text-primary">→</span>
+                  </button>
+                )}
               </>
             )}
           </motion.div>

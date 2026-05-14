@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { Search, MapPin } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getRegions, type CityEntry } from "@/data/cityManifest";
@@ -12,6 +12,7 @@ import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useImpression, track } from "@/lib/analytics";
 import { useSearchFallback } from "@/hooks/use-search-fallback";
 import { formatDistance } from "@/lib/geocode";
+import { subscribeCityFinderSearch } from "@/lib/cityFinderBus";
 
 const regions = ["All", ...getRegions()];
 
@@ -26,6 +27,19 @@ const CityFinder = () => {
 
   const [cardCity, setCardCity] = useState<CityEntry | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  // Listen for hand-off from the hero search: pre-fill query + region, focus input.
+  useEffect(() => {
+    return subscribeCityFinderSearch(({ query, region }) => {
+      setSearch(query);
+      if (region) setActiveRegion(region);
+      setFocused(true);
+      // Focus the input on the next frame so the dropdown re-opens cleanly.
+      requestAnimationFrame(() => inputRef.current?.focus());
+      track("city_finder_search_handoff", { query, region: region ?? "All" });
+    });
+  }, []);
 
   const filtered = useMemo(() => {
     if (activeRegion === "All") return allCities;
@@ -92,6 +106,7 @@ const CityFinder = () => {
             >
               <Search className="absolute left-4 sm:left-5 w-5 h-5 text-muted-foreground pointer-events-none" />
               <input
+                ref={inputRef}
                 type="text"
                 placeholder="Search city or country…"
                 value={search}
