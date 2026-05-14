@@ -1,0 +1,153 @@
+// Search normalization + alias expansion for city / state / country queries.
+//
+// Goal: make "NJ", "New Jersey", "New Jersey, United States", "NYC", "UK"
+// behave like real search queries against our event catalogue, even though
+// our dataset only stores city + country (no admin1/state field).
+
+export function normalize(str: string): string {
+  return str
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")          // strip diacritics
+    .replace(/[^\p{L}\p{N},\s-]/gu, " ")      // keep letters/numbers/commas/dashes
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Alias → array of canonical names this query should also match.
+ * Keys are normalized (lowercase). Values are normalized too.
+ */
+const ALIASES: Record<string, string[]> = {
+  // ── Country shorthand ──
+  "usa": ["united states", "united states of america", "us", "america"],
+  "us": ["united states", "united states of america"],
+  "u.s.": ["united states"],
+  "u.s.a.": ["united states"],
+  "united states of america": ["united states"],
+  "america": ["united states"],
+  "uk": ["united kingdom", "great britain", "britain", "england"],
+  "u.k.": ["united kingdom"],
+  "great britain": ["united kingdom"],
+  "britain": ["united kingdom"],
+  "england": ["united kingdom"],
+  "uae": ["united arab emirates"],
+  "ksa": ["saudi arabia"],
+  "drc": ["democratic republic of the congo", "congo"],
+  "ph": ["philippines"],
+  "nl": ["netherlands", "holland"],
+  "holland": ["netherlands"],
+  "deutschland": ["germany"],
+  "españa": ["spain"],
+  "italia": ["italy"],
+  "brasil": ["brazil"],
+  "méxico": ["mexico"],
+  "türkiye": ["turkey"],
+
+  // ── US state abbreviations → state name + United States ──
+  "nj": ["new jersey", "united states"],
+  "ny": ["new york", "united states"],
+  "nyc": ["new york city", "new york", "united states"],
+  "ca": ["california", "united states"],
+  "la": ["los angeles", "louisiana", "united states"],
+  "sf": ["san francisco", "united states"],
+  "dc": ["washington", "united states"],
+  "tx": ["texas", "united states"],
+  "fl": ["florida", "united states"],
+  "il": ["illinois", "united states"],
+  "ma": ["massachusetts", "united states"],
+  "wa": ["washington", "united states"],
+  "co": ["colorado", "united states"],
+  "az": ["arizona", "united states"],
+  "ga": ["georgia", "united states"],
+  "pa": ["pennsylvania", "united states"],
+  "oh": ["ohio", "united states"],
+  "mi": ["michigan", "united states"],
+  "nc": ["north carolina", "united states"],
+  "va": ["virginia", "united states"],
+  "or": ["oregon", "united states"],
+  "nv": ["nevada", "united states"],
+  "mn": ["minnesota", "united states"],
+  "wi": ["wisconsin", "united states"],
+  "ut": ["utah", "united states"],
+  "ct": ["connecticut", "united states"],
+  "md": ["maryland", "united states"],
+  "tn": ["tennessee", "united states"],
+  "mo": ["missouri", "united states"],
+  "in": ["indiana", "united states"],
+  "ks": ["kansas", "united states"],
+  "hi": ["hawaii", "united states"],
+
+  // ── Common city nicknames ──
+  "philly": ["philadelphia"],
+  "vegas": ["las vegas"],
+  "nola": ["new orleans"],
+  "chi-town": ["chicago"],
+  "the bay": ["san francisco"],
+  "cdmx": ["mexico city", "mexico"],
+  "bcn": ["barcelona"],
+  "blr": ["bangalore", "bengaluru"],
+  "bombay": ["mumbai"],
+  "calcutta": ["kolkata"],
+  "madras": ["chennai"],
+  "saigon": ["ho chi minh"],
+  "peking": ["beijing"],
+};
+
+/**
+ * Expand a raw query into a set of normalized tokens we should try matching
+ * against city.name + city.country. Handles commas ("New Jersey, USA"),
+ * abbreviations ("NJ"), and falls back to the original normalized string.
+ */
+export function expandQuery(raw: string): { tokens: string[]; segments: string[] } {
+  const norm = normalize(raw);
+  if (!norm) return { tokens: [], segments: [] };
+
+  const segments = norm
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const tokenSet = new Set<string>([norm]);
+  for (const seg of segments) {
+    tokenSet.add(seg);
+    const aliasHits = ALIASES[seg];
+    if (aliasHits) for (const a of aliasHits) tokenSet.add(a);
+  }
+
+  return { tokens: Array.from(tokenSet), segments };
+}
+
+/**
+ * True when any expanded token appears in the city's name OR country.
+ */
+export function matchesCity(
+  city: { name: string; country: string },
+  tokens: string[],
+): boolean {
+  if (!tokens.length) return false;
+  const name = normalize(city.name);
+  const country = normalize(city.country);
+  for (const t of tokens) {
+    if (!t) continue;
+    if (name.includes(t) || country.includes(t)) return true;
+    // Also try the reverse for short queries: "new jersey" should match a
+    // city whose name starts with "new" only if country also matches —
+    // skip that fuzziness to avoid noise; substring is enough.
+  }
+  return false;
+}
+
+/**
+ * The "primary" geocoding query — pick the most specific segment of a comma
+ * list (usually the first), and if it's a known alias, prefer the canonical
+ * expansion instead. e.g. "NJ" → "New Jersey", "UK" → "United Kingdom".
+ */
+export function geocodingQuery(raw: string): string {
+  const { segments } = expandQuery(raw);
+  if (!segments.length) return raw.trim();
+  const primary = segments[0];
+  const aliasHits = ALIASES[primary];
+  if (aliasHits && aliasHits.length) return aliasHits[0];
+  return primary;
+}
