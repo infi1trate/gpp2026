@@ -51,11 +51,15 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
 
   const size = hasPhotos ? DOT_SIZE_PHOTO : DOT_SIZE;
 
+  // Live RSVP-open events should read as "active red" regardless of whether
+  // we happen to have curated photos for that city in the manifest.
+  const isActiveRed = hasPhotos || isRsvpReady;
+
   const fill = isSelected
     ? "hsl(45, 90%, 55%)"
     : hovered
       ? "hsl(20, 85%, 52%)"
-      : hasPhotos
+      : isActiveRed
         ? "hsl(5, 85%, 50%)"
         : "hsl(30, 45%, 55%)";
 
@@ -63,7 +67,7 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
     ? "hsl(45, 70%, 40%)"
     : hovered
       ? "hsl(15, 75%, 38%)"
-      : hasPhotos
+      : isActiveRed
         ? "hsl(5, 70%, 38%)"
         : "hsl(30, 30%, 40%)";
 
