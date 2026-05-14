@@ -254,12 +254,17 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const [bonusChainMultiplier, setBonusChainMultiplier] = useState(1);
 
   // ── Finale state ──
-  const [finalePhase, setFinalePhase] = useState<FinalePhase>("idle");
+  const [finalePhase, setFinalePhaseState] = useState<FinalePhase>("idle");
+  const finalePhaseRef = useRef<FinalePhase>("idle");
+  const setFinalePhase = useCallback((p: FinalePhase) => {
+    finalePhaseRef.current = p;
+    setFinalePhaseState(p);
+  }, []);
   const finaleTriggeredRef = useRef(false);
 
-  const startFinaleVideo = useCallback(() => setFinalePhase("video"), []);
-  const finishFinaleVideo = useCallback(() => setFinalePhase("endcard"), []);
-  const closeFinale = useCallback(() => setFinalePhase("idle"), []);
+  const startFinaleVideo = useCallback(() => setFinalePhase("video"), [setFinalePhase]);
+  const finishFinaleVideo = useCallback(() => setFinalePhase("endcard"), [setFinalePhase]);
+  const closeFinale = useCallback(() => setFinalePhase("idle"), [setFinalePhase]);
 
   const STREAK_WARMUP = 3;
   const warmupRef = useRef(0);
@@ -578,7 +583,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const increment = useCallback((amount = 1) => {
     if (bonusPendingRef.current || gameStateRef.current !== "hero_default") return;
     // Finale runs as an overlay; gameplay continues after. Only block input during transition/video.
-    if (finalePhase === "transition" || finalePhase === "video") return;
+    if (finalePhaseRef.current === "transition" || finalePhaseRef.current === "video") return;
 
     setHasParticipated(true);
 
