@@ -277,13 +277,9 @@ const Gallery = () => {
       {/* Slideshow */}
       <PhotoSlideshow
         photos={allPhotos.map((p) => p.src)}
-        cityNames={allPhotos.map((p) => `${p.city} ${p.flag}`)}
+        cityNames={allPhotos.map((p) => p.city)}
         initialIndex={slideshowIndex}
-        cityName={
-          allPhotos[slideshowIndex]
-            ? `${allPhotos[slideshowIndex].city} ${allPhotos[slideshowIndex].flag}`
-            : ""
-        }
+        cityName={allPhotos[slideshowIndex]?.city ?? ""}
         open={slideshowOpen}
         onClose={() => setSlideshowOpen(false)}
       />

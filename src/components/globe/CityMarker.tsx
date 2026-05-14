@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { GlobeCity, latLngToVector3 } from "./globeData";
 import { useRsvpReady } from "@/hooks/use-rsvp-ready";
 import { normalizeKey } from "@/lib/rsvpEvents";
+import CircleFlag from "@/components/ui/CircleFlag";
 
 interface CityMarkerProps {
   city: GlobeCity;
@@ -169,7 +170,7 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
                 pointerEvents: "auto",
               }}
             >
-              <span style={{ fontSize: "10px", lineHeight: 1 }}>{city.flag}</span>
+              <CircleFlag flag={city.flag} size={11} title={city.country} />
               <span>{city.name}</span>
             </div>
           )}

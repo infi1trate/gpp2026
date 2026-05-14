@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { type CityEntry } from "@/data/cityManifest";
+import CircleFlag from "@/components/ui/CircleFlag";
 
 const INITIAL_COUNT = 24;
 const LOAD_MORE = 24;
@@ -33,7 +34,7 @@ const CityGrid = ({ cities, onCityClick }: CityGridProps) => {
               border: "1px solid hsl(var(--border) / 0.12)",
             }}
           >
-            <span className="text-base leading-none shrink-0">{city.flag}</span>
+            <CircleFlag flag={city.flag} size={18} title={city.country} />
             <div className="min-w-0">
               <span className="font-display font-bold text-[13px] text-foreground block truncate leading-tight">
                 {city.name}

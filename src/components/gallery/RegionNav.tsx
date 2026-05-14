@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import type { GalleryPhoto } from "@/lib/galleryData";
+import CircleFlag from "@/components/ui/CircleFlag";
 
 interface Props {
   regions: { id: string; label: string; photoCount: number }[];
@@ -129,7 +130,7 @@ const RegionNav = ({
                         border: `1px solid ${isActive ? "hsl(var(--primary) / 0.2)" : "hsl(var(--border) / 0.25)"}`,
                       }}
                     >
-                      <span className="mr-1">{c.flag}</span>
+                      <CircleFlag flag={c.flag} size={12} className="mr-1 align-[-2px]" title={c.name} />
                       {c.name}
                       <span
                         className="ml-1 tabular-nums"

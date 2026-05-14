@@ -1,5 +1,6 @@
 import { useMemo, useRef } from "react";
 import { type CityEntry } from "@/data/cityManifest";
+import CircleFlag from "@/components/ui/CircleFlag";
 
 // Constant pixel-per-second speed across all lanes for visual consistency.
 // Duration is computed per-lane from the actual track width so lanes with
@@ -68,7 +69,7 @@ const CityLane = ({
               el.style.boxShadow = "0 1px 3px hsla(220, 30%, 15%, 0.025)";
             }}
           >
-            <span className="text-sm leading-none">{city.flag}</span>
+            <CircleFlag flag={city.flag} size={14} title={city.country} />
             <span className="font-display font-bold text-xs text-foreground whitespace-nowrap leading-none">
               {city.name}
             </span>

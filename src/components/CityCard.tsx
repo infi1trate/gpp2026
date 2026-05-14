@@ -8,6 +8,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import PhotoSlideshow from "./PhotoSlideshow";
 import NotifyModal from "./NotifyModal";
 import { PixelButton } from "./ui/pixel-button";
+import CircleFlag from "@/components/ui/CircleFlag";
 
 interface CityCardProps {
   city: CityEntry | null;
@@ -347,7 +348,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <h2 className="font-hub-display text-lg leading-tight text-foreground flex items-center gap-2">
-                      <span className="text-lg">{city.flag}</span>
+                      <CircleFlag flag={city.flag} size={20} title={city.country} />
                       {city.name}
                     </h2>
                     {!rsvpLoading && (!hasEvent || !rsvpEvent?.approved) && (

@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { type CityEntry } from "@/data/cityManifest";
 import { useMergedCities } from "@/hooks/use-merged-cities";
+import CircleFlag from "@/components/ui/CircleFlag";
 
 interface CitySearchProps {
   onSelectCity: (city: CityEntry) => void;
@@ -83,7 +84,7 @@ const CitySearch = ({ onSelectCity }: CitySearchProps) => {
                 onClick={() => handleSelect(city)}
                 className="w-full flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-primary/5 group"
               >
-                <span className="text-lg">{city.flag}</span>
+                <CircleFlag flag={city.flag} size={20} title={city.country} />
                 <div className="flex-1 min-w-0">
                   <span className="font-display font-bold text-sm text-foreground block truncate">
                     {city.name}

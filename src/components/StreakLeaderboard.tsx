@@ -4,6 +4,7 @@ import { useModalSlot } from "@/contexts/ModalOrchestratorContext";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { submitScore, type ScoreSubmissionResult } from "@/lib/leaderboardApi";
 import { ChevronUp, ChevronDown, Trophy } from "lucide-react";
+import CircleFlag from "@/components/ui/CircleFlag";
 
 const FLAGS: Record<string, string> = {
   US: "🇺🇸", GB: "🇬🇧", JP: "🇯🇵", DE: "🇩🇪", FR: "🇫🇷", BR: "🇧🇷", IN: "🇮🇳",
@@ -144,7 +145,7 @@ const CompactRow = ({ entry, index }: { entry: DisplayEntry; index: number }) =>
       <span className="text-sm w-5 text-center">
         {entry.rank <= 3 ? medals[entry.rank - 1] : <span className="font-data text-[11px]" style={{ color: "hsla(0,0%,100%,0.35)" }}>{entry.rank}</span>}
       </span>
-      <span className="text-[12px]">{entry.flag}</span>
+      <CircleFlag flag={entry.flag} size={14} />
       <span
         className="font-display text-[13px] font-semibold truncate flex-1"
         style={{ color: entry.isUser ? "hsla(45, 90%, 80%, 1)" : "hsla(0, 0%, 100%, 0.7)" }}
@@ -197,7 +198,7 @@ const FullRow = ({ entry, index }: { entry: DisplayEntry; index: number }) => (
         >
           {entry.name}
         </span>
-        <span className="text-[12px]">{entry.flag}</span>
+        <CircleFlag flag={entry.flag} size={14} />
       </div>
       <span className="text-[10px] font-body" style={{ color: "hsla(0, 0%, 100%, 0.25)" }}>
         {entry.maskedId}
