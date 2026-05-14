@@ -159,26 +159,31 @@ const FallingPizzaBoxes = () => {
 
     // ── Click combo tracking ──
     const now = Date.now();
+    const prevCombo = clickComboRef.current;
     if (now - lastClickTimeRef.current < 1500) {
       clickComboRef.current += 1;
     } else {
       clickComboRef.current = 1;
     }
     lastClickTimeRef.current = now;
+    const newCombo = clickComboRef.current;
 
     // Clear previous decay timer and set new one
     if (comboDecayRef.current) clearTimeout(comboDecayRef.current);
     comboDecayRef.current = setTimeout(() => { clickComboRef.current = 0; }, 2000);
 
-    const { mult, label } = getClickMultiplier(clickComboRef.current);
+    const { mult, label } = getClickMultiplier(newCombo);
 
-    // Bonus reward for speech-bubble boxes
-    const hasBubble = index in bubbleAssignments;
-    const baseAmount = hasBubble ? 10 : 8;
+    // Pizza box base score (same for all boxes; bubble boxes already feel rewarding)
+    const baseAmount = PIZZA_BOX_SCORE;
     const amount = Math.round(baseAmount * mult);
 
-    increment(amount);
-    if (selectedCitySlug) addCityPizzas(selectedCitySlug, amount);
+    // Streak hit bonus (5/10/20/50)
+    const streakBonus = getStreakBonus(prevCombo, newCombo);
+    const totalAmount = amount + (streakBonus?.bonus ?? 0);
+
+    increment(totalAmount);
+    if (selectedCitySlug) addCityPizzas(selectedCitySlug, totalAmount);
 
     playSound("/sounds/pizza-explosion.mp3", { volume: 0.25 });
 
@@ -191,6 +196,11 @@ const FallingPizzaBoxes = () => {
       const fid = ++_floatId;
       setFloatingMults(prev => [...prev, { id: fid, x: cx, y: cy - 20, label }]);
       setTimeout(() => setFloatingMults(prev => prev.filter(f => f.id !== fid)), 900);
+    }
+    if (streakBonus) {
+      const fid = ++_floatId;
+      setFloatingMults(prev => [...prev, { id: fid, x: cx, y: cy - 48, label: streakBonus.label }]);
+      setTimeout(() => setFloatingMults(prev => prev.filter(f => f.id !== fid)), 1200);
     }
 
     if (!reduced) {
