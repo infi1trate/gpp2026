@@ -26,7 +26,11 @@ const CitySearch = ({ onSelectCity }: CitySearchProps) => {
       .slice(0, 6);
   }, [query, cities]);
 
-  const showDropdown = focused && results.length > 0;
+  const trimmed = query.trim();
+  const fallbackEnabled = trimmed.length >= 2 && results.length === 0;
+  const fallback = useSearchFallback(trimmed, cities, fallbackEnabled, 5);
+
+  const showDropdown = focused && (results.length > 0 || fallbackEnabled);
 
   // Close on outside click
   useEffect(() => {
