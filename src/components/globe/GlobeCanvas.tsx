@@ -75,7 +75,7 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, i
     if (!controls) return;
     const cam = controls.object as THREE.PerspectiveCamera;
     const start = cam.position.length();
-    const clamped = Math.max(3.6, Math.min(8.5, targetDist));
+    const clamped = Math.max(2.9, Math.min(8.5, targetDist));
     const startTime = performance.now();
     const animate = () => {
       const t = Math.min(1, (performance.now() - startTime) / duration);
@@ -140,7 +140,8 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, i
         </Suspense>
         <OrbitControls
           ref={controlsRef}
-          enableZoom={false}
+          enableZoom
+          zoomSpeed={0.55}
           enablePan={false}
           rotateSpeed={0.25}
           dampingFactor={0.05}
@@ -149,8 +150,9 @@ const GlobeCanvas = ({ onSelectCity, selectedSlug, photoPinSuppressed = false, i
           onEnd={handleEnd}
           minPolarAngle={Math.PI * 0.3}
           maxPolarAngle={Math.PI * 0.7}
-          minDistance={3.6}
+          minDistance={2.9}
           maxDistance={8.5}
+          touches={{ ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
         />
       </Canvas>
 
