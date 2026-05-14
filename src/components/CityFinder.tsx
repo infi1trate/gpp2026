@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback } from "react";
 import { Search, MapPin } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cityManifest, getRegions, type CityEntry } from "@/data/cityManifest";
+import { useMergedCities } from "@/hooks/use-merged-cities";
 import { useIsMobile } from "@/hooks/use-mobile";
 import CityCard from "./CityCard";
 import CityLanes from "./CityLanes";
@@ -9,7 +10,6 @@ import CityGrid from "./CityGrid";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useImpression, track } from "@/lib/analytics";
 
-const allCities = cityManifest;
 const regions = ["All", ...getRegions()];
 
 const CityFinder = () => {
