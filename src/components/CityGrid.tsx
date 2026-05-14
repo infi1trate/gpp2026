@@ -28,7 +28,7 @@ const CityGrid = ({ cities, onCityClick }: CityGridProps) => {
           <button
             key={city.slug}
             onClick={() => onCityClick(city)}
-            className="flex items-center gap-2.5 rounded-xl px-3.5 py-3 min-h-[48px] text-left transition-colors active:scale-[0.97]"
+            className="flex items-center gap-3 rounded-xl px-3.5 py-3 min-h-[48px] text-left transition-colors active:scale-[0.97]"
             style={{
               background: "hsla(0, 0%, 100%, 0.5)",
               border: "1px solid hsl(var(--border) / 0.12)",
