@@ -84,13 +84,13 @@ const CARD_ANIM = {
 };
 
 const PizzaCounterToast = () => {
-  const { state, streakSummary, milestoneInfo, totalPizzas } = usePizzaCounter();
+  const { state, streakSummary, milestoneInfo, totalPizzas, finalePhase } = usePizzaCounter();
   const [displayCount, setDisplayCount] = useState(0);
   const [particles, setParticles] = useState<CelebrationParticle[]>([]);
   const prevCount = useRef(0);
 
   const isCountingPhase = state.phase === "active" || state.phase === "celebrating" || state.phase === "summary";
-  const wantsToShow = isCountingPhase && state.phase !== "share" && state.phase !== "blast-announce" && state.phase !== "blast-active" && state.phase !== "blast-summary";
+  const wantsToShow = finalePhase === "idle" && isCountingPhase && state.phase !== "share" && state.phase !== "blast-announce" && state.phase !== "blast-active" && state.phase !== "blast-summary";
   const isVisible = useModalSlot("streak-counter", 2, wantsToShow);
   const isCelebrating = state.phase === "celebrating";
   const isSummary = state.phase === "summary";
