@@ -10,6 +10,8 @@ import CityGrid from "./CityGrid";
 import CircleFlag from "@/components/ui/CircleFlag";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useImpression, track } from "@/lib/analytics";
+import { useSearchFallback } from "@/hooks/use-search-fallback";
+import { formatDistance } from "@/lib/geocode";
 
 const regions = ["All", ...getRegions()];
 
