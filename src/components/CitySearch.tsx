@@ -1,7 +1,8 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { Search } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { cityManifest, type CityEntry } from "@/data/cityManifest";
+import { type CityEntry } from "@/data/cityManifest";
+import { useMergedCities } from "@/hooks/use-merged-cities";
 
 interface CitySearchProps {
   onSelectCity: (city: CityEntry) => void;
@@ -12,14 +13,15 @@ const CitySearch = ({ onSelectCity }: CitySearchProps) => {
   const [focused, setFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const cities = useMergedCities();
 
   const results = useMemo(() => {
     if (!query || query.length < 2) return [];
     const q = query.toLowerCase();
-    return cityManifest
+    return cities
       .filter((c) => c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q))
       .slice(0, 6);
-  }, [query]);
+  }, [query, cities]);
 
   const showDropdown = focused && results.length > 0;
 
