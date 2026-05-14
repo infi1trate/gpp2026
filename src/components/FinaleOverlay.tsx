@@ -11,6 +11,7 @@ const FinaleOverlay = () => {
   const reduced = usePrefersReducedMotion();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [videoFailed, setVideoFailed] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
   const advancedRef = useRef(false);
 
   // Lock body scroll while overlay is active
