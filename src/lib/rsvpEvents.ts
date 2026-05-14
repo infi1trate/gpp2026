@@ -182,8 +182,14 @@ export async function getRsvpEvent(
   return candidates[0];
 }
 
-export function preloadRsvpEvents(): void {
-  void fetchEvents();
+export function preloadRsvpEvents(opts: { force?: boolean } = {}): void {
+  void fetchEvents(opts.force === true);
+}
+
+/** Age of cached data in ms, or Infinity if no cache yet. */
+export function getRsvpCacheAgeMs(): number {
+  if (!cache) return Infinity;
+  return Math.max(0, Date.now() - (cacheExpiresAt - CACHE_TTL_MS));
 }
 
 /**
