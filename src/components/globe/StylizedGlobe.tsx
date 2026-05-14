@@ -73,13 +73,33 @@ const globeFragmentShader = `
 
 const OUTLINE_SCALE = 1.016;
 
-const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, isHovered = false, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle", isBlastMode = false }: StylizedGlobeProps) => {
+const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, isHovered = false, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle", isBlastMode = false, onZoomToTarget }: StylizedGlobeProps) => {
   const groupRef = useRef<THREE.Group>(null!);
   const rotationSpeed = useRef(0.05);
   const blastTiltApplied = useRef(false);
   const tier = useMemo(() => getDeviceTier(), []);
   const segments = tier === "low" ? 48 : tier === "mid" ? 64 : 96;
   const globeCities = useMergedCities();
+
+  // Track camera distance bucket so clustering re-evaluates only when zoom
+  // crosses meaningful thresholds (not every frame).
+  const [zoomBucket, setZoomBucket] = useState(6.6);
+  const lastBucketRef = useRef(6.6);
+
+  const rsvpReady = useRsvpReady();
+  const hasActive = useCallback(
+    (c: GlobeCity) => c.photos.length > 0 || rsvpReady.has(normalizeKey(c.slug)) || rsvpReady.has(normalizeKey(c.name)),
+    [rsvpReady],
+  );
+
+  const markerEntries = useMemo(
+    () => buildClusters(globeCities, zoomBucket, GLOBE_RADIUS, hasActive),
+    [globeCities, zoomBucket, hasActive],
+  );
+
+  const handleClusterZoom = useCallback((target: THREE.Vector3) => {
+    if (onZoomToTarget) onZoomToTarget(target);
+  }, [onZoomToTarget]);
 
   const globeGeo = useMemo(() => new THREE.SphereGeometry(GLOBE_RADIUS, segments, Math.round(segments * 0.67)), [segments]);
   const earthTexture = useMemo(() => createEarthTexture(), []);
