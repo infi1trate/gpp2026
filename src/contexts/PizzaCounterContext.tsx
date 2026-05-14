@@ -5,10 +5,10 @@ import {
   FIRST_BONUS_SCORE,
   SECOND_BONUS_SCORE,
   FINAL_BONUS_SCORE,
-  GAME_COMPLETE_SCORE,
+  FINALE_UNLOCK_SCORE,
 } from "@/lib/gameConstants";
 
-// ── Finale phases (after GAME_COMPLETE_SCORE is reached) ──
+// ── Finale phases (one-time celebratory sequence; gameplay continues afterward) ──
 export type FinalePhase = "idle" | "transition" | "video" | "endcard";
 
 // ── Explicit game states ──
@@ -254,12 +254,17 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const [bonusChainMultiplier, setBonusChainMultiplier] = useState(1);
 
   // ── Finale state ──
-  const [finalePhase, setFinalePhase] = useState<FinalePhase>("idle");
+  const [finalePhase, setFinalePhaseState] = useState<FinalePhase>("idle");
+  const finalePhaseRef = useRef<FinalePhase>("idle");
+  const setFinalePhase = useCallback((p: FinalePhase) => {
+    finalePhaseRef.current = p;
+    setFinalePhaseState(p);
+  }, []);
   const finaleTriggeredRef = useRef(false);
 
-  const startFinaleVideo = useCallback(() => setFinalePhase("video"), []);
-  const finishFinaleVideo = useCallback(() => setFinalePhase("endcard"), []);
-  const closeFinale = useCallback(() => setFinalePhase("idle"), []);
+  const startFinaleVideo = useCallback(() => setFinalePhase("video"), [setFinalePhase]);
+  const finishFinaleVideo = useCallback(() => setFinalePhase("endcard"), [setFinalePhase]);
+  const closeFinale = useCallback(() => setFinalePhase("idle"), [setFinalePhase]);
 
   const STREAK_WARMUP = 3;
   const warmupRef = useRef(0);
@@ -577,7 +582,8 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
 
   const increment = useCallback((amount = 1) => {
     if (bonusPendingRef.current || gameStateRef.current !== "hero_default") return;
-    if (finaleTriggeredRef.current) return;
+    // Finale runs as an overlay; gameplay continues after. Only block input during transition/video.
+    if (finalePhaseRef.current === "transition" || finalePhaseRef.current === "video") return;
 
     setHasParticipated(true);
 
@@ -615,17 +621,12 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     const lifetimePreview = lifetimeTotalRef.current + uncommittedDelta;
     updateTotalPizzas(newTotal, lifetimePreview);
 
-    // ── Finale trigger: 50,000 pizzas delivered ──
-    if (!finaleTriggeredRef.current && newTotal >= GAME_COMPLETE_SCORE) {
+    // ── Finale trigger: 50,000 pizzas delivered (one-time, non-resetting) ──
+    // Score and streak are preserved; spawning is briefly paused by the overlay only.
+    if (!finaleTriggeredRef.current && newTotal >= FINALE_UNLOCK_SCORE) {
       finaleTriggeredRef.current = true;
-      clearAllTimeouts();
-      // Clamp committed totals to GAME_COMPLETE_SCORE so HUD doesn't overshoot
-      const overflow = newTotal - GAME_COMPLETE_SCORE;
-      sessionCommittedRef.current = Math.min(sessionCommittedRef.current, GAME_COMPLETE_SCORE);
-      committedVisibleBaseRef.current = Math.max(0, nextCount - overflow);
-      updateTotalPizzas(GAME_COMPLETE_SCORE, lifetimeTotalRef.current);
       setFinalePhase("transition");
-      return;
+      // Continue normal flow: do not clamp score, do not interrupt streak/bonus pipeline.
     }
 
     const didQueueBonus = checkBonusTrigger(prevTotal, newTotal, nextCount);

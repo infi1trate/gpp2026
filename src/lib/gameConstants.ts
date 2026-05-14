@@ -20,7 +20,7 @@ export const STREAK_BONUSES: ReadonlyArray<{ hits: number; bonus: number }> = [
 export const FIRST_BONUS_SCORE = 1_000;   // bonus_1: Pizza Blast
 export const SECOND_BONUS_SCORE = 10_000; // bonus_2: Sky Drop
 export const FINAL_BONUS_SCORE = 30_000;  // final_bonus: Stack the Party
-export const GAME_COMPLETE_SCORE = 50_000;
+export const FINALE_UNLOCK_SCORE = 50_000; // triggers finale sequence (one-time per run, gameplay continues)
 
 // ── Finale ──
 export const FINALE_VIDEO_URL =
