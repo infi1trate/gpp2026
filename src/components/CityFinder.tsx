@@ -10,6 +10,8 @@ import CityGrid from "./CityGrid";
 import CircleFlag from "@/components/ui/CircleFlag";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { useImpression, track } from "@/lib/analytics";
+import { useSearchFallback } from "@/hooks/use-search-fallback";
+import { formatDistance } from "@/lib/geocode";
 
 const regions = ["All", ...getRegions()];
 
@@ -30,6 +32,8 @@ const CityFinder = () => {
     return allCities.filter((c) => c.region === activeRegion);
   }, [activeRegion, allCities]);
 
+
+
   const searchResults = useMemo(() => {
     if (!search || search.length < 2) return [];
     const q = search.toLowerCase();
@@ -37,6 +41,10 @@ const CityFinder = () => {
       .filter((c) => c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q))
       .slice(0, 8);
   }, [search, allCities]);
+
+  const trimmedSearch = search.trim();
+  const fallbackEnabled = trimmedSearch.length >= 2 && searchResults.length === 0;
+  const fallback = useSearchFallback(trimmedSearch, allCities, fallbackEnabled, 5);
 
   const handleCityClick = useCallback((city: CityEntry) => {
     track("city_card_open", { slug: city.slug, name: city.name, country: city.country, source: "city_finder" });
@@ -47,7 +55,7 @@ const CityFinder = () => {
     setFocused(false);
   }, [setSelectedCitySlug]);
 
-  const showDropdown = focused && searchResults.length > 0;
+  const showDropdown = focused && (searchResults.length > 0 || fallbackEnabled);
 
   return (
     <section ref={sectionRef} id="cities" className="py-14 sm:py-20 md:py-24 overflow-hidden">
@@ -111,7 +119,7 @@ const CityFinder = () => {
                     borderColor: "hsl(var(--border))",
                   }}
                 >
-                  {searchResults.map((city) => (
+                  {searchResults.length > 0 && searchResults.map((city) => (
                     <button
                       key={city.slug}
                       onMouseDown={() => handleCityClick(city)}
@@ -127,6 +135,48 @@ const CityFinder = () => {
                       <MapPin className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />
                     </button>
                   ))}
+
+                  {searchResults.length === 0 && fallback.status === "loading" && (
+                    <div className="px-4 sm:px-5 py-4 text-xs font-body text-muted-foreground">
+                      Looking for the closest parties…
+                    </div>
+                  )}
+
+                  {searchResults.length === 0 && fallback.status === "failed" && (
+                    <div className="px-4 sm:px-5 py-4 text-xs font-body text-muted-foreground">
+                      We couldn't find that place. Try a nearby city or country.
+                    </div>
+                  )}
+
+                  {searchResults.length === 0 && fallback.status === "ready" && fallback.results.length > 0 && (
+                    <>
+                      <div className="px-4 sm:px-5 pt-3 pb-2 text-[11px] font-body text-muted-foreground leading-snug">
+                        No party listed in <span className="font-semibold text-foreground">{fallback.geocoded?.name}</span>
+                        {fallback.geocoded?.admin1 ? `, ${fallback.geocoded.admin1}` : fallback.geocoded?.country ? `, ${fallback.geocoded.country}` : ""}
+                        {" "}yet. Here are the closest ones.
+                      </div>
+                      {fallback.results.map((city) => (
+                        <button
+                          key={city.slug}
+                          onMouseDown={() => handleCityClick(city)}
+                          className="w-full flex items-center gap-3 px-4 sm:px-5 py-3.5 sm:py-3 text-left transition-colors hover:bg-primary/5 active:bg-primary/10 min-h-[48px] sm:min-h-[44px]"
+                        >
+                          <CircleFlag flag={city.flag} size={20} title={city.country} />
+                          <div className="flex-1 min-w-0">
+                            <span className="font-display font-bold text-sm text-foreground block truncate leading-tight">
+                              {city.name}
+                            </span>
+                            <span className="text-xs text-muted-foreground leading-tight truncate">
+                              {city.country} · {formatDistance(city.distanceKm)} away
+                            </span>
+                          </div>
+                          <span className="text-[10px] font-hub uppercase tracking-wider text-primary/70 shrink-0">
+                            View party
+                          </span>
+                        </button>
+                      ))}
+                    </>
+                  )}
                 </motion.div>
               )}
             </AnimatePresence>

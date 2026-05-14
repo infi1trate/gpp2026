@@ -4,6 +4,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { type CityEntry } from "@/data/cityManifest";
 import { useMergedCities } from "@/hooks/use-merged-cities";
 import CircleFlag from "@/components/ui/CircleFlag";
+import { useSearchFallback } from "@/hooks/use-search-fallback";
+import { formatDistance } from "@/lib/geocode";
 
 interface CitySearchProps {
   onSelectCity: (city: CityEntry) => void;
@@ -24,7 +26,11 @@ const CitySearch = ({ onSelectCity }: CitySearchProps) => {
       .slice(0, 6);
   }, [query, cities]);
 
-  const showDropdown = focused && results.length > 0;
+  const trimmed = query.trim();
+  const fallbackEnabled = trimmed.length >= 2 && results.length === 0;
+  const fallback = useSearchFallback(trimmed, cities, fallbackEnabled, 5);
+
+  const showDropdown = focused && (results.length > 0 || fallbackEnabled);
 
   // Close on outside click
   useEffect(() => {
@@ -78,7 +84,7 @@ const CitySearch = ({ onSelectCity }: CitySearchProps) => {
               borderColor: "hsl(var(--border))",
             }}
           >
-            {results.map((city) => (
+            {results.length > 0 && results.map((city) => (
               <button
                 key={city.slug}
                 onClick={() => handleSelect(city)}
@@ -98,6 +104,48 @@ const CitySearch = ({ onSelectCity }: CitySearchProps) => {
                 )}
               </button>
             ))}
+
+            {results.length === 0 && fallback.status === "loading" && (
+              <div className="px-4 py-4 text-xs font-body text-muted-foreground">
+                Looking for the closest parties…
+              </div>
+            )}
+
+            {results.length === 0 && fallback.status === "failed" && (
+              <div className="px-4 py-4 text-xs font-body text-muted-foreground">
+                We couldn't find that place. Try a nearby city or country.
+              </div>
+            )}
+
+            {results.length === 0 && fallback.status === "ready" && fallback.results.length > 0 && (
+              <>
+                <div className="px-4 pt-3 pb-2 text-[11px] font-body text-muted-foreground leading-snug">
+                  No party listed in <span className="font-semibold text-foreground">{fallback.geocoded?.name}</span>
+                  {fallback.geocoded?.admin1 ? `, ${fallback.geocoded.admin1}` : fallback.geocoded?.country ? `, ${fallback.geocoded.country}` : ""}
+                  {" "}yet. Here are the closest ones.
+                </div>
+                {fallback.results.map((city) => (
+                  <button
+                    key={city.slug}
+                    onClick={() => handleSelect(city)}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-primary/5"
+                  >
+                    <CircleFlag flag={city.flag} size={20} title={city.country} />
+                    <div className="flex-1 min-w-0">
+                      <span className="font-display font-bold text-sm text-foreground block truncate">
+                        {city.name}
+                      </span>
+                      <span className="text-xs text-muted-foreground truncate">
+                        {city.country} · {formatDistance(city.distanceKm)} away
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-hub uppercase tracking-wider text-primary/70 shrink-0">
+                      View party
+                    </span>
+                  </button>
+                ))}
+              </>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
