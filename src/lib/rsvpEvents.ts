@@ -64,8 +64,22 @@ let inflight: Promise<Map<string, RsvpEvent[]>> | null = null;
 // without piling up requests during a long session.
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
-async function fetchEvents(): Promise<Map<string, RsvpEvent[]>> {
-  if (cache && Date.now() < cacheExpiresAt) return cache;
+// Subscribers are notified whenever the cache is (re)populated. Used by
+// useMergedCities() so the UI can re-render the moment the API returns.
+type Listener = () => void;
+const listeners = new Set<Listener>();
+function notifyListeners() {
+  for (const l of listeners) {
+    try { l(); } catch (e) { console.warn("[rsvpEvents] listener error", e); }
+  }
+}
+export function subscribeRsvpEvents(listener: Listener): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+async function fetchEvents(force = false): Promise<Map<string, RsvpEvent[]>> {
+  if (!force && cache && Date.now() < cacheExpiresAt) return cache;
   if (inflight) return inflight;
 
   inflight = (async () => {
