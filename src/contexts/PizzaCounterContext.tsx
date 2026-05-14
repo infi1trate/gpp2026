@@ -253,6 +253,14 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const chainCountRef = useRef(0);
   const [bonusChainMultiplier, setBonusChainMultiplier] = useState(1);
 
+  // ── Finale state ──
+  const [finalePhase, setFinalePhase] = useState<FinalePhase>("idle");
+  const finaleTriggeredRef = useRef(false);
+
+  const startFinaleVideo = useCallback(() => setFinalePhase("video"), []);
+  const finishFinaleVideo = useCallback(() => setFinalePhase("endcard"), []);
+  const closeFinale = useCallback(() => setFinalePhase("idle"), []);
+
   const STREAK_WARMUP = 3;
   const warmupRef = useRef(0);
   const warmupTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
