@@ -272,6 +272,7 @@ const EditorialImage = ({
           src={photo.src}
           alt={`${photo.city}, ${photo.country}`}
           loading="lazy"
+          decoding="async"
           onLoad={() => setLoaded(true)}
           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${
             loaded ? "opacity-100" : "opacity-0"
@@ -282,6 +283,7 @@ const EditorialImage = ({
           src={photo.src}
           alt={`${photo.city}, ${photo.country}`}
           loading="lazy"
+          decoding="async"
           onLoad={() => setLoaded(true)}
           className={`absolute inset-0 w-full h-full object-cover ${
             loaded ? "opacity-100" : "opacity-0"

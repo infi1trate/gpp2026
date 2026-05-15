@@ -39,7 +39,7 @@ const Footer = () => {
         <div className="flex flex-col items-center gap-5 sm:gap-6">
           {/* Brand */}
           <div className="flex flex-col items-center gap-2.5 sm:gap-3">
-            <img src={logo} alt="PizzaDAO" className="h-7 sm:h-8 brightness-0 invert" />
+            <img src={logo} alt="PizzaDAO" loading="lazy" decoding="async" className="h-7 sm:h-8 brightness-0 invert" />
             <p className="font-body text-[13px] sm:text-sm text-secondary/40 max-w-[260px] sm:max-w-xs text-center leading-relaxed">
               The world's largest decentralized pizza party. Every May 22.
             </p>

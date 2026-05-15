@@ -678,7 +678,7 @@ const StackTheParty = () => {
         }}
       >
         <img
-          src={pizzaBoxImg} alt="" draggable={false}
+          src={pizzaBoxImg} alt="" aria-hidden draggable={false} decoding="async"
           style={{ width: INITIAL_BOX_WIDTH, height: BOX_IMG_HEIGHT, display: "block", imageRendering: "auto" }}
         />
       </div>

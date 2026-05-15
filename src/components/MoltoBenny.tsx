@@ -181,6 +181,8 @@ const MoltoBenny = ({ hideLauncher = false }: MoltoBennyProps = {}) => {
             <img
               src={bennyDefault}
               alt="Molto Benny"
+              loading="lazy"
+              decoding="async"
               className="w-full h-full rounded-full object-cover relative"
               style={{ boxShadow: "0 6px 24px hsla(5, 85%, 30%, 0.35), 0 2px 8px hsla(0, 0%, 0%, 0.12)" }}
             />

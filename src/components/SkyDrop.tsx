@@ -803,6 +803,8 @@ const SkyDrop = () => {
               key={cloud.id}
               src={cloud.src}
               alt=""
+              aria-hidden
+              decoding="async"
               className="absolute will-change-transform select-none"
               draggable={false}
               style={{
@@ -871,6 +873,7 @@ const SkyDrop = () => {
               <img
                 src={SPRITE_MAP[item.type]}
                 alt={item.type}
+                decoding="async"
                 className="w-full h-full object-contain select-none"
                 draggable={false}
                 style={{

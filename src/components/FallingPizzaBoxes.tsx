@@ -265,6 +265,8 @@ const FallingPizzaBoxes = () => {
               <img
                 src={pizzabox}
                 alt=""
+                aria-hidden
+                decoding="async"
                 className={`${reduced ? "" : "animate-pizzabox-sway"} transition-transform duration-200 hover:scale-110`}
                 style={{
                   width: `min(${box.size}, 12vw)`,

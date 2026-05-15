@@ -10,9 +10,9 @@ const SectionDivider = ({ flip = false, variant = "wave" }: SectionDividerProps)
   if (variant === "cloud") {
     return (
       <div className="relative w-full h-12 md:h-20 -my-px pointer-events-none overflow-hidden" style={{ transform: flip ? "scaleY(-1)" : undefined }}>
-        <img src={cloud1} alt="" className="absolute left-[10%] bottom-0 w-32 md:w-48 opacity-60" />
-        <img src={cloud2} alt="" className="absolute left-[50%] bottom-1 w-24 md:w-36 opacity-40" />
-        <img src={cloud1} alt="" className="absolute right-[5%] bottom-0 w-28 md:w-40 opacity-50" />
+        <img src={cloud1} alt="" aria-hidden loading="lazy" decoding="async" className="absolute left-[10%] bottom-0 w-32 md:w-48 opacity-60" />
+        <img src={cloud2} alt="" aria-hidden loading="lazy" decoding="async" className="absolute left-[50%] bottom-1 w-24 md:w-36 opacity-40" />
+        <img src={cloud1} alt="" aria-hidden loading="lazy" decoding="async" className="absolute right-[5%] bottom-0 w-28 md:w-40 opacity-50" />
       </div>
     );
   }

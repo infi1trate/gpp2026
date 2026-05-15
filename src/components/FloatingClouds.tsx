@@ -45,6 +45,8 @@ const FloatingClouds = () => {
           alt=""
           className="absolute animate-cloud-drift will-change-transform"
           loading="lazy"
+          decoding="async"
+          aria-hidden
           style={{
             top: cloud.top,
             left: cloud.left,

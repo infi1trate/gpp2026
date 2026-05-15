@@ -531,6 +531,8 @@ const PartnerPage = () => {
                 <img
                   src={partner.logo}
                   alt={partner.name}
+                  decoding="async"
+                  fetchPriority="high"
                   className="w-full h-full object-contain"
                 />
               </motion.div>

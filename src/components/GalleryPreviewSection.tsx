@@ -61,6 +61,7 @@ const GalleryPreviewSection = () => {
                     src={photo.src}
                     alt={`${photo.city}, ${photo.country}`}
                     loading="lazy"
+                    decoding="async"
                     className="w-full block transition-all duration-300 group-hover:brightness-110"
                   />
                   <div className="absolute inset-0 bg-foreground/0 group-hover:bg-foreground/20 transition-colors duration-200 flex items-end p-2">
