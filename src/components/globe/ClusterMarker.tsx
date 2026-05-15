@@ -51,6 +51,18 @@ const ClusterMarker = ({ position, count, hasActive, onZoomToCluster }: ClusterM
     }
   });
 
+  // Centralized hover-clear (drag start, card open, outside click, wrapper
+  // pointerleave). Also reset cursor on unmount — clusters re-bucket as the
+  // user zooms, so a hovered cluster can vanish without firing pointerleave.
+  const clearHover = useCallback(() => {
+    setHovered(false);
+    if (canHover()) document.body.style.cursor = "auto";
+  }, []);
+  useEffect(() => subscribeGlobeHoverClear(clearHover), [clearHover]);
+  useEffect(() => () => {
+    if (canHover()) document.body.style.cursor = "auto";
+  }, []);
+
   const handleClick = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
     if (!anchorRef.current) return;
