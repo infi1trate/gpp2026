@@ -191,20 +191,6 @@ const HostSection = () => {
             Takes ~2 minutes to create your event
           </p>
 
-          {/* Secondary CTA */}
-          <div className="mt-4">
-            <PixelButton
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                trackButtonClick("talk_to_benny", { location: "host_section" });
-                window.dispatchEvent(new CustomEvent("open-benny"));
-              }}
-            >
-              <MessageCircle />
-              Talk to Benny about hosting
-            </PixelButton>
-          </div>
         </motion.div>
       </div>
     </section>
