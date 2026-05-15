@@ -57,6 +57,11 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
 
   useFrame(({ camera }) => {
     if (!anchorRef.current) return;
+    // While the user is actively dragging the globe, skip the visibility
+    // dot-product entirely. The last computed value remains correct enough
+    // (the marker is moving with the globe), and we save N×60Hz work plus
+    // any setState fan-out. Critical for mobile Safari smoothness.
+    if (isGlobeDragging()) return;
     frameTickRef.current = (frameTickRef.current + 1) % 3;
     if (frameTickRef.current !== 0) return;
     anchorRef.current.getWorldPosition(_worldPos);
