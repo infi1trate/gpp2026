@@ -5,6 +5,7 @@ import { addCityPizzas } from "@/lib/cityPizzas";
 import { playSound } from "@/lib/audioPreloader";
 import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance";
 import { BUS_SMASH_SCORE } from "@/lib/gameConstants";
+import { useSearchActive } from "@/lib/searchActivity";
 
 interface BurstParticle {
   id: number;
