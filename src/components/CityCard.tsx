@@ -85,14 +85,26 @@ function formatEventDate(iso: string | null, tz: string | null): { date: string;
 }
 
 const CityCard = ({ city, open, onClose }: CityCardProps) => {
-  const [photos, setPhotos] = useState<string[]>([]);
+  // Seed photos synchronously from the manifest + module cache so the card's
+  // image area paints on first render instead of after a useEffect tick.
+  const initialPhotos = useCallback((c: CityEntry | null): string[] => {
+    if (!c) return [];
+    const cached = photoCache.get(c.slug);
+    if (cached && cached.length > 0) return cached;
+    return c.photos.map((p) => p.src);
+  }, []);
+  const [photos, setPhotos] = useState<string[]>(() => initialPhotos(city));
   const [photoIndex, setPhotoIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const [loading, setLoading] = useState(false);
   const [pizzaCount, setPizzaCount] = useState(0);
   const [slideshowOpen, setSlideshowOpen] = useState(false);
   const [notifyOpen, setNotifyOpen] = useState(false);
-  const [rsvpEvent, setRsvpEvent] = useState<RsvpEvent | null>(null);
+  // Seed RSVP from sync cache to avoid a flash of "Coming Soon" while the
+  // async lookup resolves on cards opened after the cache is warm.
+  const [rsvpEvent, setRsvpEvent] = useState<RsvpEvent | null>(() =>
+    city ? getRsvpEventSync(city.slug, { country: city.country, region: city.region }) : null,
+  );
   const [rsvpLoading, setRsvpLoading] = useState(false);
   const isMobile = useIsMobile();
   const touchStartX = useRef<number | null>(null);
