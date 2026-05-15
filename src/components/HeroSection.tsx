@@ -15,6 +15,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useInViewport } from "@/hooks/use-performance";
 import { PixelButton } from "./ui/pixel-button";
 import { track } from "@/lib/analytics";
+import { setSearchActive } from "@/lib/searchActivity";
 
 const SHOUT_PHRASES = [
   "Global Pizza Party! 🍕",
