@@ -18,12 +18,8 @@ import onchainMediaLogo from "@/assets/partners/onchainmedia-logo.png";
 const partners = [
   { name: "Brave", slug: "brave", logo: braveLogo, heightScale: 0.7, widthRem: 9 },
   { name: "Stand With Crypto", slug: "stand-with-crypto", logo: standwithcryptoLogo, heightScale: 0.7, widthRem: 8.5 },
-  { name: "Own The Doge", slug: "own-the-doge", logo: ownthedogeLogo, heightScale: 0.55, widthRem: 11 },
   { name: "World Pizza Champions", slug: "world-pizza-champions", logo: worldPizzaChampionsLogo, heightScale: 1.0, widthRem: 6.5 },
   { name: "ENS", slug: "ens", logo: ensLogo, heightScale: 0.85, widthRem: 6 },
-  { name: "ETHConf", slug: "ethconf", logo: ethconfLogo, heightScale: 0.75, widthRem: 7.5 },
-  { name: "Digital Spenders Club", slug: "digital-spenders-club", logo: digitalSpendersClubLogo, heightScale: 0.95, widthRem: 9 },
-  { name: "Onchain Media", slug: "onchain-media", logo: onchainMediaLogo, heightScale: 1.0, widthRem: 10.4 },
 ];
 
 const PartnerLogoStrip = () => {
