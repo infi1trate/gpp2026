@@ -124,6 +124,15 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
     }, 2500);
   }, []);
 
+  // Mobile Safari: touchcancel fires whenever the OS hijacks a gesture
+  // (incoming call UI, system swipe, scroll handoff). Without this, a marker
+  // can latch a hovered state from the synthetic pointerenter that fired just
+  // before cancel — appearing as a "stuck label after touchend".
+  const handlePointerCancel = useCallback(() => {
+    clearAllGlobeHovers();
+    setGlobeDragging(false);
+  }, []);
+
   // Smoothly animate camera distance to a target value
   const animateToDistance = useCallback((targetDist: number, duration = 500) => {
     const controls = controlsRef.current;
