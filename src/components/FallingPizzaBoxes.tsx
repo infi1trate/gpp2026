@@ -64,15 +64,13 @@ interface Burst {
   particles: BurstParticle[];
 }
 
+// Density tuned down: 5 boxes on desktop, 1 on mobile (was 8 / 2).
 const boxes: FallingBox[] = [
   { left: "1%",  size: "110px", mobileSize: "42px", delay: "0s",   duration: "20s", mirrored: true,  swayDuration: "2.5s", startAngle: -12 },
   { left: "7%",  size: "55px",  mobileSize: "38px", delay: "-4s",  duration: "22s", mirrored: false, swayDuration: "3.8s", startAngle: 8,   hideOnMobile: true },
-  { left: "5%",  size: "72px",  mobileSize: "38px", delay: "-10s", duration: "20s", mirrored: true,  swayDuration: "2.2s", startAngle: -5,  hideOnMobile: true },
-  { left: "93%", size: "95px",  mobileSize: "36px", delay: "-14s", duration: "21s", mirrored: true,  swayDuration: "3.0s", startAngle: -18 },
+  { left: "93%", size: "95px",  mobileSize: "36px", delay: "-14s", duration: "21s", mirrored: true,  swayDuration: "3.0s", startAngle: -18, hideOnMobile: true },
   { left: "90%", size: "48px",  mobileSize: "48px", delay: "-2s",  duration: "23s", mirrored: false, swayDuration: "3.5s", startAngle: 10,  hideOnMobile: true },
   { left: "94%", size: "120px", mobileSize: "38px", delay: "-8s",  duration: "24s", mirrored: true,  swayDuration: "2.8s", startAngle: -8,  hideOnMobile: true },
-  { left: "3%",  size: "42px",  mobileSize: "32px", delay: "-19s", duration: "26s", mirrored: false, swayDuration: "3.3s", startAngle: 5,   hideOnMobile: true },
-  { left: "93%", size: "65px",  mobileSize: "38px", delay: "-12s", duration: "24s", mirrored: false, swayDuration: "4.5s", startAngle: 20,  hideOnMobile: true },
 ];
 
 const SLICES = ["🍕"];
