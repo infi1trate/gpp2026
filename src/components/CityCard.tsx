@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, MapPin, Users, ExternalLink, Loader2, Calendar, Clock, X } from "lucide-react";
 import { type CityEntry } from "@/data/cityManifest";
 import { getCityPizzas } from "@/lib/cityPizzas";
-import { getRsvpEvent, normalizeKey, preloadRsvpEvents, getRsvpCacheAgeMs, type RsvpEvent } from "@/lib/rsvpEvents";
+import { getRsvpEvent, getRsvpEventSync, normalizeKey, preloadRsvpEvents, getRsvpCacheAgeMs, type RsvpEvent } from "@/lib/rsvpEvents";
 import { useIsMobile } from "@/hooks/use-mobile";
 import PhotoSlideshow from "./PhotoSlideshow";
 import NotifyModal from "./NotifyModal";
@@ -21,19 +21,36 @@ const PHOTO_BASE =
 const API_BASE =
   "https://api.github.com/repos/PizzaDAO/dow-pizza-party/contents/public/photos";
 
-async function fetchCityPhotos(slug: string): Promise<string[]> {
-  try {
-    const res = await fetch(`${API_BASE}/${slug}/2025`);
-    if (!res.ok) return [];
-    const files: { name: string; type: string }[] = await res.json();
-    const exts = /\.(jpe?g|png|webp|gif|avif)$/i;
-    return files
-      .filter((f) => f.type === "file" && exts.test(f.name))
-      .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
-      .map((f) => `${PHOTO_BASE}/${slug}/2025/${f.name}`);
-  } catch {
-    return [];
-  }
+// Module-level photo cache so reopening the same city is instant and we don't
+// re-hit the GitHub API while it's still in flight.
+const photoCache = new Map<string, string[]>();
+const photoInflight = new Map<string, Promise<string[]>>();
+
+function fetchCityPhotos(slug: string): Promise<string[]> {
+  const cached = photoCache.get(slug);
+  if (cached) return Promise.resolve(cached);
+  const existing = photoInflight.get(slug);
+  if (existing) return existing;
+  const p = (async () => {
+    try {
+      const res = await fetch(`${API_BASE}/${slug}/2025`);
+      if (!res.ok) return [];
+      const files: { name: string; type: string }[] = await res.json();
+      const exts = /\.(jpe?g|png|webp|gif|avif)$/i;
+      const urls = files
+        .filter((f) => f.type === "file" && exts.test(f.name))
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+        .map((f) => `${PHOTO_BASE}/${slug}/2025/${f.name}`);
+      photoCache.set(slug, urls);
+      return urls;
+    } catch {
+      return [];
+    } finally {
+      photoInflight.delete(slug);
+    }
+  })();
+  photoInflight.set(slug, p);
+  return p;
 }
 
 function getAttendeeCount(name: string): number {
@@ -68,32 +85,54 @@ function formatEventDate(iso: string | null, tz: string | null): { date: string;
 }
 
 const CityCard = ({ city, open, onClose }: CityCardProps) => {
-  const [photos, setPhotos] = useState<string[]>([]);
+  // Seed photos synchronously from the manifest + module cache so the card's
+  // image area paints on first render instead of after a useEffect tick.
+  const initialPhotos = useCallback((c: CityEntry | null): string[] => {
+    if (!c) return [];
+    const cached = photoCache.get(c.slug);
+    if (cached && cached.length > 0) return cached;
+    return c.photos.map((p) => p.src);
+  }, []);
+  const [photos, setPhotos] = useState<string[]>(() => initialPhotos(city));
   const [photoIndex, setPhotoIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const [loading, setLoading] = useState(false);
   const [pizzaCount, setPizzaCount] = useState(0);
   const [slideshowOpen, setSlideshowOpen] = useState(false);
   const [notifyOpen, setNotifyOpen] = useState(false);
-  const [rsvpEvent, setRsvpEvent] = useState<RsvpEvent | null>(null);
+  // Seed RSVP from sync cache to avoid a flash of "Coming Soon" while the
+  // async lookup resolves on cards opened after the cache is warm.
+  const [rsvpEvent, setRsvpEvent] = useState<RsvpEvent | null>(() =>
+    city ? getRsvpEventSync(city.slug, { country: city.country, region: city.region }) : null,
+  );
   const [rsvpLoading, setRsvpLoading] = useState(false);
   const isMobile = useIsMobile();
   const touchStartX = useRef<number | null>(null);
   const touchStartY = useRef<number | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
-  // Load photos when city changes
+  // Load photos when city changes — start from cache/manifest immediately and
+  // only flip the loading spinner if we have nothing to show at all.
   useEffect(() => {
     if (!city || !open) return;
     setPhotoIndex(0);
     setDirection(0);
-    const manifestUrls = city.photos.map((p) => p.src);
-    setPhotos(manifestUrls);
-    setLoading(true);
+    const cached = photoCache.get(city.slug);
+    if (cached && cached.length > 0) {
+      setPhotos(cached);
+      setLoading(false);
+    } else {
+      const manifestUrls = city.photos.map((p) => p.src);
+      setPhotos(manifestUrls);
+      setLoading(manifestUrls.length === 0);
+    }
+    let cancelled = false;
     fetchCityPhotos(city.slug).then((urls) => {
+      if (cancelled) return;
       if (urls.length > 0) setPhotos(urls);
       setLoading(false);
     });
+    return () => { cancelled = true; };
   }, [city?.slug, open]);
 
   // Poll pizza count
@@ -104,14 +143,15 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
     return () => clearInterval(interval);
   }, [city?.slug, open]);
 
-  // Fetch live RSVP event metadata when card opens. If the cache is older
-  // than 60s, force a refresh so a freshly-approved event lights up the CTA
-  // without waiting for the global 5-min TTL.
+  // Fetch live RSVP event metadata when card opens. Use the sync cache first
+  // so a warm cache hit paints with no delay; only show "loading" when we
+  // truly have nothing.
   useEffect(() => {
     if (!city || !open) return;
     let cancelled = false;
-    setRsvpEvent(null);
-    setRsvpLoading(true);
+    const sync = getRsvpEventSync(city.slug, { country: city.country, region: city.region });
+    setRsvpEvent(sync);
+    setRsvpLoading(!sync);
     if (getRsvpCacheAgeMs() > 60_000) {
       preloadRsvpEvents({ force: true });
     }
@@ -202,7 +242,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   };
 
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence>{/* No mode="wait": don't block new card mount on the previous card's exit. */}
       {open && (
         <motion.div
           key={city.slug}
@@ -265,6 +305,11 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
                         transition={{ type: "spring", damping: 30, stiffness: 300 }}
                         src={photos[safeIndex]}
                         alt={`${city.name} photo ${safeIndex + 1}`}
+                        // decoding=async + lazy loading keeps image work off the main
+                        // thread so the card shell paints immediately even on
+                        // mobile Safari where image decode can stall the UI thread.
+                        decoding="async"
+                        loading="lazy"
                         className="absolute inset-0 w-full h-full object-cover cursor-pointer"
                         onClick={(e) => { e.stopPropagation(); setSlideshowOpen(true); }}
                       />
