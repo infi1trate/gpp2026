@@ -216,14 +216,14 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, isHovered = fal
         );
       })}
 
-      {/* Live photo pin — anchored to globe */}
-      <LivePhotoPinMarker
+      {/* Live photo pin — disabled per product decision */}
+      {/* <LivePhotoPinMarker
         radius={GLOBE_RADIUS}
         suppressed={photoPinSuppressed}
         isMobile={isMobile}
         onCityClick={onPhotoPinClick}
         activityLevel={pinActivityLevel}
-      />
+      /> */}
     </group>
   );
 };
