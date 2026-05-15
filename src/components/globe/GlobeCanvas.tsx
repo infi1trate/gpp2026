@@ -79,8 +79,10 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
 
-  const handleStart = useCallback(() => setIsDragging(true), []);
-  const handleEnd = useCallback(() => setIsDragging(false), []);
+  // Mirror the React drag flag into a module-level signal so markers can read
+  // it inside useFrame without subscribing (and without rerendering).
+  const handleStart = useCallback(() => { setIsDragging(true); setGlobeDragging(true); }, []);
+  const handleEnd = useCallback(() => { setIsDragging(false); setGlobeDragging(false); }, []);
 
   // Hover pause: any mouse movement over canvas pauses auto-rotation;
   // when the cursor leaves, we wait briefly before resuming.
