@@ -276,7 +276,7 @@ const FinaleOverlay = () => {
               autoPlay
               muted={isMuted}
               playsInline
-              preload="auto"
+              preload="metadata"
               className="absolute inset-0 w-full h-full object-cover"
               onEnded={finishFinaleVideo}
               onError={() => setVideoFailed(true)}

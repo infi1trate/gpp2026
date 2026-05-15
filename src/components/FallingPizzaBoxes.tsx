@@ -1,5 +1,5 @@
 import pizzabox from "@/assets/pizzabox.png";
-import { useState, useCallback, useRef, useMemo } from "react";
+import { useState, useCallback, useRef, useMemo, useEffect } from "react";
 import { usePizzaCounter } from "@/contexts/PizzaCounterContext";
 import { addCityPizzas } from "@/lib/cityPizzas";
 import { playSound } from "@/lib/audioPreloader";
@@ -135,6 +135,17 @@ const FallingPizzaBoxes = () => {
   const tier = useDeviceTier();
   const reduced = usePrefersReducedMotion();
 
+  // Pause CSS animations when the tab is hidden. iOS Safari keeps animation
+  // compositor layers active while backgrounded, draining battery on long
+  // sessions; pausing also avoids waking the page when the user returns.
+  const [docVisible, setDocVisible] = useState(typeof document === "undefined" ? true : !document.hidden);
+  useEffect(() => {
+    const onVis = () => setDocVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+  const animPlayState = docVisible ? "running" : "paused";
+
   // Generate speech bubble assignments (stable per render cycle, refreshed on progress changes)
   const bubbleAssignments = useMemo(() => {
     const chance = getBubbleChance(milestoneProgress);
@@ -236,6 +247,7 @@ const FallingPizzaBoxes = () => {
               left: box.left,
               animationDelay: box.delay,
               animationDuration: box.duration,
+              animationPlayState: animPlayState,
               opacity: hiddenBoxes.has(i) ? 0 : 1,
               transition: "opacity 0.15s ease-out",
               pointerEvents: "auto",
@@ -258,6 +270,7 @@ const FallingPizzaBoxes = () => {
                   width: `min(${box.size}, 12vw)`,
                   transform: `${box.mirrored ? "scaleX(-1)" : ""} rotate(${box.startAngle}deg)`,
                   animationDuration: box.swayDuration,
+                  animationPlayState: animPlayState,
                 }}
               />
             </div>

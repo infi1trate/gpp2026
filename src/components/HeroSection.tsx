@@ -392,11 +392,24 @@ const HeroSection = () => {
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
-    window.addEventListener("scroll", measure, { passive: true });
+
+    // rAF-throttle scroll: iOS Safari fires scroll events at ~60Hz and any
+    // synchronous getBoundingClientRect on the listener path forces a layout
+    // flush, hurting INP and scroll smoothness. Coalesce into one read per frame.
+    let scrollRaf = 0;
+    const onScroll = () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        measure();
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     return () => {
       ro.disconnect();
-      window.removeEventListener("scroll", measure);
+      window.removeEventListener("scroll", onScroll);
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
     };
   }, [isSkydropTransition, isStackTransition, isBlastAnimating, isSkydropAnimating, isStackAnimating]);
 
