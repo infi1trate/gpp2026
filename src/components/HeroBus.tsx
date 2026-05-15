@@ -6,6 +6,7 @@ import { playSound } from "@/lib/audioPreloader";
 import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance";
 import { BUS_SMASH_SCORE } from "@/lib/gameConstants";
 import { useSearchActive } from "@/lib/searchActivity";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface BurstParticle {
   id: number;
@@ -80,6 +81,7 @@ const HeroBus = () => {
   const tier = useDeviceTier();
   const reduced = usePrefersReducedMotion();
   const searchActive = useSearchActive();
+  const isMobile = useIsMobile();
 
   const startLoop = useCallback(() => {
     const vw = window.innerWidth;
@@ -143,7 +145,13 @@ const HeroBus = () => {
     }
   }, [blastActive, increment, selectedCitySlug, tier, reduced]);
 
+  // On mobile, skip the foreground (large, tappable) pass entirely — flip to background.
+  useEffect(() => {
+    if (isMobile && inFront) setInFront(false);
+  }, [isMobile, inFront]);
+
   if (!visible || reduced || bonusActive) return null;
+  if (isMobile && inFront) return null;
 
   return (
     <>
