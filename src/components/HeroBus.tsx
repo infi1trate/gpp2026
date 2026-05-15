@@ -145,8 +145,12 @@ const HeroBus = () => {
     }
   }, [blastActive, increment, selectedCitySlug, tier, reduced]);
 
+  // On mobile, skip the foreground (large, tappable) pass entirely — flip to background.
+  useEffect(() => {
+    if (isMobile && inFront) setInFront(false);
+  }, [isMobile, inFront]);
+
   if (!visible || reduced || bonusActive) return null;
-  // Hide the foreground (large, tappable) bus pass on mobile; background pass still shows.
   if (isMobile && inFront) return null;
 
   return (
