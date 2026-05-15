@@ -78,7 +78,7 @@ const ClusterMarker = ({ position, count, hasActive, onZoomToCluster }: ClusterM
 
   return (
     <group position={position}>
-      <group ref={anchorRef} />
+      <group ref={anchorRef} raycast={noRaycast} />
       <Html
         center
         style={{
