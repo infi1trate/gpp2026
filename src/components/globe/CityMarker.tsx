@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo, useCallback } from "react";
+import { useRef, useState, useMemo, useCallback, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -7,6 +7,16 @@ import { useRsvpReady } from "@/hooks/use-rsvp-ready";
 import { normalizeKey } from "@/lib/rsvpEvents";
 import CircleFlag from "@/components/ui/CircleFlag";
 import { isGlobeDragging } from "@/lib/globeDragState";
+import { subscribeGlobeHoverClear } from "@/lib/globeHoverState";
+
+// Cache hover-capable media query once. Touch devices (iOS Safari, most
+// Android) report `hover: none`, so we never flip into "hovered" state from
+// synthetic mouseenter events that fire after a tap-and-drag — the most
+// common cause of stuck hover labels on mobile.
+const canHover = (): boolean =>
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  window.matchMedia("(hover: hover)").matches;
 
 // No-op raycast assigned to invisible anchor groups so R3F's pointer
 // dispatcher doesn't traverse them on every move event. Mobile Safari sees
