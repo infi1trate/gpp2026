@@ -82,8 +82,23 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
 
   // Mirror the React drag flag into a module-level signal so markers can read
   // it inside useFrame without subscribing (and without rerendering).
-  const handleStart = useCallback(() => { setIsDragging(true); setGlobeDragging(true); }, []);
-  const handleEnd = useCallback(() => { setIsDragging(false); setGlobeDragging(false); }, []);
+  // Mirror the React drag flag into a module-level signal so markers can read
+  // it inside useFrame without subscribing (and without rerendering).
+  // Also flush any stuck marker hover state at drag start — the most common
+  // mobile Safari bug is a hover label that persists when the user begins
+  // rotating with the same finger that hovered the dot.
+  const handleStart = useCallback(() => {
+    setIsDragging(true);
+    setGlobeDragging(true);
+    clearAllGlobeHovers();
+  }, []);
+  const handleEnd = useCallback(() => {
+    setIsDragging(false);
+    setGlobeDragging(false);
+    // Drag end: pointer is rarely still over the original pin, so flush.
+    // (Markers re-enter on the next pointermove if the cursor lingers.)
+    clearAllGlobeHovers();
+  }, []);
 
   // Hover pause: any mouse movement over canvas pauses auto-rotation;
   // when the cursor leaves, we wait briefly before resuming.
@@ -96,6 +111,9 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
   }, []);
 
   const handlePointerLeave = useCallback(() => {
+    // Pointer left the entire globe container — clear any stuck marker hover
+    // immediately (the resume timer below only handles auto-rotation).
+    clearAllGlobeHovers();
     if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
     hoverTimerRef.current = window.setTimeout(() => {
       setIsHovered(false);
