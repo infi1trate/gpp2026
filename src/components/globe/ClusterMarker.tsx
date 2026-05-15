@@ -3,6 +3,10 @@ import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { GlobeCity, latLngToVector3 } from "./globeData";
+import { isGlobeDragging } from "@/lib/globeDragState";
+
+// See CityMarker.tsx — invisible anchor group is excluded from raycasting.
+const noRaycast = () => null;
 
 interface ClusterMarkerProps {
   position: [number, number, number];
