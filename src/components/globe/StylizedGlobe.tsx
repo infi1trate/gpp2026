@@ -128,6 +128,16 @@ const StylizedGlobe = ({ onSelectCity, photoPinSuppressed = false, isMobile = fa
     [earthTexture]
   );
 
+  // Mobile Safari: WebGL contexts on iOS are bounded — repeated mount/unmount
+  // of the Hero (e.g., Sky Drop / Stack mode transitions) would otherwise leak
+  // GPU memory because three.js doesn't auto-dispose. Explicit dispose on
+  // unmount keeps the heap flat across many opens/closes.
+  useEffect(() => () => {
+    globeGeo.dispose();
+    shaderMaterial.dispose();
+    earthTexture.dispose();
+  }, [globeGeo, shaderMaterial, earthTexture]);
+
   const blastElapsedRef = useRef(0);
 
   useFrame(({ camera }, delta) => {
