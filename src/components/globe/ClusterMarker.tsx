@@ -3,6 +3,10 @@ import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { GlobeCity, latLngToVector3 } from "./globeData";
+import { isGlobeDragging } from "@/lib/globeDragState";
+
+// See CityMarker.tsx — invisible anchor group is excluded from raycasting.
+const noRaycast = () => null;
 
 interface ClusterMarkerProps {
   position: [number, number, number];
@@ -24,6 +28,9 @@ const ClusterMarker = ({ position, count, hasActive, onZoomToCluster }: ClusterM
 
   useFrame(({ camera }) => {
     if (!anchorRef.current) return;
+    // Skip per-frame visibility math while the user drags — see CityMarker.tsx
+    // comment. Mobile Safari sees the largest win here.
+    if (isGlobeDragging()) return;
     frameTickRef.current = (frameTickRef.current + 1) % 3;
     if (frameTickRef.current !== 0) return;
     anchorRef.current.getWorldPosition(_worldPos);
@@ -71,7 +78,7 @@ const ClusterMarker = ({ position, count, hasActive, onZoomToCluster }: ClusterM
 
   return (
     <group position={position}>
-      <group ref={anchorRef} />
+      <group ref={anchorRef} raycast={noRaycast} />
       <Html
         center
         style={{

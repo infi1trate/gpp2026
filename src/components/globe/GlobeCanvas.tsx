@@ -5,6 +5,7 @@ import StylizedGlobe from "./StylizedGlobe";
 import { GlobeCity, latLngToVector3 } from "./globeData";
 import { type CityEntry } from "@/data/cityManifest";
 import * as THREE from "three";
+import { setGlobeDragging } from "@/lib/globeDragState";
 
 interface GlobeCanvasProps {
   onSelectCity: (city: GlobeCity) => void;
@@ -78,8 +79,10 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
 
-  const handleStart = useCallback(() => setIsDragging(true), []);
-  const handleEnd = useCallback(() => setIsDragging(false), []);
+  // Mirror the React drag flag into a module-level signal so markers can read
+  // it inside useFrame without subscribing (and without rerendering).
+  const handleStart = useCallback(() => { setIsDragging(true); setGlobeDragging(true); }, []);
+  const handleEnd = useCallback(() => { setIsDragging(false); setGlobeDragging(false); }, []);
 
   // Hover pause: any mouse movement over canvas pauses auto-rotation;
   // when the cursor leaves, we wait briefly before resuming.
@@ -183,7 +186,10 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
   return (
     <div
       ref={wrapperRef}
-      style={{ width: "100%", height: "100%", position: "relative", borderRadius: "32px", overflow: "hidden", WebkitMaskImage: "-webkit-radial-gradient(white, black)" }}
+      // Mobile Safari: avoid `-webkit-mask-image` here — it forces an extra
+      // off-screen compositor layer per Canvas frame. Plain border-radius +
+      // overflow:hidden clips the WebGL canvas just as well visually.
+      style={{ width: "100%", height: "100%", position: "relative", borderRadius: "32px", overflow: "hidden" }}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
     >

@@ -6,6 +6,12 @@ import { GlobeCity, latLngToVector3 } from "./globeData";
 import { useRsvpReady } from "@/hooks/use-rsvp-ready";
 import { normalizeKey } from "@/lib/rsvpEvents";
 import CircleFlag from "@/components/ui/CircleFlag";
+import { isGlobeDragging } from "@/lib/globeDragState";
+
+// No-op raycast assigned to invisible anchor groups so R3F's pointer
+// dispatcher doesn't traverse them on every move event. Mobile Safari sees
+// 150-460 of these per scene, so the savings compound.
+const noRaycast = () => null;
 
 interface CityMarkerProps {
   city: GlobeCity;
@@ -51,6 +57,11 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
 
   useFrame(({ camera }) => {
     if (!anchorRef.current) return;
+    // While the user is actively dragging the globe, skip the visibility
+    // dot-product entirely. The last computed value remains correct enough
+    // (the marker is moving with the globe), and we save N×60Hz work plus
+    // any setState fan-out. Critical for mobile Safari smoothness.
+    if (isGlobeDragging()) return;
     frameTickRef.current = (frameTickRef.current + 1) % 3;
     if (frameTickRef.current !== 0) return;
     anchorRef.current.getWorldPosition(_worldPos);
@@ -98,7 +109,7 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
 
   return (
     <group position={pos}>
-      <group ref={anchorRef} />
+      <group ref={anchorRef} raycast={noRaycast} />
       <Html
         center
         style={{
