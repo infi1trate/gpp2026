@@ -5,6 +5,7 @@ import { addCityPizzas } from "@/lib/cityPizzas";
 import { playSound } from "@/lib/audioPreloader";
 import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance";
 import { BUS_SMASH_SCORE } from "@/lib/gameConstants";
+import { useSearchActive } from "@/lib/searchActivity";
 
 interface BurstParticle {
   id: number;
@@ -78,6 +79,7 @@ const HeroBus = () => {
   const bonusActive = blastState !== "hero_default";
   const tier = useDeviceTier();
   const reduced = usePrefersReducedMotion();
+  const searchActive = useSearchActive();
 
   const startLoop = useCallback(() => {
     const vw = window.innerWidth;
@@ -152,8 +154,9 @@ const HeroBus = () => {
           zIndex: inFront ? 50 : 4,
           width: "100%",
           height: "auto",
-          opacity: inFront ? 1 : 0.25,
-          transition: "opacity 0.3s ease",
+          // Fade out while user is searching; resume after a few seconds (handled by store).
+          opacity: searchActive ? 0 : (inFront ? 1 : 0.25),
+          transition: "opacity 0.4s ease",
         }}
         initial={{ x: "-22vw" }}
         animate={{ x: "105vw" }}
@@ -167,7 +170,7 @@ const HeroBus = () => {
         <motion.div
           className="relative inline-block"
           style={{
-            pointerEvents: inFront ? "auto" : "none",
+            pointerEvents: inFront && !searchActive ? "auto" : "none",
             touchAction: "manipulation",
             WebkitTapHighlightColor: "transparent",
             userSelect: "none",

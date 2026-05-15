@@ -7,6 +7,7 @@ import CircleFlag from "@/components/ui/CircleFlag";
 import { useSearchFallback } from "@/hooks/use-search-fallback";
 import { formatDistance } from "@/lib/geocode";
 import { expandQuery, matchesCity } from "@/lib/searchAliases";
+import { setSearchActive } from "@/lib/searchActivity";
 
 interface CitySearchProps {
   onSelectCity: (city: CityEntry) => void;
@@ -34,6 +35,14 @@ const CitySearch = ({ onSelectCity, onShowAllInFinder, placeholder = "Search you
   const fallback = useSearchFallback(trimmed, cities, fallbackEnabled, 5);
 
   const showDropdown = focused && (results.length > 0 || fallbackEnabled);
+
+  // Publish global "search active" flag so floating elements (falling pizza
+  // boxes, hero bus) can fade out while results are visible. Resumes a few
+  // seconds after the user blurs/clears (handled by searchActivity store).
+  useEffect(() => {
+    setSearchActive(showDropdown);
+  }, [showDropdown]);
+  useEffect(() => () => setSearchActive(false), []);
 
   // Close on outside click
   useEffect(() => {

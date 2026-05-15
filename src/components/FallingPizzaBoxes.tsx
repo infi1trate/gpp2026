@@ -6,6 +6,7 @@ import { playSound } from "@/lib/audioPreloader";
 import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance";
 import SpeechBubble, { getRandomCopy } from "./SpeechBubble";
 import { PIZZA_BOX_SCORE, STREAK_BONUSES } from "@/lib/gameConstants";
+import { useSearchActive } from "@/lib/searchActivity";
 
 // ── Click combo multiplier tiers ──
 function getClickMultiplier(combo: number): { mult: number; label: string } {
@@ -132,6 +133,7 @@ const FallingPizzaBoxes = () => {
   const bonusActive = blastState !== "hero_default";
   const tier = useDeviceTier();
   const reduced = usePrefersReducedMotion();
+  const searchActive = useSearchActive();
 
   // Pause CSS animations when the tab is hidden. iOS Safari keeps animation
   // compositor layers active while backgrounded, draining battery on long
@@ -236,7 +238,14 @@ const FallingPizzaBoxes = () => {
 
   return (
     <>
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-[45]" aria-hidden="true">
+      <div
+        className="fixed inset-0 pointer-events-none overflow-hidden z-[45]"
+        aria-hidden="true"
+        style={{
+          opacity: searchActive ? 0 : 1,
+          transition: "opacity 0.4s ease-out",
+        }}
+      >
         {boxes.map((box, i) => (
           <div
             key={i}
@@ -245,10 +254,11 @@ const FallingPizzaBoxes = () => {
               left: box.left,
               animationDelay: box.delay,
               animationDuration: box.duration,
-              animationPlayState: animPlayState,
+              // Pause boxes while user is searching to avoid wasted compositor work
+              animationPlayState: searchActive ? "paused" : animPlayState,
               opacity: hiddenBoxes.has(i) ? 0 : 1,
               transition: "opacity 0.15s ease-out",
-              pointerEvents: "auto",
+              pointerEvents: searchActive ? "none" : "auto",
               cursor: "pointer",
               padding: "24px",
               margin: "-24px",
