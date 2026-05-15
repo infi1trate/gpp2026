@@ -107,6 +107,14 @@ const StylizedGlobe = ({ onSelectCity, photoPinSuppressed = false, isMobile = fa
     if (onZoomToTarget) onZoomToTarget(target);
   }, [onZoomToTarget]);
 
+  // Stable onSelect: wrap the incoming callback in a ref so its identity
+  // never changes from the markers' perspective. Without this, every change
+  // to a HeroSection dependency (blastState etc.) would re-render every
+  // marker even though their behavior is identical.
+  const onSelectRef = useRef(onSelectCity);
+  useEffect(() => { onSelectRef.current = onSelectCity; }, [onSelectCity]);
+  const stableOnSelect = useCallback((c: GlobeCity) => onSelectRef.current(c), []);
+
   const globeGeo = useMemo(() => new THREE.SphereGeometry(GLOBE_RADIUS, segments, Math.round(segments * 0.67)), [segments]);
   const earthTexture = useMemo(() => createEarthTexture(), []);
 
