@@ -107,10 +107,12 @@ const CityMarkerInner = ({ city, radius, onSelect, globeRef }: CityMarkerProps) 
     if (canHover()) document.body.style.cursor = "auto";
   }, []);
 
-  // If selection moves to a different city while we were hovered, clear.
+  // If selection moves elsewhere while we were hovered, clear our hover.
+  // (When we are the newly selected city, we keep hover — it merges naturally
+  // with the selected style.)
   useEffect(() => {
-    if (selectedSlug && selectedSlug !== city.slug) clearHover();
-  }, [selectedSlug, city.slug, clearHover]);
+    if (!isSelected) clearHover();
+  }, [isSelected, clearHover]);
 
   const handleClick = useCallback(() => {
     onSelect(city);
@@ -268,5 +270,10 @@ const CityMarkerInner = ({ city, radius, onSelect, globeRef }: CityMarkerProps) 
     </group>
   );
 };
+
+// memo: with selection out of props and onSelect stabilized by StylizedGlobe,
+// shallow-equal props means the marker tree skips reconciliation entirely on
+// drag, hover-pause, and unrelated selection changes.
+const CityMarker = memo(CityMarkerInner);
 
 export default CityMarker;
