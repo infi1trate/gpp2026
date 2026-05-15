@@ -108,8 +108,10 @@ const ClusterMarker = ({ position, count, hasActive, onZoomToCluster }: ClusterM
         zIndexRange={[18, 8]}
       >
         <div
-          onMouseEnter={() => { if (matchMedia("(hover: hover)").matches) { setHovered(true); document.body.style.cursor = "zoom-in"; } }}
-          onMouseLeave={() => { if (matchMedia("(hover: hover)").matches) { setHovered(false); document.body.style.cursor = "auto"; } }}
+          // Pointer events fire reliably on touch + cancel — see CityMarker.
+          onPointerEnter={() => { if (canHover()) { setHovered(true); document.body.style.cursor = "zoom-in"; } }}
+          onPointerLeave={() => { setHovered(false); if (canHover()) document.body.style.cursor = "auto"; }}
+          onPointerCancel={() => { setHovered(false); if (canHover()) document.body.style.cursor = "auto"; }}
           onClick={handleClick}
           style={{
             position: "relative",
