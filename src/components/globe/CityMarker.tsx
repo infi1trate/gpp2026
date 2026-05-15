@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo, useCallback } from "react";
+import { useRef, useState, useMemo, useCallback, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -7,6 +7,16 @@ import { useRsvpReady } from "@/hooks/use-rsvp-ready";
 import { normalizeKey } from "@/lib/rsvpEvents";
 import CircleFlag from "@/components/ui/CircleFlag";
 import { isGlobeDragging } from "@/lib/globeDragState";
+import { subscribeGlobeHoverClear } from "@/lib/globeHoverState";
+
+// Cache hover-capable media query once. Touch devices (iOS Safari, most
+// Android) report `hover: none`, so we never flip into "hovered" state from
+// synthetic mouseenter events that fire after a tap-and-drag — the most
+// common cause of stuck hover labels on mobile.
+const canHover = (): boolean =>
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  window.matchMedia("(hover: hover)").matches;
 
 // No-op raycast assigned to invisible anchor groups so R3F's pointer
 // dispatcher doesn't traverse them on every move event. Mobile Safari sees
@@ -76,6 +86,29 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
     }
   });
 
+  // Centralized hover-clear: any caller (drag start, card open, outside click,
+  // pointerleave from globe wrapper) can broadcast and we reset cleanly.
+  // Always reset cursor too — important on desktop when a marker unmounts
+  // mid-hover (cluster re-bucketing) and would otherwise leave the document
+  // cursor stuck as "pointer".
+  const clearHover = useCallback(() => {
+    setHovered(false);
+    if (canHover()) document.body.style.cursor = "auto";
+  }, []);
+
+  useEffect(() => subscribeGlobeHoverClear(clearHover), [clearHover]);
+
+  // Reset cursor on unmount (cluster re-bucketing during scroll/zoom can
+  // unmount a hovered marker without ever firing pointerleave).
+  useEffect(() => () => {
+    if (canHover()) document.body.style.cursor = "auto";
+  }, []);
+
+  // If selection moves to a different city while we were hovered, clear.
+  useEffect(() => {
+    if (selectedSlug && selectedSlug !== city.slug) clearHover();
+  }, [selectedSlug, city.slug, clearHover]);
+
   const handleClick = useCallback(() => {
     onSelect(city);
   }, [city, onSelect]);
@@ -123,8 +156,13 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
           style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center" }}
           // Touch devices don't have hover and writing to body.style.cursor
           // forces a style recalc — skip on coarse pointers (iOS Safari).
-          onMouseEnter={() => { if (matchMedia("(hover: hover)").matches) { setHovered(true); document.body.style.cursor = "pointer"; } }}
-          onMouseLeave={() => { if (matchMedia("(hover: hover)").matches) { setHovered(false); document.body.style.cursor = "auto"; } }}
+          // Use pointer events (not mouse) so cancel/leave fire reliably on
+          // touch+drag, stylus, and trackpad gestures. Hover-only effects are
+          // still gated by `(hover: hover)` so touch devices never latch a
+          // hovered state from synthetic mouse events.
+          onPointerEnter={() => { if (canHover()) { setHovered(true); document.body.style.cursor = "pointer"; } }}
+          onPointerLeave={() => { setHovered(false); if (canHover()) document.body.style.cursor = "auto"; }}
+          onPointerCancel={() => { setHovered(false); if (canHover()) document.body.style.cursor = "auto"; }}
           onClick={(e) => { e.stopPropagation(); handleClick(); }}
         >
           {/* Subtle RSVP-ready ring (live event) */}

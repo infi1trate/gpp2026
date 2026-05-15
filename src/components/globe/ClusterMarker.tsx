@@ -1,9 +1,16 @@
-import { useRef, useState, useMemo, useCallback } from "react";
+import { useRef, useState, useMemo, useCallback, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { GlobeCity, latLngToVector3 } from "./globeData";
 import { isGlobeDragging } from "@/lib/globeDragState";
+import { subscribeGlobeHoverClear } from "@/lib/globeHoverState";
+
+// Cache hover-capable check; touch devices never set hover state.
+const canHover = (): boolean =>
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  window.matchMedia("(hover: hover)").matches;
 
 // See CityMarker.tsx — invisible anchor group is excluded from raycasting.
 const noRaycast = () => null;
@@ -43,6 +50,18 @@ const ClusterMarker = ({ position, count, hasActive, onZoomToCluster }: ClusterM
       setVisible(next);
     }
   });
+
+  // Centralized hover-clear (drag start, card open, outside click, wrapper
+  // pointerleave). Also reset cursor on unmount — clusters re-bucket as the
+  // user zooms, so a hovered cluster can vanish without firing pointerleave.
+  const clearHover = useCallback(() => {
+    setHovered(false);
+    if (canHover()) document.body.style.cursor = "auto";
+  }, []);
+  useEffect(() => subscribeGlobeHoverClear(clearHover), [clearHover]);
+  useEffect(() => () => {
+    if (canHover()) document.body.style.cursor = "auto";
+  }, []);
 
   const handleClick = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
@@ -89,8 +108,10 @@ const ClusterMarker = ({ position, count, hasActive, onZoomToCluster }: ClusterM
         zIndexRange={[18, 8]}
       >
         <div
-          onMouseEnter={() => { if (matchMedia("(hover: hover)").matches) { setHovered(true); document.body.style.cursor = "zoom-in"; } }}
-          onMouseLeave={() => { if (matchMedia("(hover: hover)").matches) { setHovered(false); document.body.style.cursor = "auto"; } }}
+          // Pointer events fire reliably on touch + cancel — see CityMarker.
+          onPointerEnter={() => { if (canHover()) { setHovered(true); document.body.style.cursor = "zoom-in"; } }}
+          onPointerLeave={() => { setHovered(false); if (canHover()) document.body.style.cursor = "auto"; }}
+          onPointerCancel={() => { setHovered(false); if (canHover()) document.body.style.cursor = "auto"; }}
           onClick={handleClick}
           style={{
             position: "relative",

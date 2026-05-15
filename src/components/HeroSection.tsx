@@ -16,6 +16,7 @@ import { useInViewport } from "@/hooks/use-performance";
 import { PixelButton } from "./ui/pixel-button";
 import { track } from "@/lib/analytics";
 import { setSearchActive } from "@/lib/searchActivity";
+import { clearAllGlobeHovers } from "@/lib/globeHoverState";
 
 const SHOUT_PHRASES = [
   "Global Pizza Party! 🍕",
@@ -436,8 +437,11 @@ const HeroSection = () => {
 
   // Treat an open city card as "search active" so the floating bus and
   // falling pizza boxes fade out (matching the search-results behavior).
+  // Also flush any lingering marker hover so a tooltip can't sit alongside
+  // or behind the freshly opened card.
   useEffect(() => {
     setSearchActive(cardOpen);
+    if (cardOpen) clearAllGlobeHovers();
     if (!cardOpen) return;
     return () => setSearchActive(false);
   }, [cardOpen]);
