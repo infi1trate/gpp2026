@@ -6,6 +6,7 @@ import { playSound } from "@/lib/audioPreloader";
 import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance";
 import { BUS_SMASH_SCORE } from "@/lib/gameConstants";
 import { useSearchActive } from "@/lib/searchActivity";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface BurstParticle {
   id: number;
