@@ -207,6 +207,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
         <motion.div
           key={city.slug}
           ref={cardRef}
+          data-city-card
           className="fixed z-[55] pointer-events-auto"
           style={{
             bottom: isMobile ? 0 : "1.5rem",
