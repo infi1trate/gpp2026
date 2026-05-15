@@ -592,3 +592,54 @@
 /* Hide scrollbar utility for horizontal pill rails */
 .scrollbar-none::-webkit-scrollbar { display: none; }
 .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ─────────────────────────────────────────────────────────────────
+   Safari / iOS mobile performance hardening (progressive enhancement)
+   ─────────────────────────────────────────────────────────────────
+   The selector `@supports (-webkit-touch-callout: none)` matches ONLY
+   Safari on iOS/iPadOS — it does not affect desktop Safari, Chrome,
+   Firefox, Android, or any in-app browser using Blink. We scope every
+   rule to mobile widths so the desktop iPad Safari experience keeps
+   the full visual fidelity. These reductions target the most expensive
+   rendering costs without removing any layer or visible element. */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 768px) {
+    /* Heavy 28px frosted-glass blurs on full-screen modals are the most
+       expensive composited effect on iOS Safari (re-blurs entire stack
+       per frame). Drop to 14px — visually near-identical, ~4× cheaper. */
+    .modal-reward-shell,
+    .modal-reward-shell-dark {
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+    }
+
+    /* Fixed sticky headers re-blur the underlying scroll content every
+       frame. Lower blur radius to halve the per-frame compositor cost. */
+    .backdrop-blur-md {
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .backdrop-blur-xl {
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    /* Permanent compositor layers from `will-change: transform` cost
+       memory on iOS Safari. Allow the engine to release them when the
+       element isn't actually animating in this frame. */
+    .will-change-transform {
+      will-change: auto;
+    }
+  }
+
+  /* Use 100svh / 100dvh on iOS to avoid the address-bar 100vh jump that
+     forces full-page reflows when the URL bar shows/hides. Safe on all
+     modern Safari (iOS 15.4+). */
+  .min-h-screen {
+    min-height: 100svh;
+  }
+  .h-screen {
+    height: 100svh;
+  }
+}
+
