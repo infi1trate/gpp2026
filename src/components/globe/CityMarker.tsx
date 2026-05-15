@@ -109,7 +109,7 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
 
   return (
     <group position={pos}>
-      <group ref={anchorRef} />
+      <group ref={anchorRef} raycast={noRaycast} />
       <Html
         center
         style={{
