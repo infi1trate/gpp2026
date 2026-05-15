@@ -305,6 +305,11 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
                         transition={{ type: "spring", damping: 30, stiffness: 300 }}
                         src={photos[safeIndex]}
                         alt={`${city.name} photo ${safeIndex + 1}`}
+                        // decoding=async + lazy loading keeps image work off the main
+                        // thread so the card shell paints immediately even on
+                        // mobile Safari where image decode can stall the UI thread.
+                        decoding="async"
+                        loading="lazy"
                         className="absolute inset-0 w-full h-full object-cover cursor-pointer"
                         onClick={(e) => { e.stopPropagation(); setSlideshowOpen(true); }}
                       />
