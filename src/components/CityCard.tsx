@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, MapPin, Users, ExternalLink, Loader2, Calendar, Clock, X } from "lucide-react";
 import { type CityEntry } from "@/data/cityManifest";
 import { getCityPizzas } from "@/lib/cityPizzas";
-import { getRsvpEvent, normalizeKey, preloadRsvpEvents, getRsvpCacheAgeMs, type RsvpEvent } from "@/lib/rsvpEvents";
+import { getRsvpEvent, getRsvpEventSync, normalizeKey, preloadRsvpEvents, getRsvpCacheAgeMs, type RsvpEvent } from "@/lib/rsvpEvents";
 import { useIsMobile } from "@/hooks/use-mobile";
 import PhotoSlideshow from "./PhotoSlideshow";
 import NotifyModal from "./NotifyModal";
@@ -21,19 +21,36 @@ const PHOTO_BASE =
 const API_BASE =
   "https://api.github.com/repos/PizzaDAO/dow-pizza-party/contents/public/photos";
 
-async function fetchCityPhotos(slug: string): Promise<string[]> {
-  try {
-    const res = await fetch(`${API_BASE}/${slug}/2025`);
-    if (!res.ok) return [];
-    const files: { name: string; type: string }[] = await res.json();
-    const exts = /\.(jpe?g|png|webp|gif|avif)$/i;
-    return files
-      .filter((f) => f.type === "file" && exts.test(f.name))
-      .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
-      .map((f) => `${PHOTO_BASE}/${slug}/2025/${f.name}`);
-  } catch {
-    return [];
-  }
+// Module-level photo cache so reopening the same city is instant and we don't
+// re-hit the GitHub API while it's still in flight.
+const photoCache = new Map<string, string[]>();
+const photoInflight = new Map<string, Promise<string[]>>();
+
+function fetchCityPhotos(slug: string): Promise<string[]> {
+  const cached = photoCache.get(slug);
+  if (cached) return Promise.resolve(cached);
+  const existing = photoInflight.get(slug);
+  if (existing) return existing;
+  const p = (async () => {
+    try {
+      const res = await fetch(`${API_BASE}/${slug}/2025`);
+      if (!res.ok) return [];
+      const files: { name: string; type: string }[] = await res.json();
+      const exts = /\.(jpe?g|png|webp|gif|avif)$/i;
+      const urls = files
+        .filter((f) => f.type === "file" && exts.test(f.name))
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }))
+        .map((f) => `${PHOTO_BASE}/${slug}/2025/${f.name}`);
+      photoCache.set(slug, urls);
+      return urls;
+    } catch {
+      return [];
+    } finally {
+      photoInflight.delete(slug);
+    }
+  })();
+  photoInflight.set(slug, p);
+  return p;
 }
 
 function getAttendeeCount(name: string): number {

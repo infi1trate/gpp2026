@@ -187,6 +187,36 @@ export function preloadRsvpEvents(opts: { force?: boolean } = {}): void {
   void fetchEvents(opts.force === true);
 }
 
+/**
+ * Sync variant of getRsvpEvent — returns immediately from cache, or null if
+ * the cache hasn't been populated yet. Lets cards render their event metadata
+ * on the very first paint instead of waiting a microtask for the async path.
+ */
+export function getRsvpEventSync(
+  citySlug: string,
+  hints: CityLookupHints = {},
+): RsvpEvent | null {
+  if (!cache) return null;
+  const key = normalize(citySlug);
+  const candidates = cache.get(key);
+  if (!candidates || candidates.length === 0) return null;
+  if (candidates.length === 1) return candidates[0];
+  const wantCountry = normalize(hints.country);
+  if (wantCountry) {
+    const byCountry = candidates.find((e) => normalize(e.country) === wantCountry);
+    if (byCountry) return byCountry;
+  }
+  const wantRegion = normalize(hints.region);
+  if (wantRegion) {
+    const byRegion = candidates.find((e) => {
+      const r = normalize(e.region);
+      return r && (r.includes(wantRegion) || wantRegion.includes(r));
+    });
+    if (byRegion) return byRegion;
+  }
+  return candidates[0];
+}
+
 /** Age of cached data in ms, or Infinity if no cache yet. */
 export function getRsvpCacheAgeMs(): number {
   if (!cache) return Infinity;
