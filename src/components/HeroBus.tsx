@@ -81,6 +81,7 @@ const HeroBus = () => {
   const tier = useDeviceTier();
   const reduced = usePrefersReducedMotion();
   const searchActive = useSearchActive();
+  const isMobile = useIsMobile();
 
   const startLoop = useCallback(() => {
     const vw = window.innerWidth;
