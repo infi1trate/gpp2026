@@ -191,10 +191,10 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
     focusOnLatLng: (lat: number, lng: number) => {
       const [x, y, z] = latLngToVector3(lat, lng, 1);
       // Briefly pause auto-rotation so the city stays under the camera.
-      setIsHovered(true);
+      setGlobeAutoRotatePaused(true);
       if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
       hoverTimerRef.current = window.setTimeout(() => {
-        setIsHovered(false);
+        setGlobeAutoRotatePaused(false);
         hoverTimerRef.current = null;
       }, 4000);
       handleZoomToTarget(new THREE.Vector3(x, y, z));
@@ -233,9 +233,6 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
         <Suspense fallback={null}>
           <StylizedGlobe
             onSelectCity={onSelectCity}
-            selectedSlug={selectedSlug}
-            isDragging={isDragging}
-            isHovered={isHovered}
             photoPinSuppressed={photoPinSuppressed}
             isMobile={isMobile}
             onPhotoPinClick={onPhotoPinClick}
