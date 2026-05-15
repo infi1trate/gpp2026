@@ -16,6 +16,7 @@ import { useInViewport } from "@/hooks/use-performance";
 import { PixelButton } from "./ui/pixel-button";
 import { track } from "@/lib/analytics";
 import { setSearchActive } from "@/lib/searchActivity";
+import { clearAllGlobeHovers } from "@/lib/globeHoverState";
 
 const SHOUT_PHRASES = [
   "Global Pizza Party! 🍕",
