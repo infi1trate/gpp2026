@@ -28,6 +28,9 @@ const ClusterMarker = ({ position, count, hasActive, onZoomToCluster }: ClusterM
 
   useFrame(({ camera }) => {
     if (!anchorRef.current) return;
+    // Skip per-frame visibility math while the user drags — see CityMarker.tsx
+    // comment. Mobile Safari sees the largest win here.
+    if (isGlobeDragging()) return;
     frameTickRef.current = (frameTickRef.current + 1) % 3;
     if (frameTickRef.current !== 0) return;
     anchorRef.current.getWorldPosition(_worldPos);
