@@ -82,8 +82,8 @@ const ClusterMarker = ({ position, count, hasActive, onZoomToCluster }: ClusterM
         zIndexRange={[18, 8]}
       >
         <div
-          onMouseEnter={() => { setHovered(true); document.body.style.cursor = "zoom-in"; }}
-          onMouseLeave={() => { setHovered(false); document.body.style.cursor = "auto"; }}
+          onMouseEnter={() => { if (matchMedia("(hover: hover)").matches) { setHovered(true); document.body.style.cursor = "zoom-in"; } }}
+          onMouseLeave={() => { if (matchMedia("(hover: hover)").matches) { setHovered(false); document.body.style.cursor = "auto"; } }}
           onClick={handleClick}
           style={{
             position: "relative",
