@@ -79,7 +79,14 @@ function drawAccent(
   drawPoly(ctx, coords, fill);
 }
 
+// Module-level cache: the texture is fully deterministic and ~16MB of GPU
+// memory. Cache it so any globe remount (StrictMode, HMR, route re-entry on
+// mobile back-forward cache) reuses the existing canvas instead of repainting
+// hundreds of polygons + uploading a new texture.
+let _cachedTexture: THREE.CanvasTexture | null = null;
+
 export function createEarthTexture(): THREE.CanvasTexture {
+  if (_cachedTexture) return _cachedTexture;
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -270,5 +277,6 @@ export function createEarthTexture(): THREE.CanvasTexture {
   texture.magFilter = THREE.LinearFilter;
   texture.anisotropy = 4;
 
+  _cachedTexture = texture;
   return texture;
 }

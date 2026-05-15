@@ -15,20 +15,33 @@ const ClusterMarker = ({ position, count, hasActive, onZoomToCluster }: ClusterM
   const [hovered, setHovered] = useState(false);
   const [visible, setVisible] = useState(false);
   const anchorRef = useRef<THREE.Group>(null);
+  // Reuse vectors — avoid GC pressure on iOS where many cluster markers
+  // share the same per-frame visibility check.
   const _worldPos = useMemo(() => new THREE.Vector3(), []);
   const _camPos = useMemo(() => new THREE.Vector3(), []);
+  const visibleRef = useRef(false);
+  const frameTickRef = useRef(Math.floor(Math.random() * 3));
 
   useFrame(({ camera }) => {
     if (!anchorRef.current) return;
+    frameTickRef.current = (frameTickRef.current + 1) % 3;
+    if (frameTickRef.current !== 0) return;
     anchorRef.current.getWorldPosition(_worldPos);
     camera.getWorldPosition(_camPos);
-    const dot = _worldPos.clone().normalize().dot(_camPos.clone().normalize());
-    setVisible(dot > 0.15);
+    _worldPos.normalize();
+    _camPos.normalize();
+    const next = _worldPos.dot(_camPos) > 0.15;
+    if (next !== visibleRef.current) {
+      visibleRef.current = next;
+      setVisible(next);
+    }
   });
 
   const handleClick = useCallback((e: React.MouseEvent) => {
     e.stopPropagation();
     if (!anchorRef.current) return;
+    // Read fresh world position for the zoom target (independent of throttled
+    // visibility check above).
     anchorRef.current.getWorldPosition(_worldPos);
     onZoomToCluster(_worldPos.clone());
   }, [onZoomToCluster, _worldPos]);
@@ -69,8 +82,8 @@ const ClusterMarker = ({ position, count, hasActive, onZoomToCluster }: ClusterM
         zIndexRange={[18, 8]}
       >
         <div
-          onMouseEnter={() => { setHovered(true); document.body.style.cursor = "zoom-in"; }}
-          onMouseLeave={() => { setHovered(false); document.body.style.cursor = "auto"; }}
+          onMouseEnter={() => { if (matchMedia("(hover: hover)").matches) { setHovered(true); document.body.style.cursor = "zoom-in"; } }}
+          onMouseLeave={() => { if (matchMedia("(hover: hover)").matches) { setHovered(false); document.body.style.cursor = "auto"; } }}
           onClick={handleClick}
           style={{
             position: "relative",

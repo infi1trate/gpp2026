@@ -34,16 +34,35 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
     [rsvpReady, city.slug, city.name],
   );
 
+  // Reuse two THREE.Vector3 instances for the lifetime of the marker — avoids
+  // 4 allocations × ~150-460 markers × 60Hz = thousands of GC objects/sec on iOS.
   const _worldPos = useMemo(() => new THREE.Vector3(), []);
   const _camPos = useMemo(() => new THREE.Vector3(), []);
   const anchorRef = useRef<THREE.Group>(null);
+  // Track the boolean visible state in a ref so we only call setState when it
+  // actually flips (horizon crossing). Without this, setState fires every
+  // frame for every marker — React bails on equal primitives but still pays
+  // the dispatcher cost N×60Hz, which dominates the mobile profile.
+  const visibleRef = useRef(false);
+  // Stagger the visibility check across frames (~20Hz). The opacity transition
+  // is 200ms, so a 50ms check cadence is visually identical and cuts the dot-
+  // product work to a third on iOS Safari.
+  const frameTickRef = useRef(Math.floor(Math.random() * 3));
 
-  useFrame(({ camera, clock }) => {
+  useFrame(({ camera }) => {
     if (!anchorRef.current) return;
+    frameTickRef.current = (frameTickRef.current + 1) % 3;
+    if (frameTickRef.current !== 0) return;
     anchorRef.current.getWorldPosition(_worldPos);
     camera.getWorldPosition(_camPos);
-    const dot = _worldPos.clone().normalize().dot(_camPos.clone().normalize());
-    setVisible(dot > 0.15);
+    // Normalize in place — no .clone() allocation.
+    _worldPos.normalize();
+    _camPos.normalize();
+    const next = _worldPos.dot(_camPos) > 0.15;
+    if (next !== visibleRef.current) {
+      visibleRef.current = next;
+      setVisible(next);
+    }
   });
 
   const handleClick = useCallback(() => {
@@ -91,8 +110,10 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
       >
         <div
           style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center" }}
-          onMouseEnter={() => { setHovered(true); document.body.style.cursor = "pointer"; }}
-          onMouseLeave={() => { setHovered(false); document.body.style.cursor = "auto"; }}
+          // Touch devices don't have hover and writing to body.style.cursor
+          // forces a style recalc — skip on coarse pointers (iOS Safari).
+          onMouseEnter={() => { if (matchMedia("(hover: hover)").matches) { setHovered(true); document.body.style.cursor = "pointer"; } }}
+          onMouseLeave={() => { if (matchMedia("(hover: hover)").matches) { setHovered(false); document.body.style.cursor = "auto"; } }}
           onClick={(e) => { e.stopPropagation(); handleClick(); }}
         >
           {/* Subtle RSVP-ready ring (live event) */}
