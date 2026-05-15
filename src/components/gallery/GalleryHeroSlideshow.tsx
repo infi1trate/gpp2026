@@ -52,6 +52,8 @@ const GalleryHeroSlideshow = ({ photos, onPhotoClick }: Props) => {
           <img
             src={current.src}
             alt={`${current.city}, ${current.country}`}
+            decoding="async"
+            fetchPriority="high"
             className="absolute inset-0 w-full h-full object-cover"
           />
           {/* Bottom gradient */}

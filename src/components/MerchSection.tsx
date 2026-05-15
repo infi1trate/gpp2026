@@ -27,6 +27,8 @@ const MerchSection = () => {
                 <img
                   src={pizzabox}
                   alt="Pizza merch"
+                  loading="lazy"
+                  decoding="async"
                   className="relative w-full max-w-[220px] sm:max-w-[280px] md:max-w-[320px] object-contain drop-shadow-2xl"
                   style={{ animation: "float 4s ease-in-out infinite" }}
                 />

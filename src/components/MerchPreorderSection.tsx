@@ -95,12 +95,16 @@ const MerchPreorderSection = () => {
         src={cloud1}
         alt=""
         aria-hidden
+        loading="lazy"
+        decoding="async"
         className="hidden md:block absolute -top-8 left-[6%] w-44 opacity-60 pointer-events-none select-none"
       />
       <img
         src={cloud2}
         alt=""
         aria-hidden
+        loading="lazy"
+        decoding="async"
         className="hidden md:block absolute top-24 right-[8%] w-56 opacity-50 pointer-events-none select-none"
       />
 

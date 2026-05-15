@@ -175,6 +175,8 @@ const SinglePin = ({
               <img
                 src={pin.photoSrc}
                 alt={pin.city.name}
+                loading="lazy"
+                decoding="async"
                 style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
                 onError={(e) => {
                   (e.target as HTMLImageElement).style.display = "none";

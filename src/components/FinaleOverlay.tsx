@@ -90,24 +90,32 @@ const SkyBackdrop = ({ children }: { children?: React.ReactNode }) => (
     <img
       src={cloud1}
       alt=""
+      aria-hidden
+      decoding="async"
       className="absolute pointer-events-none"
       style={{ top: "10%", left: "6%", width: 180, opacity: 0.85 }}
     />
     <img
       src={cloud2}
       alt=""
+      aria-hidden
+      decoding="async"
       className="absolute pointer-events-none"
       style={{ top: "22%", right: "8%", width: 150, opacity: 0.75 }}
     />
     <img
       src={cloud1}
       alt=""
+      aria-hidden
+      decoding="async"
       className="absolute pointer-events-none"
       style={{ bottom: "14%", left: "14%", width: 140, opacity: 0.7 }}
     />
     <img
       src={cloud2}
       alt=""
+      aria-hidden
+      decoding="async"
       className="absolute pointer-events-none"
       style={{ bottom: "8%", right: "10%", width: 170, opacity: 0.8 }}
     />
