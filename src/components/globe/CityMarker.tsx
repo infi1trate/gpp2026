@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo, useCallback, useEffect } from "react";
+import { memo, useRef, useState, useMemo, useCallback, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -8,6 +8,7 @@ import { normalizeKey } from "@/lib/rsvpEvents";
 import CircleFlag from "@/components/ui/CircleFlag";
 import { isGlobeDragging } from "@/lib/globeDragState";
 import { subscribeGlobeHoverClear } from "@/lib/globeHoverState";
+import { useGlobeSelected } from "@/lib/globeSelectionState";
 
 // Cache hover-capable media query once. Touch devices (iOS Safari, most
 // Android) report `hover: none`, so we never flip into "hovered" state from
@@ -27,7 +28,9 @@ interface CityMarkerProps {
   city: GlobeCity;
   radius: number;
   onSelect: (city: GlobeCity) => void;
-  selectedSlug: string | null;
+  // Selection now flows through a per-slug subscription (useGlobeSelected)
+  // instead of a prop, so changing selection only re-renders the two markers
+  // whose isSelected actually flipped — not all 150-460 markers.
   globeRef: React.RefObject<THREE.Group>;
 }
 
@@ -38,11 +41,11 @@ const DOT_SIZE_PHOTO = 10;
 // Visible dots stay small; the click target is much larger.
 const HIT_SIZE = 44;
 
-const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMarkerProps) => {
+const CityMarkerInner = ({ city, radius, onSelect, globeRef }: CityMarkerProps) => {
   const [hovered, setHovered] = useState(false);
   const [visible, setVisible] = useState(false);
   const pos = useMemo(() => latLngToVector3(city.lat, city.lng, radius + 0.02), [city.lat, city.lng, radius]);
-  const isSelected = selectedSlug === city.slug;
+  const isSelected = useGlobeSelected(city.slug);
   const hasPhotos = city.photos.length > 0;
   const rsvpReady = useRsvpReady();
   const isRsvpReady = useMemo(
