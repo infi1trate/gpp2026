@@ -59,8 +59,16 @@ const SinglePin = ({
   const [opacity, setOpacity] = useState(0);
   const [edgeScale, setEdgeScale] = useState(1);
   const anchorRef = useRef<THREE.Group>(null);
+  // Reuse vector instances — no per-frame allocations / GC pressure.
   const _worldPos = useMemo(() => new THREE.Vector3(), []);
   const _camPos = useMemo(() => new THREE.Vector3(), []);
+  // Coalesce per-frame updates: only re-render when values cross meaningful
+  // thresholds. Live pins previously called setOpacity + setEdgeScale 60Hz
+  // each, which dominated React work during the bonus rounds on iOS.
+  const visibleRef = useRef(false);
+  const opacityRef = useRef(0);
+  const scaleRef = useRef(1);
+  const frameTickRef = useRef(Math.floor(Math.random() * 2));
 
   const pos = useMemo<[number, number, number]>(
     () => latLngToVector3(pin.city.lat, pin.city.lng, radius + 0.02),
@@ -76,16 +84,32 @@ const SinglePin = ({
 
   useFrame(({ camera }) => {
     if (!anchorRef.current) return;
+    // Throttle to ~30Hz — fade transitions are 300ms so this is invisible.
+    frameTickRef.current = (frameTickRef.current + 1) % 2;
+    if (frameTickRef.current !== 0) return;
     anchorRef.current.getWorldPosition(_worldPos);
     camera.getWorldPosition(_camPos);
-    const dot = _worldPos.clone().normalize().dot(_camPos.clone().normalize());
-    if (dot > 0.15) {
-      if (!dotVisible) setDotVisible(true);
+    _worldPos.normalize();
+    _camPos.normalize();
+    const dot = _worldPos.dot(_camPos);
+    const nextVisible = dot > 0.15;
+    if (nextVisible !== visibleRef.current) {
+      visibleRef.current = nextVisible;
+      setDotVisible(nextVisible);
+    }
+    if (nextVisible) {
       const t = Math.min(1, (dot - 0.15) / 0.35);
-      setOpacity(t);
-      setEdgeScale(0.7 + t * 0.3);
-    } else {
-      if (dotVisible) setDotVisible(false);
+      // Only commit when the change is perceptible (>5%) — avoids 60+
+      // setState calls/sec per pin while preserving the easing feel.
+      if (Math.abs(t - opacityRef.current) > 0.05) {
+        opacityRef.current = t;
+        setOpacity(t);
+      }
+      const nextScale = 0.7 + t * 0.3;
+      if (Math.abs(nextScale - scaleRef.current) > 0.015) {
+        scaleRef.current = nextScale;
+        setEdgeScale(nextScale);
+      }
     }
   });
 
