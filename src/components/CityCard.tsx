@@ -242,7 +242,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   };
 
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence>{/* No mode="wait": don't block new card mount on the previous card's exit. */}
       {open && (
         <motion.div
           key={city.slug}
