@@ -6,6 +6,12 @@ import { GlobeCity, latLngToVector3 } from "./globeData";
 import { useRsvpReady } from "@/hooks/use-rsvp-ready";
 import { normalizeKey } from "@/lib/rsvpEvents";
 import CircleFlag from "@/components/ui/CircleFlag";
+import { isGlobeDragging } from "@/lib/globeDragState";
+
+// No-op raycast assigned to invisible anchor groups so R3F's pointer
+// dispatcher doesn't traverse them on every move event. Mobile Safari sees
+// 150-460 of these per scene, so the savings compound.
+const noRaycast = () => null;
 
 interface CityMarkerProps {
   city: GlobeCity;
