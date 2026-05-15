@@ -183,7 +183,7 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
   return (
     <div
       ref={wrapperRef}
-      style={{ width: "100%", height: "100%", position: "relative" }}
+      style={{ width: "100%", height: "100%", position: "relative", borderRadius: "32px", overflow: "hidden", WebkitMaskImage: "-webkit-radial-gradient(white, black)" }}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
     >
