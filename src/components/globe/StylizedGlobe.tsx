@@ -151,7 +151,9 @@ const StylizedGlobe = ({ onSelectCity, photoPinSuppressed = false, isMobile = fa
       }
     } else {
       blastElapsedRef.current = 0;
-      const targetSpeed = isDragging || isHovered ? 0 : 0.07;
+      // Read drag/pause from module flags — no React state in the hot path,
+      // so changing either does not re-render the marker tree.
+      const targetSpeed = isGlobeDragging() || isGlobeAutoRotatePaused() ? 0 : 0.07;
       rotationSpeed.current += (targetSpeed - rotationSpeed.current) * 0.015;
       groupRef.current.rotation.y += delta * rotationSpeed.current;
       // Ease back to neutral tilt
@@ -197,7 +199,10 @@ const StylizedGlobe = ({ onSelectCity, photoPinSuppressed = false, isMobile = fa
         <meshBasicMaterial color="#c4dfef" transparent opacity={0.08} side={THREE.BackSide} />
       </mesh>
 
-      {/* City markers — clustered when zoomed out, individual when close */}
+      {/* City markers — clustered when zoomed out, individual when close.
+          NOTE: selectedSlug is NOT passed; markers subscribe per-slug via
+          useGlobeSelected, and onSelect is wrapped in a stable ref below so
+          a parent callback identity change never re-renders the marker tree. */}
       {markerEntries.map((entry) => {
         if (entry.kind === "single") {
           return (
@@ -205,8 +210,7 @@ const StylizedGlobe = ({ onSelectCity, photoPinSuppressed = false, isMobile = fa
               key={`m-${entry.city.slug}`}
               city={entry.city}
               radius={GLOBE_RADIUS}
-              onSelect={onSelectCity}
-              selectedSlug={selectedSlug}
+              onSelect={stableOnSelect}
               globeRef={groupRef}
             />
           );
