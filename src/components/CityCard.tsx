@@ -111,18 +111,28 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   const touchStartY = useRef<number | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
 
-  // Load photos when city changes
+  // Load photos when city changes — start from cache/manifest immediately and
+  // only flip the loading spinner if we have nothing to show at all.
   useEffect(() => {
     if (!city || !open) return;
     setPhotoIndex(0);
     setDirection(0);
-    const manifestUrls = city.photos.map((p) => p.src);
-    setPhotos(manifestUrls);
-    setLoading(true);
+    const cached = photoCache.get(city.slug);
+    if (cached && cached.length > 0) {
+      setPhotos(cached);
+      setLoading(false);
+    } else {
+      const manifestUrls = city.photos.map((p) => p.src);
+      setPhotos(manifestUrls);
+      setLoading(manifestUrls.length === 0);
+    }
+    let cancelled = false;
     fetchCityPhotos(city.slug).then((urls) => {
+      if (cancelled) return;
       if (urls.length > 0) setPhotos(urls);
       setLoading(false);
     });
+    return () => { cancelled = true; };
   }, [city?.slug, open]);
 
   // Poll pizza count
@@ -133,14 +143,15 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
     return () => clearInterval(interval);
   }, [city?.slug, open]);
 
-  // Fetch live RSVP event metadata when card opens. If the cache is older
-  // than 60s, force a refresh so a freshly-approved event lights up the CTA
-  // without waiting for the global 5-min TTL.
+  // Fetch live RSVP event metadata when card opens. Use the sync cache first
+  // so a warm cache hit paints with no delay; only show "loading" when we
+  // truly have nothing.
   useEffect(() => {
     if (!city || !open) return;
     let cancelled = false;
-    setRsvpEvent(null);
-    setRsvpLoading(true);
+    const sync = getRsvpEventSync(city.slug, { country: city.country, region: city.region });
+    setRsvpEvent(sync);
+    setRsvpLoading(!sync);
     if (getRsvpCacheAgeMs() > 60_000) {
       preloadRsvpEvents({ force: true });
     }
