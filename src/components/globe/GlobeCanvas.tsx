@@ -7,10 +7,14 @@ import { type CityEntry } from "@/data/cityManifest";
 import * as THREE from "three";
 import { setGlobeDragging } from "@/lib/globeDragState";
 import { clearAllGlobeHovers } from "@/lib/globeHoverState";
+import { setGlobeAutoRotatePaused } from "@/lib/globeAutoRotateState";
 
 interface GlobeCanvasProps {
   onSelectCity: (city: GlobeCity) => void;
-  selectedSlug: string | null;
+  // Selected slug is now broadcast via globeSelectionState. Kept here only as
+  // a convenience for callers that still pass it; we don't drill it into the
+  // marker tree, so changing it never re-renders the ~150-460 markers.
+  selectedSlug?: string | null;
   photoPinSuppressed?: boolean;
   isMobile?: boolean;
   onPhotoPinClick?: (city: CityEntry) => void;
