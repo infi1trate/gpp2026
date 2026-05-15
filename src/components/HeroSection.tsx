@@ -434,6 +434,35 @@ const HeroSection = () => {
     setSelectedCitySlug(city.slug);
   }, [setSelectedCitySlug, blastState]);
 
+  // Treat an open city card as "search active" so the floating bus and
+  // falling pizza boxes fade out (matching the search-results behavior).
+  useEffect(() => {
+    setSearchActive(cardOpen);
+    if (!cardOpen) return;
+    return () => setSearchActive(false);
+  }, [cardOpen]);
+
+  // Click outside the globe (and outside the city card) dismisses the selection.
+  useEffect(() => {
+    if (!cardOpen) return;
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Element | null;
+      if (!t) return;
+      if (t.closest("[data-globe-root]")) return;
+      if (t.closest("[data-city-card]")) return;
+      setCardOpen(false);
+      setSelectedCitySlug(null);
+    };
+    // Defer to avoid catching the same click that opened the card.
+    const id = window.setTimeout(() => {
+      document.addEventListener("pointerdown", onDown, true);
+    }, 0);
+    return () => {
+      window.clearTimeout(id);
+      document.removeEventListener("pointerdown", onDown, true);
+    };
+  }, [cardOpen, setSelectedCitySlug]);
+
   const handleShowAllInFinder = useCallback((query: string) => {
     track("hero_search_show_all", { query });
     applySearchToCityFinder({ query });
