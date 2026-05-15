@@ -133,6 +133,7 @@ const FallingPizzaBoxes = () => {
   const bonusActive = blastState !== "hero_default";
   const tier = useDeviceTier();
   const reduced = usePrefersReducedMotion();
+  const searchActive = useSearchActive();
 
   // Pause CSS animations when the tab is hidden. iOS Safari keeps animation
   // compositor layers active while backgrounded, draining battery on long
