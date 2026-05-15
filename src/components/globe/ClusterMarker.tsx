@@ -1,4 +1,4 @@
-import { useRef, useState, useMemo, useCallback, useEffect } from "react";
+import { memo, useRef, useState, useMemo, useCallback, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
@@ -22,7 +22,7 @@ interface ClusterMarkerProps {
   onZoomToCluster: (target: THREE.Vector3) => void;
 }
 
-const ClusterMarker = ({ position, count, hasActive, onZoomToCluster }: ClusterMarkerProps) => {
+const ClusterMarkerInner = ({ position, count, hasActive, onZoomToCluster }: ClusterMarkerProps) => {
   const [hovered, setHovered] = useState(false);
   const [visible, setVisible] = useState(false);
   const anchorRef = useRef<THREE.Group>(null);
@@ -167,6 +167,9 @@ const ClusterMarker = ({ position, count, hasActive, onZoomToCluster }: ClusterM
   );
 };
 
+// memo: cluster props are stable across drag/hover-pause, so the cluster
+// tree no longer reconciles on those signals.
+const ClusterMarker = memo(ClusterMarkerInner);
 export default ClusterMarker;
 
 // Compute clusters from a flat list of cities based on angular threshold

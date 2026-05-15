@@ -7,10 +7,14 @@ import { type CityEntry } from "@/data/cityManifest";
 import * as THREE from "three";
 import { setGlobeDragging } from "@/lib/globeDragState";
 import { clearAllGlobeHovers } from "@/lib/globeHoverState";
+import { setGlobeAutoRotatePaused } from "@/lib/globeAutoRotateState";
 
 interface GlobeCanvasProps {
   onSelectCity: (city: GlobeCity) => void;
-  selectedSlug: string | null;
+  // Selected slug is now broadcast via globeSelectionState. Kept here only as
+  // a convenience for callers that still pass it; we don't drill it into the
+  // marker tree, so changing it never re-renders the ~150-460 markers.
+  selectedSlug?: string | null;
   photoPinSuppressed?: boolean;
   isMobile?: boolean;
   onPhotoPinClick?: (city: CityEntry) => void;
@@ -47,9 +51,12 @@ const CameraAutoFit = ({ defaultDistanceRef }: { defaultDistanceRef: React.Mutab
   return null;
 };
 
-const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectCity, selectedSlug, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle", isBlastMode = false }, ref) => {
-  const [isDragging, setIsDragging] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
+const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectCity, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle", isBlastMode = false }, ref) => {
+  // Drag and "pause auto-rotation while pointer is over globe" used to live in
+  // React state and were drilled into StylizedGlobe + every marker. Both are
+  // read only inside useFrame, so we keep them as module-level flags / refs
+  // and skip the entire React re-render fanout. Only OrbitControls'
+  // onStart/onEnd touch React state — once at the start and end of a gesture.
   const hoverTimerRef = useRef<number | null>(null);
   const controlsRef = useRef<any>(null);
   const defaultDistanceRef = useRef<number>(6.6);
@@ -80,20 +87,15 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
 
-  // Mirror the React drag flag into a module-level signal so markers can read
-  // it inside useFrame without subscribing (and without rerendering).
-  // Mirror the React drag flag into a module-level signal so markers can read
-  // it inside useFrame without subscribing (and without rerendering).
-  // Also flush any stuck marker hover state at drag start — the most common
-  // mobile Safari bug is a hover label that persists when the user begins
-  // rotating with the same finger that hovered the dot.
+  // Drag boundaries: flip the global flag (read by markers + StylizedGlobe in
+  // useFrame), flush stuck hover state, and — critically — never call setState
+  // here so the marker tree doesn't reconcile on every drag start/end.
   const handleStart = useCallback(() => {
-    setIsDragging(true);
     setGlobeDragging(true);
+    setGlobeAutoRotatePaused(true); // ensure auto-rotate is off mid-drag
     clearAllGlobeHovers();
   }, []);
   const handleEnd = useCallback(() => {
-    setIsDragging(false);
     setGlobeDragging(false);
     // Drag end: pointer is rarely still over the original pin, so flush.
     // (Markers re-enter on the next pointermove if the cursor lingers.)
@@ -101,13 +103,14 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
   }, []);
 
   // Hover pause: any mouse movement over canvas pauses auto-rotation;
-  // when the cursor leaves, we wait briefly before resuming.
+  // when the cursor leaves, we wait briefly before resuming. Pure ref work —
+  // no React re-render of the marker tree.
   const handlePointerEnter = useCallback(() => {
     if (hoverTimerRef.current) {
       window.clearTimeout(hoverTimerRef.current);
       hoverTimerRef.current = null;
     }
-    setIsHovered(true);
+    setGlobeAutoRotatePaused(true);
   }, []);
 
   const handlePointerLeave = useCallback(() => {
@@ -116,7 +119,7 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
     clearAllGlobeHovers();
     if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
     hoverTimerRef.current = window.setTimeout(() => {
-      setIsHovered(false);
+      setGlobeAutoRotatePaused(false);
       hoverTimerRef.current = null;
     }, 2500);
   }, []);
@@ -188,10 +191,10 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
     focusOnLatLng: (lat: number, lng: number) => {
       const [x, y, z] = latLngToVector3(lat, lng, 1);
       // Briefly pause auto-rotation so the city stays under the camera.
-      setIsHovered(true);
+      setGlobeAutoRotatePaused(true);
       if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
       hoverTimerRef.current = window.setTimeout(() => {
-        setIsHovered(false);
+        setGlobeAutoRotatePaused(false);
         hoverTimerRef.current = null;
       }, 4000);
       handleZoomToTarget(new THREE.Vector3(x, y, z));
@@ -230,9 +233,6 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
         <Suspense fallback={null}>
           <StylizedGlobe
             onSelectCity={onSelectCity}
-            selectedSlug={selectedSlug}
-            isDragging={isDragging}
-            isHovered={isHovered}
             photoPinSuppressed={photoPinSuppressed}
             isMobile={isMobile}
             onPhotoPinClick={onPhotoPinClick}

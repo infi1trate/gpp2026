@@ -17,6 +17,7 @@ import { PixelButton } from "./ui/pixel-button";
 import { track } from "@/lib/analytics";
 import { setSearchActive } from "@/lib/searchActivity";
 import { clearAllGlobeHovers } from "@/lib/globeHoverState";
+import { setSelectedGlobeSlug } from "@/lib/globeSelectionState";
 
 const SHOUT_PHRASES = [
   "Global Pizza Party! 🍕",
@@ -424,6 +425,10 @@ const HeroSection = () => {
     setCardCity(city);
     setCardOpen(true);
     setSelectedCitySlug(city.slug);
+    // Broadcast to globe markers via the per-slug subscription store. This is
+    // the only path that drives the marker "selected" visual now — no prop
+    // drilling, no full-tree re-render.
+    setSelectedGlobeSlug(city.slug);
   }, [setSelectedCitySlug, blastState]);
 
   const handleHeroSearchSelect = useCallback((city: GlobeCity) => {
@@ -433,6 +438,7 @@ const HeroSection = () => {
     setCardCity(city);
     setCardOpen(true);
     setSelectedCitySlug(city.slug);
+    setSelectedGlobeSlug(city.slug);
   }, [setSelectedCitySlug, blastState]);
 
   // Treat an open city card as "search active" so the floating bus and
@@ -456,6 +462,7 @@ const HeroSection = () => {
       if (t.closest("[data-city-card]")) return;
       setCardOpen(false);
       setSelectedCitySlug(null);
+      setSelectedGlobeSlug(null);
     };
     // Defer to avoid catching the same click that opened the card.
     const id = window.setTimeout(() => {
@@ -732,7 +739,6 @@ const HeroSection = () => {
                 <GlobeCanvas
                   ref={globeRef}
                   onSelectCity={handleSelectCity}
-                  selectedSlug={cardCity?.slug ?? null}
                   photoPinSuppressed={blastRoundActive || cardOpen || pinActivityLevel !== "idle"}
                   isMobile={isMobile}
                   onPhotoPinClick={handleSelectCity}
@@ -761,7 +767,7 @@ const HeroSection = () => {
       <CityCard
         city={cardCity}
         open={cardOpen}
-        onClose={() => { setCardOpen(false); setSelectedCitySlug(null); }}
+        onClose={() => { setCardOpen(false); setSelectedCitySlug(null); setSelectedGlobeSlug(null); }}
       />
 
       <PizzaRain trigger={rainTrigger} />

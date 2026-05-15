@@ -1,4 +1,4 @@
-import { useRef, useMemo, useState, useCallback } from "react";
+import { useRef, useMemo, useState, useCallback, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { getDeviceTier } from "@/hooks/use-performance";
@@ -11,12 +11,18 @@ import { type CityEntry } from "@/data/cityManifest";
 import { useMergedCities } from "@/hooks/use-merged-cities";
 import { useRsvpReady } from "@/hooks/use-rsvp-ready";
 import { normalizeKey } from "@/lib/rsvpEvents";
+import { isGlobeDragging } from "@/lib/globeDragState";
+import { isGlobeAutoRotatePaused } from "@/lib/globeAutoRotateState";
 
 interface StylizedGlobeProps {
   onSelectCity: (city: GlobeCity) => void;
-  selectedSlug: string | null;
-  isDragging: boolean;
-  isHovered?: boolean;
+  // NOTE: drag/hover/selection state is intentionally NOT a prop here.
+  // - drag → isGlobeDragging() (module ref)
+  // - hover-pause → isGlobeAutoRotatePaused() (module ref)
+  // - selection → useGlobeSelected(slug) inside each marker
+  // Removing these props means the entire marker tree no longer reconciles
+  // when the user starts/stops dragging or selects a city — only the two
+  // markers whose own selection state actually changed re-render.
   photoPinSuppressed?: boolean;
   isMobile?: boolean;
   onPhotoPinClick?: (city: CityEntry) => void;
@@ -73,7 +79,7 @@ const globeFragmentShader = `
 
 const OUTLINE_SCALE = 1.016;
 
-const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, isHovered = false, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle", isBlastMode = false, onZoomToTarget }: StylizedGlobeProps) => {
+const StylizedGlobe = ({ onSelectCity, photoPinSuppressed = false, isMobile = false, onPhotoPinClick, pinActivityLevel = "idle", isBlastMode = false, onZoomToTarget }: StylizedGlobeProps) => {
   const groupRef = useRef<THREE.Group>(null!);
   const rotationSpeed = useRef(0.05);
   const blastTiltApplied = useRef(false);
@@ -100,6 +106,14 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, isHovered = fal
   const handleClusterZoom = useCallback((target: THREE.Vector3) => {
     if (onZoomToTarget) onZoomToTarget(target);
   }, [onZoomToTarget]);
+
+  // Stable onSelect: wrap the incoming callback in a ref so its identity
+  // never changes from the markers' perspective. Without this, every change
+  // to a HeroSection dependency (blastState etc.) would re-render every
+  // marker even though their behavior is identical.
+  const onSelectRef = useRef(onSelectCity);
+  useEffect(() => { onSelectRef.current = onSelectCity; }, [onSelectCity]);
+  const stableOnSelect = useCallback((c: GlobeCity) => onSelectRef.current(c), []);
 
   const globeGeo = useMemo(() => new THREE.SphereGeometry(GLOBE_RADIUS, segments, Math.round(segments * 0.67)), [segments]);
   const earthTexture = useMemo(() => createEarthTexture(), []);
@@ -145,7 +159,9 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, isHovered = fal
       }
     } else {
       blastElapsedRef.current = 0;
-      const targetSpeed = isDragging || isHovered ? 0 : 0.07;
+      // Read drag/pause from module flags — no React state in the hot path,
+      // so changing either does not re-render the marker tree.
+      const targetSpeed = isGlobeDragging() || isGlobeAutoRotatePaused() ? 0 : 0.07;
       rotationSpeed.current += (targetSpeed - rotationSpeed.current) * 0.015;
       groupRef.current.rotation.y += delta * rotationSpeed.current;
       // Ease back to neutral tilt
@@ -191,7 +207,10 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, isHovered = fal
         <meshBasicMaterial color="#c4dfef" transparent opacity={0.08} side={THREE.BackSide} />
       </mesh>
 
-      {/* City markers — clustered when zoomed out, individual when close */}
+      {/* City markers — clustered when zoomed out, individual when close.
+          NOTE: selectedSlug is NOT passed; markers subscribe per-slug via
+          useGlobeSelected, and onSelect is wrapped in a stable ref below so
+          a parent callback identity change never re-renders the marker tree. */}
       {markerEntries.map((entry) => {
         if (entry.kind === "single") {
           return (
@@ -199,8 +218,7 @@ const StylizedGlobe = ({ onSelectCity, selectedSlug, isDragging, isHovered = fal
               key={`m-${entry.city.slug}`}
               city={entry.city}
               radius={GLOBE_RADIUS}
-              onSelect={onSelectCity}
-              selectedSlug={selectedSlug}
+              onSelect={stableOnSelect}
               globeRef={groupRef}
             />
           );
