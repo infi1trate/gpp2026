@@ -186,7 +186,10 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
   return (
     <div
       ref={wrapperRef}
-      style={{ width: "100%", height: "100%", position: "relative", borderRadius: "32px", overflow: "hidden", WebkitMaskImage: "-webkit-radial-gradient(white, black)" }}
+      // Mobile Safari: avoid `-webkit-mask-image` here — it forces an extra
+      // off-screen compositor layer per Canvas frame. Plain border-radius +
+      // overflow:hidden clips the WebGL canvas just as well visually.
+      style={{ width: "100%", height: "100%", position: "relative", borderRadius: "32px", overflow: "hidden" }}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
     >
