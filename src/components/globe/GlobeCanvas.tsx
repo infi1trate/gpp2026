@@ -220,9 +220,13 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
       // Mobile Safari: avoid `-webkit-mask-image` here — it forces an extra
       // off-screen compositor layer per Canvas frame. Plain border-radius +
       // overflow:hidden clips the WebGL canvas just as well visually.
-      style={{ width: "100%", height: "100%", position: "relative", borderRadius: "32px", overflow: "hidden" }}
+      // touch-action: none lets OrbitControls fully own touch gestures so
+      // page scroll never fights a one-finger drag on iOS Safari (the system
+      // would otherwise spend ~150ms deciding scroll-vs-rotate per gesture).
+      style={{ width: "100%", height: "100%", position: "relative", borderRadius: "32px", overflow: "hidden", touchAction: "none" }}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
+      onPointerCancel={handlePointerCancel}
     >
       <Canvas
         camera={{ position: [0, 0, 6.6], fov: CAMERA_FOV, near: 0.1, far: 30 }}
