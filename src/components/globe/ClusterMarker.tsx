@@ -1,9 +1,16 @@
-import { useRef, useState, useMemo, useCallback } from "react";
+import { useRef, useState, useMemo, useCallback, useEffect } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Html } from "@react-three/drei";
 import * as THREE from "three";
 import { GlobeCity, latLngToVector3 } from "./globeData";
 import { isGlobeDragging } from "@/lib/globeDragState";
+import { subscribeGlobeHoverClear } from "@/lib/globeHoverState";
+
+// Cache hover-capable check; touch devices never set hover state.
+const canHover = (): boolean =>
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  window.matchMedia("(hover: hover)").matches;
 
 // See CityMarker.tsx — invisible anchor group is excluded from raycasting.
 const noRaycast = () => null;
