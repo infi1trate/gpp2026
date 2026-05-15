@@ -156,8 +156,13 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
           style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center" }}
           // Touch devices don't have hover and writing to body.style.cursor
           // forces a style recalc — skip on coarse pointers (iOS Safari).
-          onMouseEnter={() => { if (matchMedia("(hover: hover)").matches) { setHovered(true); document.body.style.cursor = "pointer"; } }}
-          onMouseLeave={() => { if (matchMedia("(hover: hover)").matches) { setHovered(false); document.body.style.cursor = "auto"; } }}
+          // Use pointer events (not mouse) so cancel/leave fire reliably on
+          // touch+drag, stylus, and trackpad gestures. Hover-only effects are
+          // still gated by `(hover: hover)` so touch devices never latch a
+          // hovered state from synthetic mouse events.
+          onPointerEnter={() => { if (canHover()) { setHovered(true); document.body.style.cursor = "pointer"; } }}
+          onPointerLeave={() => { setHovered(false); if (canHover()) document.body.style.cursor = "auto"; }}
+          onPointerCancel={() => { setHovered(false); if (canHover()) document.body.style.cursor = "auto"; }}
           onClick={(e) => { e.stopPropagation(); handleClick(); }}
         >
           {/* Subtle RSVP-ready ring (live event) */}
