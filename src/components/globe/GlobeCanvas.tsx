@@ -6,6 +6,7 @@ import { GlobeCity, latLngToVector3 } from "./globeData";
 import { type CityEntry } from "@/data/cityManifest";
 import * as THREE from "three";
 import { setGlobeDragging } from "@/lib/globeDragState";
+import { clearAllGlobeHovers } from "@/lib/globeHoverState";
 
 interface GlobeCanvasProps {
   onSelectCity: (city: GlobeCity) => void;
