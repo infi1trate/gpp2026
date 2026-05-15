@@ -39,7 +39,7 @@ const Header = () => {
         <div className="container mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
           {/* Logo */}
           <a href="#" className="flex items-center shrink-0">
-            <img src={logo} alt="PizzaDAO" decoding="async" fetchPriority="high" className="h-7 sm:h-8" />
+            <img src={logo} alt="PizzaDAO" decoding="async" className="h-7 sm:h-8" />
           </a>
 
           {/* Desktop nav — centered */}

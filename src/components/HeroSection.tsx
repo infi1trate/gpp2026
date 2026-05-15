@@ -499,7 +499,7 @@ const HeroSection = () => {
             transition={{ duration: 0.5, delay: 0.15 }}
             className="flex items-center gap-2 sm:gap-2.5 mb-3 sm:mb-5"
           >
-            <img src={pizzadaoLogo} alt="PizzaDAO" decoding="async" fetchPriority="high" className="h-4 sm:h-5 md:h-6 w-auto" />
+            <img src={pizzadaoLogo} alt="PizzaDAO" decoding="async" className="h-4 sm:h-5 md:h-6 w-auto" />
             <span className="font-hub text-[9px] sm:text-[11px] md:text-xs text-foreground/40 tracking-[0.35em] sm:tracking-[0.4em] uppercase">
               presents
             </span>
