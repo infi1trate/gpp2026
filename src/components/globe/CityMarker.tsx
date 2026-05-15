@@ -86,6 +86,29 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
     }
   });
 
+  // Centralized hover-clear: any caller (drag start, card open, outside click,
+  // pointerleave from globe wrapper) can broadcast and we reset cleanly.
+  // Always reset cursor too — important on desktop when a marker unmounts
+  // mid-hover (cluster re-bucketing) and would otherwise leave the document
+  // cursor stuck as "pointer".
+  const clearHover = useCallback(() => {
+    setHovered(false);
+    if (canHover()) document.body.style.cursor = "auto";
+  }, []);
+
+  useEffect(() => subscribeGlobeHoverClear(clearHover), [clearHover]);
+
+  // Reset cursor on unmount (cluster re-bucketing during scroll/zoom can
+  // unmount a hovered marker without ever firing pointerleave).
+  useEffect(() => () => {
+    if (canHover()) document.body.style.cursor = "auto";
+  }, []);
+
+  // If selection moves to a different city while we were hovered, clear.
+  useEffect(() => {
+    if (selectedSlug && selectedSlug !== city.slug) clearHover();
+  }, [selectedSlug, city.slug, clearHover]);
+
   const handleClick = useCallback(() => {
     onSelect(city);
   }, [city, onSelect]);
