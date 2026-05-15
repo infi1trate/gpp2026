@@ -714,6 +714,7 @@ const HeroSection = () => {
                 }}
               />
               <div
+                data-globe-root
                 className="absolute overflow-visible"
                 style={{
                   inset: blastVisualPhase === "centered" || skydropVisualPhase === "active" || stackVisualPhase === "active" ? "-8%" : "0",
