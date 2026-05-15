@@ -110,8 +110,10 @@ const CityMarker = ({ city, radius, onSelect, selectedSlug, globeRef }: CityMark
       >
         <div
           style={{ position: "relative", display: "flex", flexDirection: "column", alignItems: "center" }}
-          onMouseEnter={() => { setHovered(true); document.body.style.cursor = "pointer"; }}
-          onMouseLeave={() => { setHovered(false); document.body.style.cursor = "auto"; }}
+          // Touch devices don't have hover and writing to body.style.cursor
+          // forces a style recalc — skip on coarse pointers (iOS Safari).
+          onMouseEnter={() => { if (matchMedia("(hover: hover)").matches) { setHovered(true); document.body.style.cursor = "pointer"; } }}
+          onMouseLeave={() => { if (matchMedia("(hover: hover)").matches) { setHovered(false); document.body.style.cursor = "auto"; } }}
           onClick={(e) => { e.stopPropagation(); handleClick(); }}
         >
           {/* Subtle RSVP-ready ring (live event) */}
