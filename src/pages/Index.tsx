@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import { Helmet } from "react-helmet-async";
 import Header from "@/components/Header";
 import HeroSection from "@/components/HeroSection";
@@ -6,11 +6,14 @@ import FloatingClouds from "@/components/FloatingClouds";
 import FallingPizzaBoxes from "@/components/FallingPizzaBoxes";
 import PizzaCounterToast from "@/components/PizzaCounterToast";
 import PizzaSharePrompt from "@/components/PizzaSharePrompt";
-import PizzaBlastBonus from "@/components/PizzaBlastBonus";
-import SkyDrop from "@/components/SkyDrop";
-import StreakLeaderboard from "@/components/StreakLeaderboard";
-import StackTheParty from "@/components/StackTheParty";
-import FinaleOverlay from "@/components/FinaleOverlay";
+// Below-the-fold / milestone-gated heavy modals: lazy to shrink initial JS
+// parse cost on mobile (each is 400-1200 LOC + framer-motion + sprite imports).
+// They never render at first paint — gated by pizza-counter milestones.
+const PizzaBlastBonus = lazy(() => import("@/components/PizzaBlastBonus"));
+const SkyDrop = lazy(() => import("@/components/SkyDrop"));
+const StreakLeaderboard = lazy(() => import("@/components/StreakLeaderboard"));
+const StackTheParty = lazy(() => import("@/components/StackTheParty"));
+const FinaleOverlay = lazy(() => import("@/components/FinaleOverlay"));
 import { PizzaCounterProvider } from "@/contexts/PizzaCounterContext";
 import { ModalOrchestratorProvider } from "@/contexts/ModalOrchestratorContext";
 import { preloadAudio } from "@/lib/audioPreloader";
@@ -89,11 +92,15 @@ const Index = () => {
           <Footer />
           <PizzaCounterToast />
           <PizzaSharePrompt />
-          <PizzaBlastBonus />
-          <SkyDrop />
-          <StackTheParty />
-          <StreakLeaderboard />
-          <FinaleOverlay />
+          {/* Suspense fallback={null} preserves the existing "mounted but invisible
+              until milestone" semantics — these components self-gate on phase. */}
+          <Suspense fallback={null}>
+            <PizzaBlastBonus />
+            <SkyDrop />
+            <StackTheParty />
+            <StreakLeaderboard />
+            <FinaleOverlay />
+          </Suspense>
         </div>
       </PizzaCounterProvider>
     </ModalOrchestratorProvider>
