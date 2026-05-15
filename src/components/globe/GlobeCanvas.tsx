@@ -190,8 +190,11 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
       <Canvas
         camera={{ position: [0, 0, 6.6], fov: CAMERA_FOV, near: 0.1, far: 30 }}
         style={{ background: "transparent", width: "100%", height: "100%" }}
-        gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
-        dpr={[1, 1.5]}
+        gl={{ alpha: true, antialias: !isMobile, powerPreference: "high-performance" }}
+        // Mobile Safari: cap DPR at 1 (vs Retina 2-3) — quarters the fragment
+        // shader work without a visible difference at globe scale (continents
+        // are stylized polygons, not photo). Desktop keeps a sharp 1.5x ceiling.
+        dpr={isMobile ? 1 : [1, 1.5]}
         // "demand" pauses the render loop entirely; OrbitControls + animateToDistance
         // already call invalidate() implicitly on user interaction.
         frameloop={inView && docVisible ? "always" : "demand"}
