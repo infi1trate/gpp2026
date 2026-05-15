@@ -68,7 +68,14 @@ const PizzaRain = ({ trigger }: PizzaRainProps) => {
       cancelAnimationFrame(frameRef.current);
     }
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // iOS Safari has a hard ~256MB decoded-bitmap budget per tab and is the
+    // slowest at full-viewport Canvas2D fillText. Cap DPR at 1 on iOS to halve
+    // pixel work without a visible difference at emoji sizes (~14-28px).
+    const isIOS =
+      typeof navigator !== "undefined" &&
+      (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && (navigator as Navigator & { maxTouchPoints?: number }).maxTouchPoints! > 1));
+    const dpr = isIOS ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     let width = window.innerWidth;
     let height = window.innerHeight;
 

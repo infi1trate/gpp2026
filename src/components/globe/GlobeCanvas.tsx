@@ -51,6 +51,32 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
   const hoverTimerRef = useRef<number | null>(null);
   const controlsRef = useRef<any>(null);
   const defaultDistanceRef = useRef<number>(6.6);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  // Pause the WebGL render loop when the globe is off-screen. This is the single
+  // biggest mobile/Safari win — three.js + useFrame would otherwise burn CPU/GPU
+  // and battery while the user reads the rest of the long landing page.
+  // R3F supports a dynamic `frameloop` prop; "demand" stops the rAF until invalidate().
+  const [inView, setInView] = useState(true);
+  useEffect(() => {
+    const el = wrapperRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { rootMargin: "200px" }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // Also pause when the tab is hidden (Safari keeps rAF running in background tabs
+  // until throttled — explicit pause prevents wasted work and improves battery).
+  const [docVisible, setDocVisible] = useState(typeof document === "undefined" ? true : !document.hidden);
+  useEffect(() => {
+    const onVis = () => setDocVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
 
   const handleStart = useCallback(() => setIsDragging(true), []);
   const handleEnd = useCallback(() => setIsDragging(false), []);
@@ -156,6 +182,7 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
 
   return (
     <div
+      ref={wrapperRef}
       style={{ width: "100%", height: "100%", position: "relative" }}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
@@ -163,8 +190,11 @@ const GlobeCanvas = forwardRef<GlobeCanvasHandle, GlobeCanvasProps>(({ onSelectC
       <Canvas
         camera={{ position: [0, 0, 6.6], fov: CAMERA_FOV, near: 0.1, far: 30 }}
         style={{ background: "transparent", width: "100%", height: "100%" }}
-        gl={{ alpha: true, antialias: true }}
+        gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
         dpr={[1, 1.5]}
+        // "demand" pauses the render loop entirely; OrbitControls + animateToDistance
+        // already call invalidate() implicitly on user interaction.
+        frameloop={inView && docVisible ? "always" : "demand"}
       >
         <ambientLight intensity={1.1} />
         <directionalLight position={[3, 5, 4]} intensity={0.15} />
