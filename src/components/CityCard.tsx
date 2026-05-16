@@ -53,11 +53,6 @@ function fetchCityPhotos(slug: string): Promise<string[]> {
   return p;
 }
 
-function getAttendeeCount(name: string): number {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) hash = ((hash << 5) - hash + name.charCodeAt(i)) | 0;
-  return 18 + Math.abs(hash % 120);
-}
 
 function formatEventDate(iso: string | null, tz: string | null): { date: string; time: string } | null {
   if (!iso) return null;
@@ -218,7 +213,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   const eventDateInfo = hasEvent ? formatEventDate(rsvpEvent!.date, rsvpEvent!.timezone) : null;
   const eventEndInfo = hasEvent ? formatEventDate(rsvpEvent!.endTime, rsvpEvent!.timezone) : null;
   const hasGuestCount = hasEvent && typeof rsvpEvent!.guestCount === "number" && rsvpEvent!.guestCount > 0;
-  const attendees = hasGuestCount ? rsvpEvent!.guestCount : getAttendeeCount(city.name);
+  const attendees = hasGuestCount ? rsvpEvent!.guestCount! : 0;
   const venue = hasEvent ? (rsvpEvent!.venueName || rsvpEvent!.address) : null;
   // Deterministic fallback: every manifest city has a landing page at rsv.pizza/{slug}.
   // Used when API metadata isn't available so we still surface an RSVP CTA instead
@@ -233,7 +228,9 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
     : "rsvp";
   const showDateRow = !!eventDateInfo?.date || !hasEvent;
   const showTimeRow = !!eventDateInfo?.time || !hasEvent;
-  const showAttendeeRow = hasGuestCount || !hasEvent;
+  // Only show attendee count when it's a real number from the rsv.pizza API.
+  // Never show a fabricated/hash-derived count.
+  const showAttendeeRow = hasGuestCount;
 
   const slideVariants = {
     enter: (dir: number) => ({ x: dir > 0 ? 200 : -200, opacity: 0 }),
