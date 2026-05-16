@@ -53,11 +53,6 @@ function fetchCityPhotos(slug: string): Promise<string[]> {
   return p;
 }
 
-function getAttendeeCount(name: string): number {
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) hash = ((hash << 5) - hash + name.charCodeAt(i)) | 0;
-  return 18 + Math.abs(hash % 120);
-}
 
 function formatEventDate(iso: string | null, tz: string | null): { date: string; time: string } | null {
   if (!iso) return null;
