@@ -213,7 +213,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
   const eventDateInfo = hasEvent ? formatEventDate(rsvpEvent!.date, rsvpEvent!.timezone) : null;
   const eventEndInfo = hasEvent ? formatEventDate(rsvpEvent!.endTime, rsvpEvent!.timezone) : null;
   const hasGuestCount = hasEvent && typeof rsvpEvent!.guestCount === "number" && rsvpEvent!.guestCount > 0;
-  const attendees = hasGuestCount ? rsvpEvent!.guestCount : getAttendeeCount(city.name);
+  const attendees = hasGuestCount ? rsvpEvent!.guestCount! : 0;
   const venue = hasEvent ? (rsvpEvent!.venueName || rsvpEvent!.address) : null;
   // Deterministic fallback: every manifest city has a landing page at rsv.pizza/{slug}.
   // Used when API metadata isn't available so we still surface an RSVP CTA instead
