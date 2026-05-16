@@ -492,23 +492,19 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
 
                 {/* CTAs */}
                 <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                  {!hasEvent || !rsvpEvent?.approved ? (
-                    <PixelButton variant="primary" size="md" className="flex-1" disabled>
-                      Coming Soon
-                    </PixelButton>
-                  ) : (
-                    <PixelButton asChild variant="primary" size="md" className="flex-1">
-                      <a
-                        href={eventUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <ExternalLink />
-                        {ctaMode === "rsvp" ? "RSVP" : "View Event"}
-                      </a>
-                    </PixelButton>
-                  )}
+                  <PixelButton asChild variant="primary" size="md" className="flex-1">
+                    <a
+                      href={eventUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <ExternalLink />
+                      {hasEvent && rsvpEvent?.approved
+                        ? (ctaMode === "rsvp" ? "RSVP" : "View Party")
+                        : "View Party"}
+                    </a>
+                  </PixelButton>
                   <PixelButton asChild variant="outline" size="md">
                     <a
                       href={`https://map.pizzadao.xyz/?city=${city.slug}`}
