@@ -233,7 +233,9 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
     : "rsvp";
   const showDateRow = !!eventDateInfo?.date || !hasEvent;
   const showTimeRow = !!eventDateInfo?.time || !hasEvent;
-  const showAttendeeRow = hasGuestCount || !hasEvent;
+  // Only show attendee count when it's a real number from the rsv.pizza API.
+  // Never show a fabricated/hash-derived count.
+  const showAttendeeRow = hasGuestCount;
 
   const slideVariants = {
     enter: (dir: number) => ({ x: dir > 0 ? 200 : -200, opacity: 0 }),
