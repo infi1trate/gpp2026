@@ -675,6 +675,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     // Score and streak are preserved; spawning is briefly paused by the overlay only.
     if (!finaleTriggeredRef.current && newTotal >= FINALE_UNLOCK_SCORE) {
       finaleTriggeredRef.current = true;
+      trackFinaleUnlocked({ lifetime_pizzas: lifetimeTotalRef.current, total_pizzas: newTotal, city_slug: selectedCitySlug });
       setFinalePhase("transition");
       // Continue normal flow: do not clamp score, do not interrupt streak/bonus pipeline.
     }
