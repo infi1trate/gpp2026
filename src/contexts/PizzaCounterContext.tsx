@@ -318,6 +318,34 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   }, [setFinalePhase, selectedCitySlug]);
   const closeFinale = useCallback(() => setFinalePhase("idle"), [setFinalePhase]);
 
+  // ── Finale warm-up tiers (between Stack 30k and Finale 50k) ──
+  const finaleWarmupTier: 0 | 1 | 2 | 3 = (() => {
+    if (finalePhase !== "idle" || finaleTriggeredRef.current) return 0;
+    if (totalPizzas >= FINALE_WARMUP_TIER3) return 3;
+    if (totalPizzas >= FINALE_WARMUP_TIER2) return 2;
+    if (totalPizzas >= FINALE_WARMUP_TIER1) return 1;
+    return 0;
+  })();
+  const warmupFiredRef = useRef<{ 1: boolean; 2: boolean; 3: boolean }>({ 1: false, 2: false, 3: false });
+  useEffect(() => {
+    if (finaleWarmupTier === 0) return;
+    if (!warmupFiredRef.current[finaleWarmupTier]) {
+      warmupFiredRef.current[finaleWarmupTier] = true;
+      trackFinaleWarmup(finaleWarmupTier, {
+        score: totalPizzas,
+        city_slug: selectedCitySlug,
+        lifetime_pizzas: lifetimeTotalRef.current,
+      });
+      if (finaleWarmupTier === 3) {
+        toast("🎬 Finale incoming — keep going!", {
+          description: `${(FINALE_UNLOCK_SCORE - totalPizzas).toLocaleString()} pizzas to unlock the finale.`,
+          duration: 4000,
+        });
+      }
+    }
+  }, [finaleWarmupTier, totalPizzas, selectedCitySlug]);
+
+
   const STREAK_WARMUP = 3;
   const warmupRef = useRef(0);
   const warmupTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
