@@ -19,6 +19,7 @@ import {
   trackFinaleWarmup,
   type BonusType,
 } from "@/lib/analytics";
+import { stopAllSounds } from "@/lib/audioPreloader";
 
 // ── Finale phases (one-time celebratory sequence; gameplay continues afterward) ──
 export type FinalePhase = "idle" | "transition" | "video" | "endcard";
