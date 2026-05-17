@@ -759,7 +759,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         }, 10000);
       }, 4000);
     }, 1000); // Matches blast outro animation (900ms + 100ms buffer)
-  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
+  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow, emitBonusEnd]);
 
   const endSkyDrop = useCallback((skyDropPizzas: number) => {
     clearAllTimeouts();
@@ -829,7 +829,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         }
       }, 8000);
     }, 6500);
-  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
+  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow, emitBonusEnd]);
 
 
   const endStackParty = useCallback((stackPizzas: number) => {
@@ -901,7 +901,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         }
       }, 8000);
     }, 5200); // 3000ms (stack_outro delay) + 2000ms (globe return) + 200ms buffer
-  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
+  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow, emitBonusEnd]);
 
   useEffect(() => {
     const id = setInterval(() => {
