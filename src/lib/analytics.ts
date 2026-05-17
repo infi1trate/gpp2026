@@ -67,6 +67,8 @@ export const trackBonusEnd = (
   props: Props,
 ) => track("bonus_end", { bonus_type, ...props });
 
+export const trackFinaleWarmup = (tier: 1 | 2 | 3, props?: Props) =>
+  track("finale_warmup", { tier, ...props });
 export const trackFinaleUnlocked = (props?: Props) => track("finale_unlocked", props);
 export const trackFinaleVideoStarted = (props?: Props) => track("finale_video_started", props);
 export const trackFinaleVideoFinished = (props?: Props) => track("finale_video_finished", props);
