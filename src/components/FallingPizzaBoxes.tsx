@@ -197,6 +197,18 @@ const FallingPizzaBoxes = () => {
     increment(totalAmount);
     if (selectedCitySlug) addCityPizzas(selectedCitySlug, totalAmount);
 
+    trackParachuteTap({
+      base_score: baseAmount,
+      combo: newCombo,
+      multiplier: mult,
+      streak_bonus: streakBonus?.bonus ?? 0,
+      streak_threshold: streakBonus ? Number(streakBonus.label.split(" ")[0]) : null,
+      total_awarded: totalAmount,
+      city_slug: selectedCitySlug,
+      lifetime_pizzas: lifetimePizzas,
+      phase: state.phase,
+    });
+
     playSound("/sounds/pizza-explosion.mp3", { volume: 0.25 });
 
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
