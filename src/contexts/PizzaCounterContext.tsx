@@ -589,6 +589,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       debugLog("START STACK PARTY", { totalPizzas: totalPizzasRef.current });
       queuedBonusRef.current = null;
       setGameState("stack_intro");
+      emitBonusStart("stack_party", milestone);
       setState({ count: currentCombo, phase: "blast-announce" });
 
       blastStartTimeoutRef.current = setTimeout(() => {
