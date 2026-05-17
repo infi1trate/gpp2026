@@ -694,6 +694,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     clearAllTimeouts();
     queuedBonusRef.current = null;
     setGameState("bonus_blast_outro");
+    emitBonusEnd("pizza_blast", blastPizzas);
 
     const prevTotal = totalPizzasRef.current;
     const restoredCount = preBlastCountRef.current + blastPizzas;
