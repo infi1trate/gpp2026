@@ -629,34 +629,35 @@ const HeroSection = () => {
             </PixelButton>
           </motion.div>
 
-          {/* Presented by PizzaDAO — trusted organizer badge */}
-          <motion.a
-            href="https://pizzadao.org"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => track("hero_pizzadao_badge", { href: "https://pizzadao.org" })}
-            initial={{ opacity: 0, y: 8 }}
+          {/* Presented by PizzaDAO — editorial signature */}
+          <motion.div
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 1.0, duration: 0.5 }}
-            whileHover={{ y: -1 }}
-            className="group mt-3 sm:mt-4 inline-flex items-center gap-2.5 self-center lg:self-start px-3.5 py-1.5 rounded-full border-2 transition-shadow duration-200"
-            style={{
-              background: "hsla(0, 0%, 100%, 0.85)",
-              borderColor: "hsl(var(--border) / 0.6)",
-              boxShadow: "0 2px 0 0 hsl(var(--border) / 0.6)",
-            }}
+            className="mt-6 sm:mt-7 self-center lg:self-start flex flex-wrap items-center gap-x-3 gap-y-1"
           >
-            <img src={pizzadaoLogo} alt="PizzaDAO" className="w-5 h-5 object-contain" />
-            <span className="font-hub text-[11px] sm:text-xs text-foreground/80">
-              Presented by <strong className="font-semibold text-foreground">PizzaDAO</strong>
+            <img
+              src={pizzadaoLogo}
+              alt=""
+              aria-hidden="true"
+              className="w-4 h-4 object-contain opacity-80 grayscale"
+            />
+            <span className="font-hub text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-foreground/60">
+              Presented by PizzaDAO
             </span>
-            <span className="font-hub text-[11px] sm:text-xs text-primary/80 group-hover:text-primary transition-colors hidden sm:inline">
-              Explore the community →
-            </span>
-            <span className="font-hub text-[11px] text-primary/80 group-hover:text-primary transition-colors sm:hidden">
-              →
-            </span>
-          </motion.a>
+            <a
+              href="https://pizzadao.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => track("hero_pizzadao_badge", { href: "https://pizzadao.org" })}
+              className="group font-hub text-[11px] sm:text-xs text-primary/90 hover:text-primary inline-flex items-center gap-1"
+            >
+              <span className="border-b border-transparent group-hover:border-current transition-colors">
+                Explore the community
+              </span>
+              <span className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
+            </a>
+          </motion.div>
 
           {/* Hero search — direct hand-off to the lower Find Your Party section */}
           <motion.div
