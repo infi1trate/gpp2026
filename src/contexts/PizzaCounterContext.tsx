@@ -270,6 +270,39 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   }, []);
   const finaleTriggeredRef = useRef(false);
 
+  // ── Bonus timing (PostHog) ──
+  const bonusStartedAtRef = useRef<number | null>(null);
+  const activeBonusTypeRef = useRef<BonusType | null>(null);
+  const activeBonusTriggerScoreRef = useRef<number>(0);
+
+  const emitBonusStart = useCallback((type: BonusType, triggerScore: number) => {
+    bonusStartedAtRef.current = performance.now();
+    activeBonusTypeRef.current = type;
+    activeBonusTriggerScoreRef.current = triggerScore;
+    trackBonusStart(type, {
+      trigger_score: triggerScore,
+      chain_multiplier: 1 + chainCountRef.current * 0.5,
+      lifetime_pizzas: lifetimeTotalRef.current,
+      city_slug: selectedCitySlug,
+    });
+  }, [selectedCitySlug]);
+
+  const emitBonusEnd = useCallback((type: BonusType, pizzasAwarded: number, extra?: Record<string, unknown>) => {
+    const startedAt = bonusStartedAtRef.current;
+    trackBonusEnd(type, {
+      trigger_score: activeBonusTriggerScoreRef.current,
+      chain_multiplier: 1 + chainCountRef.current * 0.5,
+      lifetime_pizzas: lifetimeTotalRef.current,
+      city_slug: selectedCitySlug,
+      duration_ms: startedAt != null ? Math.round(performance.now() - startedAt) : null,
+      pizzas_awarded: pizzasAwarded,
+      outcome: "completed",
+      ...extra,
+    });
+    bonusStartedAtRef.current = null;
+    activeBonusTypeRef.current = null;
+  }, [selectedCitySlug]);
+
   const startFinaleVideo = useCallback(() => setFinalePhase("video"), [setFinalePhase]);
   const finishFinaleVideo = useCallback(() => setFinalePhase("endcard"), [setFinalePhase]);
   const closeFinale = useCallback(() => setFinalePhase("idle"), [setFinalePhase]);
