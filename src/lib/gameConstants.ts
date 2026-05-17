@@ -22,6 +22,11 @@ export const SECOND_BONUS_SCORE = 10_000; // bonus_2: Sky Drop
 export const FINAL_BONUS_SCORE = 30_000;  // final_bonus: Stack the Party
 export const FINALE_UNLOCK_SCORE = 50_000; // triggers finale sequence (one-time per run, gameplay continues)
 
+// ── Finale warm-up tiers (between Stack the Party 30k and Finale 50k) ──
+export const FINALE_WARMUP_TIER1 = 38_000; // "Heating up"
+export const FINALE_WARMUP_TIER2 = 44_000; // "Almost there"
+export const FINALE_WARMUP_TIER3 = 49_000; // "Finale incoming"
+
 // ── Finale ──
 export const FINALE_VIDEO_URL =
   "https://www.dropbox.com/scl/fi/kzlju1p7luo6uhypjuqvq/PizzaDAO-Benny-Game-Video540.mp4?rlkey=ag5sv9myru0owugkukm2r9kxu&raw=1";

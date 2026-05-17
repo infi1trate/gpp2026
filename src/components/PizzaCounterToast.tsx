@@ -83,8 +83,17 @@ const CARD_ANIM = {
   transition: { type: "spring" as const, stiffness: 340, damping: 22, mass: 0.8 },
 };
 
+const WARMUP_CONFIG = {
+  1: { label: "🔥 Heating up", color: "hsl(35, 95%, 55%)", glow: "0 0 14px hsla(35, 95%, 55%, 0.55)", pulse: 1.6 },
+  2: { label: "🔥🔥 Almost there", color: "hsl(15, 90%, 52%)", glow: "0 0 18px hsla(15, 90%, 52%, 0.7)", pulse: 1.0 },
+  3: { label: "🎬 FINALE INCOMING", color: "hsl(0, 90%, 50%)", glow: "0 0 24px hsla(0, 90%, 50%, 0.85), 0 0 8px hsla(45, 95%, 60%, 0.7)", pulse: 0.65 },
+} as const;
+
+const FINALE_TARGET = 50_000;
+const FINALE_PROGRESS_BASE = 30_000;
+
 const PizzaCounterToast = () => {
-  const { state, streakSummary, milestoneInfo, totalPizzas, finalePhase } = usePizzaCounter();
+  const { state, streakSummary, milestoneInfo, totalPizzas, finalePhase, finaleWarmupTier } = usePizzaCounter();
   const [displayCount, setDisplayCount] = useState(0);
   const [particles, setParticles] = useState<CelebrationParticle[]>([]);
   const prevCount = useRef(0);
@@ -99,6 +108,9 @@ const PizzaCounterToast = () => {
 
   const isBonusPhase = state.phase === "blast-announce" || state.phase === "blast-active" || state.phase === "blast-summary";
   const showHeatBar = milestoneInfo.nextMilestone !== null && state.phase === "active" && !isBonusPhase;
+  const warmup = finaleWarmupTier > 0 ? WARMUP_CONFIG[finaleWarmupTier] : null;
+  const finaleProgress = Math.min(1, Math.max(0, (totalPizzas - FINALE_PROGRESS_BASE) / (FINALE_TARGET - FINALE_PROGRESS_BASE)));
+  const showFinaleBar = finaleWarmupTier >= 2 && !isBonusPhase;
 
   // Animate count up
   useEffect(() => {
@@ -172,16 +184,23 @@ const PizzaCounterToast = () => {
           {/* Toast body — outer shell */}
           <motion.div
             className="relative overflow-hidden"
-            style={CARD_STYLE}
+            style={{
+              ...CARD_STYLE,
+              ...(warmup ? { boxShadow: `${(CARD_STYLE as { boxShadow?: string }).boxShadow ?? ""}, ${warmup.glow}` } : null),
+            }}
             animate={
               isCelebrating
                 ? { scale: [1, 1.06, 1.02, 1.04, 1], rotate: [0, -1.5, 1.5, -0.5, 0] }
-                : { scale: 1, rotate: 0 }
+                : warmup
+                  ? { scale: [1, 1.02, 1], rotate: 0 }
+                  : { scale: 1, rotate: 0 }
             }
             transition={
               isCelebrating
                 ? { duration: 0.5, ease: "easeInOut" }
-                : { type: "spring", stiffness: 300, damping: 20 }
+                : warmup
+                  ? { duration: warmup.pulse, repeat: Infinity, ease: "easeInOut" }
+                  : { type: "spring", stiffness: 300, damping: 20 }
             }
             layout
           >
@@ -328,6 +347,63 @@ const PizzaCounterToast = () => {
                         }}
                       />
                     </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Finale warm-up strip — appears after Stack the Party (≥38k) */}
+            <AnimatePresence>
+              {warmup && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  className="overflow-hidden"
+                  style={{ borderTop: "1px solid hsla(0, 0%, 100%, 0.4)" }}
+                >
+                  <div className="px-5 pt-2.5 pb-3">
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <motion.span
+                        className="font-display text-[11px] sm:text-[12px] font-bold uppercase tracking-wider whitespace-nowrap"
+                        style={{ color: warmup.color, textShadow: `0 0 10px ${warmup.color}` }}
+                        animate={{ opacity: [0.85, 1, 0.85] }}
+                        transition={{ duration: warmup.pulse, repeat: Infinity, ease: "easeInOut" }}
+                      >
+                        {warmup.label}
+                      </motion.span>
+                      {showFinaleBar && (
+                        <span
+                          className="font-data text-[10px] whitespace-nowrap tabular-nums"
+                          style={{ color: "hsl(var(--muted-foreground))" }}
+                        >
+                          {formatNumber(totalPizzas)} / {formatNumber(FINALE_TARGET)}
+                        </span>
+                      )}
+                    </div>
+                    {showFinaleBar && (
+                      <div
+                        className="w-full h-1.5 rounded-full overflow-hidden"
+                        style={{ background: "hsl(var(--border) / 0.3)" }}
+                      >
+                        <motion.div
+                          className="h-full rounded-full"
+                          style={{
+                            background: `linear-gradient(90deg, hsl(45, 95%, 57%), ${warmup.color})`,
+                            boxShadow: warmup.glow,
+                          }}
+                          animate={{
+                            width: `${Math.max(finaleProgress * 100, 4)}%`,
+                            ...(finaleWarmupTier === 3 ? { opacity: [0.7, 1, 0.7] } : {}),
+                          }}
+                          transition={{
+                            width: { type: "spring", stiffness: 200, damping: 22 },
+                            opacity: { repeat: Infinity, duration: 0.65, ease: "easeInOut" },
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
                 </motion.div>
               )}

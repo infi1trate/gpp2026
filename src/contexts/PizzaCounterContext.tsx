@@ -6,6 +6,9 @@ import {
   SECOND_BONUS_SCORE,
   FINAL_BONUS_SCORE,
   FINALE_UNLOCK_SCORE,
+  FINALE_WARMUP_TIER1,
+  FINALE_WARMUP_TIER2,
+  FINALE_WARMUP_TIER3,
 } from "@/lib/gameConstants";
 import {
   trackBonusStart,
@@ -13,6 +16,7 @@ import {
   trackFinaleUnlocked,
   trackFinaleVideoStarted,
   trackFinaleVideoFinished,
+  trackFinaleWarmup,
   type BonusType,
 } from "@/lib/analytics";
 
@@ -90,6 +94,7 @@ interface PizzaCounterContextValue {
   finishFinaleVideo: () => void;
   playAgain: () => void;
   closeFinale: () => void;
+  finaleWarmupTier: 0 | 1 | 2 | 3;
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
@@ -312,6 +317,34 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setFinalePhase("endcard");
   }, [setFinalePhase, selectedCitySlug]);
   const closeFinale = useCallback(() => setFinalePhase("idle"), [setFinalePhase]);
+
+  // ── Finale warm-up tiers (between Stack 30k and Finale 50k) ──
+  const finaleWarmupTier: 0 | 1 | 2 | 3 = (() => {
+    if (finalePhase !== "idle" || finaleTriggeredRef.current) return 0;
+    if (totalPizzas >= FINALE_WARMUP_TIER3) return 3;
+    if (totalPizzas >= FINALE_WARMUP_TIER2) return 2;
+    if (totalPizzas >= FINALE_WARMUP_TIER1) return 1;
+    return 0;
+  })();
+  const warmupFiredRef = useRef<{ 1: boolean; 2: boolean; 3: boolean }>({ 1: false, 2: false, 3: false });
+  useEffect(() => {
+    if (finaleWarmupTier === 0) return;
+    if (!warmupFiredRef.current[finaleWarmupTier]) {
+      warmupFiredRef.current[finaleWarmupTier] = true;
+      trackFinaleWarmup(finaleWarmupTier, {
+        score: totalPizzas,
+        city_slug: selectedCitySlug,
+        lifetime_pizzas: lifetimeTotalRef.current,
+      });
+      if (finaleWarmupTier === 3) {
+        toast("🎬 Finale incoming — keep going!", {
+          description: `${(FINALE_UNLOCK_SCORE - totalPizzas).toLocaleString()} pizzas to unlock the finale.`,
+          duration: 4000,
+        });
+      }
+    }
+  }, [finaleWarmupTier, totalPizzas, selectedCitySlug]);
+
 
   const STREAK_WARMUP = 3;
   const warmupRef = useRef(0);
@@ -915,6 +948,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const playAgain = useCallback(() => {
     clearAllTimeouts();
     finaleTriggeredRef.current = false;
+    warmupFiredRef.current = { 1: false, 2: false, 3: false };
     setFinalePhase("idle");
     sessionCommittedRef.current = 0;
     committedVisibleBaseRef.current = 0;
@@ -949,6 +983,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       stackProgress, setStackProgress,
       bonusChainMultiplier,
       finalePhase, startFinaleVideo, finishFinaleVideo, playAgain, closeFinale,
+      finaleWarmupTier,
     }}>
       {children}
     </PizzaCounterContext.Provider>
