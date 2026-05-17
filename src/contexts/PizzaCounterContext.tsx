@@ -94,6 +94,7 @@ interface PizzaCounterContextValue {
   finishFinaleVideo: () => void;
   playAgain: () => void;
   closeFinale: () => void;
+  finaleWarmupTier: 0 | 1 | 2 | 3;
 }
 
 const PizzaCounterContext = createContext<PizzaCounterContextValue | null>(null);
