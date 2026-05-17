@@ -7,6 +7,7 @@ import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance"
 import SpeechBubble, { getRandomCopy } from "./SpeechBubble";
 import { PIZZA_BOX_SCORE, STREAK_BONUSES } from "@/lib/gameConstants";
 import { useSearchActive } from "@/lib/searchActivity";
+import { trackParachuteTap } from "@/lib/analytics";
 
 // ── Click combo multiplier tiers ──
 function getClickMultiplier(combo: number): { mult: number; label: string } {
