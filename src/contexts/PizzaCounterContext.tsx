@@ -948,6 +948,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   const playAgain = useCallback(() => {
     clearAllTimeouts();
     finaleTriggeredRef.current = false;
+    warmupFiredRef.current = { 1: false, 2: false, 3: false };
     setFinalePhase("idle");
     sessionCommittedRef.current = 0;
     committedVisibleBaseRef.current = 0;
