@@ -74,6 +74,9 @@ const Index = () => {
           {/* Partners */}
           <PartnersSection />
 
+          {/* About PizzaDAO — community context */}
+          <AboutPizzaDaoSection />
+
           {/* Full-width emphasis — the mission statement */}
           <FullWidthEmphasis
             accent="May 22, 2026"
