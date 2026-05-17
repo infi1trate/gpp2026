@@ -303,8 +303,14 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     activeBonusTypeRef.current = null;
   }, [selectedCitySlug]);
 
-  const startFinaleVideo = useCallback(() => setFinalePhase("video"), [setFinalePhase]);
-  const finishFinaleVideo = useCallback(() => setFinalePhase("endcard"), [setFinalePhase]);
+  const startFinaleVideo = useCallback(() => {
+    trackFinaleVideoStarted({ lifetime_pizzas: lifetimeTotalRef.current, total_pizzas: totalPizzasRef.current, city_slug: selectedCitySlug });
+    setFinalePhase("video");
+  }, [setFinalePhase, selectedCitySlug]);
+  const finishFinaleVideo = useCallback(() => {
+    trackFinaleVideoFinished({ lifetime_pizzas: lifetimeTotalRef.current, total_pizzas: totalPizzasRef.current, city_slug: selectedCitySlug });
+    setFinalePhase("endcard");
+  }, [setFinalePhase, selectedCitySlug]);
   const closeFinale = useCallback(() => setFinalePhase("idle"), [setFinalePhase]);
 
   const STREAK_WARMUP = 3;
