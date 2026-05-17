@@ -591,6 +591,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setTimeout(() => {
       debugLog("START SKY DROP", { totalPizzas: totalPizzasRef.current });
       queuedBonusRef.current = null;
+      stopAllSounds();
       setGameState("skydrop_intro");
       emitBonusStart("sky_drop", SKYDROP_THRESHOLD);
       setState({ count: currentCombo, phase: "blast-announce" });
