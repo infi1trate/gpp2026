@@ -535,6 +535,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     // 1.2s intentional delay before entering bonus mode
     setTimeout(() => {
       debugLog("START BONUS BLAST", { milestone, totalPizzas: totalPizzasRef.current });
+      stopAllSounds();
       setGameState("bonus_blast_intro");
       emitBonusStart("pizza_blast", milestone);
 
