@@ -351,6 +351,63 @@ const PizzaCounterToast = () => {
                 </motion.div>
               )}
             </AnimatePresence>
+
+            {/* Finale warm-up strip — appears after Stack the Party (≥38k) */}
+            <AnimatePresence>
+              {warmup && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  className="overflow-hidden"
+                  style={{ borderTop: "1px solid hsla(0, 0%, 100%, 0.4)" }}
+                >
+                  <div className="px-5 pt-2.5 pb-3">
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <motion.span
+                        className="font-display text-[11px] sm:text-[12px] font-bold uppercase tracking-wider whitespace-nowrap"
+                        style={{ color: warmup.color, textShadow: `0 0 10px ${warmup.color}` }}
+                        animate={{ opacity: [0.85, 1, 0.85] }}
+                        transition={{ duration: warmup.pulse, repeat: Infinity, ease: "easeInOut" }}
+                      >
+                        {warmup.label}
+                      </motion.span>
+                      {showFinaleBar && (
+                        <span
+                          className="font-data text-[10px] whitespace-nowrap tabular-nums"
+                          style={{ color: "hsl(var(--muted-foreground))" }}
+                        >
+                          {formatNumber(totalPizzas)} / {formatNumber(FINALE_TARGET)}
+                        </span>
+                      )}
+                    </div>
+                    {showFinaleBar && (
+                      <div
+                        className="w-full h-1.5 rounded-full overflow-hidden"
+                        style={{ background: "hsl(var(--border) / 0.3)" }}
+                      >
+                        <motion.div
+                          className="h-full rounded-full"
+                          style={{
+                            background: `linear-gradient(90deg, hsl(45, 95%, 57%), ${warmup.color})`,
+                            boxShadow: warmup.glow,
+                          }}
+                          animate={{
+                            width: `${Math.max(finaleProgress * 100, 4)}%`,
+                            ...(finaleWarmupTier === 3 ? { opacity: [0.7, 1, 0.7] } : {}),
+                          }}
+                          transition={{
+                            width: { type: "spring", stiffness: 200, damping: 22 },
+                            opacity: { repeat: Infinity, duration: 0.65, ease: "easeInOut" },
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
             </div>
           </motion.div>
         </motion.div>
