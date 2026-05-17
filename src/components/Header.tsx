@@ -99,7 +99,7 @@ const Header = () => {
                 rel="noopener noreferrer"
                 onClick={() => trackButtonClick("host_a_party", { location: "header_desktop" })}
               >
-                Host a Party
+Find your party
               </a>
             </PixelButton>
 
@@ -214,7 +214,7 @@ const Header = () => {
                         setMobileOpen(false);
                       }}
                     >
-                      Host a Party
+                      Find your party
                     </a>
                   </PixelButton>
                 </motion.div>
