@@ -528,7 +528,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         setGameState("bonus_blast_active");
       }, 2500);
     }, 1200); // 1.2s pre-bonus breathing
-  }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
+  }, [claimMilestone, clearAllTimeouts, clearP2Queue, emitBonusStart]);
 
   const triggerSkyDrop = useCallback((currentCombo: number) => {
     if (bonusPendingRef.current) return;
@@ -564,7 +564,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         setGameState("skydrop_active");
       }, 1200);
     }, 1200); // 1.2s pre-bonus breathing
-  }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
+  }, [claimMilestone, clearAllTimeouts, clearP2Queue, emitBonusStart]);
 
   const triggerStackParty = useCallback((currentCombo: number, milestone: number) => {
     if (bonusPendingRef.current) return;
@@ -596,7 +596,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         setGameState("stack_active");
       }, 2000);
     }, 1200);
-  }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
+  }, [claimMilestone, clearAllTimeouts, clearP2Queue, emitBonusStart]);
 
   const checkBonusTrigger = useCallback((prevTotal: number, newTotal: number, currentCombo: number, force = false) => {
     if (bonusPendingRef.current || gameStateRef.current !== "hero_default") return false;
