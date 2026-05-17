@@ -7,6 +7,7 @@ import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance"
 import { BUS_SMASH_SCORE } from "@/lib/gameConstants";
 import { useSearchActive } from "@/lib/searchActivity";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { trackBusTap } from "@/lib/analytics";
 
 interface BurstParticle {
   id: number;
@@ -75,7 +76,7 @@ const HeroBus = () => {
   const [bursts, setBursts] = useState<Burst[]>([]);
   const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const lastTapRef = useRef(0);
-  const { increment, selectedCitySlug, state, blastState } = usePizzaCounter();
+  const { increment, selectedCitySlug, state, blastState, lifetimePizzas } = usePizzaCounter();
   const blastActive = state.phase === "blast-announce" || state.phase === "blast-active";
   const bonusActive = blastState !== "hero_default";
   const tier = useDeviceTier();
@@ -132,6 +133,14 @@ const HeroBus = () => {
 
     increment(BUS_SMASH_SCORE);
     if (selectedCitySlug) addCityPizzas(selectedCitySlug, BUS_SMASH_SCORE);
+
+    trackBusTap({
+      score: BUS_SMASH_SCORE,
+      in_streak: inStreak,
+      city_slug: selectedCitySlug,
+      lifetime_pizzas: lifetimePizzas,
+      device_tier: tier,
+    });
 
     if (!reduced) {
       const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();

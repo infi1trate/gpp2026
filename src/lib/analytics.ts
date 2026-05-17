@@ -51,6 +51,26 @@ export const trackSponsorClick = (sponsor: string, props?: Props) =>
 export const trackImpression = (name: string, props?: Props) =>
   track("section_impression", { name, ...props });
 
+// ── Gameplay events ──
+export const trackParachuteTap = (props: Props) => track("parachute_tap", props);
+export const trackBusTap = (props: Props) => track("bus_tap", props);
+
+export type BonusType = "pizza_blast" | "sky_drop" | "stack_party";
+
+export const trackBonusStart = (
+  bonus_type: BonusType,
+  props?: Props,
+) => track("bonus_start", { bonus_type, ...props });
+
+export const trackBonusEnd = (
+  bonus_type: BonusType,
+  props: Props,
+) => track("bonus_end", { bonus_type, ...props });
+
+export const trackFinaleUnlocked = (props?: Props) => track("finale_unlocked", props);
+export const trackFinaleVideoStarted = (props?: Props) => track("finale_video_started", props);
+export const trackFinaleVideoFinished = (props?: Props) => track("finale_video_finished", props);
+
 /** Mount once at the router root — fires page_open on every route change. */
 export function RouteTracker() {
   const location = useLocation();

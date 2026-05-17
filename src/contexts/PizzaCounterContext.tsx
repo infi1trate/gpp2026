@@ -7,6 +7,14 @@ import {
   FINAL_BONUS_SCORE,
   FINALE_UNLOCK_SCORE,
 } from "@/lib/gameConstants";
+import {
+  trackBonusStart,
+  trackBonusEnd,
+  trackFinaleUnlocked,
+  trackFinaleVideoStarted,
+  trackFinaleVideoFinished,
+  type BonusType,
+} from "@/lib/analytics";
 
 // ── Finale phases (one-time celebratory sequence; gameplay continues afterward) ──
 export type FinalePhase = "idle" | "transition" | "video" | "endcard";
@@ -262,8 +270,47 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   }, []);
   const finaleTriggeredRef = useRef(false);
 
-  const startFinaleVideo = useCallback(() => setFinalePhase("video"), [setFinalePhase]);
-  const finishFinaleVideo = useCallback(() => setFinalePhase("endcard"), [setFinalePhase]);
+  // ── Bonus timing (PostHog) ──
+  const bonusStartedAtRef = useRef<number | null>(null);
+  const activeBonusTypeRef = useRef<BonusType | null>(null);
+  const activeBonusTriggerScoreRef = useRef<number>(0);
+
+  const emitBonusStart = useCallback((type: BonusType, triggerScore: number) => {
+    bonusStartedAtRef.current = performance.now();
+    activeBonusTypeRef.current = type;
+    activeBonusTriggerScoreRef.current = triggerScore;
+    trackBonusStart(type, {
+      trigger_score: triggerScore,
+      chain_multiplier: 1 + chainCountRef.current * 0.5,
+      lifetime_pizzas: lifetimeTotalRef.current,
+      city_slug: selectedCitySlug,
+    });
+  }, [selectedCitySlug]);
+
+  const emitBonusEnd = useCallback((type: BonusType, pizzasAwarded: number, extra?: Record<string, unknown>) => {
+    const startedAt = bonusStartedAtRef.current;
+    trackBonusEnd(type, {
+      trigger_score: activeBonusTriggerScoreRef.current,
+      chain_multiplier: 1 + chainCountRef.current * 0.5,
+      lifetime_pizzas: lifetimeTotalRef.current,
+      city_slug: selectedCitySlug,
+      duration_ms: startedAt != null ? Math.round(performance.now() - startedAt) : null,
+      pizzas_awarded: pizzasAwarded,
+      outcome: "completed",
+      ...extra,
+    });
+    bonusStartedAtRef.current = null;
+    activeBonusTypeRef.current = null;
+  }, [selectedCitySlug]);
+
+  const startFinaleVideo = useCallback(() => {
+    trackFinaleVideoStarted({ lifetime_pizzas: lifetimeTotalRef.current, total_pizzas: totalPizzasRef.current, city_slug: selectedCitySlug });
+    setFinalePhase("video");
+  }, [setFinalePhase, selectedCitySlug]);
+  const finishFinaleVideo = useCallback(() => {
+    trackFinaleVideoFinished({ lifetime_pizzas: lifetimeTotalRef.current, total_pizzas: totalPizzasRef.current, city_slug: selectedCitySlug });
+    setFinalePhase("endcard");
+  }, [setFinalePhase, selectedCitySlug]);
   const closeFinale = useCallback(() => setFinalePhase("idle"), [setFinalePhase]);
 
   const STREAK_WARMUP = 3;
@@ -455,6 +502,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setTimeout(() => {
       debugLog("START BONUS BLAST", { milestone, totalPizzas: totalPizzasRef.current });
       setGameState("bonus_blast_intro");
+      emitBonusStart("pizza_blast", milestone);
 
       countRef.current = currentCombo;
       const newGlobal = getSimulatedGlobal(lifetimeTotalRef.current);
@@ -480,7 +528,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         setGameState("bonus_blast_active");
       }, 2500);
     }, 1200); // 1.2s pre-bonus breathing
-  }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
+  }, [claimMilestone, clearAllTimeouts, clearP2Queue, emitBonusStart]);
 
   const triggerSkyDrop = useCallback((currentCombo: number) => {
     if (bonusPendingRef.current) return;
@@ -509,13 +557,14 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       debugLog("START SKY DROP", { totalPizzas: totalPizzasRef.current });
       queuedBonusRef.current = null;
       setGameState("skydrop_intro");
+      emitBonusStart("sky_drop", SKYDROP_THRESHOLD);
       setState({ count: currentCombo, phase: "blast-announce" });
 
       blastStartTimeoutRef.current = setTimeout(() => {
         setGameState("skydrop_active");
       }, 1200);
     }, 1200); // 1.2s pre-bonus breathing
-  }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
+  }, [claimMilestone, clearAllTimeouts, clearP2Queue, emitBonusStart]);
 
   const triggerStackParty = useCallback((currentCombo: number, milestone: number) => {
     if (bonusPendingRef.current) return;
@@ -540,13 +589,14 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       debugLog("START STACK PARTY", { totalPizzas: totalPizzasRef.current });
       queuedBonusRef.current = null;
       setGameState("stack_intro");
+      emitBonusStart("stack_party", milestone);
       setState({ count: currentCombo, phase: "blast-announce" });
 
       blastStartTimeoutRef.current = setTimeout(() => {
         setGameState("stack_active");
       }, 2000);
     }, 1200);
-  }, [claimMilestone, clearAllTimeouts, clearP2Queue]);
+  }, [claimMilestone, clearAllTimeouts, clearP2Queue, emitBonusStart]);
 
   const checkBonusTrigger = useCallback((prevTotal: number, newTotal: number, currentCombo: number, force = false) => {
     if (bonusPendingRef.current || gameStateRef.current !== "hero_default") return false;
@@ -625,6 +675,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     // Score and streak are preserved; spawning is briefly paused by the overlay only.
     if (!finaleTriggeredRef.current && newTotal >= FINALE_UNLOCK_SCORE) {
       finaleTriggeredRef.current = true;
+      trackFinaleUnlocked({ lifetime_pizzas: lifetimeTotalRef.current, total_pizzas: newTotal, city_slug: selectedCitySlug });
       setFinalePhase("transition");
       // Continue normal flow: do not clamp score, do not interrupt streak/bonus pipeline.
     }
@@ -644,6 +695,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     clearAllTimeouts();
     queuedBonusRef.current = null;
     setGameState("bonus_blast_outro");
+    emitBonusEnd("pizza_blast", blastPizzas);
 
     const prevTotal = totalPizzasRef.current;
     const restoredCount = preBlastCountRef.current + blastPizzas;
@@ -707,12 +759,13 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         }, 10000);
       }, 4000);
     }, 1000); // Matches blast outro animation (900ms + 100ms buffer)
-  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
+  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow, emitBonusEnd]);
 
   const endSkyDrop = useCallback((skyDropPizzas: number) => {
     clearAllTimeouts();
     queuedBonusRef.current = null;
     setGameState("skydrop_score");
+    emitBonusEnd("sky_drop", skyDropPizzas);
 
     const prevTotal = totalPizzasRef.current;
     const restoredCount = preBlastCountRef.current + skyDropPizzas;
@@ -776,13 +829,14 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         }
       }, 8000);
     }, 6500);
-  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
+  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow, emitBonusEnd]);
 
 
   const endStackParty = useCallback((stackPizzas: number) => {
     clearAllTimeouts();
     queuedBonusRef.current = null;
     setGameState("stack_score");
+    emitBonusEnd("stack_party", stackPizzas);
 
     const prevTotal = totalPizzasRef.current;
     const restoredCount = preBlastCountRef.current + stackPizzas;
@@ -847,7 +901,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
         }
       }, 8000);
     }, 5200); // 3000ms (stack_outro delay) + 2000ms (globe return) + 200ms buffer
-  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow]);
+  }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow, emitBonusEnd]);
 
   useEffect(() => {
     const id = setInterval(() => {

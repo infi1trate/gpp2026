@@ -7,6 +7,7 @@ import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance"
 import SpeechBubble, { getRandomCopy } from "./SpeechBubble";
 import { PIZZA_BOX_SCORE, STREAK_BONUSES } from "@/lib/gameConstants";
 import { useSearchActive } from "@/lib/searchActivity";
+import { trackParachuteTap } from "@/lib/analytics";
 
 // ── Click combo multiplier tiers ──
 function getClickMultiplier(combo: number): { mult: number; label: string } {
@@ -128,7 +129,7 @@ const FallingPizzaBoxes = () => {
   const clickComboRef = useRef(0);
   const lastClickTimeRef = useRef(0);
   const comboDecayRef = useRef<ReturnType<typeof setTimeout>>();
-  const { increment, selectedCitySlug, state, milestoneProgress, blastState } = usePizzaCounter();
+  const { increment, selectedCitySlug, state, milestoneProgress, blastState, lifetimePizzas } = usePizzaCounter();
   const blastActive = state.phase === "blast-announce" || state.phase === "blast-active";
   const bonusActive = blastState !== "hero_default";
   const tier = useDeviceTier();
@@ -195,6 +196,18 @@ const FallingPizzaBoxes = () => {
 
     increment(totalAmount);
     if (selectedCitySlug) addCityPizzas(selectedCitySlug, totalAmount);
+
+    trackParachuteTap({
+      base_score: baseAmount,
+      combo: newCombo,
+      multiplier: mult,
+      streak_bonus: streakBonus?.bonus ?? 0,
+      streak_threshold: streakBonus ? Number(streakBonus.label.split(" ")[0]) : null,
+      total_awarded: totalAmount,
+      city_slug: selectedCitySlug,
+      lifetime_pizzas: lifetimePizzas,
+      phase: state.phase,
+    });
 
     playSound("/sounds/pizza-explosion.mp3", { volume: 0.25 });
 
