@@ -129,7 +129,7 @@ const FallingPizzaBoxes = () => {
   const clickComboRef = useRef(0);
   const lastClickTimeRef = useRef(0);
   const comboDecayRef = useRef<ReturnType<typeof setTimeout>>();
-  const { increment, selectedCitySlug, state, milestoneProgress, blastState } = usePizzaCounter();
+  const { increment, selectedCitySlug, state, milestoneProgress, blastState, lifetimePizzas } = usePizzaCounter();
   const blastActive = state.phase === "blast-announce" || state.phase === "blast-active";
   const bonusActive = blastState !== "hero_default";
   const tier = useDeviceTier();
