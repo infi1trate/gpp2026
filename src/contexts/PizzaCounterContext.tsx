@@ -764,6 +764,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     clearAllTimeouts();
     queuedBonusRef.current = null;
     setGameState("skydrop_score");
+    emitBonusEnd("sky_drop", skyDropPizzas);
 
     const prevTotal = totalPizzasRef.current;
     const restoredCount = preBlastCountRef.current + skyDropPizzas;
