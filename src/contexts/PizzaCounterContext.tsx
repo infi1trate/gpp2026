@@ -19,6 +19,7 @@ import {
   trackFinaleWarmup,
   type BonusType,
 } from "@/lib/analytics";
+import { stopAllSounds } from "@/lib/audioPreloader";
 
 // ── Finale phases (one-time celebratory sequence; gameplay continues afterward) ──
 export type FinalePhase = "idle" | "transition" | "video" | "endcard";
@@ -534,6 +535,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     // 1.2s intentional delay before entering bonus mode
     setTimeout(() => {
       debugLog("START BONUS BLAST", { milestone, totalPizzas: totalPizzasRef.current });
+      stopAllSounds();
       setGameState("bonus_blast_intro");
       emitBonusStart("pizza_blast", milestone);
 
@@ -589,6 +591,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setTimeout(() => {
       debugLog("START SKY DROP", { totalPizzas: totalPizzasRef.current });
       queuedBonusRef.current = null;
+      stopAllSounds();
       setGameState("skydrop_intro");
       emitBonusStart("sky_drop", SKYDROP_THRESHOLD);
       setState({ count: currentCombo, phase: "blast-announce" });
@@ -621,6 +624,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setTimeout(() => {
       debugLog("START STACK PARTY", { totalPizzas: totalPizzasRef.current });
       queuedBonusRef.current = null;
+      stopAllSounds();
       setGameState("stack_intro");
       emitBonusStart("stack_party", milestone);
       setState({ count: currentCombo, phase: "blast-announce" });

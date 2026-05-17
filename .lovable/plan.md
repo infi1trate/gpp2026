@@ -1,55 +1,34 @@
 ## Goal
 
-After the 3rd bonus (Stack the Party at 30,000), give the player clear, escalating feedback that the finale is approaching — culminating in the existing finale unlock at 50,000.
+When a bonus round begins (Pizza Blast, Sky Drop, Stack the Party), silence any in-flight audio from the prior hero/parachute/bus state so the bonus music and SFX aren't muddied by lingering parachute explosions, bus "molto bene" voice lines, bitcoin pickups, etc.
 
-## UX direction
+## Approach
 
-A persistent, ambient "heating up" signal that lives on the existing pizza counter UI (no new modal — modals would interrupt the climb). Three escalating tiers, all driven by `totalPizzas` between 30,000 and 50,000:
+Add a lightweight active-sound registry to `src/lib/audioPreloader.ts`, then call a new `stopAllSounds()` from the three bonus-start paths in `PizzaCounterContext.tsx`.
 
-```text
-30,000 ──────── 38,000 ──────── 44,000 ──────── 49,000 ── 50,000
-  Stack ends    Tier 1          Tier 2          Tier 3    FINALE
-                "Heating up"    "Almost there"  "Finale
-                                                 incoming"
-```
+### 1. `src/lib/audioPreloader.ts`
 
-- **Tier 1 — Heating up (≥38k):** counter chip gains a warm amber glow + subtle pulse. Small "🔥 Heating up" label appears beside the score.
-- **Tier 2 — Almost there (≥44k):** glow shifts to orange-red, pulse speeds up. A thin progress bar appears under the counter showing distance to 50k. Occasional ember particles drift up from the chip.
-- **Tier 3 — Finale incoming (≥49k):** chip flashes red/gold, label reads "FINALE INCOMING", progress bar pulses. One-time toast at exactly 49k: "🎬 Finale incoming — keep going!"
+- Maintain a `Set<HTMLAudioElement>` of currently playing instances.
+- In `playSound`, register the audio element and auto-unregister on `ended`/`pause`.
+- Export `stopAllSounds()` which iterates the set, calls `pause()`, sets `currentTime = 0`, and clears the set.
+- Also export `stopSoundsByPath(paths: string[])` (optional helper) in case we later want surgical stops; not used initially but cheap.
 
-All tiers clear the moment `finalePhase !== "idle"` (finale takes over).
+This only affects sounds played through `playSound(...)` — that already covers parachute (`FallingPizzaBoxes`) and bus (`HeroBus`). The bonus components use `new Audio(...)` directly and manage their own lifecycle, so they're unaffected.
 
-## Files to change
+### 2. `src/contexts/PizzaCounterContext.tsx`
 
-1. **`src/lib/gameConstants.ts`** — add:
-   ```ts
-   export const FINALE_WARMUP_TIER1 = 38_000;
-   export const FINALE_WARMUP_TIER2 = 44_000;
-   export const FINALE_WARMUP_TIER3 = 49_000;
-   ```
+- Import `stopAllSounds`.
+- Call `stopAllSounds()` at the top of each of the three bonus-start branches (right next to the existing `clearAllTimeouts()` / `clearP2Queue()` calls, before `setGameState("bonus_blast_intro" | "skydrop_intro" | "stack_intro")` and `emitBonusStart(...)`).
 
-2. **`src/contexts/PizzaCounterContext.tsx`** — expose a derived `finaleWarmupTier: 0 | 1 | 2 | 3` from `totalPizzas` (0 once `finalePhase !== "idle"` or once finale fired). Cheap `useMemo`, no new state.
+That single call point guarantees parachute/bus audio is cut the moment a bonus is committed, regardless of which component fired the last sound.
 
-3. **`src/components/PizzaCounterToast.tsx`** (counter chip) — read `finaleWarmupTier`, apply tier-based classes:
-   - glow color + pulse speed via Tailwind classes / inline style on existing chip
-   - render label ("Heating up" / "Almost there" / "FINALE INCOMING")
-   - render thin progress bar (tier ≥2) showing `(totalPizzas - 30000) / 20000`
-   - render lightweight ember particles (tier ≥2) — 3–4 absolutely-positioned divs with existing fade/float animations, no new deps
+### 3. Out of scope
 
-4. **New `src/lib/analytics.ts` helper** — `trackFinaleWarmup(tier: 1|2|3, score: number)` fired once per tier per run (track via ref in context).
+- Bonus-internal loops (tarantella in Blast/SkyDrop) are still owned by those components and torn down in their own cleanup — no change needed.
+- Global sound toggle behavior is unchanged.
+- No new PostHog events.
 
-5. **One-time toast at tier 3** — reuse existing toast/sonner pattern already in the project (no new component).
+## Files touched
 
-## Tracking (PostHog)
-
-New event: `finale_warmup` with `{ tier, score, city_slug }` — fired once per tier.
-
-## Out of scope
-
-- No changes to bonus games, scoring, finale video, or thresholds.
-- No new full-screen overlay (would compete with gameplay).
-- No audio additions (can layer in later if desired).
-
-## Open question
-
-Thresholds 38k / 44k / 49k are evenly-ish spaced between 30k → 50k. If you'd rather the heating-up start immediately after Stack ends (at 30k itself), I'll shift Tier 1 to 32k and re-space.
+- `src/lib/audioPreloader.ts` — add registry + `stopAllSounds`.
+- `src/contexts/PizzaCounterContext.tsx` — call `stopAllSounds()` in the 3 bonus-start handlers (lines ~537, ~592, ~624).
