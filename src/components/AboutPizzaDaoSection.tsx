@@ -63,7 +63,7 @@ const AboutPizzaDaoSection = () => {
             </div>
 
             <h2 className="font-hub-display text-3xl sm:text-4xl md:text-[2.5rem] text-foreground leading-[1.15] mb-5">
-              PizzaDAO helps bring free pizza parties to the world.
+              PizzaDAO helps bring pizza parties to the world.
             </h2>
 
             <p className="prose-editorial text-muted-foreground max-w-xl mb-7">
