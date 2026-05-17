@@ -7,6 +7,7 @@ import { useDeviceTier, usePrefersReducedMotion } from "@/hooks/use-performance"
 import { BUS_SMASH_SCORE } from "@/lib/gameConstants";
 import { useSearchActive } from "@/lib/searchActivity";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { trackBusTap } from "@/lib/analytics";
 
 interface BurstParticle {
   id: number;
