@@ -502,6 +502,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     setTimeout(() => {
       debugLog("START BONUS BLAST", { milestone, totalPizzas: totalPizzasRef.current });
       setGameState("bonus_blast_intro");
+      emitBonusStart("pizza_blast", milestone);
 
       countRef.current = currentCombo;
       const newGlobal = getSimulatedGlobal(lifetimeTotalRef.current);
