@@ -557,7 +557,13 @@ const SkyDrop = () => {
         // Apply chain multiplier from consecutive bonus rounds
         const chainedTotal = Math.round(final.finalTotal * (bonusChainMultiplierRef.current ?? 1));
         setBreakdown({ ...final, finalTotal: chainedTotal });
-        endSkyDropRef.current(chainedTotal);
+        endSkyDropRef.current(chainedTotal, {
+          rewards: rewardCountRef.current,
+          chests: chestCountRef.current,
+          damage: damageCountRef.current,
+          bitcoin: bitcoinCountRef.current,
+          max_combo: maxComboRef.current,
+        });
         return;
       }
 
