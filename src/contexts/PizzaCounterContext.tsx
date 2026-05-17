@@ -982,6 +982,7 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
       stackProgress, setStackProgress,
       bonusChainMultiplier,
       finalePhase, startFinaleVideo, finishFinaleVideo, playAgain, closeFinale,
+      finaleWarmupTier,
     }}>
       {children}
     </PizzaCounterContext.Provider>
