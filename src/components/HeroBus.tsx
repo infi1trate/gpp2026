@@ -134,6 +134,14 @@ const HeroBus = () => {
     increment(BUS_SMASH_SCORE);
     if (selectedCitySlug) addCityPizzas(selectedCitySlug, BUS_SMASH_SCORE);
 
+    trackBusTap({
+      score: BUS_SMASH_SCORE,
+      in_streak: inStreak,
+      city_slug: selectedCitySlug,
+      lifetime_pizzas: lifetimePizzas,
+      device_tier: tier,
+    });
+
     if (!reduced) {
       const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
