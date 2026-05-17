@@ -83,8 +83,17 @@ const CARD_ANIM = {
   transition: { type: "spring" as const, stiffness: 340, damping: 22, mass: 0.8 },
 };
 
+const WARMUP_CONFIG = {
+  1: { label: "🔥 Heating up", color: "hsl(35, 95%, 55%)", glow: "0 0 14px hsla(35, 95%, 55%, 0.55)", pulse: 1.6 },
+  2: { label: "🔥🔥 Almost there", color: "hsl(15, 90%, 52%)", glow: "0 0 18px hsla(15, 90%, 52%, 0.7)", pulse: 1.0 },
+  3: { label: "🎬 FINALE INCOMING", color: "hsl(0, 90%, 50%)", glow: "0 0 24px hsla(0, 90%, 50%, 0.85), 0 0 8px hsla(45, 95%, 60%, 0.7)", pulse: 0.65 },
+} as const;
+
+const FINALE_TARGET = 50_000;
+const FINALE_PROGRESS_BASE = 30_000;
+
 const PizzaCounterToast = () => {
-  const { state, streakSummary, milestoneInfo, totalPizzas, finalePhase } = usePizzaCounter();
+  const { state, streakSummary, milestoneInfo, totalPizzas, finalePhase, finaleWarmupTier } = usePizzaCounter();
   const [displayCount, setDisplayCount] = useState(0);
   const [particles, setParticles] = useState<CelebrationParticle[]>([]);
   const prevCount = useRef(0);
@@ -99,6 +108,9 @@ const PizzaCounterToast = () => {
 
   const isBonusPhase = state.phase === "blast-announce" || state.phase === "blast-active" || state.phase === "blast-summary";
   const showHeatBar = milestoneInfo.nextMilestone !== null && state.phase === "active" && !isBonusPhase;
+  const warmup = finaleWarmupTier > 0 ? WARMUP_CONFIG[finaleWarmupTier] : null;
+  const finaleProgress = Math.min(1, Math.max(0, (totalPizzas - FINALE_PROGRESS_BASE) / (FINALE_TARGET - FINALE_PROGRESS_BASE)));
+  const showFinaleBar = finaleWarmupTier >= 2 && !isBonusPhase;
 
   // Animate count up
   useEffect(() => {
