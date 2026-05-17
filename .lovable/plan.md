@@ -1,34 +1,31 @@
-## Goal
+# Fix: high scores not saving to leaderboard
 
-When a bonus round begins (Pizza Blast, Sky Drop, Stack the Party), silence any in-flight audio from the prior hero/parachute/bus state so the bonus music and SFX aren't muddied by lingering parachute explosions, bus "molto bene" voice lines, bitcoin pickups, etc.
+## Root cause
 
-## Approach
+The `submit-score` edge function validates the incoming score with:
 
-Add a lightweight active-sound registry to `src/lib/audioPreloader.ts`, then call a new `stopAllSounds()` from the three bonus-start paths in `PizzaCounterContext.tsx`.
+```ts
+if (!score || score < 1 || score > 100000) → 400 Invalid score
+```
 
-### 1. `src/lib/audioPreloader.ts`
+Streaks regularly exceed 100,000 (the global counter in the screenshot shows 169,793, and the current #1 DB entry sits at 94,443 — right under the ceiling, suggesting bigger runs have been silently rejected for a while). On the client, `submitScore(...)` failures are only `console.error`'d, so the user sees no feedback and their score never reaches the DB.
 
-- Maintain a `Set<HTMLAudioElement>` of currently playing instances.
-- In `playSound`, register the audio element and auto-unregister on `ended`/`pause`.
-- Export `stopAllSounds()` which iterates the set, calls `pause()`, sets `currentTime = 0`, and clears the set.
-- Also export `stopSoundsByPath(paths: string[])` (optional helper) in case we later want surgical stops; not used initially but cheap.
+## Changes
 
-This only affects sounds played through `playSound(...)` — that already covers parachute (`FallingPizzaBoxes`) and bus (`HeroBus`). The bonus components use `new Audio(...)` directly and manage their own lifecycle, so they're unaffected.
+1. **`supabase/functions/submit-score/index.ts`** — Raise the upper bound. Keep a sanity ceiling to block obviously bogus submissions but well above realistic top runs.
+   - New check: `score < 1 || score > 10_000_000` (10M — comfortably above any plausible streak, still rejects garbage / overflow).
+   - Keep the `Number(body.score)` coercion and the `!score` guard.
 
-### 2. `src/contexts/PizzaCounterContext.tsx`
+2. **`src/lib/leaderboardApi.ts`** *(optional, small)* — On submit failure, surface a soft toast so future silent failures are visible during the event. (Skip if you'd rather keep this purely a backend fix — let me know.)
 
-- Import `stopAllSounds`.
-- Call `stopAllSounds()` at the top of each of the three bonus-start branches (right next to the existing `clearAllTimeouts()` / `clearP2Queue()` calls, before `setGameState("bonus_blast_intro" | "skydrop_intro" | "stack_intro")` and `emitBonusStart(...)`).
+## Out of scope
 
-That single call point guarantees parachute/bus audio is cut the moment a bonus is committed, regardless of which component fired the last sound.
+- No DB schema changes; existing `players` / `runs` rows are unaffected.
+- No client score-cap change in `PizzaCounterContext`.
+- The lost high-score run cannot be retroactively inserted (we don't have the player's IP hash from that session).
 
-### 3. Out of scope
+## Technical notes
 
-- Bonus-internal loops (tarantella in Blast/SkyDrop) are still owned by those components and torn down in their own cleanup — no change needed.
-- Global sound toggle behavior is unchanged.
-- No new PostHog events.
-
-## Files touched
-
-- `src/lib/audioPreloader.ts` — add registry + `stopAllSounds`.
-- `src/contexts/PizzaCounterContext.tsx` — call `stopAllSounds()` in the 3 bonus-start handlers (lines ~537, ~592, ~624).
+- Edge function will auto-deploy after the edit.
+- `best_score` is an integer column — 10M is well within int4 range.
+- Rank query and pruning logic are unaffected.
