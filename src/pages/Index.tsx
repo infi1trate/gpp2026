@@ -25,6 +25,7 @@ import FullWidthEmphasis from "@/components/editorial/FullWidthEmphasis";
 import CityFinder from "@/components/CityFinder";
 import GalleryPreviewSection from "@/components/GalleryPreviewSection";
 import PartnersSection from "@/components/PartnersSection";
+import AboutPizzaDaoSection from "@/components/AboutPizzaDaoSection";
 import HostSection from "@/components/HostSection";
 import MerchPreorderSection from "@/components/MerchPreorderSection";
 import Footer from "@/components/Footer";
