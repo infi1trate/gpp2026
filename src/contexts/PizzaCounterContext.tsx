@@ -70,9 +70,9 @@ interface PizzaCounterContextValue {
   selectedCitySlug: string | null;
   setSelectedCitySlug: (slug: string | null) => void;
   blastRoundActive: boolean;
-  endBlastRound: (blastPizzas: number) => void;
-  endSkyDrop: (skyDropPizzas: number) => void;
-  endStackParty: (stackPizzas: number) => void;
+  endBlastRound: (blastPizzas: number, perf?: { hits?: number }) => void;
+  endSkyDrop: (skyDropPizzas: number, perf?: { rewards?: number; chests?: number; damage?: number; bitcoin?: number; max_combo?: number }) => void;
+  endStackParty: (stackPizzas: number, perf?: { stacks_placed?: number; max_height?: number; best_combo?: number; toppled?: boolean }) => void;
   pinActivityLevel: "idle" | "active" | "burst";
   blastState: GameState;
   frozenComboCount: number;
@@ -691,11 +691,11 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     }, 3000);
   }, [clearAllTimeouts, finishStreak, getUncommittedVisibleDelta, state.phase, checkBonusTrigger, updateTotalPizzas]);
 
-  const endBlastRound = useCallback((blastPizzas: number) => {
+  const endBlastRound = useCallback((blastPizzas: number, perf?: { hits?: number }) => {
     clearAllTimeouts();
     queuedBonusRef.current = null;
     setGameState("bonus_blast_outro");
-    emitBonusEnd("pizza_blast", blastPizzas);
+    emitBonusEnd("pizza_blast", blastPizzas, perf);
 
     const prevTotal = totalPizzasRef.current;
     const restoredCount = preBlastCountRef.current + blastPizzas;
@@ -761,11 +761,11 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
     }, 1000); // Matches blast outro animation (900ms + 100ms buffer)
   }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow, emitBonusEnd]);
 
-  const endSkyDrop = useCallback((skyDropPizzas: number) => {
+  const endSkyDrop = useCallback((skyDropPizzas: number, perf?: { rewards?: number; chests?: number; damage?: number; bitcoin?: number; max_combo?: number }) => {
     clearAllTimeouts();
     queuedBonusRef.current = null;
     setGameState("skydrop_score");
-    emitBonusEnd("sky_drop", skyDropPizzas);
+    emitBonusEnd("sky_drop", skyDropPizzas, perf);
 
     const prevTotal = totalPizzasRef.current;
     const restoredCount = preBlastCountRef.current + skyDropPizzas;
@@ -832,11 +832,11 @@ export function PizzaCounterProvider({ children }: { children: ReactNode }) {
   }, [checkBonusTrigger, clearAllTimeouts, commitLifetimePizzas, finishStreak, updateTotalPizzas, beginPostBonusWindow, emitBonusEnd]);
 
 
-  const endStackParty = useCallback((stackPizzas: number) => {
+  const endStackParty = useCallback((stackPizzas: number, perf?: { stacks_placed?: number; max_height?: number; best_combo?: number; toppled?: boolean }) => {
     clearAllTimeouts();
     queuedBonusRef.current = null;
     setGameState("stack_score");
-    emitBonusEnd("stack_party", stackPizzas);
+    emitBonusEnd("stack_party", stackPizzas, perf);
 
     const prevTotal = totalPizzasRef.current;
     const restoredCount = preBlastCountRef.current + stackPizzas;

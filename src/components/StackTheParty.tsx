@@ -231,6 +231,12 @@ const StackTheParty = () => {
   const gameEndedRef = useRef(false);
   const chainMultRef = useRef(bonusChainMultiplier);
   const viewShiftRef = useRef(0);
+  const stackLengthRef = useRef(0);
+  const maxStackHeightRef = useRef(0);
+  useEffect(() => {
+    stackLengthRef.current = stack.length;
+    if (stack.length > maxStackHeightRef.current) maxStackHeightRef.current = stack.length;
+  }, [stack.length]);
 
   const getViewportCenter = useCallback(() => window.innerWidth / 2, []);
   const getGlobeTopY = useCallback(() => {
@@ -270,7 +276,12 @@ const StackTheParty = () => {
       setPhase("collapsing");
       setTimeout(() => {
         setPhase("ended");
-        if (endStackParty) endStackParty(totalScoreRef.current);
+        if (endStackParty) endStackParty(totalScoreRef.current, {
+          stacks_placed: stackLengthRef.current,
+          max_height: maxStackHeightRef.current,
+          best_combo: bestComboRef.current,
+          toppled: true,
+        });
       }, 1200); // extended for smoother exit
     }, 700);
   }, [endStackParty]);
