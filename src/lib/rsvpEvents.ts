@@ -261,16 +261,26 @@ const API_REGION_TO_MANIFEST: Array<[RegExp, "Americas" | "Europe" | "Asia" | "A
   [/asia|asean|south.?asia|east.?asia/, "Asia"],
 ];
 
-function regionFromApi(apiRegion: string | null, lat: number | null): "Americas" | "Europe" | "Asia" | "Africa" | "Oceania" | "Middle East" {
+function regionFromApi(apiRegion: string | null, lat: number | null, lng: number | null): "Americas" | "Europe" | "Asia" | "Africa" | "Oceania" | "Middle East" {
   const r = (apiRegion || "").toLowerCase();
   for (const [pattern, bucket] of API_REGION_TO_MANIFEST) {
     if (pattern.test(r)) return bucket;
   }
-  // Crude lat/lng-free fallback by latitude only.
-  if (lat == null) return "Asia";
-  if (lat < -10) return "Oceania";
-  if (lat > 35) return "Europe";
-  return "Africa";
+  // Geographic fallback using both lat and lng so e.g. Vancouver (lat 49,
+  // lng -123) isn't mislabeled as Europe.
+  if (lat == null || lng == null) return "Asia";
+  // Americas: western hemisphere, roughly -168 to -34 lng.
+  if (lng <= -34 && lng >= -170) return "Americas";
+  // Oceania: south of equator, eastern hemisphere past ~110 lng (incl. NZ wrap).
+  if (lat < 0 && (lng >= 110 || lng <= -130)) return "Oceania";
+  // Middle East: rough bbox.
+  if (lat >= 12 && lat <= 42 && lng >= 30 && lng <= 63) return "Middle East";
+  // Africa: below ~37N within African longitudes.
+  if (lat <= 37 && lng >= -20 && lng <= 52) return "Africa";
+  // Europe: north of ~36N, between -25 and 60 lng.
+  if (lat >= 36 && lng >= -25 && lng <= 60) return "Europe";
+  // Default to Asia for the rest of the eastern hemisphere.
+  return "Asia";
 }
 
 // Country → flag emoji (covers most API events; falls back to 🍕 if unknown).
