@@ -40,6 +40,9 @@ function isSoundEnabled(): boolean {
  * Returns the HTMLAudioElement for further control (volume, playbackRate).
  * Respects the global sound toggle.
  */
+/** Registry of currently-playing sounds so we can stop them globally. */
+const active = new Set<HTMLAudioElement>();
+
 export function playSound(
   path: string,
   opts?: { volume?: number; playbackRate?: number }
@@ -50,6 +53,25 @@ export function playSound(
   const audio = cached ? (cached.cloneNode() as HTMLAudioElement) : new Audio(path);
   if (opts?.volume !== undefined) audio.volume = opts.volume;
   if (opts?.playbackRate !== undefined) audio.playbackRate = opts.playbackRate;
-  audio.play().catch(() => {});
+  active.add(audio);
+  const cleanup = () => active.delete(audio);
+  audio.addEventListener("ended", cleanup, { once: true });
+  audio.addEventListener("pause", cleanup, { once: true });
+  audio.play().catch(() => {
+    active.delete(audio);
+  });
   return audio;
+}
+
+/** Stop all sounds currently playing via playSound(). */
+export function stopAllSounds() {
+  for (const audio of active) {
+    try {
+      audio.pause();
+      audio.currentTime = 0;
+    } catch {
+      // ignore
+    }
+  }
+  active.clear();
 }
