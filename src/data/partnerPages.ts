@@ -38,7 +38,7 @@ export const partnerPages: PartnerPageData[] = [
     whyItMatters:
       "Brave's partnership connected PizzaDAO with a **global audience of privacy-conscious, tech-savvy people** who care about building a better internet.\n\nTheir platform provided visibility for the Global Pizza Party across a user base that already values decentralization and community ownership. Brave's support also reinforced something important: crypto-native companies can participate in real-world community events in deeply meaningful ways.\n\n*What this unlocks:* Reach into communities that care about the same things we do.",
     culturalAlignment:
-      "PizzaDAO and Brave share a belief in **user sovereignty and open access.** Both reject the idea that people should trade their privacy or autonomy for community and connection.\n\nBrave's commitment to transparency and user empowerment mirrors PizzaDAO's approach to organizing events that are free, open, and community-driven.",
+      "PizzaDAO and Brave share a belief in **user sovereignty and open access.** Both reject the idea that people should have to trade their privacy or autonomy to connect with the world.\n\nBrave's commitment to transparency and user empowerment mirrors PizzaDAO's approach to organizing events that are free, open, and community-driven.",
   },
   {
     slug: "stand-with-crypto",
