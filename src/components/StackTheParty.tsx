@@ -233,6 +233,34 @@ const StackTheParty = () => {
   const viewShiftRef = useRef(0);
   const stackLengthRef = useRef(0);
   const maxStackHeightRef = useRef(0);
+  const bgMusicRef = useRef<HTMLAudioElement | null>(null);
+
+  // Background music — shared with other bonus games
+  useEffect(() => {
+    if (!isVisible) return;
+    const soundOn = (() => {
+      try { return localStorage.getItem("gpp-sound") !== "off"; } catch { return true; }
+    })();
+    if (!soundOn) return;
+    const audio = new Audio("/sounds/tarantella.mp3");
+    audio.loop = true;
+    audio.volume = 0.22;
+    audio.currentTime = 5;
+    audio.play().catch(() => {});
+    bgMusicRef.current = audio;
+    return () => {
+      const a = audio;
+      const fadeOut = () => {
+        if (a.volume > 0.03) {
+          a.volume = Math.max(0, a.volume - 0.02);
+          requestAnimationFrame(fadeOut);
+        } else { a.pause(); a.currentTime = 0; }
+      };
+      fadeOut();
+      bgMusicRef.current = null;
+    };
+  }, [isVisible]);
+
   useEffect(() => {
     stackLengthRef.current = stack.length;
     if (stack.length > maxStackHeightRef.current) maxStackHeightRef.current = stack.length;
