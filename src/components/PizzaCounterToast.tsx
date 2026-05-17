@@ -184,16 +184,23 @@ const PizzaCounterToast = () => {
           {/* Toast body — outer shell */}
           <motion.div
             className="relative overflow-hidden"
-            style={CARD_STYLE}
+            style={{
+              ...CARD_STYLE,
+              ...(warmup ? { boxShadow: `${(CARD_STYLE as { boxShadow?: string }).boxShadow ?? ""}, ${warmup.glow}` } : null),
+            }}
             animate={
               isCelebrating
                 ? { scale: [1, 1.06, 1.02, 1.04, 1], rotate: [0, -1.5, 1.5, -0.5, 0] }
-                : { scale: 1, rotate: 0 }
+                : warmup
+                  ? { scale: [1, 1.02, 1], rotate: 0 }
+                  : { scale: 1, rotate: 0 }
             }
             transition={
               isCelebrating
                 ? { duration: 0.5, ease: "easeInOut" }
-                : { type: "spring", stiffness: 300, damping: 20 }
+                : warmup
+                  ? { duration: warmup.pulse, repeat: Infinity, ease: "easeInOut" }
+                  : { type: "spring", stiffness: 300, damping: 20 }
             }
             layout
           >
