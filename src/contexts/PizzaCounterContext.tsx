@@ -7,6 +7,14 @@ import {
   FINAL_BONUS_SCORE,
   FINALE_UNLOCK_SCORE,
 } from "@/lib/gameConstants";
+import {
+  trackBonusStart,
+  trackBonusEnd,
+  trackFinaleUnlocked,
+  trackFinaleVideoStarted,
+  trackFinaleVideoFinished,
+  type BonusType,
+} from "@/lib/analytics";
 
 // ── Finale phases (one-time celebratory sequence; gameplay continues afterward) ──
 export type FinalePhase = "idle" | "transition" | "video" | "endcard";
