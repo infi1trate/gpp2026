@@ -166,27 +166,7 @@ const AboutPizzaDaoSection = () => {
           </motion.div>
         </div>
 
-        {/* Mini link cards */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ delay: 0.15 }}
-          className="mt-14 sm:mt-20"
-        >
-          <div className="hidden sm:grid grid-cols-3 gap-4">
-            {linkCards.map((card) => (
-              <LinkCard key={card.trackId} {...card} />
-            ))}
-          </div>
-          <div className="sm:hidden flex overflow-x-auto snap-x snap-mandatory -mx-5 px-5 gap-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {linkCards.map((card) => (
-              <div key={card.trackId} className="snap-start shrink-0 w-[78%]">
-                <LinkCard {...card} />
-              </div>
-            ))}
-          </div>
-        </motion.div>
+        {/* Mini link cards hidden */}
       </div>
     </section>
   );
