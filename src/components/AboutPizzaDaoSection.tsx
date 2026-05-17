@@ -67,9 +67,9 @@ const AboutPizzaDaoSection = () => {
             </h2>
 
             <p className="prose-editorial text-muted-foreground max-w-xl mb-7">
-              Global Pizza Party is part of PizzaDAO — a worldwide community organizing
-              pizza events, creative experiments, and internet culture projects centered
-              around one simple idea: pizza makes people happy.
+              PizzaDAO throws the Global Pizza Party every year. We're a worldwide
+              community that organizes pizza events, creative experiments, and internet
+              culture projects centered around one simple idea: pizza brings people together.
             </p>
 
             {/* Stats row */}
