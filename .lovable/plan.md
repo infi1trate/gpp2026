@@ -1,100 +1,55 @@
-## Plumb per-bonus perf counters into `bonus_end`
+## Goal
 
-`emitBonusEnd(type, pizzasAwarded, extra?)` already accepts an `extra` record, and the three round handlers in `PizzaCounterContext.tsx` already forward it. We just need to:
+After the 3rd bonus (Stack the Party at 30,000), give the player clear, escalating feedback that the finale is approaching — culminating in the existing finale unlock at 50,000.
 
-1. Widen the public end-round signatures so each bonus component can hand back its perf counters.
-2. Pass the existing local refs/state in each bonus component.
+## UX direction
 
-### 1. `src/contexts/PizzaCounterContext.tsx`
+A persistent, ambient "heating up" signal that lives on the existing pizza counter UI (no new modal — modals would interrupt the climb). Three escalating tiers, all driven by `totalPizzas` between 30,000 and 50,000:
 
-Change signatures (interface + `useCallback` definitions, no logic change):
-
-- `endBlastRound: (blastPizzas: number, perf?: { hits?: number }) => void`
-- `endSkyDrop: (skyDropPizzas: number, perf?: { rewards?: number; chests?: number; damage?: number; bitcoin?: number; max_combo?: number }) => void`
-- `endStackParty: (stackPizzas: number, perf?: { stacks_placed?: number; max_height?: number; best_combo?: number; toppled?: boolean }) => void`
-
-Forward the `perf` object as the third arg into the existing `emitBonusEnd(..., perf)` calls.
-
-### 2. `src/components/PizzaBlastBonus.tsx`
-
-At line 390 in the end-of-round timer, pass perf:
-```ts
-endBlastRoundRef.current(chainedScore, { hits: hitCountRef.current });
+```text
+30,000 ──────── 38,000 ──────── 44,000 ──────── 49,000 ── 50,000
+  Stack ends    Tier 1          Tier 2          Tier 3    FINALE
+                "Heating up"    "Almost there"  "Finale
+                                                 incoming"
 ```
 
-### 3. `src/components/SkyDrop.tsx`
+- **Tier 1 — Heating up (≥38k):** counter chip gains a warm amber glow + subtle pulse. Small "🔥 Heating up" label appears beside the score.
+- **Tier 2 — Almost there (≥44k):** glow shifts to orange-red, pulse speeds up. A thin progress bar appears under the counter showing distance to 50k. Occasional ember particles drift up from the chip.
+- **Tier 3 — Finale incoming (≥49k):** chip flashes red/gold, label reads "FINALE INCOMING", progress bar pulses. One-time toast at exactly 49k: "🎬 Finale incoming — keep going!"
 
-At line 560:
-```ts
-endSkyDropRef.current(chainedTotal, {
-  rewards: rewardCountRef.current,
-  chests: chestCountRef.current,
-  damage: damageCountRef.current,
-  bitcoin: bitcoinCountRef.current,
-  max_combo: maxComboRef.current,
-});
-```
+All tiers clear the moment `finalePhase !== "idle"` (finale takes over).
 
-### 4. `src/components/StackTheParty.tsx`
+## Files to change
 
-At line 273 (collapse end). `triggerCollapse` already knows it's a topple; pieces placed = `stack.length` captured via a ref to avoid stale closure (add `stackLengthRef` updated alongside `setStack`, or read from `stackRef` which already exists nearby). Pass:
-```ts
-endStackParty(totalScoreRef.current, {
-  stacks_placed: stackLengthRef.current,
-  max_height: stackLengthRef.current,
-  best_combo: bestComboRef.current,
-  toppled: true,
-});
-```
+1. **`src/lib/gameConstants.ts`** — add:
+   ```ts
+   export const FINALE_WARMUP_TIER1 = 38_000;
+   export const FINALE_WARMUP_TIER2 = 44_000;
+   export const FINALE_WARMUP_TIER3 = 49_000;
+   ```
 
-Also call `endStackParty(totalScoreRef.current, { ..., toppled: false })` from the natural end path if one exists (current code only ends via collapse — leave as-is).
+2. **`src/contexts/PizzaCounterContext.tsx`** — expose a derived `finaleWarmupTier: 0 | 1 | 2 | 3` from `totalPizzas` (0 once `finalePhase !== "idle"` or once finale fired). Cheap `useMemo`, no new state.
 
-No UI, scoring, or gameplay logic changes.
+3. **`src/components/PizzaCounterToast.tsx`** (counter chip) — read `finaleWarmupTier`, apply tier-based classes:
+   - glow color + pulse speed via Tailwind classes / inline style on existing chip
+   - render label ("Heating up" / "Almost there" / "FINALE INCOMING")
+   - render thin progress bar (tier ≥2) showing `(totalPizzas - 30000) / 20000`
+   - render lightweight ember particles (tier ≥2) — 3–4 absolutely-positioned divs with existing fade/float animations, no new deps
 
----
+4. **New `src/lib/analytics.ts` helper** — `trackFinaleWarmup(tier: 1|2|3, score: number)` fired once per tier per run (track via ref in context).
 
-## Final PostHog event list
+5. **One-time toast at tier 3** — reuse existing toast/sonner pattern already in the project (no new component).
 
-All events fire through `src/lib/analytics.ts` helpers. No-ops until `initAnalytics()` (already wired in `App.tsx`).
+## Tracking (PostHog)
 
-### Pageviews / engagement (already live)
-| Event | Trigger | Key props |
-|---|---|---|
-| `page_open` | Every route change (`RouteTracker`) | `path`, `referrer` |
-| `section_impression` | First time a tracked section enters viewport | `name` |
-| `button_click` | Tracked CTAs | `name` |
-| `sponsor_click` | Partner logo/link clicks | `sponsor` |
+New event: `finale_warmup` with `{ tier, score, city_slug }` — fired once per tier.
 
-### Gameplay taps (already live)
-| Event | Trigger | Props |
-|---|---|---|
-| `parachute_tap` | Each pizza-box tap in `FallingPizzaBoxes` | `base_score`, `combo`, `multiplier`, `streak_bonus`, `streak_threshold`, `total_awarded`, `city_slug`, `lifetime_pizzas`, `phase` |
-| `bus_tap` | Each hero-bus smash | `score`, `in_streak`, `city_slug`, `lifetime_pizzas`, `device_tier` |
+## Out of scope
 
-### Bonus rounds (start already live; end gains perf counters with this plan)
-Common on every `bonus_start` / `bonus_end`: `bonus_type` (`pizza_blast` \| `sky_drop` \| `stack_party`), `trigger_score`, `chain_multiplier`, `lifetime_pizzas`, `city_slug`.
+- No changes to bonus games, scoring, finale video, or thresholds.
+- No new full-screen overlay (would compete with gameplay).
+- No audio additions (can layer in later if desired).
 
-| Event | Trigger | Additional props |
-|---|---|---|
-| `bonus_start` | Context flips into `*_intro` phase | — |
-| `bonus_end` (pizza_blast) | `endBlastRound` | `duration_ms`, `pizzas_awarded`, `outcome`, **`hits`** |
-| `bonus_end` (sky_drop) | `endSkyDrop` | `duration_ms`, `pizzas_awarded`, `outcome`, **`rewards`, `chests`, `damage`, `bitcoin`, `max_combo`** |
-| `bonus_end` (stack_party) | `endStackParty` | `duration_ms`, `pizzas_awarded`, `outcome`, **`stacks_placed`, `max_height`, `best_combo`, `toppled`** |
+## Open question
 
-`outcome` is currently `"completed"` for all natural ends. (No skip/timeout paths exist today — placeholder for future.)
-
-### Finale (already live)
-| Event | Trigger | Props |
-|---|---|---|
-| `finale_unlocked` | First time `FINALE_UNLOCK_SCORE` crosses | `lifetime_pizzas`, `total_pizzas`, `city_slug` |
-| `finale_video_started` | `startFinaleVideo` | same |
-| `finale_video_finished` | `finishFinaleVideo` | same |
-
----
-
-## What you can build in PostHog with this
-
-- **Trends**: `parachute_tap` / `bus_tap` per day, per device, per country.
-- **Funnel per bonus**: `page_open` → `bonus_start{type=X}` → `bonus_end{type=X}`. Abandon rate = start − end.
-- **Performance**: median `duration_ms`, `pizzas_awarded`, plus type-specific quality metrics (Sky Drop `max_combo`, Stack `max_height` / `toppled` rate, Blast `hits` per round).
-- **Finale conversion**: % of `finale_unlocked` users who reach `finale_video_finished`.
+Thresholds 38k / 44k / 49k are evenly-ish spaced between 30k → 50k. If you'd rather the heating-up start immediately after Stack ends (at 30k itself), I'll shift Tier 1 to 32k and re-space.
