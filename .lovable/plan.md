@@ -1,92 +1,100 @@
-# PostHog Gameplay Event Tracking
+## Plumb per-bonus perf counters into `bonus_end`
 
-Add a small, consistent set of named events so you can answer:
-- How often are parachute boxes and the hero bus actually being tapped?
-- How many people enter each bonus round, how long do they last, and how do they score?
+`emitBonusEnd(type, pizzasAwarded, extra?)` already accepts an `extra` record, and the three round handlers in `PizzaCounterContext.tsx` already forward it. We just need to:
 
-All events go through the existing `track()` wrapper in `src/lib/analytics.ts` (already initialized, safe no-op until ready). No new deps.
+1. Widen the public end-round signatures so each bonus component can hand back its perf counters.
+2. Pass the existing local refs/state in each bonus component.
 
-## Event schema
+### 1. `src/contexts/PizzaCounterContext.tsx`
 
-### 1. Parachute (falling pizza boxes) — `src/components/FallingPizzaBoxes.tsx`
+Change signatures (interface + `useCallback` definitions, no logic change):
 
-Event: **`parachute_tap`** — fired inside `handleClick`, once per successful tap.
+- `endBlastRound: (blastPizzas: number, perf?: { hits?: number }) => void`
+- `endSkyDrop: (skyDropPizzas: number, perf?: { rewards?: number; chests?: number; damage?: number; bitcoin?: number; max_combo?: number }) => void`
+- `endStackParty: (stackPizzas: number, perf?: { stacks_placed?: number; max_height?: number; best_combo?: number; toppled?: boolean }) => void`
 
-Properties:
-- `base_score`: number (always `PIZZA_BOX_SCORE`)
-- `combo`: number (`newCombo`)
-- `multiplier`: number (`mult` — 1, 1.5, 2, 3)
-- `streak_bonus`: number (0 if none, else `streakBonus.bonus`)
-- `streak_threshold`: number | null (5/10/20/50 when crossed)
-- `total_awarded`: number (`totalAmount`)
-- `city_slug`: string | null (`selectedCitySlug`)
-- `lifetime_pizzas`: number (from context)
-- `phase`: string (`state.phase`)
+Forward the `perf` object as the third arg into the existing `emitBonusEnd(..., perf)` calls.
 
-Sampling: send every tap. Volume is bounded by `MAX_ACTIVE_BURSTS` and human click rate; fine for PostHog.
+### 2. `src/components/PizzaBlastBonus.tsx`
 
-### 2. Hero bus — `src/components/HeroBus.tsx`
+At line 390 in the end-of-round timer, pass perf:
+```ts
+endBlastRoundRef.current(chainedScore, { hits: hitCountRef.current });
+```
 
-Event: **`bus_tap`** — fired inside `handleBusTap`.
+### 3. `src/components/SkyDrop.tsx`
 
-Properties:
-- `score`: number (`BUS_SMASH_SCORE`)
-- `in_streak`: boolean (the existing `inStreak` flag — second tap within 2s)
-- `city_slug`: string | null
-- `lifetime_pizzas`: number
-- `device_tier`: "low" | "mid" | "high" (`tier`)
+At line 560:
+```ts
+endSkyDropRef.current(chainedTotal, {
+  rewards: rewardCountRef.current,
+  chests: chestCountRef.current,
+  damage: damageCountRef.current,
+  bitcoin: bitcoinCountRef.current,
+  max_combo: maxComboRef.current,
+});
+```
 
-### 3. Bonus rounds (Blast / Sky Drop / Stack the Party)
+### 4. `src/components/StackTheParty.tsx`
 
-One consistent triad per round so you can compute funnel + duration in PostHog:
+At line 273 (collapse end). `triggerCollapse` already knows it's a topple; pieces placed = `stack.length` captured via a ref to avoid stale closure (add `stackLengthRef` updated alongside `setStack`, or read from `stackRef` which already exists nearby). Pass:
+```ts
+endStackParty(totalScoreRef.current, {
+  stacks_placed: stackLengthRef.current,
+  max_height: stackLengthRef.current,
+  best_combo: bestComboRef.current,
+  toppled: true,
+});
+```
 
-- **`bonus_start`** — when the round becomes active
-- **`bonus_end`** — when the round resolves (always fires, even if skipped/timed out)
-- *(optional)* **`bonus_skip`** — only if user explicitly closes/skips before scoring
+Also call `endStackParty(totalScoreRef.current, { ..., toppled: false })` from the natural end path if one exists (current code only ends via collapse — leave as-is).
 
-Common properties on all three:
-- `bonus_type`: `"pizza_blast"` | `"sky_drop"` | `"stack_party"`
-- `trigger_score`: number (the milestone that fired it — 1k / 10k / 30k)
-- `chain_multiplier`: number (`bonusChainMultiplier`)
-- `lifetime_pizzas`: number
-- `city_slug`: string | null
+No UI, scoring, or gameplay logic changes.
 
-Additional on `bonus_end`:
-- `duration_ms`: number (from a `performance.now()` stamp captured at start)
-- `pizzas_awarded`: number (the value passed to `endBlastRound` / `endSkyDrop` / `endStackParty`)
-- `outcome`: `"completed"` | `"skipped"` | `"timeout"`
-- Type-specific perf field:
-  - Blast: `hits` (taps landed)
-  - Sky Drop: `caught`, `missed`, `lanes_used`
-  - Stack: `stacks_placed`, `max_height`, `toppled` (boolean)
+---
 
-Wiring point: fire `bonus_start` where the context flips into the matching `GameState` (`bonus_blast_intro`, `skydrop_intro`, `stack_intro`) in `src/contexts/PizzaCounterContext.tsx`, and fire `bonus_end` inside `endBlastRound` / `endSkyDrop` / `endStackParty`. That guarantees one start↔one end per round regardless of which component renders the UI.
+## Final PostHog event list
 
-The per-bonus components (`PizzaBlastBonus.tsx`, `SkyDrop.tsx`, `StackTheParty.tsx`) only need to forward the perf counters (hits, caught/missed, stacks_placed) into the `end*` calls — small signature additions.
+All events fire through `src/lib/analytics.ts` helpers. No-ops until `initAnalytics()` (already wired in `App.tsx`).
 
-### 4. Finale (cheap freebie while we're here)
+### Pageviews / engagement (already live)
+| Event | Trigger | Key props |
+|---|---|---|
+| `page_open` | Every route change (`RouteTracker`) | `path`, `referrer` |
+| `section_impression` | First time a tracked section enters viewport | `name` |
+| `button_click` | Tracked CTAs | `name` |
+| `sponsor_click` | Partner logo/link clicks | `sponsor` |
 
-- **`finale_unlocked`** — fired once when `FINALE_UNLOCK_SCORE` crosses (in the increment handler that already sets `finaleTriggeredRef.current = true`)
-- **`finale_video_started`** / **`finale_video_finished`** — from `startFinaleVideo` / `finishFinaleVideo`
+### Gameplay taps (already live)
+| Event | Trigger | Props |
+|---|---|---|
+| `parachute_tap` | Each pizza-box tap in `FallingPizzaBoxes` | `base_score`, `combo`, `multiplier`, `streak_bonus`, `streak_threshold`, `total_awarded`, `city_slug`, `lifetime_pizzas`, `phase` |
+| `bus_tap` | Each hero-bus smash | `score`, `in_streak`, `city_slug`, `lifetime_pizzas`, `device_tier` |
 
-Properties: `lifetime_pizzas`, `total_pizzas`, `city_slug`.
+### Bonus rounds (start already live; end gains perf counters with this plan)
+Common on every `bonus_start` / `bonus_end`: `bonus_type` (`pizza_blast` \| `sky_drop` \| `stack_party`), `trigger_score`, `chain_multiplier`, `lifetime_pizzas`, `city_slug`.
 
-## Files to edit
+| Event | Trigger | Additional props |
+|---|---|---|
+| `bonus_start` | Context flips into `*_intro` phase | — |
+| `bonus_end` (pizza_blast) | `endBlastRound` | `duration_ms`, `pizzas_awarded`, `outcome`, **`hits`** |
+| `bonus_end` (sky_drop) | `endSkyDrop` | `duration_ms`, `pizzas_awarded`, `outcome`, **`rewards`, `chests`, `damage`, `bitcoin`, `max_combo`** |
+| `bonus_end` (stack_party) | `endStackParty` | `duration_ms`, `pizzas_awarded`, `outcome`, **`stacks_placed`, `max_height`, `best_combo`, `toppled`** |
 
-- `src/lib/analytics.ts` — add named helpers: `trackParachuteTap`, `trackBusTap`, `trackBonusStart`, `trackBonusEnd`, `trackFinale*`. Keeps event names typo-proof.
-- `src/components/FallingPizzaBoxes.tsx` — one call inside `handleClick`.
-- `src/components/HeroBus.tsx` — one call inside `handleBusTap`.
-- `src/contexts/PizzaCounterContext.tsx` — `bonus_start` at each `*_intro` transition; `bonus_end` inside each `end*` round handler; finale events at the existing trigger points. Add a `bonusStartTimeRef` for `duration_ms`.
-- `src/components/PizzaBlastBonus.tsx`, `SkyDrop.tsx`, `StackTheParty.tsx` — extend the existing `end*` call sites to pass perf counters (hits / caught / missed / stacks_placed / max_height / toppled). Most of these counters already exist locally.
+`outcome` is currently `"completed"` for all natural ends. (No skip/timeout paths exist today — placeholder for future.)
 
-## What this gets you in PostHog
+### Finale (already live)
+| Event | Trigger | Props |
+|---|---|---|
+| `finale_unlocked` | First time `FINALE_UNLOCK_SCORE` crosses | `lifetime_pizzas`, `total_pizzas`, `city_slug` |
+| `finale_video_started` | `startFinaleVideo` | same |
+| `finale_video_finished` | `finishFinaleVideo` | same |
 
-- Trends: daily `parachute_tap` and `bus_tap` counts; tap-rate per session via `pageviewsPerVisit`-style breakdowns.
-- Funnel: `page_open` → `bonus_start{pizza_blast}` → `bonus_end{outcome=completed}`; same for sky_drop and stack_party.
-- Performance: median `duration_ms` and `pizzas_awarded` per `bonus_type`, broken down by `device_tier` or `country`.
-- Drop-off: `bonus_start` minus `bonus_end{completed}` = abandon rate per bonus.
+---
 
-## Out of scope
+## What you can build in PostHog with this
 
-- No new tables, no edge functions, no backend changes — purely client analytics.
-- Not changing any gameplay logic, scoring, or UI.
+- **Trends**: `parachute_tap` / `bus_tap` per day, per device, per country.
+- **Funnel per bonus**: `page_open` → `bonus_start{type=X}` → `bonus_end{type=X}`. Abandon rate = start − end.
+- **Performance**: median `duration_ms`, `pizzas_awarded`, plus type-specific quality metrics (Sky Drop `max_combo`, Stack `max_height` / `toppled` rate, Blast `hits` per round).
+- **Finale conversion**: % of `finale_unlocked` users who reach `finale_video_finished`.
