@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
     const score = Number(body.score);
     const streakType = body.streak_type || null;
 
-    if (!score || score < 1 || score > 100000) {
+    if (!score || score < 1 || score > 10_000_000) {
       return new Response(JSON.stringify({ error: "Invalid score" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
