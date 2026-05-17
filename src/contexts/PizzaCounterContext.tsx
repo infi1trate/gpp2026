@@ -6,6 +6,9 @@ import {
   SECOND_BONUS_SCORE,
   FINAL_BONUS_SCORE,
   FINALE_UNLOCK_SCORE,
+  FINALE_WARMUP_TIER1,
+  FINALE_WARMUP_TIER2,
+  FINALE_WARMUP_TIER3,
 } from "@/lib/gameConstants";
 import {
   trackBonusStart,
@@ -13,6 +16,7 @@ import {
   trackFinaleUnlocked,
   trackFinaleVideoStarted,
   trackFinaleVideoFinished,
+  trackFinaleWarmup,
   type BonusType,
 } from "@/lib/analytics";
 
