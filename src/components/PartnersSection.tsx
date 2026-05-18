@@ -17,7 +17,9 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { partnerPages } from "@/data/partnerPages";
+import { allRsvPartners } from "@/data/allPartners";
 import { trackButtonClick, trackSponsorClick, useImpression } from "@/lib/analytics";
+import AllPartnersModal from "@/components/AllPartnersModal";
 
 const allPartners = partnerPages.map((p) => ({
   name: p.name,
