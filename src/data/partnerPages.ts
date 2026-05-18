@@ -9,6 +9,9 @@ import onchainMediaLogo from "@/assets/partners/onchainmedia-logo.png";
 import rootstockLogo from "@/assets/partners/rootstock-logo.png";
 import team1Logo from "@/assets/partners/team1-logo.png";
 import bitvavoLogo from "@/assets/partners/bitvavo-logo.png";
+import tangemLogo from "@/assets/partners/tangem-logo.png";
+import ubitelLogo from "@/assets/partners/ubitel-logo.png";
+import confluxLogo from "@/assets/partners/conflux-logo.png";
 
 
 
