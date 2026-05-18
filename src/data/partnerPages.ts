@@ -7,6 +7,7 @@ import ethconfLogo from "@/assets/partners/ethconf-logo.png";
 import digitalSpendersClubLogo from "@/assets/partners/digitalspendersclub-logo.png";
 import onchainMediaLogo from "@/assets/partners/onchainmedia-logo.png";
 import rootstockLogo from "@/assets/partners/rootstock-logo.png";
+import team1Logo from "@/assets/partners/team1-logo.png";
 
 
 
@@ -17,6 +18,8 @@ export interface PartnerPageData {
   url: string;
   logo: string;
   featured?: boolean;
+  /** If set, clicking the partner card in the grid goes directly to this URL instead of an internal partner page. */
+  externalUrl?: string;
   brandColor: string;
   heroSubhead: string;
   whyThisPartner: string;
