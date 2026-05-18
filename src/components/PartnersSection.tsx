@@ -17,7 +17,9 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { partnerPages } from "@/data/partnerPages";
+import { allRsvPartners } from "@/data/allPartners";
 import { trackButtonClick, trackSponsorClick, useImpression } from "@/lib/analytics";
+import AllPartnersModal from "@/components/AllPartnersModal";
 
 const allPartners = partnerPages.map((p) => ({
   name: p.name,
@@ -50,6 +52,7 @@ const impactStats = [
 const PartnersSection = () => {
   const isMobile = useIsMobile();
   const [formOpen, setFormOpen] = useState(false);
+  const [allPartnersOpen, setAllPartnersOpen] = useState(false);
   const { toast } = useToast();
   const sectionRef = useImpression("partners_section");
 
@@ -198,6 +201,29 @@ const PartnersSection = () => {
                 </motion.div>
               ))}
             </div>
+
+            {/* "and more" link to full partner directory */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+              className="pt-2 text-center sm:text-left"
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  trackButtonClick("all_partners_open", { location: "partners_section" });
+                  setAllPartnersOpen(true);
+                }}
+                className="font-hub text-xs sm:text-sm text-muted-foreground/70 hover:text-foreground transition-colors underline-offset-4 hover:underline inline-flex items-center gap-1.5 group"
+              >
+                <span>
+                  …and <span className="font-semibold text-foreground/80">{allRsvPartners.length}+ more amazing partners</span>
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+              </button>
+            </motion.div>
           </div>
 
           {/* Partner CTA card */}
@@ -288,6 +314,8 @@ const PartnersSection = () => {
           </form>
         </DialogContent>
       </Dialog>
+
+      <AllPartnersModal open={allPartnersOpen} onOpenChange={setAllPartnersOpen} />
     </section>
   );
 };
