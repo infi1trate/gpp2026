@@ -1,16 +1,216 @@
-// Auto-generated from https://www.rsv.pizza/partners
+// Auto-generated from https://api.rsv.pizza/api/gpp/partners
 export interface RsvPartner { name: string; url: string; logo: string; }
 
 export const allRsvPartners: RsvPartner[] = [
+  {
+    "name": "ENS",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777399077196-nd5t8.png",
+    "url": "https://ens.domains/"
+  },
+  {
+    "name": "World Pizza Champions",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777671073174-n5tvrd.png",
+    "url": "https://www.worldpizzachampions.com/"
+  },
+  {
+    "name": "Brave",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777371719396-wx519t.png",
+    "url": "https://brave.com/"
+  },
+  {
+    "name": "Stand With Crypto",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1775578547532-3xpxta.png",
+    "url": "https://www.standwithcrypto.org/"
+  },
+  {
+    "name": "Stand With Crypto EU",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778176213683-6wvfft.png",
+    "url": "https://www.standwithcrypto.org/eu/en"
+  },
+  {
+    "name": "Digital Spenders Club",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777372892443-9dwfx.png",
+    "url": "https://spenders.club"
+  },
+  {
+    "name": "SWC Canada",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1776438007324-kyqiw.png",
+    "url": "https://www.standwithcrypto.org/ca"
+  },
+  {
+    "name": "ETHConf",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777675224096-pcj5gv.png",
+    "url": "https://ethconf.com/"
+  },
+  {
+    "name": "Rootstock",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777941044116-nblgbr.png",
+    "url": "https://rootstock.io/"
+  },
+  {
+    "name": "Own The Doge",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1776824314720-e9eiz.png",
+    "url": "https://www.ownthedoge.com/"
+  },
+  {
+    "name": "tangem",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777305872787-w64jt.png",
+    "url": ""
+  },
+  {
+    "name": "Juntos Por Cripto",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778251360828-95ymbvh.png",
+    "url": "https://juntosporcripto.org/action/sign-up"
+  },
+  {
+    "name": "Ubitel",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778808505505-ho8mqa.png",
+    "url": "https://ubi.tel"
+  },
+  {
+    "name": "OffChain",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778988874681-tmf3hj.png",
+    "url": "https://offchain.social"
+  },
+  {
+    "name": "Conflux",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778189506815-r94j3z.png",
+    "url": "https://confluxnetwork.org/es"
+  },
+  {
+    "name": "Splinterlands",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778209752033-ggtu4a.png",
+    "url": "https://splinterlands.com/"
+  },
+  {
+    "name": "Stand With Crypto UK",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778759813604-fy0tg.png",
+    "url": "https://www.standwithcrypto.org/gb"
+  },
+  {
+    "name": "Bitvavo",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778006182362-lrp3v.png",
+    "url": "https://bitvavo.com/"
+  },
+  {
+    "name": "Bybit",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779125389553-fcsu9s.png",
+    "url": "https://bybit.com"
+  },
+  {
+    "name": "Celo Colombia",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777931180228-myoaae.png",
+    "url": "https://www.celocolombia.org/"
+  },
+  {
+    "name": "Encuentros Tech",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778585762295-3flyo6.png",
+    "url": ""
+  },
+  {
+    "name": "Stand With Crypto AU",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778242846598-hkrvvq.png",
+    "url": "https://www.standwithcrypto.org/au"
+  },
+  {
+    "name": "El Principe Anfibio",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778522506816-sep2xn.png",
+    "url": ""
+  },
+  {
+    "name": "Ethereum Bolivia",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778635796586-mnrxy.png",
+    "url": "https://ethereumbolivia.org/"
+  },
+  {
+    "name": "Asoblockchain Bolivia",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779125217108-7te45.png",
+    "url": ""
+  },
+  {
+    "name": "Bit Angels",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778692865136-417ve.jpg",
+    "url": "https://bitangels.network/"
+  },
+  {
+    "name": "Bitget Wallet",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778801995494-w756q.png",
+    "url": ""
+  },
+  {
+    "name": "Chainlink",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778635981184-bm3w69.png",
+    "url": "https://chain.link/"
+  },
+  {
+    "name": "Crypto Rastas",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778070855162-b75ljh.png",
+    "url": "https://www.cryptorastas.com/"
+  },
+  {
+    "name": "CyC - Celulares y Computación",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779109419609-orjat5.png",
+    "url": "https://www.celularesycomputación.com.ar"
+  },
+  {
+    "name": "Deden",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/co-host-avatars/1777746172514-ggrv9w.jpg",
+    "url": ""
+  },
+  {
+    "name": "ETH Ecuador",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1775577538600-3217xy.png",
+    "url": "https://www.ethecuador.org/"
+  },
+  {
+    "name": "Kraken",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778595103730-8wk7cd.png",
+    "url": ""
+  },
+  {
+    "name": "P2P.ME",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779115525551-cfl6qd.png",
+    "url": ""
+  },
+  {
+    "name": "Reto Bitcoin 365",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778515952828-s01wcb.png",
+    "url": "https://x.com/retobitcoin365"
+  },
+  {
+    "name": "Superteam Balkan",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779103296122-4i0fe.jpg",
+    "url": "https://blkn.superteam.fun/"
+  },
+  {
+    "name": "Tellus Cooperative",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778447130457-m3dsdp.png",
+    "url": "https://telluscoop.org"
+  },
   {
     "name": "11oncepizza",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777690386493-85mfqrb.png",
     "url": "https://11oncepizza.com/"
   },
   {
+    "name": "2p2",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778364730187-zjyas4.png",
+    "url": ""
+  },
+  {
+    "name": "3MTT",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778624725139-z5zjtl.png",
+    "url": ""
+  },
+  {
     "name": "405 Water Ice",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778870778853-om6dyh.jpeg",
-    "url": "https://405waterice.my.canva.site/"
+    "url": "https://405waterice.my.canva.site"
+  },
+  {
+    "name": "6monos",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778616388099-eyuy9k.png",
+    "url": ""
   },
   {
     "name": "ABPE",
@@ -25,17 +225,37 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Accrue",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778668664013-82bxg.png",
-    "url": "https://useaccrue.com/"
+    "url": "https://useaccrue.com"
+  },
+  {
+    "name": "Adorable Treats",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779132285367-8upl2l.jpg",
+    "url": ""
+  },
+  {
+    "name": "Aeternam",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778770386572-xbjvp4.jpg",
+    "url": ""
   },
   {
     "name": "AFRICA BLOCKCHAIN COMMUNITY",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1774630805634-6rhuld.jpg",
-    "url": "https://africablockchaincommunity.org/"
+    "url": "https://africablockchaincommunity.org"
+  },
+  {
+    "name": "Africa no code ladies",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778834676788-w13qn8.jpeg",
+    "url": ""
+  },
+  {
+    "name": "AI & Robotics Labs",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778475676899-t8z33l.png",
+    "url": ""
   },
   {
     "name": "AIify",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778093536017-gjovhk.png",
-    "url": "https://aiify.io/"
+    "url": "https://aiify.io"
   },
   {
     "name": "AiraPay",
@@ -48,9 +268,24 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://aliento.blog/"
   },
   {
+    "name": "Amaezan",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779107602032-1ka65.png",
+    "url": ""
+  },
+  {
+    "name": "Ambassadors",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778260770948-icmcfd.png",
+    "url": ""
+  },
+  {
     "name": "AML Incubator",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777398472998-wj4u6.png",
     "url": "https://amlincubator.com/"
+  },
+  {
+    "name": "AndInk Limited",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778167077126-2luu2m.jpg",
+    "url": ""
   },
   {
     "name": "Another Awesome Day",
@@ -63,19 +298,34 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://apacdao.net/"
   },
   {
+    "name": "Aquari",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778671849657-qi9vje.png",
+    "url": ""
+  },
+  {
+    "name": "Arabs in Blockchain",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778760745476-aciywo.png",
+    "url": ""
+  },
+  {
     "name": "ArtBeesGallery",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778581410169-2gjdk.jpeg",
-    "url": "https://www.artbeesgallery.art/"
+    "url": "https://www.artbeesgallery.art"
+  },
+  {
+    "name": "Artemis B",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778769934493-23a01i.png",
+    "url": ""
   },
   {
     "name": "Aryze",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778247182891-qt9iar.png",
-    "url": "https://aryze.io/"
+    "url": "https://aryze.io"
   },
   {
     "name": "Asociación Blockchain Costa Rica",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777937597833-fthfwp.png",
-    "url": "https://asoblockchain.org/"
+    "url": "https://asoblockchain.org"
   },
   {
     "name": "Asociación de Blockchain & Bancos Internacional",
@@ -85,12 +335,17 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Aster",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779080723421-b9q728.png",
-    "url": "https://asterdex.com/"
+    "url": "https://asterdex.com"
   },
   {
     "name": "Atalaqi",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778592700117-2xkch.png",
-    "url": "https://atalaqi.io/"
+    "url": "https://atalaqi.io"
+  },
+  {
+    "name": "athens bitcoin meetup",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778747333757-dzdd8f5.png",
+    "url": ""
   },
   {
     "name": "Atlas Sinaloa",
@@ -100,22 +355,27 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Atuzor",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778836311805-h43fuo.jpeg",
-    "url": "https://www.atuzor.com/"
+    "url": "https://www.atuzor.com"
+  },
+  {
+    "name": "Avispa Cerveza Artesanal",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1776892223171-ian0dd.jpeg",
+    "url": ""
   },
   {
     "name": "Awen",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777664666945-vi6jia.png",
-    "url": "https://awen.online/"
+    "url": "https://awen.online"
   },
   {
     "name": "Axis",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777678132677-uzxrke.png",
-    "url": "https://axis.show/"
+    "url": "https://axis.show"
   },
   {
     "name": "Aya HQ",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778922092658-5fe3re.png",
-    "url": "https://www.ayahq.com/"
+    "url": "https://www.ayahq.com"
   },
   {
     "name": "BandaWeb3",
@@ -138,9 +398,24 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://batchgastropub.com/miami/"
   },
   {
-    "name": "Bit Angels",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778692865136-417ve.jpg",
-    "url": "https://bitangels.network/"
+    "name": "Bexo",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778673663715-5i6lc.png",
+    "url": ""
+  },
+  {
+    "name": "BingX",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779132497655-l4q1xn.png",
+    "url": "https://bingx.com"
+  },
+  {
+    "name": "Bitcoin",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778254569683-j3be0n.png",
+    "url": ""
+  },
+  {
+    "name": "Bitcoin Burkina Faso",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777906606046-le8s8a.jpg",
+    "url": ""
   },
   {
     "name": "Bitcoin Museum & Art Gallery",
@@ -148,19 +423,29 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://museum.b.tc/"
   },
   {
+    "name": "Bitcoin Network Monterrey",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777952947536-zrjikj.png",
+    "url": ""
+  },
+  {
     "name": "Bittrees",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778942912298-55ru0u.png",
-    "url": "https://bittrees.org/"
+    "url": "https://bittrees.org"
   },
   {
     "name": "Blockchain and Web3 Community Network",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778518852241-0vfhkf.png",
-    "url": "https://bwcnafrica.org/"
+    "url": "https://Bwcnafrica.org"
   },
   {
     "name": "Blockchain BENIN",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777907402554-4z9425.png",
-    "url": "https://bblockchain.vercel.app/"
+    "url": "https://bblockchain.vercel.app"
+  },
+  {
+    "name": "BLOCKCHAIN HUB AFRICA",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779120613693-mq21e7.png",
+    "url": ""
   },
   {
     "name": "Blockchain na Escola",
@@ -168,9 +453,14 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://blockchainnaescola.github.io/website/"
   },
   {
+    "name": "Blockchain uniben",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778834314735-6nrai.png",
+    "url": ""
+  },
+  {
     "name": "Blockwisely",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779040364706-d5hr29.png",
-    "url": "https://blockwisely.com/"
+    "url": "https://blockwisely.com"
   },
   {
     "name": "Blokko",
@@ -180,7 +470,7 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Blunt DAO",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778799712739-9v65sl.png",
-    "url": "https://bluntdao.org/"
+    "url": "https://bluntdao.org"
   },
   {
     "name": "BMPP",
@@ -190,7 +480,7 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Bored Vodka",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778683057173-3pwypf.png",
-    "url": "https://boredvodka.com/"
+    "url": "https://Boredvodka.com"
   },
   {
     "name": "Boston DAO",
@@ -203,14 +493,29 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://bravaxltd.com/"
   },
   {
-    "name": "Brave",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777371719396-wx519t.png",
-    "url": "https://brave.com/"
+    "name": "Bridge",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778671926828-5rzy1f.png",
+    "url": ""
+  },
+  {
+    "name": "BTCBEN",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778118626801-nwml0q.png",
+    "url": ""
+  },
+  {
+    "name": "Build a DAO Ethiopia",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1776856223782-as81w.jpeg",
+    "url": ""
+  },
+  {
+    "name": "BuildaDao",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777671559499-l4q2nk.png",
+    "url": ""
   },
   {
     "name": "BUILDHQ",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778624660854-3bipee.png",
-    "url": "https://www.buildhq.xyz/"
+    "url": "HTTPS://WWW.BUILDHQ.XYZ"
   },
   {
     "name": "Bureau of Internet Culture",
@@ -223,9 +528,59 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://www.cafexpo.org/"
   },
   {
+    "name": "CANACO Mérida",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778090759273-qgjsab.png",
+    "url": ""
+  },
+  {
+    "name": "CANIETI",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778090705497-w49kxr.png",
+    "url": ""
+  },
+  {
+    "name": "CaosBo",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779073343404-eumb34.png",
+    "url": ""
+  },
+  {
+    "name": "Cardano Ghana Community",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1775410356076-p5ugnb.jpg",
+    "url": ""
+  },
+  {
+    "name": "Caribe Genuino",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777663397130-9z2r6g.jpeg",
+    "url": ""
+  },
+  {
+    "name": "Carlo Casillo",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1773758723307-opwl.JPG",
+    "url": ""
+  },
+  {
+    "name": "Cartagena Onchain",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777865586701-xuikc.png",
+    "url": ""
+  },
+  {
     "name": "Casa Cultura Anselmo Cadiz",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777405613993-a4twzs.png",
     "url": "http://www.instagram.com/redculturaelbosque"
+  },
+  {
+    "name": "Casa Numen",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777419907297-okr0d.jpg",
+    "url": ""
+  },
+  {
+    "name": "Causa Abierta",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778960924746-34i0u.png",
+    "url": ""
+  },
+  {
+    "name": "Cazevclothing",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779108027336-4efk99.jpeg",
+    "url": ""
   },
   {
     "name": "CCPayment",
@@ -233,14 +588,9 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://ccpayment.com/"
   },
   {
-    "name": "Celo Colombia",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777931180228-myoaae.png",
-    "url": "https://www.celocolombia.org/"
-  },
-  {
     "name": "Cerverza Zulia",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778524482601-un0fxi.png",
-    "url": "https://cervezazulia.com/"
+    "url": "https://cervezazulia.com"
   },
   {
     "name": "Cerveza Herácldica",
@@ -248,14 +598,9 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://www.cervezaheraldica.cl/"
   },
   {
-    "name": "Chainlink",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778635981184-bm3w69.png",
-    "url": "https://chain.link/"
-  },
-  {
     "name": "Chakam",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778834862732-egm75i.jpeg",
-    "url": "https://chakam.xyz/"
+    "url": "https://chakam.xyz"
   },
   {
     "name": "Choco Vrbs",
@@ -266,6 +611,11 @@ export const allRsvPartners: RsvPartner[] = [
     "name": "Choppaddi",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778833847719-5kt9kp.png",
     "url": "https://choppaddi.com/"
+  },
+  {
+    "name": "CIAP.espol",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778030448697-w61lc.png",
+    "url": ""
   },
   {
     "name": "Clases de Bitcoin",
@@ -280,12 +630,27 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "ClawCamp",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778093635993-iyxeju.png",
-    "url": "https://claw.camp/"
+    "url": "https://claw.camp"
+  },
+  {
+    "name": "Clowncil logo",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778897544224-65fjq.png",
+    "url": ""
+  },
+  {
+    "name": "CochaBlock",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778182670861-p4qvwe.png",
+    "url": ""
   },
   {
     "name": "Coffee & Code",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778870744885-vcpuya.png",
     "url": "https://www.meetup.com/coffee-code-philly/"
+  },
+  {
+    "name": "CoinCreate",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778098725060-dyf49k.png",
+    "url": ""
   },
   {
     "name": "Complex Digital Ecosystem LLC",
@@ -295,7 +660,7 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "ComplyOnce",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777376015499-y4wzai.png",
-    "url": "https://complyonce.com/"
+    "url": "https://complyonce.com"
   },
   {
     "name": "Comunidad Ethereum Guatemala",
@@ -308,14 +673,14 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://x.com/ethvolcano_"
   },
   {
-    "name": "Conflux",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778189506815-r94j3z.png",
-    "url": "https://confluxnetwork.org/es"
-  },
-  {
     "name": "Costa Rica Tech Week",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778908510802-krwlo.png",
-    "url": "https://crtechweek.com/"
+    "url": "https://crtechweek.com"
+  },
+  {
+    "name": "Coyote HiFi",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777423700494-6xps6d.png",
+    "url": ""
   },
   {
     "name": "CRAIOVA INTERNATIONAL SHAKESPEARE DESTIVAL",
@@ -325,7 +690,7 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Criptec",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778699049573-xkr8r.png",
-    "url": "https://criptec.io/"
+    "url": "https://criptec.io"
   },
   {
     "name": "Cripto Cafecito",
@@ -333,9 +698,14 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://linktr.ee/criptocafecito"
   },
   {
+    "name": "Cripto Entuciastas Maturin",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778792433175-uynict.png",
+    "url": ""
+  },
+  {
     "name": "Cross Club",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1776880129802-t4vqflm.png",
-    "url": "https://crossclub.cz/"
+    "url": "https://crossclub.cz"
   },
   {
     "name": "Crypto",
@@ -345,17 +715,37 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Crypto Aire Boys Club",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778794369751-4s6imj.png",
-    "url": "https://cryptoaireboysclub.com/"
+    "url": "https://cryptoaireboysclub.com"
   },
   {
-    "name": "Crypto Rastas",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778070855162-b75ljh.png",
-    "url": "https://www.cryptorastas.com/"
+    "name": "Crypto brunch Latam",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778736063074-ylr29i.png",
+    "url": ""
+  },
+  {
+    "name": "Crypto Coders",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778815137960-omnw7g.png",
+    "url": ""
+  },
+  {
+    "name": "Crypto Connect",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778605698159-qy0m.jpg",
+    "url": ""
+  },
+  {
+    "name": "Crypto Revolution",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779136341948-ev7srp.png",
+    "url": "https://www.cryptorev.llc/"
   },
   {
     "name": "Cryptoalegre",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778942690994-pegobq.png",
     "url": "https://cryptoalegre.eth.limo/"
+  },
+  {
+    "name": "Cryptoamigos",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778280505377-s7t8bd.png",
+    "url": ""
   },
   {
     "name": "CryptoBilis",
@@ -366,6 +756,11 @@ export const allRsvPartners: RsvPartner[] = [
     "name": "Cryptolina",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778708880651-6q59s.jpg",
     "url": "https://cryptolina2026.base44.app/"
+  },
+  {
+    "name": "Cryptomorfosis",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778814314479-3ucxo.png",
+    "url": ""
   },
   {
     "name": "CryptoProcessing by Сoinspaid",
@@ -380,7 +775,7 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "CSEC ASTU Blockchain Community",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778271371456-k3v0qa.png",
-    "url": "https://csecastublockchain.vercel.app/"
+    "url": "https://csecastublockchain.vercel.app"
   },
   {
     "name": "CV Labs",
@@ -390,32 +785,42 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Cxffeeblack",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778690050177-hbe5y.jpg",
-    "url": "https://cxffeeblack.com/"
-  },
-  {
-    "name": "CyC - Celulares y Computación",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779109419609-orjat5.png",
-    "url": "https://www.xn--celularesycomputacin-t8b.com.ar/"
+    "url": "https://cxffeeblack.com"
   },
   {
     "name": "Dando Vueltas México",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778089409940-weukis.png",
-    "url": "https://dandovueltasmx.com/"
+    "url": "https://dandovueltasmx.com"
   },
   {
     "name": "DASH",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777856035379-p15iev.png",
-    "url": "https://www.dash.org/"
+    "url": "https://www.dash.org"
   },
   {
     "name": "Dash DAO",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778156725646-jh08om.png",
-    "url": "https://www.dash.org/"
+    "url": "https://www.dash.org"
   },
   {
     "name": "DCTRL",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777401411513-nddo7x.png",
-    "url": "https://dctrl.wtf/"
+    "url": "https://dctrl.wtf"
+  },
+  {
+    "name": "Decentral Club",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777239150889-zuecgo.png",
+    "url": ""
+  },
+  {
+    "name": "Decentralized Philly",
+    "logo": "https://decentralizephl.org/images/150x150_black1.svg",
+    "url": "https://decentralizephl.org"
+  },
+  {
+    "name": "Del Nardo",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777480185124-vako5d.png",
+    "url": ""
   },
   {
     "name": "Desafia",
@@ -433,29 +838,34 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://dev3pack.xyz/"
   },
   {
-    "name": "Digital Spenders Club",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777372892443-9dwfx.png",
-    "url": "https://spenders.club/"
+    "name": "DevLabX3_",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778093977411-b7cw5f.png",
+    "url": ""
+  },
+  {
+    "name": "Diego Innovación",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778815512198-3y8pb.png",
+    "url": ""
+  },
+  {
+    "name": "Digicraft Academy",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778936683433-y4gcjm.png",
+    "url": ""
   },
   {
     "name": "Dimori Labs",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778475727065-005ns.png",
-    "url": "https://dimori.net/"
+    "url": "https://dimori.net"
   },
   {
     "name": "Dinovox",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777301768436-pcoyjk.png",
-    "url": "https://www.dinovox.com/"
-  },
-  {
-    "name": "Dosis Web3",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778946349431-dac38m.png",
-    "url": "https://dosisweb3.xyz/"
+    "url": "https://www.dinovox.com"
   },
   {
     "name": "DRMZ Web3",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778559073157-00nhxo.png",
-    "url": "https://www.drmz.app/"
+    "url": "https://www.drmz.app"
   },
   {
     "name": "DuaCrypto",
@@ -473,14 +883,24 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://edge.app/"
   },
   {
+    "name": "El caiman",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1776787174272-1gua.png",
+    "url": ""
+  },
+  {
     "name": "Elabify",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778662016823-gt8vkm.png",
-    "url": "https://elabify.com/"
+    "url": "https://elabify.com"
   },
   {
     "name": "Emerging Tech Center",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778794069637-a4kmh.png",
-    "url": "https://emergingtechcenter.com/"
+    "url": "https://Emergingtechcenter.com"
+  },
+  {
+    "name": "Emprendimiento Tec Sinaloa",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778104728730-jcb0g4.png",
+    "url": ""
   },
   {
     "name": "Encode Club",
@@ -488,9 +908,9 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://www.encodeclub.com/"
   },
   {
-    "name": "ENS",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777399077196-nd5t8.png",
-    "url": "https://ens.domains/"
+    "name": "Encompasswell",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1776618344181-mtda9i.png",
+    "url": ""
   },
   {
     "name": "enXross",
@@ -503,9 +923,24 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://www.eratree.io/"
   },
   {
-    "name": "ETH Ecuador",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1775577538600-3217xy.png",
-    "url": "https://www.ethecuador.org/"
+    "name": "Es Blockchain",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777939294535-vkgphk.png",
+    "url": ""
+  },
+  {
+    "name": "ETH Cinco de mayo",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777939427000-1bfnx.png",
+    "url": ""
+  },
+  {
+    "name": "ETH Ecudor",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778608408962-qdow5.png",
+    "url": ""
+  },
+  {
+    "name": "ETH Milan",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778664213303-cqoim.webp",
+    "url": ""
   },
   {
     "name": "ETH Munich",
@@ -518,24 +953,19 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://ethbelgium.com/"
   },
   {
-    "name": "ETHConf",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777675224096-pcj5gv.png",
-    "url": "https://ethconf.com/"
-  },
-  {
     "name": "ETHDetroit",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777392907590-wtypqd.png",
     "url": "https://x.com/EthDetroit313"
   },
   {
-    "name": "Ethereum Bolivia",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778635796586-mnrxy.png",
-    "url": "https://ethereumbolivia.org/"
+    "name": "Ethereum Ecuador",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778030567185-cfggu.png",
+    "url": ""
   },
   {
     "name": "Ethereum Foundation",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778092510725-b0oxjf.png",
-    "url": "https://ethereum.org/"
+    "url": "https://ethereum.org"
   },
   {
     "name": "Ethereum House",
@@ -550,27 +980,32 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Ethereum SF",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778091640929-r7osm.jpg",
-    "url": "https://ethereumsf.org/"
+    "url": "https://ethereumsf.org"
   },
   {
     "name": "Ethereum Veracruz",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778714955268-dc75xp.png",
-    "url": "https://uv.mx/"
+    "url": "https://uv.mx"
   },
   {
     "name": "ETHWarsaw",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778771305115-zibyf.png",
-    "url": "https://ethwarsaw.dev/"
+    "url": "https://ethwarsaw.dev"
   },
   {
     "name": "Exonn",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778839701779-jm7uvd.jpeg",
-    "url": "https://exonn.org/"
+    "url": "https://Exonn.org"
   },
   {
     "name": "Fanos Markets",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779006539219-4pe9xk.jpg",
-    "url": "https://fanostech.io/"
+    "url": "https://fanostech.io"
+  },
+  {
+    "name": "Feligold Food",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778834295230-m7u2lk.jpeg",
+    "url": ""
   },
   {
     "name": "Fiesta Ceremony",
@@ -578,9 +1013,19 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://x.com/fiestaceremony"
   },
   {
+    "name": "FIleCoin",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778447158038-ucymes.png",
+    "url": ""
+  },
+  {
     "name": "Filecoin Foundation",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778713101836-53r169.png",
     "url": "https://filecoin.io/"
+  },
+  {
+    "name": "Fracton Ventures",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778996250807-zp4dam.jpg",
+    "url": ""
   },
   {
     "name": "Frankie's Chicago Style",
@@ -590,7 +1035,12 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Frontier Tower",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778091466469-pp8ii.jpg",
-    "url": "https://frontiertower.io/"
+    "url": "https://frontiertower.io"
+  },
+  {
+    "name": "Fruitful Findz",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778166990268-n0ppx.jpg",
+    "url": ""
   },
   {
     "name": "Futlink",
@@ -598,9 +1048,24 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://futlinkhardwares.com/company"
   },
   {
+    "name": "GABRIEL GRAPHICS",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778239685105-gmzzy5.jpg",
+    "url": ""
+  },
+  {
     "name": "Gate",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779045194455-qw9fjm.png",
-    "url": "https://gate.com/"
+    "url": "https://Gate.com"
+  },
+  {
+    "name": "Gatto",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778167616598-dnpwy.png",
+    "url": ""
+  },
+  {
+    "name": "GDG el Alto",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779073881763-8pgdno.png",
+    "url": ""
   },
   {
     "name": "Gira Hub Web 3",
@@ -620,12 +1085,22 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Gosai Law",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778225580253-yzgteu.png",
-    "url": "https://gosai.law/"
+    "url": "https://gosai.law"
+  },
+  {
+    "name": "Got SOL Pay",
+    "logo": "https://gotsol.gitbook.io/docs/~gitbook/image?url=https%3A%2F%2F1423349738-files.gitbook.io%2F%7E%2Ffiles%2Fv0%2Fb%2Fgitbook-x-prod.appspot.com%2Fo%2Fspaces%252Fe2mXQd1JIUOOQ9nl9PcL%252Fuploads%252FA6X1UV6ALph1bq8GPsY4%252F2745.png%3Falt%3Dmedia%26token%3D8860bfd4-0905-452d-b6d2-3a1b0ebea046&width=400&dpr=3&quality=100&sign=fd42afb6&sv=2",
+    "url": "https://gotsolpay.com"
+  },
+  {
+    "name": "Green Arrow Transport Botswana",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778658037391-ukge4h.png",
+    "url": ""
   },
   {
     "name": "Greenpill Nigeria",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777022657639-mswnop.png",
-    "url": "https://greenpill.network/"
+    "url": "https://greenpill.network"
   },
   {
     "name": "Grieskirchner",
@@ -640,7 +1115,22 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "grou online",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778608566311-ax9wqk.png",
-    "url": "https://grou.online/"
+    "url": "https://grou.online"
+  },
+  {
+    "name": "H.E.R. DAO México",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778722730496-ux2tdm.png",
+    "url": ""
+  },
+  {
+    "name": "Happy Fish",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778260657849-smc8dz.png",
+    "url": ""
+  },
+  {
+    "name": "HashPass",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778284417809-41dsj4.png",
+    "url": ""
   },
   {
     "name": "HeartCatch",
@@ -648,19 +1138,54 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://heartcatch.me/"
   },
   {
+    "name": "hellenic bitcoin meetup",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778747526285-ijfope.png",
+    "url": ""
+  },
+  {
     "name": "HER DAO",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778984873487-xe0se.png",
     "url": "https://linktr.ee/herdaovzla"
   },
   {
+    "name": "HERDAO VENEZUELA",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779115658536-r8ieub.png",
+    "url": ""
+  },
+  {
     "name": "HIVE",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778089500466-t69o09.png",
-    "url": "https://hive.io/"
+    "url": "https://hive.io"
   },
   {
     "name": "Hive Blog",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777740306729-r5wtmf.png",
     "url": "https://hive.blog/"
+  },
+  {
+    "name": "Hive Yucatán",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778089641105-9yx13.png",
+    "url": ""
+  },
+  {
+    "name": "Homeslice Kitchen",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779081370181-2avuu4.png",
+    "url": ""
+  },
+  {
+    "name": "Horizonte Blockchain",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778814537930-mgzote.png",
+    "url": ""
+  },
+  {
+    "name": "Horizonte Bockchain",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778275872396-tvq107.png",
+    "url": ""
+  },
+  {
+    "name": "HUB de Comunidades",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778090858478-fmln9p.png",
+    "url": ""
   },
   {
     "name": "Humanity Collective",
@@ -670,7 +1195,7 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Innopay",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778501981494-04tplj.png",
-    "url": "https://innopay.lu/"
+    "url": "https://innopay.lu"
   },
   {
     "name": "Intendencia de Colonia",
@@ -678,24 +1203,49 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://colonia.gub.uy/"
   },
   {
-    "name": "Juntos Por Cripto",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778251360828-95ymbvh.png",
-    "url": "https://juntosporcripto.org/action/sign-up"
+    "name": "Italia Beach",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1773759153488-ijy92q.png",
+    "url": ""
+  },
+  {
+    "name": "KaroShow",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777930235756-84c0w.png",
+    "url": ""
+  },
+  {
+    "name": "KAST",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779121149199-82p51v.png",
+    "url": ""
   },
   {
     "name": "Keyi",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778897210516-ifbqui.png",
-    "url": "https://keyi.xyz/"
+    "url": "https://keyi.xyz"
+  },
+  {
+    "name": "Kripton",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777239294721-uruvku.png",
+    "url": ""
   },
   {
     "name": "kryptomagazin.cz",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778676110635-vdoo0e.png",
-    "url": "https://kryptomagazin.cz/"
+    "url": "https://kryptomagazin.cz"
   },
   {
     "name": "Kweku Tech",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779013442405-puvmus.png",
-    "url": "https://kweku.tech/"
+    "url": "https://kweku.tech"
+  },
+  {
+    "name": "La Baulera",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779126697541-8uzbe7.png",
+    "url": ""
+  },
+  {
+    "name": "La Blocka",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778723939453-m7eveg.png",
+    "url": ""
   },
   {
     "name": "La Cripto Plebada",
@@ -703,9 +1253,24 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://beacons.ai/criptoplebada"
   },
   {
+    "name": "Land mine",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778671792812-rwqu4g.png",
+    "url": ""
+  },
+  {
+    "name": "Latam Cripto Mom",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1776891781579-0c37h9.png",
+    "url": ""
+  },
+  {
+    "name": "Latitude59",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778252516142-d04myq.png",
+    "url": ""
+  },
+  {
     "name": "legionhack.",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778088717950-m0t7.png",
-    "url": "https://legionhack.com/"
+    "url": "https://legionhack.com"
   },
   {
     "name": "Lenguajes del Sur",
@@ -718,9 +1283,24 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://lcc.education/"
   },
   {
+    "name": "Little cab",
+    "logo": "https://play-lh.googleusercontent.com/d5ziYlFW0PtBUBbXmScw1FG4zp0IZr-FGR8s05G_Wzaz-XgAJ2ZDaPoeQdmVsOTS0sc",
+    "url": ""
+  },
+  {
+    "name": "LoxaLibre",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778030638682-uz98u.png",
+    "url": ""
+  },
+  {
+    "name": "Luca Money",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779143509264-h5p06g.png",
+    "url": "https://www.lucamoney.com/es"
+  },
+  {
     "name": "Lyfter",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777938259865-ip46og.png",
-    "url": "https://www.lyfter.team/"
+    "url": "https://www.lyfter.team"
   },
   {
     "name": "MadrasDAO",
@@ -743,9 +1323,39 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://www.manchesterblockchainalliance.io/"
   },
   {
+    "name": "Mariangel Blanco",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778350244426-v8uazp.png",
+    "url": ""
+  },
+  {
+    "name": "Match chayn",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778671994019-691j7.png",
+    "url": ""
+  },
+  {
+    "name": "MATHEWS SMART GADETS",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778673875596-gbbv2g.png",
+    "url": ""
+  },
+  {
+    "name": "Matthew smart gadgets",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778671938753-3y53u.png",
+    "url": ""
+  },
+  {
     "name": "mb.io",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779084566533-aszto3.png",
-    "url": "https://mb.io/"
+    "url": "https://mb.io"
+  },
+  {
+    "name": "Mdaark blue",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778498682494-j367kr.png",
+    "url": ""
+  },
+  {
+    "name": "Medusa",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778770451791-9ojg6d.jpg",
+    "url": ""
   },
   {
     "name": "Mega Bites",
@@ -755,27 +1365,62 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "MemeDesk",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779082387952-ihc4z.jpg",
-    "url": "https://memedesk.co/"
+    "url": "https://memedesk.co"
   },
   {
     "name": "MeMoo",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779083120957-gbjyku.png",
-    "url": "https://memoo.fun/"
+    "url": "https://memoo.fun"
   },
   {
     "name": "Metacorral",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777405366841-na7e9g.png",
-    "url": "http://www.metacorral.com/"
+    "url": "http://www.metacorral.com"
+  },
+  {
+    "name": "MetaP2P",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777662755470-x1ijt.jpg",
+    "url": ""
+  },
+  {
+    "name": "MetaPool",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778769889763-oagxy.jpg",
+    "url": ""
+  },
+  {
+    "name": "Mew3 India",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778437774309-2y5exe.png",
+    "url": ""
   },
   {
     "name": "MEXC",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779043065593-fx5g39.jpg",
-    "url": "https://mexc.com/"
+    "url": "https://MEXC.com"
+  },
+  {
+    "name": "Mgta 96.3 FM",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779132239110-fr8ays.jpeg",
+    "url": "https://mgtafm.com"
   },
   {
     "name": "Milwaukee Bitcoin Meetup",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779114683254-7tkgt4.png",
     "url": "https://www.meetup.com/milwaukee-wisconsin-bitcoin-meetup/"
+  },
+  {
+    "name": "Mimi’s Visual",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778671979731-wuk33f.png",
+    "url": ""
+  },
+  {
+    "name": "Minara",
+    "logo": "https://www.image2url.com/r2/default/images/1778742650620-9f2abe68-5199-4aa4-9b02-b124385a67e6.jpg",
+    "url": "https://minara.ai/home"
+  },
+  {
+    "name": "MKT Community",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778848493268-rm7db5.png",
+    "url": ""
   },
   {
     "name": "Mobis Delivery",
@@ -785,12 +1430,17 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Molécula Digital",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778268722921-uqfq2s.png",
-    "url": "https://molecula.digital/"
+    "url": "https://molecula.digital"
   },
   {
     "name": "Moncrear",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777353320280-rnzrl.png",
     "url": "https://moncrear.com/"
+  },
+  {
+    "name": "Mongli Dao",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778723294920-vqhghe.jpg",
+    "url": ""
   },
   {
     "name": "Monster Energy",
@@ -800,7 +1450,7 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Moooves, Inc.",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778774153668-330tbl.png",
-    "url": "https://moooves.io/"
+    "url": "https://moooves.io"
   },
   {
     "name": "MUHCA",
@@ -808,9 +1458,19 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://www.muhca.gov.co/"
   },
   {
+    "name": "Musica W3",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777239257554-2kgmn.png",
+    "url": ""
+  },
+  {
     "name": "mxweb3 tech hub",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777953036777-f9iqvg.png",
     "url": "https://www.mxweb3.com/"
+  },
+  {
+    "name": "Naja Producciones",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777740372699-5e1wmo.png",
+    "url": ""
   },
   {
     "name": "Nansen",
@@ -818,9 +1478,24 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://nansen.ai/"
   },
   {
+    "name": "Napoletana",
+    "logo": "https://cdn-media.choiceqr.com/prod-eat-napoletana54/logo/thumbnail_QbmiWUI-kziIAxF-lCHAsMa_g-N-x.png",
+    "url": "https://napoletanaolomouc.cz"
+  },
+  {
     "name": "Nashville Degens",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778446627473-lco5ep.jpg",
     "url": "https://t.me/nashvilledegens"
+  },
+  {
+    "name": "Natal Bier",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777648200936-hcllso.png",
+    "url": ""
+  },
+  {
+    "name": "Ned Raber Smart",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778261822780-qvbn8s.png",
+    "url": ""
   },
   {
     "name": "NFTCLT",
@@ -830,7 +1505,7 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "NFTsAfrica",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778065753970-t080a7.png",
-    "url": "https://nftsafrica.com/"
+    "url": "https://nftsafrica.com"
   },
   {
     "name": "Nido",
@@ -843,6 +1518,16 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://nightowlaz.com/"
   },
   {
+    "name": "Nix",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778860233925-11i0bp.png",
+    "url": ""
+  },
+  {
+    "name": "No Limit Games",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778498453291-utuu6.png",
+    "url": ""
+  },
+  {
     "name": "Nordic Blockchain Association",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779094238581-qckbzx5.png",
     "url": "https://www.nordicblockchain.com/"
@@ -850,7 +1535,7 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Nothing Bundt Cakes",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1774207538592-fvka5q.png",
-    "url": "https://nothingbundtcakes.com/"
+    "url": "https://nothingbundtcakes.com"
   },
   {
     "name": "Nothing podcast",
@@ -858,9 +1543,34 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://www.youtube.com/@nothing_africa"
   },
   {
+    "name": "Nounish Art School",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778278244160-i311zd.png",
+    "url": ""
+  },
+  {
+    "name": "Nourish Hub Foods",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778238301898-vaz4qh.jpg",
+    "url": ""
+  },
+  {
+    "name": "OakBerry",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1776325723008-448jp.jpg",
+    "url": ""
+  },
+  {
+    "name": "Oakland Blockchain Association",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779133331400-181xyt.jpg",
+    "url": "https://www.oaklandblockchain.xyz/"
+  },
+  {
     "name": "Obsidian",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778700666290-4zci5.png",
     "url": "https://tradecraft.fi/"
+  },
+  {
+    "name": "Odisha DAO",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779010389493-idovlm.png",
+    "url": ""
   },
   {
     "name": "Off-Chain Brazil",
@@ -868,14 +1578,19 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://offchainbrazil.org/"
   },
   {
-    "name": "OffChain",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778988874681-tmf3hj.png",
-    "url": "https://offchain.social/"
+    "name": "OffChainQR",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778255222732-0o256u.jpg",
+    "url": ""
   },
   {
     "name": "Olabitcoin",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778075666787-ys6hx9.webp",
     "url": "https://www.olabitcoin.org/"
+  },
+  {
+    "name": "OnlyFounders",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779005285294-xjtws.png",
+    "url": ""
   },
   {
     "name": "Oobit",
@@ -890,12 +1605,7 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Orga Africa",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1775468523174-ga72zat.jpeg",
-    "url": "https://orga-africa.com/"
-  },
-  {
-    "name": "Own The Doge",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1776824314720-e9eiz.png",
-    "url": "https://www.ownthedoge.com/"
+    "url": "https://orga-africa.com"
   },
   {
     "name": "PagFinance",
@@ -903,9 +1613,19 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://pag.finance/"
   },
   {
+    "name": "Palco Restaurant",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778985614011-0tt4me.png",
+    "url": ""
+  },
+  {
     "name": "PancakeSwap",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778902607818-4d016.png",
-    "url": "https://pancakeswap.finance/"
+    "url": "https://pancakeswap.finance/."
+  },
+  {
+    "name": "Panda degen",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778672004877-9181c.png",
+    "url": ""
   },
   {
     "name": "PANews",
@@ -918,14 +1638,24 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://www.parabuilders.io/"
   },
   {
+    "name": "Paris Musa Umaña",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778252657426-ko05pf.png",
+    "url": ""
+  },
+  {
     "name": "Parque Intercultural",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777605263751-w72nz3.png",
     "url": "https://parqueintercultural.com/"
   },
   {
+    "name": "Pascal Solutions",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778641550821-gj5s4n.png",
+    "url": ""
+  },
+  {
     "name": "Pauser",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777997461906-ax6ga.png",
-    "url": "https://www.pauser.cz/"
+    "url": "https://www.pauser.cz"
   },
   {
     "name": "payhero africa",
@@ -933,14 +1663,44 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://www.payhero.africa/"
   },
   {
+    "name": "Pepe Pasta",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777333055306-il63qb.png",
+    "url": ""
+  },
+  {
+    "name": "Perseo",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778770273712-ybr1ek.PNG",
+    "url": ""
+  },
+  {
+    "name": "Phot_Nickky",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779125724136-ekz4on.jpeg",
+    "url": ""
+  },
+  {
+    "name": "Pick&Roll Duo",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1776325654216-kwn059c.jpg",
+    "url": ""
+  },
+  {
+    "name": "Pipsy Concept",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778238120598-nobuef.jpg",
+    "url": ""
+  },
+  {
     "name": "Pizzaman Chickenman",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779111627945-1rme6.jpeg",
-    "url": "https://pizzamanchickenman.com/"
+    "url": "https://pizzamanchickenman.com"
   },
   {
     "name": "Pizzas Bolivia",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779125628356-0qr1bq.jpeg",
     "url": "https://www.facebook.com/PizzasBoliviaa/"
+  },
+  {
+    "name": "Pizzeria los abuelos",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1776892050937-qfju8.jpeg",
+    "url": ""
   },
   {
     "name": "Pizzeria Pastas y Pizza del sur",
@@ -953,29 +1713,59 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://platohedro.org/"
   },
   {
+    "name": "Png",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779108967585-wdi1vi.png",
+    "url": ""
+  },
+  {
     "name": "Predik",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778855779601-325j2.png",
     "url": "https://predik.io/"
   },
   {
+    "name": "Principe Anfibio",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778597109429-c9h80c.png",
+    "url": ""
+  },
+  {
+    "name": "ProFight System",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777663609993-tn1vlb.jpeg",
+    "url": ""
+  },
+  {
     "name": "Prometheus Prod",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778793740079-958fyb.png",
-    "url": "https://prometheusprod.com/"
+    "url": "https://Prometheusprod.com"
+  },
+  {
+    "name": "Proyecto Aliento",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778546166452-kmf7ln.png",
+    "url": ""
   },
   {
     "name": "PU DAO",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778625038399-rvabnk.png",
-    "url": "https://pudao.bio.link/"
+    "url": "https://pudao.bio.link"
+  },
+  {
+    "name": "Pudgy Korea",
+    "logo": "https://www.image2url.com/r2/default/images/1778843028583-63c60d3a-0863-4435-b7a6-69557a0f9710.png",
+    "url": "https://x.com/PudgyKorea"
   },
   {
     "name": "Pudgy Penguins",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779080575736-wv99i8.PNG",
-    "url": "https://www.pudgypenguins.com/"
+    "url": "https://www.pudgypenguins.com"
   },
   {
     "name": "push culture",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778711749016-eer1q8.png",
-    "url": "https://push-murex.vercel.app/"
+    "url": "https://push-murex.vercel.app"
+  },
+  {
+    "name": "Quad City Crypto Club",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777845064199-uyobs.jpeg",
+    "url": ""
   },
   {
     "name": "Quickmed",
@@ -985,7 +1775,7 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Rampage Marketing & Events",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779120230513-norx1s.png",
-    "url": "https://www.rampagemarketing.co.uk/"
+    "url": "https://www.rampagemarketing.co.uk"
   },
   {
     "name": "Rayo Capital",
@@ -1008,34 +1798,44 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://reficostarica.notion.site/ReFi-Costa-Rica-2171da09247a80ac804bebc21a7ead7d"
   },
   {
+    "name": "ReFi Tulum",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778869925721-syq3o.png",
+    "url": ""
+  },
+  {
+    "name": "RELLENITO",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777929451436-zwg50c.png",
+    "url": ""
+  },
+  {
     "name": "Rest & Chill Bar",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777997319695-ez6jec.png",
     "url": "https://www.facebook.com/p/REST-CHILL-Bar-61559596210578/"
   },
   {
-    "name": "Restored Law",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778737965418-bchido.png",
-    "url": "https://www.restoredlaw.com/"
+    "name": "RESTAURANT AUREL",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778146502773-gb3yw9.jpeg",
+    "url": ""
   },
   {
-    "name": "Reto Bitcoin 365",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778515952828-s01wcb.png",
-    "url": "https://x.com/retobitcoin365"
+    "name": "Restored Law",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778737965418-bchido.png",
+    "url": "https://www.restoredlaw.com"
   },
   {
     "name": "Rio Crypto Hub",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778619808008-ge2tqcg.jpg",
-    "url": "https://riocryptohub.xyz/"
+    "url": "https://riocryptohub.xyz"
   },
   {
     "name": "Rise Up Media",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778690345565-ktwpi.png",
-    "url": "https://rumshq.com/"
+    "url": "https://rumshq.com"
   },
   {
-    "name": "Rootstock",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777941044116-nblgbr.png",
-    "url": "https://rootstock.io/"
+    "name": "RSWr Brand",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779141644330-dq5txb6.jpeg",
+    "url": "https://www.instagram.com/rswskateboarding?igsh=MWJkeW9nODF2OGc1NQ=="
   },
   {
     "name": "Rush Academy",
@@ -1043,9 +1843,14 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://www.linkedin.com/company/rush-academy-re/"
   },
   {
+    "name": "S.I.B.",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778798244882-iaub4c.png",
+    "url": ""
+  },
+  {
     "name": "Sai",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778691024388-bthdaj.png",
-    "url": "https://sai.fun/"
+    "url": "https://sai.fun"
   },
   {
     "name": "SaltaDev",
@@ -1055,12 +1860,22 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "San Diego NFT Friends",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1776891214120-ydsf8c.png",
-    "url": "https://www.sdnftfriends.com/"
+    "url": "https://www.sdnftfriends.com"
+  },
+  {
+    "name": "SAS",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778005544881-gszg2n.jpeg",
+    "url": ""
   },
   {
     "name": "Sats Terminal",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778768653192-p0rk6.png",
-    "url": "https://satsterminal.com/"
+    "url": "https://satsterminal.com"
+  },
+  {
+    "name": "Scesi UMSS",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779140724615-edcs8r.png",
+    "url": ""
   },
   {
     "name": "ScopeLift",
@@ -1071,6 +1886,16 @@ export const allRsvPartners: RsvPartner[] = [
     "name": "Scryer Rum Bar",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778697602513-m3s3ha.png",
     "url": "https://scryerrum.com/"
+  },
+  {
+    "name": "Sensor.edu",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778177606641-cpb9ug.png",
+    "url": ""
+  },
+  {
+    "name": "SETY",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778350180132-0l3t9.png",
+    "url": ""
   },
   {
     "name": "SheFi Rwanda",
@@ -1090,7 +1915,7 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "SimplePage",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778942739062-fb8apy.png",
-    "url": "https://simplepage.eth.limo/"
+    "url": "https://simplepage.eth.limo"
   },
   {
     "name": "Skatehive Community",
@@ -1098,9 +1923,29 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://skatehive.app/"
   },
   {
+    "name": "SkipShift",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779132365262-i089u7.jpeg",
+    "url": "https://skipshift.io"
+  },
+  {
     "name": "Skysenx",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778834088039-euaa.png",
     "url": "https://skysenx.com/"
+  },
+  {
+    "name": "Slice Pizza",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777663277696-eeujli.png",
+    "url": ""
+  },
+  {
+    "name": "Smart Consensus Bolivia",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778815266463-cziqv.jpg",
+    "url": ""
+  },
+  {
+    "name": "Smirnoff",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777414192969-gfjnvi.png",
+    "url": ""
   },
   {
     "name": "Solana ANZ",
@@ -1108,14 +1953,14 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://solanaanz.org/"
   },
   {
-    "name": "Solarians",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778978715904-3sjiu.png",
-    "url": "https://solarians.click/"
+    "name": "Solana Costa Rica",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778641991384-xlyo6.png",
+    "url": "https://x.com/SolanaCostaRica"
   },
   {
-    "name": "Splinterlands",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778209752033-ggtu4a.png",
-    "url": "https://splinterlands.com/"
+    "name": "Solarians",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778978715904-3sjiu.png",
+    "url": "https://solarians.click"
   },
   {
     "name": "SQ Collective",
@@ -1126,26 +1971,6 @@ export const allRsvPartners: RsvPartner[] = [
     "name": "sqrDAO",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778165526214-59s1rr.webp",
     "url": "https://www.sqrdao.com/"
-  },
-  {
-    "name": "Stand With Crypto",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1775578547532-3xpxta.png",
-    "url": "https://www.standwithcrypto.org/"
-  },
-  {
-    "name": "Stand With Crypto AU",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778242846598-hkrvvq.png",
-    "url": "https://www.standwithcrypto.org/au"
-  },
-  {
-    "name": "Stand With Crypto EU",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778176213683-6wvfft.png",
-    "url": "https://www.standwithcrypto.org/eu/en"
-  },
-  {
-    "name": "Stand With Crypto UK",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778759813604-fy0tg.png",
-    "url": "https://www.standwithcrypto.org/gb"
   },
   {
     "name": "Starknet",
@@ -1163,9 +1988,24 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://stateless.cx/"
   },
   {
+    "name": "Stay Gold",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778260675441-rnthln.png",
+    "url": ""
+  },
+  {
     "name": "STC",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778786800342-9jl93.jpeg",
     "url": "https://superteam.ca/"
+  },
+  {
+    "name": "Stellar WA",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778839942236-w3pyl.jpeg",
+    "url": ""
+  },
+  {
+    "name": "Street Art Festival",
+    "logo": "https://streetart-festival.cz/wp-content/uploads/2025/02/safelogo-cz.svg",
+    "url": "https://streetart-festival.cz"
   },
   {
     "name": "Studio Berlin",
@@ -1178,14 +2018,29 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://stustle.com/"
   },
   {
-    "name": "Superteam Balkan",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779103296122-4i0fe.jpg",
-    "url": "https://blkn.superteam.fun/"
+    "name": "SUI Hub",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778661746049-o6ri2.png",
+    "url": ""
+  },
+  {
+    "name": "SUPATEAM",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779120676377-li34l.png",
+    "url": ""
+  },
+  {
+    "name": "Superteam",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778679384670-it8c4b.png",
+    "url": ""
   },
   {
     "name": "Superteam Brasil",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778852831635-rur1oq.png",
     "url": "https://www.superteam.com.br/pt"
+  },
+  {
+    "name": "Superteam Canada",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778788387812-naznwd.png",
+    "url": ""
   },
   {
     "name": "Superteam Thailand",
@@ -1198,14 +2053,14 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://www.ethswarm.org/"
   },
   {
-    "name": "SWC Canada",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1776438007324-kyqiw.png",
-    "url": "https://www.standwithcrypto.org/ca"
-  },
-  {
     "name": "Swiss Fintech Association",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778664875901-wn36xs.jpg",
     "url": "https://swissfinte.ch/"
+  },
+  {
+    "name": "Taproom by Pan's",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777887600603-8fnewe.png",
+    "url": ""
   },
   {
     "name": "Tech  & Tacos",
@@ -1213,9 +2068,24 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://www.instagram.com/techytacos/"
   },
   {
-    "name": "Tellus Cooperative",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778447130457-m3dsdp.png",
-    "url": "https://telluscoop.org/"
+    "name": "TECHhelp4U",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779088569660-hcc6re.png",
+    "url": ""
+  },
+  {
+    "name": "The 21st Magazine",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778925929486-v9hhul.png",
+    "url": ""
+  },
+  {
+    "name": "The Duke of Wellington, Neath",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778678097205-tk4b3.png",
+    "url": ""
+  },
+  {
+    "name": "The Exchange Sweets",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778765146455-g09mnr.PNG",
+    "url": ""
   },
   {
     "name": "The Unofficial",
@@ -1225,12 +2095,27 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Tokenized Matrix",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778802442029-hf0g3q.JPEG",
-    "url": "https://www.tokenizedmatrix.com/"
+    "url": "https://www.tokenizedmatrix.com"
+  },
+  {
+    "name": "TOO SHARP SERVICES",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778240784535-eakq7p.jpg",
+    "url": ""
+  },
+  {
+    "name": "TorinizeFits",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779130318989-186up.jpg",
+    "url": ""
   },
   {
     "name": "TPG Chennai",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1776948829839-3n7q0i.jpg",
     "url": "https://linktr.ee/TPGChennai"
+  },
+  {
+    "name": "Trevor Owens",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779124345888-cleanup-cda64f00.png",
+    "url": ""
   },
   {
     "name": "Trezor Academy",
@@ -1245,32 +2130,42 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Tsuky Amy Coffe",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1776399691864-qvybdk.png",
-    "url": "https://www.tsukyamycoffe.com/"
+    "url": "https://www.tsukyamycoffe.com"
   },
   {
     "name": "Tulipa Capital",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777466572530-87ly2j.png",
-    "url": "https://tulipa.capital/"
+    "url": "https://tulipa.capital"
   },
   {
     "name": "Turtle",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778942654768-n7ivi.png",
-    "url": "https://turtle.xyz/"
+    "url": "https://turtle.xyz"
   },
   {
-    "name": "Ubitel",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778808505505-ho8mqa.png",
-    "url": "https://ubi.tel/"
+    "name": "UAA Computer Science Club",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778513569739-ldee27.png",
+    "url": ""
   },
   {
     "name": "UBU",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778868892412-xvbm9a.jpg",
-    "url": "https://ubuntublockchainunion.xyz/"
+    "url": "https://ubuntublockchainunion.xyz"
+  },
+  {
+    "name": "UIS",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779107738212-yldi9h.jpeg",
+    "url": ""
+  },
+  {
+    "name": "Un café a la vez",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779035006083-xvnar.jpeg",
+    "url": ""
   },
   {
     "name": "UN:BLOCK Conference",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778236426193-xbpdv.jpg",
-    "url": "https://unblockeurope.com/"
+    "url": "https://unblockeurope.com"
   },
   {
     "name": "Unapologetic",
@@ -1278,9 +2173,14 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://www.weareunapologetic.com/"
   },
   {
+    "name": "Unblocked",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778260937432-4bww715.png",
+    "url": ""
+  },
+  {
     "name": "Unblocked Consulting",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778592831250-jjv3b5.png",
-    "url": "https://unblockedconsulting.com/"
+    "url": "https://unblockedconsulting.com"
   },
   {
     "name": "UNH InterOperability Labs",
@@ -1300,7 +2200,7 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Universidad Veracruzana",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778716130168-5rs56c.png",
-    "url": "https://uv.mx/"
+    "url": "https://uv.mx"
   },
   {
     "name": "Unyte",
@@ -1311,6 +2211,16 @@ export const allRsvPartners: RsvPartner[] = [
     "name": "UPS Software Libre",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777584854534-2e3hfo.png",
     "url": "https://www.ups.edu.ec/sofware-libre"
+  },
+  {
+    "name": "UPY",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778090668198-7soe7n.png",
+    "url": ""
+  },
+  {
+    "name": "Uva´s Beach",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777663448743-2n7jbk.jpeg",
+    "url": ""
   },
   {
     "name": "Valentini",
@@ -1353,9 +2263,19 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://virtualcolibri36.godaddysites.com/?utm_source=hihello.com"
   },
   {
+    "name": "Wachuma",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778278169816-7ywv.png",
+    "url": ""
+  },
+  {
     "name": "WBBC",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779114277266-8mup5.png",
-    "url": "https://wbbc.io/"
+    "url": "https://wbbc.io"
+  },
+  {
+    "name": "Web3 Aligarh",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778823560253-oj1x5b.png",
+    "url": ""
   },
   {
     "name": "Web3 Iloilo",
@@ -1365,12 +2285,22 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Web3Assam",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777820927091-mv2axi.png",
-    "url": "http://www.web3assam.com/"
+    "url": "http://www.web3assam.com"
+  },
+  {
+    "name": "Web3EduBrasil Institute",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778347404859-u05oeh.png",
+    "url": ""
   },
   {
     "name": "Web3JH",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777653987173-j4b4su.png",
-    "url": "https://web3jh.xyz/"
+    "url": "https://web3jh.xyz"
+  },
+  {
+    "name": "Webmid",
+    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778106842196-iymyhv.png",
+    "url": ""
   },
   {
     "name": "Weinbau Nemeth",
@@ -1380,7 +2310,7 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Women Biz",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778813947714-3fpjcj.png",
-    "url": "https://hiwomenbiz.com/"
+    "url": "https://hiwomenbiz.com"
   },
   {
     "name": "Wooster Street West",
@@ -1390,17 +2320,12 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "World",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779118384497-yrnmbu.png",
-    "url": "https://world.org/"
-  },
-  {
-    "name": "World Pizza Champions",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1777671073174-n5tvrd.png",
-    "url": "https://www.worldpizzachampions.com/"
+    "url": "https://world.org"
   },
   {
     "name": "Zeek",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778895074945-gnzj6o.png",
-    "url": "https://zeek.es/"
+    "url": "https://Zeek.es"
   },
   {
     "name": "Zen Cafe Lounge",
@@ -1410,6 +2335,6 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Zenda Cash",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1779124226674-2c6l6.png",
-    "url": "https://www.zenda.cash/"
-  }
+    "url": "https://www.zenda.cash"
+  },
 ];
