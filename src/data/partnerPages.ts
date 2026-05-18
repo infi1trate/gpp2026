@@ -6,6 +6,9 @@ import ensLogo from "@/assets/partners/ens-logo.png";
 import ethconfLogo from "@/assets/partners/ethconf-logo.png";
 import digitalSpendersClubLogo from "@/assets/partners/digitalspendersclub-logo.png";
 import onchainMediaLogo from "@/assets/partners/onchainmedia-logo.png";
+import rootstockLogo from "@/assets/partners/rootstock-logo.png";
+
+
 
 
 export interface PartnerPageData {
@@ -152,6 +155,22 @@ export const partnerPages: PartnerPageData[] = [
       "Onchain Media's partnership helps PizzaDAO reach **people who care about the why behind crypto, not just the what.** Their audience is made of builders, creators, and curious newcomers who want to understand the culture, not just the charts.\n\nTheir storytelling brings the Global Pizza Party to life beyond the event itself, capturing the energy of cities around the world and turning local moments into shared global memory.\n\n*What this unlocks:* A megaphone for the human side of the onchain movement.",
     culturalAlignment:
       "PizzaDAO and Onchain Media share a belief that **crypto's most important stories are about people, not protocols.** Both communities are built on care for craft, respect for community, and the conviction that culture is what makes a movement endure.\n\nIndependent voice, editorial integrity, and a love for the communities they document define both groups.",
+  },
+  {
+    slug: "rootstock",
+    name: "Rootstock",
+    url: "https://rootstock.io/",
+    logo: rootstockLogo,
+    brandColor: "0, 0%, 10%",
+    heroSubhead: "The most secure smart contract network in the world.",
+    whyThisPartner:
+      "Rootstock brings **Bitcoin-level security to smart contracts**, and PizzaDAO partnered with them because the Global Pizza Party is about building real connections on the strongest possible foundations.\n\nAs the longest-running Bitcoin sidechain, Rootstock represents the bridge between the world's most secure blockchain and the expressive power of smart contracts. Their commitment to permissionless innovation mirrors PizzaDAO's own belief that anyone, anywhere, should be able to gather and celebrate.\n\n*Why this matters:* Strong infrastructure makes global community possible.",
+    partnerStory:
+      "Rootstock is a **smart contract platform secured by the Bitcoin network**, operating as a sidechain that extends Bitcoin's capabilities without compromising its security model.\n\nSince its launch in 2018, Rootstock has enabled developers to build decentralized applications with the robustness of Bitcoin's proof-of-work consensus. It supports EVM-compatible smart contracts, meaning Ethereum tools and code work out of the box.\n\nThe platform is governed by the Rootstock Infrastructure Framework (RIF) and maintained by a global community of builders who believe Bitcoin can be more than a store of value — it can be the foundation for a new financial system.",
+    whyItMatters:
+      "Rootstock's partnership connects PizzaDAO with **a global community of Bitcoin builders and believers** who understand that decentralization is about more than technology — it is about people having real alternatives to centralized systems.\n\nTheir support helps Global Pizza Party reach communities in Latin America and beyond where Rootstock has deep roots, and where the desire for open, permissionless financial infrastructure is strongest.\n\n*What this unlocks:* A bridge between the world's most secure blockchain and one of its most joyful communities.",
+    culturalAlignment:
+      "PizzaDAO and Rootstock share a conviction that **the strongest systems are built on open standards and collective ownership.** Both reject the idea that innovation must come at the cost of security or decentralization.\n\nA commitment to permissionless participation, long-term thinking, and building infrastructure that outlasts any single company defines both communities.",
   },
 ];
 

@@ -40,6 +40,7 @@ const LOGO_SCALE: Record<string, number> = {
   "ethconf": 0.6,
   "digital-spenders-club": 0.7,
   "onchain-media": 0.85,
+  "rootstock": 0.65,
 };
 const scaleFor = (slug: string) => LOGO_SCALE[slug] ?? 0.8;
 
@@ -216,7 +217,7 @@ const PartnersSection = () => {
                   trackButtonClick("all_partners_open", { location: "partners_section" });
                   setAllPartnersOpen(true);
                 }}
-                className="font-hub text-sm sm:text-base text-muted-foreground/70 hover:text-foreground transition-colors underline-offset-4 hover:underline inline-flex items-center gap-1.5 group"
+                className="font-hub text-base sm:text-lg text-muted-foreground/70 hover:text-foreground transition-colors underline-offset-4 hover:underline inline-flex items-center gap-1.5 group"
               >
                 <span>
                   …and <span className="font-semibold text-foreground/80">{allRsvPartners.length}+ more amazing partners</span>
