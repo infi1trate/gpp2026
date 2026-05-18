@@ -252,7 +252,7 @@ const PartnersSection = () => {
                 className="font-hub text-2xl sm:text-4xl text-muted-foreground/70 hover:text-foreground transition-colors underline-offset-4 hover:underline inline-flex items-center gap-1.5 group"
               >
                 <span>
-                  …and <span className="font-semibold text-foreground/80">{allRsvPartners.length}+ more amazing partners</span>
+                  …and <span className="font-semibold text-foreground/80">{moreCount}+ more amazing partners</span>
                 </span>
                 <ArrowRight className="w-8 h-8 transition-transform group-hover:translate-x-0.5" />
               </button>
