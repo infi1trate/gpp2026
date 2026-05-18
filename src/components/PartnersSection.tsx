@@ -48,7 +48,7 @@ const LOGO_SCALE: Record<string, number> = {
   "digital-spenders-club": 0.7,
   "onchain-media": 0.85,
   "rootstock": 0.65,
-  "team1": 0.55,
+  "team1": 0.45,
   "bitvavo": 0.55,
   "tangem": 0.6,
   "ubitel": 0.6,
