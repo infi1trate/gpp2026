@@ -43,6 +43,7 @@ const LOGO_SCALE: Record<string, number> = {
   "onchain-media": 0.85,
   "rootstock": 0.65,
   "team1": 0.55,
+  "bitvavo": 0.55,
 };
 const scaleFor = (slug: string) => LOGO_SCALE[slug] ?? 0.8;
 
