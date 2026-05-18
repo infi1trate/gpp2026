@@ -124,7 +124,7 @@ export const partnerPages: PartnerPageData[] = [
   {
     slug: "digital-spenders-club",
     name: "Digital Spenders Club",
-    url: "https://digitalspendersclub.com/",
+    url: "https://spenders.club/",
     logo: digitalSpendersClubLogo,
     brandColor: "0, 0%, 10%",
     heroSubhead: "A community for the people spending on-chain.",
