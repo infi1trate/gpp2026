@@ -314,6 +314,8 @@ const PartnersSection = () => {
           </form>
         </DialogContent>
       </Dialog>
+
+      <AllPartnersModal open={allPartnersOpen} onOpenChange={setAllPartnersOpen} />
     </section>
   );
 };
