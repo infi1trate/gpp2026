@@ -45,7 +45,7 @@ const scaleFor = (slug: string) => LOGO_SCALE[slug] ?? 0.8;
 
 const impactStats = [
   { icon: Globe, value: "420+", label: "Cities activated" },
-  { icon: Users, value: "50,000+", label: "People fed" },
+  { icon: Users, value: "20,000+", label: "People fed" },
   { icon: Heart, value: "6th", label: "Annual global event" },
 ];
 
