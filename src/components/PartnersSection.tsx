@@ -45,7 +45,7 @@ const scaleFor = (slug: string) => LOGO_SCALE[slug] ?? 0.8;
 
 const impactStats = [
   { icon: Globe, value: "420+", label: "Cities activated" },
-  { icon: Users, value: "50,000+", label: "People fed" },
+  { icon: Users, value: "20,000+", label: "People fed" },
   { icon: Heart, value: "6th", label: "Annual global event" },
 ];
 
@@ -116,9 +116,9 @@ const PartnersSection = () => {
         >
           {impactStats.map((stat) => (
             <div key={stat.label} className="flex flex-col items-center text-center">
-              <stat.icon className="w-4 h-4 text-primary/60 mb-1.5" />
-              <span className="font-hub-display text-lg sm:text-xl text-foreground">{stat.value}</span>
-              <span className="font-hub text-[10px] sm:text-xs text-muted-foreground/70 uppercase tracking-wider">{stat.label}</span>
+              <stat.icon className="w-5 h-5 sm:w-6 sm:h-6 text-primary/60 mb-2" />
+              <span className="font-hub-display text-2xl sm:text-3xl text-foreground">{stat.value}</span>
+              <span className="font-hub text-xs sm:text-sm text-muted-foreground/70 uppercase tracking-wider mt-0.5">{stat.label}</span>
             </div>
           ))}
         </motion.div>
@@ -216,12 +216,12 @@ const PartnersSection = () => {
                   trackButtonClick("all_partners_open", { location: "partners_section" });
                   setAllPartnersOpen(true);
                 }}
-                className="font-hub text-xs sm:text-sm text-muted-foreground/70 hover:text-foreground transition-colors underline-offset-4 hover:underline inline-flex items-center gap-1.5 group"
+                className="font-hub text-sm sm:text-base text-muted-foreground/70 hover:text-foreground transition-colors underline-offset-4 hover:underline inline-flex items-center gap-1.5 group"
               >
                 <span>
                   …and <span className="font-semibold text-foreground/80">{allRsvPartners.length}+ more amazing partners</span>
                 </span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
               </button>
             </motion.div>
           </div>
