@@ -410,7 +410,7 @@ export const allRsvPartners: RsvPartner[] = [
   {
     "name": "Bitcoin",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778254569683-j3be0n.png",
-    "url": ""
+    "url": "https://bitcoin.org"
   },
   {
     "name": "Bitcoin Burkina Faso",
