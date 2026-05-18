@@ -7,6 +7,7 @@ import ethconfLogo from "@/assets/partners/ethconf-logo.png";
 import digitalSpendersClubLogo from "@/assets/partners/digitalspendersclub-logo.png";
 import onchainMediaLogo from "@/assets/partners/onchainmedia-logo.png";
 import rootstockLogo from "@/assets/partners/rootstock-logo.png";
+import team1Logo from "@/assets/partners/team1-logo.png";
 
 
 
@@ -17,6 +18,8 @@ export interface PartnerPageData {
   url: string;
   logo: string;
   featured?: boolean;
+  /** If set, clicking the partner card in the grid goes directly to this URL instead of an internal partner page. */
+  externalUrl?: string;
   brandColor: string;
   heroSubhead: string;
   whyThisPartner: string;
@@ -160,6 +163,7 @@ export const partnerPages: PartnerPageData[] = [
     slug: "rootstock",
     name: "Rootstock",
     url: "https://rootstock.io/",
+    externalUrl: "https://rootstock.io/",
     logo: rootstockLogo,
     brandColor: "0, 0%, 10%",
     heroSubhead: "The most secure smart contract network in the world.",
@@ -171,6 +175,19 @@ export const partnerPages: PartnerPageData[] = [
       "Rootstock's partnership connects PizzaDAO with **a global community of Bitcoin builders and believers** who understand that decentralization is about more than technology — it is about people having real alternatives to centralized systems.\n\nTheir support helps Global Pizza Party reach communities in Latin America and beyond where Rootstock has deep roots, and where the desire for open, permissionless financial infrastructure is strongest.\n\n*What this unlocks:* A bridge between the world's most secure blockchain and one of its most joyful communities.",
     culturalAlignment:
       "PizzaDAO and Rootstock share a conviction that **the strongest systems are built on open standards and collective ownership.** Both reject the idea that innovation must come at the cost of security or decentralization.\n\nA commitment to permissionless participation, long-term thinking, and building infrastructure that outlasts any single company defines both communities.",
+  },
+  {
+    slug: "team1",
+    name: "Team1",
+    url: "https://www.team1.network/",
+    externalUrl: "https://www.team1.network/",
+    logo: team1Logo,
+    brandColor: "0, 0%, 10%",
+    heroSubhead: "",
+    whyThisPartner: "",
+    partnerStory: "",
+    whyItMatters: "",
+    culturalAlignment: "",
   },
 ];
 
