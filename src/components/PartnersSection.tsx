@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
 import { partnerPages } from "@/data/partnerPages";
 import { trackButtonClick, trackSponsorClick, useImpression } from "@/lib/analytics";
 
@@ -52,17 +53,33 @@ const PartnersSection = () => {
   const { toast } = useToast();
   const sectionRef = useImpression("partners_section");
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
-    const name = (formData.get("name") as string)?.trim();
-    const email = (formData.get("email") as string)?.trim();
-    if (!name || !email) return;
-    toast({
-      title: "Thank you!",
-      description: "We'll be in touch soon about partnering with Global Pizza Party.",
-    });
-    setFormOpen(false);
+    const payload = {
+      name: ((formData.get("name") as string) ?? "").trim(),
+      email: ((formData.get("email") as string) ?? "").trim(),
+      company: ((formData.get("company") as string) ?? "").trim() || null,
+      type: ((formData.get("type") as string) ?? "").trim() || null,
+      message: ((formData.get("message") as string) ?? "").trim() || null,
+    };
+    if (!payload.name || !payload.email) return;
+    try {
+      const { error } = await supabase.functions.invoke("partner-inquiry", { body: payload });
+      if (error) throw error;
+      toast({
+        title: "Thank you!",
+        description: "We'll be in touch soon about partnering with Global Pizza Party.",
+      });
+      setFormOpen(false);
+    } catch (err) {
+      console.error("partner inquiry failed", err);
+      toast({
+        title: "Something went wrong",
+        description: "Please try again in a moment.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
