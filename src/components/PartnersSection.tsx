@@ -52,6 +52,7 @@ const impactStats = [
 const PartnersSection = () => {
   const isMobile = useIsMobile();
   const [formOpen, setFormOpen] = useState(false);
+  const [allPartnersOpen, setAllPartnersOpen] = useState(false);
   const { toast } = useToast();
   const sectionRef = useImpression("partners_section");
 
