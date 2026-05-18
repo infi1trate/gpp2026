@@ -36,7 +36,7 @@ const AllPartnersModal = ({ open, onOpenChange }: AllPartnersModalProps) => {
       <DialogContent className="sm:max-w-4xl max-h-[88vh] rounded-2xl p-0 overflow-hidden flex flex-col">
         <DialogHeader className="px-6 pt-6 pb-4 border-b-2 border-border/40 shrink-0">
           <DialogTitle className="font-hub-display text-xl sm:text-2xl">
-            All {allRsvPartners.length} partners
+            All {visiblePartners.length} partners
           </DialogTitle>
           <DialogDescription className="font-hub text-sm text-muted-foreground">
             Every org powering Global Pizza Party 2026.
