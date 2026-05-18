@@ -9,6 +9,9 @@ import onchainMediaLogo from "@/assets/partners/onchainmedia-logo.png";
 import rootstockLogo from "@/assets/partners/rootstock-logo.png";
 import team1Logo from "@/assets/partners/team1-logo.png";
 import bitvavoLogo from "@/assets/partners/bitvavo-logo.png";
+import tangemLogo from "@/assets/partners/tangem-logo.png";
+import ubitelLogo from "@/assets/partners/ubitel-logo.png";
+import confluxLogo from "@/assets/partners/conflux-logo.png";
 
 
 
@@ -65,20 +68,20 @@ export const partnerPages: PartnerPageData[] = [
       "PizzaDAO and Stand With Crypto both believe in **the power of grassroots action.** Both are driven by the conviction that ordinary people, when they come together around shared values, can shape the future.\n\nOpenness, education, and civic participation are central to both missions.",
   },
   {
-    slug: "own-the-doge",
-    name: "Own The Doge",
-    url: "https://ownthedoge.com/",
-    logo: ownthedogeLogo,
-    brandColor: "38, 90%, 55%",
-    heroSubhead: "The meme that became a movement.",
+    slug: "ens",
+    name: "ENS",
+    url: "https://ens.domains/",
+    logo: ensLogo,
+    brandColor: "201, 79%, 46%",
+    heroSubhead: "Names for the decentralized world.",
     whyThisPartner:
-      "Own The Doge represents the same spirit that drives PizzaDAO: **internet culture turned into something tangible and shared.** They took the most beloved meme in crypto history and turned it into a community-owned cultural artifact.\n\nThat instinct, to translate online energy into real-world meaning, is exactly what the Global Pizza Party is about.\n\n*Why this matters:* Memes are how the internet remembers what it loves. Communities are how we keep those memories alive.",
+      "ENS represents one of the most important ideas in crypto: **that identity should belong to the people who own it.** PizzaDAO partnered with ENS because the Global Pizza Party is, at its core, about people showing up under their own name, in their own city, for their own community.\n\nA human-readable name is the simplest, most personal piece of infrastructure on the internet. It is the bridge between the wallet and the person.\n\n*Why this matters:* Communities are built on names you can remember and trust.",
     partnerStory:
-      "Own The Doge is the community that **fractionalized ownership of the original Doge NFT**, the iconic photograph of Kabosu the Shiba Inu that became one of the most recognizable images on the internet.\n\nWhat began as a playful experiment in shared ownership grew into a vibrant community of meme-lovers, builders, and culture stewards. Through the DOG token, thousands of people collectively own a piece of internet history.\n\nThe community has gone on to fund public goods, support creators, and bring a sense of warmth and humor to crypto culture that few other projects can match.",
+      "ENS, the Ethereum Name Service, is the **decentralized naming protocol that turns long, unreadable wallet addresses into simple, human names** like `pizzadao.eth`. It is one of the most widely used pieces of public infrastructure in the entire Ethereum ecosystem.\n\nGoverned by the ENS DAO, the protocol is owned and stewarded by its community. Millions of names have been registered, and ENS is now integrated across thousands of wallets, apps, and services.\n\nBeyond naming, ENS is quietly becoming **the identity layer of the open internet**, used for profiles, avatars, websites, and reputation across the web3 stack.",
     whyItMatters:
-      "Own The Doge brings **a uniquely joyful, meme-native energy** to the Global Pizza Party. Their community understands that the best parts of the internet are silly, shared, and surprisingly meaningful.\n\nTheir support helps PizzaDAO reach communities that might never have engaged through more traditional crypto channels. Doge culture and pizza culture share a common DNA: both are universal, generous, and impossible to take too seriously.\n\n*What this unlocks:* A reminder that crypto can still be fun.",
+      "ENS's partnership gives PizzaDAO a **shared language for identity** across cities, hosts, and attendees. When organizers and partygoers carry an ENS name, they bring a portable, verifiable identity to every event they attend.\n\nIt also reinforces what the Global Pizza Party stands for: a world where people own their name, their data, and their place in the community. ENS is the quiet plumbing that makes that world possible.\n\n*What this unlocks:* A common identity layer for a global, decentralized celebration.",
     culturalAlignment:
-      "PizzaDAO and Own The Doge share a belief that **culture matters more than markets.** Both communities are built on inside jokes, shared affection, and the conviction that the internet is at its best when it makes people smile.\n\nGenerosity, playfulness, and collective ownership are core to both projects.",
+      "PizzaDAO and ENS share a deep belief in **public goods, open infrastructure, and community ownership.** Both projects are stewarded by their users rather than controlled by a central company.\n\nA commitment to permissionless participation, decentralization, and giving people real ownership of what they build runs through both communities.",
   },
   {
     slug: "world-pizza-champions",
@@ -97,52 +100,20 @@ export const partnerPages: PartnerPageData[] = [
       "PizzaDAO and World Pizza Champions share a love for **pizza as a force for connection.** Both believe that food brings people together in ways nothing else can, and that excellence in craft deserves to be celebrated.\n\nGenerosity, mastery, and an unwavering belief in the power of a shared meal define both communities.",
   },
   {
-    slug: "ens",
-    name: "ENS",
-    url: "https://ens.domains/",
-    logo: ensLogo,
-    brandColor: "201, 79%, 46%",
-    heroSubhead: "Names for the decentralized world.",
+    slug: "own-the-doge",
+    name: "Own The Doge",
+    url: "https://ownthedoge.com/",
+    logo: ownthedogeLogo,
+    brandColor: "38, 90%, 55%",
+    heroSubhead: "The meme that became a movement.",
     whyThisPartner:
-      "ENS represents one of the most important ideas in crypto: **that identity should belong to the people who own it.** PizzaDAO partnered with ENS because the Global Pizza Party is, at its core, about people showing up under their own name, in their own city, for their own community.\n\nA human-readable name is the simplest, most personal piece of infrastructure on the internet. It is the bridge between the wallet and the person.\n\n*Why this matters:* Communities are built on names you can remember and trust.",
+      "Own The Doge represents the same spirit that drives PizzaDAO: **internet culture turned into something tangible and shared.** They took the most beloved meme in crypto history and turned it into a community-owned cultural artifact.\n\nThat instinct, to translate online energy into real-world meaning, is exactly what the Global Pizza Party is about.\n\n*Why this matters:* Memes are how the internet remembers what it loves. Communities are how we keep those memories alive.",
     partnerStory:
-      "ENS, the Ethereum Name Service, is the **decentralized naming protocol that turns long, unreadable wallet addresses into simple, human names** like `pizzadao.eth`. It is one of the most widely used pieces of public infrastructure in the entire Ethereum ecosystem.\n\nGoverned by the ENS DAO, the protocol is owned and stewarded by its community. Millions of names have been registered, and ENS is now integrated across thousands of wallets, apps, and services.\n\nBeyond naming, ENS is quietly becoming **the identity layer of the open internet**, used for profiles, avatars, websites, and reputation across the web3 stack.",
+      "Own The Doge is the community that **fractionalized ownership of the original Doge NFT**, the iconic photograph of Kabosu the Shiba Inu that became one of the most recognizable images on the internet.\n\nWhat began as a playful experiment in shared ownership grew into a vibrant community of meme-lovers, builders, and culture stewards. Through the DOG token, thousands of people collectively own a piece of internet history.\n\nThe community has gone on to fund public goods, support creators, and bring a sense of warmth and humor to crypto culture that few other projects can match.",
     whyItMatters:
-      "ENS's partnership gives PizzaDAO a **shared language for identity** across cities, hosts, and attendees. When organizers and partygoers carry an ENS name, they bring a portable, verifiable identity to every event they attend.\n\nIt also reinforces what the Global Pizza Party stands for: a world where people own their name, their data, and their place in the community. ENS is the quiet plumbing that makes that world possible.\n\n*What this unlocks:* A common identity layer for a global, decentralized celebration.",
+      "Own The Doge brings **a uniquely joyful, meme-native energy** to the Global Pizza Party. Their community understands that the best parts of the internet are silly, shared, and surprisingly meaningful.\n\nTheir support helps PizzaDAO reach communities that might never have engaged through more traditional crypto channels. Doge culture and pizza culture share a common DNA: both are universal, generous, and impossible to take too seriously.\n\n*What this unlocks:* A reminder that crypto can still be fun.",
     culturalAlignment:
-      "PizzaDAO and ENS share a deep belief in **public goods, open infrastructure, and community ownership.** Both projects are stewarded by their users rather than controlled by a central company.\n\nA commitment to permissionless participation, decentralization, and giving people real ownership of what they build runs through both communities.",
-  },
-  {
-    slug: "ethconf",
-    name: "ETHConf",
-    url: "https://ethconf.org/",
-    logo: ethconfLogo,
-    brandColor: "230, 60%, 55%",
-    heroSubhead: "The global gathering of Ethereum builders.",
-    whyThisPartner:
-      "ETHConf brings together the **builders, researchers, and communities shaping the future of Ethereum.** PizzaDAO partnered with ETHConf because the people who attend their conferences are the same people who show up to host, fund, and feed Global Pizza Parties around the world.\n\nWhere ETHConf gathers builders to share ideas, the Global Pizza Party gathers them to share a meal. The two are natural companions.\n\n*Why this matters:* The communities that build the open internet deserve real places to meet — both online and around a table.",
-    partnerStory:
-      "ETHConf is a **global series of Ethereum-focused conferences** that bring together developers, founders, researchers, and community organizers from across the ecosystem. Each event is a chance to learn from the people pushing the protocol forward and to connect with others building on top of it.\n\nThe conferences are known for their **technical depth, community spirit, and openness**. They are spaces where independent builders, core contributors, and newcomers all stand on equal footing.\n\nETHConf has become one of the key gathering points for the Ethereum community as it continues to grow into a truly global network.",
-    whyItMatters:
-      "ETHConf's partnership connects PizzaDAO directly with the **heart of the Ethereum builder community.** Their support helps Global Pizza Party reach the people most likely to host, organize, and contribute back to their local cities.\n\nIt also reinforces something important: the future of Ethereum is not just protocols and apps — it is **the in-person culture that grows around them.**\n\n*What this unlocks:* A bridge between the global Ethereum conference circuit and the cities that host real-world celebrations.",
-    culturalAlignment:
-      "PizzaDAO and ETHConf share a belief in **open ecosystems, public goods, and community-led growth.** Both are built around the conviction that the most important work in crypto is done by people who care more about the mission than the headlines.\n\nA commitment to accessibility, education, and bringing builders together drives both communities.",
-  },
-  {
-    slug: "digital-spenders-club",
-    name: "Digital Spenders Club",
-    url: "https://spenders.club/",
-    logo: digitalSpendersClubLogo,
-    brandColor: "0, 0%, 10%",
-    heroSubhead: "A community for the people spending on-chain.",
-    whyThisPartner:
-      "Digital Spenders Club represents a quiet but powerful idea: **crypto is most meaningful when people actually use it.** PizzaDAO partnered with them because the Global Pizza Party is, in many cities, one of the few places where on-chain spending and real-world experience meet.\n\nWhere most of crypto still revolves around trading and speculation, Digital Spenders Club focuses on **everyday utility** — the cards, wallets, and habits that turn digital assets into lived experience.\n\n*Why this matters:* The future of crypto looks a lot more like buying a slice with friends than charting candles alone.",
-    partnerStory:
-      "Digital Spenders Club is a **community for people who actually spend their crypto**, not just hold it. They bring together cardholders, on-chain consumers, and builders working on the next generation of payments and rewards.\n\nThe club exists at the intersection of **culture and consumer crypto**: members share where they are spending, what is working, and how digital money fits into real life. It is part network, part product feedback loop, part celebration of a quietly emerging behavior.\n\nTheir focus on the user experience side of crypto — checkout, rewards, daily use — makes them a natural fit for events that take crypto out into the streets.",
-    whyItMatters:
-      "Digital Spenders Club's partnership connects PizzaDAO with **the people putting on-chain payments to work in the real world.** Their members are the early adopters who pay for meals, travel, and culture with crypto, and who set the standard for what good consumer experiences look like.\n\nThat alignment matters for the Global Pizza Party, where local hosts, vendors, and partners increasingly experiment with on-chain payments and rewards alongside the celebration itself.\n\n*What this unlocks:* A direct line between everyday on-chain spending and one of the world's largest in-person crypto gatherings.",
-    culturalAlignment:
-      "PizzaDAO and Digital Spenders Club share a belief that **crypto becomes real the moment it leaves the screen.** Both communities are built around use, not just ownership — around the small, repeated actions that make a technology part of daily life.\n\nUtility, taste, and a respect for the people actually showing up and spending define both groups.",
+      "PizzaDAO and Own The Doge share a belief that **culture matters more than markets.** Both communities are built on inside jokes, shared affection, and the conviction that the internet is at its best when it makes people smile.\n\nGenerosity, playfulness, and collective ownership are core to both projects.",
   },
   {
     slug: "onchain-media",
@@ -159,6 +130,19 @@ export const partnerPages: PartnerPageData[] = [
       "Onchain Media's partnership helps PizzaDAO reach **people who care about the why behind crypto, not just the what.** Their audience is made of builders, creators, and curious newcomers who want to understand the culture, not just the charts.\n\nTheir storytelling brings the Global Pizza Party to life beyond the event itself, capturing the energy of cities around the world and turning local moments into shared global memory.\n\n*What this unlocks:* A megaphone for the human side of the onchain movement.",
     culturalAlignment:
       "PizzaDAO and Onchain Media share a belief that **crypto's most important stories are about people, not protocols.** Both communities are built on care for craft, respect for community, and the conviction that culture is what makes a movement endure.\n\nIndependent voice, editorial integrity, and a love for the communities they document define both groups.",
+  },
+  {
+    slug: "team1",
+    name: "Team1",
+    url: "https://www.team1.network/",
+    externalUrl: "https://www.team1.network/",
+    logo: team1Logo,
+    brandColor: "0, 0%, 10%",
+    heroSubhead: "",
+    whyThisPartner: "",
+    partnerStory: "",
+    whyItMatters: "",
+    culturalAlignment: "",
   },
   {
     slug: "rootstock",
@@ -178,11 +162,69 @@ export const partnerPages: PartnerPageData[] = [
       "PizzaDAO and Rootstock share a conviction that **the strongest systems are built on open standards and collective ownership.** Both reject the idea that innovation must come at the cost of security or decentralization.\n\nA commitment to permissionless participation, long-term thinking, and building infrastructure that outlasts any single company defines both communities.",
   },
   {
-    slug: "team1",
-    name: "Team1",
-    url: "https://www.team1.network/",
-    externalUrl: "https://www.team1.network/",
-    logo: team1Logo,
+    slug: "tangem",
+    name: "Tangem",
+    url: "https://tangem.com/",
+    externalUrl: "https://tangem.com/",
+    logo: tangemLogo,
+    brandColor: "0, 0%, 10%",
+    heroSubhead: "",
+    whyThisPartner: "",
+    partnerStory: "",
+    whyItMatters: "",
+    culturalAlignment: "",
+  },
+  {
+    slug: "digital-spenders-club",
+    name: "Digital Spenders Club",
+    url: "https://spenders.club/",
+    logo: digitalSpendersClubLogo,
+    brandColor: "0, 0%, 10%",
+    heroSubhead: "A community for the people spending on-chain.",
+    whyThisPartner:
+      "Digital Spenders Club represents a quiet but powerful idea: **crypto is most meaningful when people actually use it.** PizzaDAO partnered with them because the Global Pizza Party is, in many cities, one of the few places where on-chain spending and real-world experience meet.\n\nWhere most of crypto still revolves around trading and speculation, Digital Spenders Club focuses on **everyday utility** — the cards, wallets, and habits that turn digital assets into lived experience.\n\n*Why this matters:* The future of crypto looks a lot more like buying a slice with friends than charting candles alone.",
+    partnerStory:
+      "Digital Spenders Club is a **community for people who actually spend their crypto**, not just hold it. They bring together cardholders, on-chain consumers, and builders working on the next generation of payments and rewards.\n\nThe club exists at the intersection of **culture and consumer crypto**: members share where they are spending, what is working, and how digital money fits into real life. It is part network, part product feedback loop, part celebration of a quietly emerging behavior.\n\nTheir focus on the user experience side of crypto — checkout, rewards, daily use — makes them a natural fit for events that take crypto out into the streets.",
+    whyItMatters:
+      "Digital Spenders Club's partnership connects PizzaDAO with **the people putting on-chain payments to work in the real world.** Their members are the early adopters who pay for meals, travel, and culture with crypto, and who set the standard for what good consumer experiences look like.\n\nThat alignment matters for the Global Pizza Party, where local hosts, vendors, and partners increasingly experiment with on-chain payments and rewards alongside the celebration itself.\n\n*What this unlocks:* A direct line between everyday on-chain spending and one of the world's largest in-person crypto gatherings.",
+    culturalAlignment:
+      "PizzaDAO and Digital Spenders Club share a belief that **crypto becomes real the moment it leaves the screen.** Both communities are built around use, not just ownership — around the small, repeated actions that make a technology part of daily life.\n\nUtility, taste, and a respect for the people actually showing up and spending define both groups.",
+  },
+  {
+    slug: "ethconf",
+    name: "ETHConf",
+    url: "https://ethconf.org/",
+    logo: ethconfLogo,
+    brandColor: "230, 60%, 55%",
+    heroSubhead: "The global gathering of Ethereum builders.",
+    whyThisPartner:
+      "ETHConf brings together the **builders, researchers, and communities shaping the future of Ethereum.** PizzaDAO partnered with ETHConf because the people who attend their conferences are the same people who show up to host, fund, and feed Global Pizza Parties around the world.\n\nWhere ETHConf gathers builders to share ideas, the Global Pizza Party gathers them to share a meal. The two are natural companions.\n\n*Why this matters:* The communities that build the open internet deserve real places to meet — both online and around a table.",
+    partnerStory:
+      "ETHConf is a **global series of Ethereum-focused conferences** that bring together developers, founders, researchers, and community organizers from across the ecosystem. Each event is a chance to learn from the people pushing the protocol forward and to connect with others building on top of it.\n\nThe conferences are known for their **technical depth, community spirit, and openness**. They are spaces where independent builders, core contributors, and newcomers all stand on equal footing.\n\nETHConf has become one of the key gathering points for the Ethereum community as it continues to grow into a truly global network.",
+    whyItMatters:
+      "ETHConf's partnership connects PizzaDAO directly with the **heart of the Ethereum builder community.** Their support helps Global Pizza Party reach the people most likely to host, organize, and contribute back to their local cities.\n\nIt also reinforces something important: the future of Ethereum is not just protocols and apps — it is **the in-person culture that grows around them.**\n\n*What this unlocks:* A bridge between the global Ethereum conference circuit and the cities that host real-world celebrations.",
+    culturalAlignment:
+      "PizzaDAO and ETHConf share a belief in **open ecosystems, public goods, and community-led growth.** Both are built around the conviction that the most important work in crypto is done by people who care more about the mission than the headlines.\n\nA commitment to accessibility, education, and bringing builders together drives both communities.",
+  },
+  {
+    slug: "ubitel",
+    name: "Ubitel",
+    url: "https://ubi.tel/",
+    externalUrl: "https://ubi.tel/",
+    logo: ubitelLogo,
+    brandColor: "0, 0%, 10%",
+    heroSubhead: "",
+    whyThisPartner: "",
+    partnerStory: "",
+    whyItMatters: "",
+    culturalAlignment: "",
+  },
+  {
+    slug: "conflux",
+    name: "Conflux",
+    url: "https://confluxnetwork.org/",
+    externalUrl: "https://confluxnetwork.org/",
+    logo: confluxLogo,
     brandColor: "0, 0%, 10%",
     heroSubhead: "",
     whyThisPartner: "",
