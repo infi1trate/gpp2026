@@ -11,18 +11,24 @@ import { allRsvPartners } from "@/data/allPartners";
 import { trackSponsorClick } from "@/lib/analytics";
 import { Search } from "lucide-react";
 
+import { partnerPages } from "@/data/partnerPages";
+
 interface AllPartnersModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
+const normalize = (s: string) => s.toLowerCase().replace(/\s+/g, "");
+const shownNames = new Set(partnerPages.map((p) => normalize(p.name)));
+const visiblePartners = allRsvPartners.filter((p) => !shownNames.has(normalize(p.name)));
 
 const AllPartnersModal = ({ open, onOpenChange }: AllPartnersModalProps) => {
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return allRsvPartners;
-    return allRsvPartners.filter((p) => p.name.toLowerCase().includes(q));
+    if (!q) return visiblePartners;
+    return visiblePartners.filter((p) => p.name.toLowerCase().includes(q));
   }, [query]);
 
   return (
