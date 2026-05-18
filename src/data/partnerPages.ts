@@ -190,6 +190,19 @@ export const partnerPages: PartnerPageData[] = [
     whyItMatters: "",
     culturalAlignment: "",
   },
+  {
+    slug: "bitvavo",
+    name: "Bitvavo",
+    url: "https://bitvavo.com/",
+    externalUrl: "https://bitvavo.com/",
+    logo: bitvavoLogo,
+    brandColor: "220, 90%, 55%",
+    heroSubhead: "",
+    whyThisPartner: "",
+    partnerStory: "",
+    whyItMatters: "",
+    culturalAlignment: "",
+  },
 ];
 
 export const getPartnerBySlug = (slug: string): PartnerPageData | undefined =>
