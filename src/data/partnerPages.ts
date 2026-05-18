@@ -149,36 +149,6 @@ export const partnerPages: PartnerPageData[] = [
     culturalAlignment: "",
   },
   {
-    slug: "rootstock",
-    name: "Rootstock",
-    url: "https://rootstock.io/",
-    externalUrl: "https://rootstock.io/",
-    logo: rootstockLogo,
-    brandColor: "0, 0%, 10%",
-    heroSubhead: "The most secure smart contract network in the world.",
-    whyThisPartner:
-      "Rootstock brings **Bitcoin-level security to smart contracts**, and PizzaDAO partnered with them because the Global Pizza Party is about building real connections on the strongest possible foundations.\n\nAs the longest-running Bitcoin sidechain, Rootstock represents the bridge between the world's most secure blockchain and the expressive power of smart contracts. Their commitment to permissionless innovation mirrors PizzaDAO's own belief that anyone, anywhere, should be able to gather and celebrate.\n\n*Why this matters:* Strong infrastructure makes global community possible.",
-    partnerStory:
-      "Rootstock is a **smart contract platform secured by the Bitcoin network**, operating as a sidechain that extends Bitcoin's capabilities without compromising its security model.\n\nSince its launch in 2018, Rootstock has enabled developers to build decentralized applications with the robustness of Bitcoin's proof-of-work consensus. It supports EVM-compatible smart contracts, meaning Ethereum tools and code work out of the box.\n\nThe platform is governed by the Rootstock Infrastructure Framework (RIF) and maintained by a global community of builders who believe Bitcoin can be more than a store of value — it can be the foundation for a new financial system.",
-    whyItMatters:
-      "Rootstock's partnership connects PizzaDAO with **a global community of Bitcoin builders and believers** who understand that decentralization is about more than technology — it is about people having real alternatives to centralized systems.\n\nTheir support helps Global Pizza Party reach communities in Latin America and beyond where Rootstock has deep roots, and where the desire for open, permissionless financial infrastructure is strongest.\n\n*What this unlocks:* A bridge between the world's most secure blockchain and one of its most joyful communities.",
-    culturalAlignment:
-      "PizzaDAO and Rootstock share a conviction that **the strongest systems are built on open standards and collective ownership.** Both reject the idea that innovation must come at the cost of security or decentralization.\n\nA commitment to permissionless participation, long-term thinking, and building infrastructure that outlasts any single company defines both communities.",
-  },
-  {
-    slug: "tangem",
-    name: "Tangem",
-    url: "https://tangem.com/",
-    externalUrl: "https://tangem.com/",
-    logo: tangemLogo,
-    brandColor: "0, 0%, 10%",
-    heroSubhead: "",
-    whyThisPartner: "",
-    partnerStory: "",
-    whyItMatters: "",
-    culturalAlignment: "",
-  },
-  {
     slug: "digital-spenders-club",
     name: "Digital Spenders Club",
     url: "https://spenders.club/",
@@ -194,62 +164,6 @@ export const partnerPages: PartnerPageData[] = [
       "Digital Spenders Club's partnership connects PizzaDAO with **the people putting on-chain payments to work in the real world.** Their members are the early adopters who pay for meals, travel, and culture with crypto, and who set the standard for what good consumer experiences look like.\n\nThat alignment matters for the Global Pizza Party, where local hosts, vendors, and partners increasingly experiment with on-chain payments and rewards alongside the celebration itself.\n\n*What this unlocks:* A direct line between everyday on-chain spending and one of the world's largest in-person crypto gatherings.",
     culturalAlignment:
       "PizzaDAO and Digital Spenders Club share a belief that **crypto becomes real the moment it leaves the screen.** Both communities are built around use, not just ownership — around the small, repeated actions that make a technology part of daily life.\n\nUtility, taste, and a respect for the people actually showing up and spending define both groups.",
-  },
-  {
-    slug: "ethconf",
-    name: "ETHConf",
-    url: "https://ethconf.org/",
-    externalUrl: "https://ethconf.org/",
-    logo: ethconfLogo,
-    brandColor: "230, 60%, 55%",
-    heroSubhead: "The global gathering of Ethereum builders.",
-    whyThisPartner:
-      "ETHConf brings together the **builders, researchers, and communities shaping the future of Ethereum.** PizzaDAO partnered with ETHConf because the people who attend their conferences are the same people who show up to host, fund, and feed Global Pizza Parties around the world.\n\nWhere ETHConf gathers builders to share ideas, the Global Pizza Party gathers them to share a meal. The two are natural companions.\n\n*Why this matters:* The communities that build the open internet deserve real places to meet — both online and around a table.",
-    partnerStory:
-      "ETHConf is a **global series of Ethereum-focused conferences** that bring together developers, founders, researchers, and community organizers from across the ecosystem. Each event is a chance to learn from the people pushing the protocol forward and to connect with others building on top of it.\n\nThe conferences are known for their **technical depth, community spirit, and openness**. They are spaces where independent builders, core contributors, and newcomers all stand on equal footing.\n\nETHConf has become one of the key gathering points for the Ethereum community as it continues to grow into a truly global network.",
-    whyItMatters:
-      "ETHConf's partnership connects PizzaDAO directly with the **heart of the Ethereum builder community.** Their support helps Global Pizza Party reach the people most likely to host, organize, and contribute back to their local cities.\n\nIt also reinforces something important: the future of Ethereum is not just protocols and apps — it is **the in-person culture that grows around them.**\n\n*What this unlocks:* A bridge between the global Ethereum conference circuit and the cities that host real-world celebrations.",
-    culturalAlignment:
-      "PizzaDAO and ETHConf share a belief in **open ecosystems, public goods, and community-led growth.** Both are built around the conviction that the most important work in crypto is done by people who care more about the mission than the headlines.\n\nA commitment to accessibility, education, and bringing builders together drives both communities.",
-  },
-  {
-    slug: "ubitel",
-    name: "Ubitel",
-    url: "https://ubi.tel/",
-    externalUrl: "https://ubi.tel/",
-    logo: ubitelLogo,
-    brandColor: "0, 0%, 10%",
-    heroSubhead: "",
-    whyThisPartner: "",
-    partnerStory: "",
-    whyItMatters: "",
-    culturalAlignment: "",
-  },
-  {
-    slug: "bitvavo",
-    name: "Bitvavo",
-    url: "https://bitvavo.com/",
-    externalUrl: "https://bitvavo.com/",
-    logo: bitvavoLogo,
-    brandColor: "220, 90%, 55%",
-    heroSubhead: "",
-    whyThisPartner: "",
-    partnerStory: "",
-    whyItMatters: "",
-    culturalAlignment: "",
-  },
-  {
-    slug: "conflux",
-    name: "Conflux",
-    url: "https://confluxnetwork.org/",
-    externalUrl: "https://confluxnetwork.org/",
-    logo: confluxLogo,
-    brandColor: "0, 0%, 10%",
-    heroSubhead: "",
-    whyThisPartner: "",
-    partnerStory: "",
-    whyItMatters: "",
-    culturalAlignment: "",
   },
 ];
 
