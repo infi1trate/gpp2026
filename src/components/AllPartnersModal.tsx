@@ -11,18 +11,24 @@ import { allRsvPartners } from "@/data/allPartners";
 import { trackSponsorClick } from "@/lib/analytics";
 import { Search } from "lucide-react";
 
+import { partnerPages } from "@/data/partnerPages";
+
 interface AllPartnersModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
+const normalize = (s: string) => s.toLowerCase().replace(/\s+/g, "");
+const shownNames = new Set(partnerPages.map((p) => normalize(p.name)));
+const visiblePartners = allRsvPartners.filter((p) => !shownNames.has(normalize(p.name)));
 
 const AllPartnersModal = ({ open, onOpenChange }: AllPartnersModalProps) => {
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return allRsvPartners;
-    return allRsvPartners.filter((p) => p.name.toLowerCase().includes(q));
+    if (!q) return visiblePartners;
+    return visiblePartners.filter((p) => p.name.toLowerCase().includes(q));
   }, [query]);
 
   return (
@@ -30,7 +36,7 @@ const AllPartnersModal = ({ open, onOpenChange }: AllPartnersModalProps) => {
       <DialogContent className="sm:max-w-4xl max-h-[88vh] rounded-2xl p-0 overflow-hidden flex flex-col">
         <DialogHeader className="px-6 pt-6 pb-4 border-b-2 border-border/40 shrink-0">
           <DialogTitle className="font-hub-display text-xl sm:text-2xl">
-            All {allRsvPartners.length} partners
+            All {visiblePartners.length} partners
           </DialogTitle>
           <DialogDescription className="font-hub text-sm text-muted-foreground">
             Every org powering Global Pizza Party 2026.
