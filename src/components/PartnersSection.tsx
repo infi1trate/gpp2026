@@ -248,7 +248,7 @@ const PartnersSection = () => {
                 <span>
                   …and <span className="font-semibold text-foreground/80">{allRsvPartners.length}+ more amazing partners</span>
                 </span>
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight className="w-8 h-8 transition-transform group-hover:translate-x-0.5" />
               </button>
             </motion.div>
           </div>
