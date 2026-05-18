@@ -216,12 +216,12 @@ const PartnersSection = () => {
                   trackButtonClick("all_partners_open", { location: "partners_section" });
                   setAllPartnersOpen(true);
                 }}
-                className="font-hub text-xs sm:text-sm text-muted-foreground/70 hover:text-foreground transition-colors underline-offset-4 hover:underline inline-flex items-center gap-1.5 group"
+                className="font-hub text-sm sm:text-base text-muted-foreground/70 hover:text-foreground transition-colors underline-offset-4 hover:underline inline-flex items-center gap-1.5 group"
               >
                 <span>
                   …and <span className="font-semibold text-foreground/80">{allRsvPartners.length}+ more amazing partners</span>
                 </span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
               </button>
             </motion.div>
           </div>
