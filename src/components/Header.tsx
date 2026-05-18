@@ -94,12 +94,10 @@ const Header = () => {
             {/* CTA — visible on sm+ */}
             <PixelButton asChild variant="primary" size="sm" className="hidden sm:inline-flex">
               <a
-                href="https://www.rsv.pizza/gpp"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackButtonClick("host_a_party", { location: "header_desktop" })}
+                href="#cities"
+                onClick={() => trackButtonClick("find_your_party", { location: "header_desktop" })}
               >
-Find your party
+                Find your party
               </a>
             </PixelButton>
 
