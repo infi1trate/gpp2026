@@ -26,6 +26,7 @@ const allPartners = partnerPages.map((p) => ({
   logo: p.logo,
   slug: p.slug,
   featured: p.featured,
+  externalUrl: p.externalUrl,
 }));
 const featuredPartners = allPartners.filter((p) => p.featured);
 const otherPartners = allPartners.filter((p) => !p.featured);
@@ -41,6 +42,7 @@ const LOGO_SCALE: Record<string, number> = {
   "digital-spenders-club": 0.7,
   "onchain-media": 0.85,
   "rootstock": 0.65,
+  "team1": 0.55,
 };
 const scaleFor = (slug: string) => LOGO_SCALE[slug] ?? 0.8;
 
