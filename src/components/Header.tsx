@@ -204,11 +204,9 @@ const Header = () => {
                 >
                   <PixelButton asChild variant="primary" size="lg" block>
                     <a
-                      href="https://www.rsv.pizza/gpp"
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      href="#cities"
                       onClick={() => {
-                        trackButtonClick("host_a_party", { location: "header_mobile" });
+                        trackButtonClick("find_your_party", { location: "header_mobile" });
                         setMobileOpen(false);
                       }}
                     >
