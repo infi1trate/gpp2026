@@ -15,10 +15,10 @@ function buildTweetText(pizzas: number, title: string, globalTotal: number, isMi
   const cleanTitle = title.replace(/\s*[\u{1F300}-\u{1FFFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]+\s*/gu, " ").trim();
 
   if (isMilestone) {
-    return `🍕 I just hit ${cleanTitle} and dropped ${pizzas.toLocaleString()} free pizzas!\n\n${formatNumber(globalTotal)} pizzas dropped worldwide. Join the party 👇\n\nhttps://gpp2026.lovable.app\n\n#GlobalPizzaParty #GPP2026`;
+    return `🍕 I just hit ${cleanTitle} and dropped ${pizzas.toLocaleString()} free pizzas!\n\n${formatNumber(globalTotal)} pizzas dropped worldwide. Join the party 👇\n\nhttps://globalpizza.party\n\n#GlobalPizzaParty #GPP2026`;
   }
 
-  return `🍕 Just dropped ${pizzas.toLocaleString()} free pizzas — ${cleanTitle}!\n\n${formatNumber(globalTotal)} dropped worldwide. Your turn 👇\n\nhttps://gpp2026.lovable.app\n\n#GlobalPizzaParty #GPP2026`;
+  return `🍕 Just dropped ${pizzas.toLocaleString()} free pizzas — ${cleanTitle}!\n\n${formatNumber(globalTotal)} dropped worldwide. Your turn 👇\n\nhttps://globalpizza.party\n\n#GlobalPizzaParty #GPP2026`;
 }
 
 function getShareUrl(text: string): string {
