@@ -116,9 +116,9 @@ const PartnersSection = () => {
         >
           {impactStats.map((stat) => (
             <div key={stat.label} className="flex flex-col items-center text-center">
-              <stat.icon className="w-4 h-4 text-primary/60 mb-1.5" />
-              <span className="font-hub-display text-lg sm:text-xl text-foreground">{stat.value}</span>
-              <span className="font-hub text-[10px] sm:text-xs text-muted-foreground/70 uppercase tracking-wider">{stat.label}</span>
+              <stat.icon className="w-5 h-5 sm:w-6 sm:h-6 text-primary/60 mb-2" />
+              <span className="font-hub-display text-2xl sm:text-3xl text-foreground">{stat.value}</span>
+              <span className="font-hub text-xs sm:text-sm text-muted-foreground/70 uppercase tracking-wider mt-0.5">{stat.label}</span>
             </div>
           ))}
         </motion.div>
