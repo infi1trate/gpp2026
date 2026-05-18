@@ -31,6 +31,12 @@ const allPartners = partnerPages.map((p) => ({
 const featuredPartners = allPartners.filter((p) => p.featured);
 const otherPartners = allPartners.filter((p) => !p.featured);
 
+// Count of partners in the full directory that are NOT already shown in the grid above.
+const shownNames = new Set(allPartners.map((p) => p.name.toLowerCase().replace(/\s+/g, "")));
+const moreCount = allRsvPartners.filter(
+  (p) => !shownNames.has(p.name.toLowerCase().replace(/\s+/g, ""))
+).length;
+
 // Optical sizing per logo. Brave (icon-led, square) reads at full height;
 // wordmarks shrink so the visual x-height matches across all marks.
 const LOGO_SCALE: Record<string, number> = {
