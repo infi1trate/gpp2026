@@ -153,11 +153,6 @@ export const allRsvPartners: RsvPartner[] = [
     "url": "https://bittrees.org/"
   },
   {
-    "name": "Bitvavo",
-    "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778006182362-lrp3v.png",
-    "url": "https://bitvavo.com/"
-  },
-  {
     "name": "Blockchain and Web3 Community Network",
     "logo": "https://znpiwdvvsqaxuskpfleo.supabase.co/storage/v1/object/public/event-images/sponsor-logos/1778518852241-0vfhkf.png",
     "url": "https://bwcnafrica.org/"
