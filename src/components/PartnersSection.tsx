@@ -368,7 +368,6 @@ const PartnersSection = () => {
         open={allPartnersOpen}
         onOpenChange={setAllPartnersOpen}
         onOpenEvents={(p) => {
-          setAllPartnersOpen(false);
           setEventsPartner(p);
         }}
       />
