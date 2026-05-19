@@ -23,6 +23,15 @@ import ethconfLogo from "@/assets/partners/ethconf-logo.png";
 import ubitelLogo from "@/assets/partners/ubitel-logo.png";
 import bitvavoLogo from "@/assets/partners/bitvavo-logo.png";
 import confluxLogo from "@/assets/partners/conflux-logo.png";
+import standwithcryptoLogo from "@/assets/partners/standwithcrypto-logo.png";
+
+// Regional SWC variants → render with the canonical SWC logo for consistency.
+const SWC_LOGO_OVERRIDES = new Set([
+  "standwithcryptoeu",
+  "standwithcryptouk",
+  "standwithcryptoau",
+  "swccanada",
+]);
 
 interface AllPartnersModalProps {
   open: boolean;
