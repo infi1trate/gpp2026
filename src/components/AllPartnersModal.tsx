@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 
 import { preloadRsvpEvents, subscribeRsvpEvents } from "@/lib/rsvpEvents";
 import { getPartnerEventsSync } from "@/lib/partnerEvents";
+
+
 import {
   Dialog,
   DialogContent,
@@ -40,7 +42,8 @@ const pinnedPartners = [
   { slug: "conflux", name: "Conflux", url: "https://confluxnetwork.org/", logo: confluxLogo, brandColor: "260, 60%, 50%" },
 ];
 
-const normalize = (s: string) => s.toLowerCase().replace(/\s+/g, "");
+const normalize = (s: string) =>
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const hiddenNames = new Set<string>([
   ...partnerPages.map((p) => normalize(p.name)),
   ...pinnedPartners.map((p) => normalize(p.name)),
@@ -109,7 +112,10 @@ const AllPartnersModal = ({ open, onOpenChange, onOpenEvents }: AllPartnersModal
   };
 
   const renderCard = (partner: { name: string; url: string; logo: string }) => {
-    const slug = partner.name.toLowerCase().replace(/\s+/g, "-");
+    // Match the bucket key in partnerEvents.ts (normalized alphanumeric) so
+    // non-curated partners still resolve their events list.
+    const slug = normalize(partner.name);
+
     const handleClick = () => {
       trackSponsorClick(slug, { source: "all_partners_modal", name: partner.name });
       onOpenEvents?.({

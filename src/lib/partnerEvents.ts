@@ -98,7 +98,10 @@ function buildBuckets(payload: ApiResponse): Map<string, PartnerEventEntry[]> {
   const seenPerSlug = new Map<string, Set<string>>();
 
   for (const partner of payload.partners ?? []) {
-    const slug = PARTNER_NAME_TO_SLUG[normalize(partner.name)];
+    const norm = normalize(partner.name);
+    // Use mapped slug for curated partners; fall back to normalized name so
+    // every upstream partner gets a bucket consumers can look up.
+    const slug = PARTNER_NAME_TO_SLUG[norm] ?? norm;
     if (!slug) continue;
     let bucket = out.get(slug);
     if (!bucket) { bucket = []; out.set(slug, bucket); }
