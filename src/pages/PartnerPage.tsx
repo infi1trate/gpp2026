@@ -394,6 +394,7 @@ const SectionCard = ({
 const PartnerPage = () => {
   const { slug } = useParams<{ slug: string }>();
   const partner = slug ? getPartnerBySlug(slug) : undefined;
+  const { events: partnerEvents } = usePartnerEvents(slug);
   const heroRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
