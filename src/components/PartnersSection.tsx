@@ -158,7 +158,9 @@ const PartnersSection = () => {
           <div className="flex-1 w-full space-y-4 sm:space-y-5">
             {/* Featured partners — larger, 2-up */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
-              {featuredPartners.map((partner, i) => (
+              {featuredPartners.map((partner, i) => {
+                const eventCount = getPartnerEventsSync(partner.slug).length;
+                return (
                 <motion.div
                   key={partner.name}
                   initial={{ opacity: 0, y: 14 }}
@@ -169,7 +171,20 @@ const PartnersSection = () => {
                 >
                   <RouterLink
                     to={`/partners/${partner.slug}`}
-                    onClick={() => trackSponsorClick(partner.slug, { source: "partners_grid_featured", name: partner.name })}
+                    onClick={(e) => {
+                      trackSponsorClick(partner.slug, { source: "partners_grid_featured", name: partner.name });
+                      if (eventCount > 0) {
+                        e.preventDefault();
+                        setEventsPartner({
+                          slug: partner.slug,
+                          name: partner.name,
+                          logo: partner.logo,
+                          url: partner.url,
+                          hasDetailPage: !partner.externalUrl,
+                          brandColor: partner.brandColor,
+                        });
+                      }
+                    }}
                     className="pixel-card relative flex items-center justify-center rounded-[18px] p-6 sm:p-8 aspect-[16/10] transition-all duration-300 group cursor-pointer border-2"
                     style={{
                       background: "hsla(0, 0%, 100%, 0.85)",
@@ -180,6 +195,18 @@ const PartnersSection = () => {
                     <span className="pixel-chip absolute top-3 right-3 font-hub text-[8px] uppercase tracking-widest text-primary bg-primary/10 px-2 py-0.5 rounded-[6px] border-2 border-primary/20">
                       Featured
                     </span>
+                    {eventCount > 0 && (
+                      <span
+                        className="absolute top-3 left-3 font-hub text-[8px] uppercase tracking-widest px-2 py-0.5 rounded-[6px] border-2"
+                        style={{
+                          color: `hsl(${partner.brandColor})`,
+                          background: `hsla(${partner.brandColor}, 0.1)`,
+                          borderColor: `hsla(${partner.brandColor}, 0.25)`,
+                        }}
+                      >
+                        {eventCount} {eventCount === 1 ? "city" : "cities"}
+                      </span>
+                    )}
                     <img
                       src={partner.logo}
                       alt={partner.name}
@@ -192,7 +219,8 @@ const PartnersSection = () => {
                     </span>
                   </RouterLink>
                 </motion.div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Other partners — standard grid */}
