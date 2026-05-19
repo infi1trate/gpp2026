@@ -149,7 +149,7 @@ const AllPartnersModal = ({ open, onOpenChange, onOpenEvents }: AllPartnersModal
         }}
       >
         <img
-          src={partner.logo}
+          src={logo}
           alt={partner.name}
           loading="lazy"
           decoding="async"
