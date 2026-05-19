@@ -55,7 +55,7 @@ const EventsByPartnerModal = ({ open, onOpenChange, partner }: EventsByPartnerMo
             </div>
             <div className="flex-1 min-w-0">
               <DialogTitle className="font-hub-display text-lg sm:text-xl">
-                {partner.name} is powering{" "}
+                {partner.name} is supporting{" "}
                 <span style={{ color: `hsl(${accent})` }}>{events.length}</span>{" "}
                 {events.length === 1 ? "city" : "cities"}
               </DialogTitle>
