@@ -226,6 +226,7 @@ const PartnersSection = () => {
             {/* Other partners — standard grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
               {otherPartners.map((partner, i) => {
+                const eventCount = getPartnerEventsSync(partner.slug).length;
                 const cardClass = "pixel-card relative flex items-center justify-center rounded-[14px] p-4 sm:p-5 aspect-[4/3] transition-all duration-300 group cursor-pointer border-2";
                 const cardStyle = {
                   background: "hsla(0, 0%, 100%, 0.75)",
@@ -233,6 +234,18 @@ const PartnersSection = () => {
                 };
                 const inner = (
                   <>
+                    {eventCount > 0 && (
+                      <span
+                        className="absolute top-2 left-2 font-hub text-[8px] uppercase tracking-widest px-1.5 py-0.5 rounded-[5px] border-2"
+                        style={{
+                          color: `hsl(${partner.brandColor})`,
+                          background: `hsla(${partner.brandColor}, 0.1)`,
+                          borderColor: `hsla(${partner.brandColor}, 0.25)`,
+                        }}
+                      >
+                        {eventCount} {eventCount === 1 ? "city" : "cities"}
+                      </span>
+                    )}
                     <img
                       src={partner.logo}
                       alt={partner.name}
@@ -245,6 +258,15 @@ const PartnersSection = () => {
                     </span>
                   </>
                 );
+                const openEventsModal = () =>
+                  setEventsPartner({
+                    slug: partner.slug,
+                    name: partner.name,
+                    logo: partner.logo,
+                    url: partner.url ?? partner.externalUrl,
+                    hasDetailPage: !partner.externalUrl,
+                    brandColor: partner.brandColor,
+                  });
                 return (
                   <motion.div
                     key={partner.name}
@@ -259,7 +281,13 @@ const PartnersSection = () => {
                         href={partner.externalUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={() => trackSponsorClick(partner.slug, { source: "partners_grid", name: partner.name, external: true })}
+                        onClick={(e) => {
+                          trackSponsorClick(partner.slug, { source: "partners_grid", name: partner.name, external: true });
+                          if (eventCount > 0) {
+                            e.preventDefault();
+                            openEventsModal();
+                          }
+                        }}
                         className={cardClass}
                         style={cardStyle}
                         title={partner.name}
@@ -269,7 +297,13 @@ const PartnersSection = () => {
                     ) : (
                       <RouterLink
                         to={`/partners/${partner.slug}`}
-                        onClick={() => trackSponsorClick(partner.slug, { source: "partners_grid", name: partner.name })}
+                        onClick={(e) => {
+                          trackSponsorClick(partner.slug, { source: "partners_grid", name: partner.name });
+                          if (eventCount > 0) {
+                            e.preventDefault();
+                            openEventsModal();
+                          }
+                        }}
                         className={cardClass}
                         style={cardStyle}
                         title={partner.name}
