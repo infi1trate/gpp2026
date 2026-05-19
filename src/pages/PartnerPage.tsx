@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { ArrowLeft, ExternalLink, PartyPopper, BookOpen } from "lucide-react";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { getPartnerBySlug } from "@/data/partnerPages";
+import { usePartnerEvents } from "@/lib/partnerEvents";
 import { useRef, useMemo, useEffect, type ReactNode } from "react";
 import { trackButtonClick, trackSponsorClick } from "@/lib/analytics";
 import NotFound from "./NotFound";
