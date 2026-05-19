@@ -8,7 +8,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "GET, OPTIONS",
 };
 
-const UPSTREAM = "https://backend-pizza-dao.vercel.app/api/gpp/events";
+const UPSTREAM = "https://api.rsv.pizza/api/gpp/events";
 // Mirror upstream's ~5 min cache.
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
