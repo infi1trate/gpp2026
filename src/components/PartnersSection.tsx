@@ -35,7 +35,17 @@ const allPartners = partnerPages.map((p) => ({
   url: p.url,
   brandColor: p.brandColor,
 }));
-const featuredPartners = allPartners.filter((p) => p.featured);
+const featuredPartners = allPartners
+  .filter((p) => p.featured)
+  .sort((a, b) => {
+    const order = ["stand-with-crypto", "brave"];
+    const ai = order.indexOf(a.slug);
+    const bi = order.indexOf(b.slug);
+    if (ai === -1 && bi === -1) return 0;
+    if (ai === -1) return 1;
+    if (bi === -1) return -1;
+    return ai - bi;
+  });
 const otherPartners = allPartners.filter((p) => !p.featured);
 
 // Count of partners in the full directory that are NOT already shown in the grid above.
