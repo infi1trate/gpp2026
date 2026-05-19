@@ -42,7 +42,8 @@ const pinnedPartners = [
   { slug: "conflux", name: "Conflux", url: "https://confluxnetwork.org/", logo: confluxLogo, brandColor: "260, 60%, 50%" },
 ];
 
-const normalize = (s: string) => s.toLowerCase().replace(/\s+/g, "");
+const normalize = (s: string) =>
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const hiddenNames = new Set<string>([
   ...partnerPages.map((p) => normalize(p.name)),
   ...pinnedPartners.map((p) => normalize(p.name)),
