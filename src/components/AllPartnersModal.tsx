@@ -98,18 +98,6 @@ const AllPartnersModal = ({ open, onOpenChange, onOpenEvents }: AllPartnersModal
           borderColor: `hsla(${partner.brandColor}, 0.25)`,
         }}
       >
-        {eventCount > 0 && (
-          <span
-            className="absolute top-1.5 left-1.5 font-hub text-[8px] uppercase tracking-widest px-1.5 py-0.5 rounded-[5px] border-2"
-            style={{
-              color: `hsl(${partner.brandColor})`,
-              background: `hsla(${partner.brandColor}, 0.1)`,
-              borderColor: `hsla(${partner.brandColor}, 0.3)`,
-            }}
-          >
-            {eventCount}
-          </span>
-        )}
         <img
           src={partner.logo}
           alt={partner.name}
