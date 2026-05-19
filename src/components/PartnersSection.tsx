@@ -70,6 +70,16 @@ const PartnersSection = () => {
   const isMobile = useIsMobile();
   const [formOpen, setFormOpen] = useState(false);
   const [allPartnersOpen, setAllPartnersOpen] = useState(false);
+  const [eventsPartner, setEventsPartner] = useState<null | {
+    slug: string; name: string; logo: string; url?: string; hasDetailPage?: boolean; brandColor?: string;
+  }>(null);
+  // Force a re-render when the rsvp cache hydrates so event-count badges appear.
+  const [, setRsvpTick] = useState(0);
+  useEffect(() => {
+    preloadRsvpEvents();
+    const unsub = subscribeRsvpEvents(() => setRsvpTick((n) => n + 1));
+    return unsub;
+  }, []);
   const { toast } = useToast();
   const sectionRef = useImpression("partners_section");
 
