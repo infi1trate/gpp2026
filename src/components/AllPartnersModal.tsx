@@ -23,6 +23,15 @@ import ethconfLogo from "@/assets/partners/ethconf-logo.png";
 import ubitelLogo from "@/assets/partners/ubitel-logo.png";
 import bitvavoLogo from "@/assets/partners/bitvavo-logo.png";
 import confluxLogo from "@/assets/partners/conflux-logo.png";
+import standwithcryptoLogo from "@/assets/partners/standwithcrypto-logo.png";
+
+// Regional SWC variants → render with the canonical SWC logo for consistency.
+const SWC_LOGO_OVERRIDES = new Set([
+  "standwithcryptoeu",
+  "standwithcryptouk",
+  "standwithcryptoau",
+  "swccanada",
+]);
 
 interface AllPartnersModalProps {
   open: boolean;
@@ -115,13 +124,14 @@ const AllPartnersModal = ({ open, onOpenChange, onOpenEvents }: AllPartnersModal
     // Match the bucket key in partnerEvents.ts (normalized alphanumeric) so
     // non-curated partners still resolve their events list.
     const slug = normalize(partner.name);
+    const logo = SWC_LOGO_OVERRIDES.has(slug) ? standwithcryptoLogo : partner.logo;
 
     const handleClick = () => {
       trackSponsorClick(slug, { source: "all_partners_modal", name: partner.name });
       onOpenEvents?.({
         slug,
         name: partner.name,
-        logo: partner.logo,
+        logo,
         url: partner.url || undefined,
         hasDetailPage: false,
       });
@@ -139,7 +149,7 @@ const AllPartnersModal = ({ open, onOpenChange, onOpenEvents }: AllPartnersModal
         }}
       >
         <img
-          src={partner.logo}
+          src={logo}
           alt={partner.name}
           loading="lazy"
           decoding="async"
