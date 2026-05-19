@@ -14,6 +14,7 @@ export const TAG_TO_PARTNER_SLUG: Record<string, string> = {
   ownthedoge: "own-the-doge",
   onchainmedia: "onchain-media",
   team1: "team1",
+  avax: "team1",
   dsc: "digital-spenders-club",
   rootstock: "rootstock",
   tangem: "tangem",
