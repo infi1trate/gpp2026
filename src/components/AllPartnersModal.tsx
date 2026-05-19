@@ -72,11 +72,6 @@ const AllPartnersModal = ({ open, onOpenChange, onOpenEvents }: AllPartnersModal
   const renderPinnedCard = (partner: typeof pinnedPartners[number]) => {
     const handleClick = () => {
       trackSponsorClick(partner.slug, { source: "all_partners_modal_pinned", name: partner.name });
-      const events = getPartnerEventsSync(partner.slug);
-      if (events.length === 0 && partner.url) {
-        window.open(partner.url, "_blank", "noopener,noreferrer");
-        return;
-      }
       onOpenEvents?.({
         slug: partner.slug,
         name: partner.name,
