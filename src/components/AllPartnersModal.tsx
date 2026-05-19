@@ -112,11 +112,6 @@ const AllPartnersModal = ({ open, onOpenChange, onOpenEvents }: AllPartnersModal
     const slug = partner.name.toLowerCase().replace(/\s+/g, "-");
     const handleClick = () => {
       trackSponsorClick(slug, { source: "all_partners_modal", name: partner.name });
-      const events = getPartnerEventsSync(slug);
-      if (events.length === 0 && partner.url) {
-        window.open(partner.url, "_blank", "noopener,noreferrer");
-        return;
-      }
       onOpenEvents?.({
         slug,
         name: partner.name,
