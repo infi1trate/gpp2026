@@ -32,6 +32,8 @@ export interface RsvpEvent {
   guestCount: number;
   rsvpOpen: boolean;
   approved: boolean;
+  /** Curated tags from upstream — used to map events to partners (e.g. "brave", "wpc", "swc"). */
+  eventTags: string[];
 }
 
 interface RsvpResponse {
