@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Link as RouterLink } from "react-router-dom";
+
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Globe, Heart, Users, ArrowRight } from "lucide-react";
 import { PixelButton } from "@/components/ui/pixel-button";
@@ -21,7 +21,7 @@ import { allRsvPartners } from "@/data/allPartners";
 import { trackButtonClick, trackSponsorClick, useImpression } from "@/lib/analytics";
 import AllPartnersModal from "@/components/AllPartnersModal";
 import EventsByPartnerModal from "@/components/EventsByPartnerModal";
-import { getPartnerEventsSync } from "@/lib/partnerEvents";
+
 import { preloadRsvpEvents, subscribeRsvpEvents } from "@/lib/rsvpEvents";
 import { useEffect } from "react";
 
