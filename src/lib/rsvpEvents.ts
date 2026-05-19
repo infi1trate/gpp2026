@@ -32,6 +32,8 @@ export interface RsvpEvent {
   guestCount: number;
   rsvpOpen: boolean;
   approved: boolean;
+  /** Curated tags from upstream — used to map events to partners (e.g. "brave", "wpc", "swc"). */
+  eventTags: string[];
 }
 
 interface RsvpResponse {
@@ -249,6 +251,21 @@ export function getRsvpReadyKeysSync(): Set<string> | null {
 
 export function normalizeKey(s: string | null | undefined): string {
   return normalize(s);
+}
+
+/** Flat list of every event currently cached (deduped). Empty until the cache hydrates. */
+export function getAllCachedRsvpEvents(): RsvpEvent[] {
+  if (!cache) return [];
+  const seen = new Set<string>();
+  const out: RsvpEvent[] = [];
+  for (const list of cache.values()) {
+    for (const evt of list) {
+      if (seen.has(evt.id)) continue;
+      seen.add(evt.id);
+      out.push(evt);
+    }
+  }
+  return out;
 }
 
 // ─── Region mapping (API → manifest's coarse buckets) ───

@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { ArrowLeft, ExternalLink, PartyPopper, BookOpen } from "lucide-react";
 import { PixelButton } from "@/components/ui/pixel-button";
 import { getPartnerBySlug } from "@/data/partnerPages";
+import { usePartnerEvents } from "@/lib/partnerEvents";
 import { useRef, useMemo, useEffect, type ReactNode } from "react";
 import { trackButtonClick, trackSponsorClick } from "@/lib/analytics";
 import NotFound from "./NotFound";
@@ -393,6 +394,7 @@ const SectionCard = ({
 const PartnerPage = () => {
   const { slug } = useParams<{ slug: string }>();
   const partner = slug ? getPartnerBySlug(slug) : undefined;
+  const { events: partnerEvents } = usePartnerEvents(slug);
   const heroRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -647,6 +649,51 @@ const PartnerPage = () => {
           <SectionCard title="Why It Matters to PizzaDAO" delay={0.25} brandColor={bc} index={2}>
             {renderParagraphs(partner.whyItMatters)}
           </SectionCard>
+
+          {partnerEvents.length > 0 && (
+            <motion.section
+              {...fadeUp}
+              transition={{ delay: 0.3, type: "spring", stiffness: 100, damping: 20 }}
+              className="relative"
+            >
+              <div className="flex items-center gap-3 mb-6">
+                <div className="h-[2px] rounded-full" style={{ width: "2.5rem", background: `hsla(${bc}, 0.35)` }} />
+                <div className="w-1.5 h-1.5 rounded-full" style={{ background: `hsla(${bc}, 0.3)` }} />
+              </div>
+              <h2 className="font-hub-display text-xl sm:text-2xl mb-2" style={{ color: "hsl(var(--foreground))", letterSpacing: "-0.01em" }}>
+                Events {partner.name} is powering
+              </h2>
+              <p className="font-hub text-xs sm:text-sm uppercase tracking-[0.18em] mb-5" style={{ color: `hsla(${bc}, 0.7)` }}>
+                {partnerEvents.length} {partnerEvents.length === 1 ? "city" : "cities"} · Global Pizza Party 2026
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {partnerEvents.slice(0, 60).map(({ event, displayName, flag }) => (
+                  <a
+                    key={event.id}
+                    href={event.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => trackSponsorClick(partner.slug, { source: "partner_page_events", event_id: event.id, city: displayName })}
+                    className="pixel-chip inline-flex items-center gap-1.5 rounded-[10px] border-2 px-2.5 py-1.5 font-hub text-xs sm:text-sm transition-all hover:-translate-y-0.5"
+                    style={{
+                      background: "hsla(0, 0%, 100%, 0.85)",
+                      borderColor: `hsla(${bc}, 0.2)`,
+                      color: "hsl(var(--foreground) / 0.85)",
+                    }}
+                    title={`${displayName} — open RSVP`}
+                  >
+                    {flag && <span className="text-base leading-none">{flag}</span>}
+                    <span className="truncate max-w-[14ch]">{displayName}</span>
+                  </a>
+                ))}
+              </div>
+              {partnerEvents.length > 60 && (
+                <p className="mt-4 font-hub text-xs uppercase tracking-[0.18em] text-muted-foreground">
+                  + {partnerEvents.length - 60} more
+                </p>
+              )}
+            </motion.section>
+          )}
 
           {/* Second accent divider */}
           <div className="flex items-center justify-center gap-2 py-2">

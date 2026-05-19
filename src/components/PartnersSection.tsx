@@ -20,6 +20,10 @@ import { partnerPages } from "@/data/partnerPages";
 import { allRsvPartners } from "@/data/allPartners";
 import { trackButtonClick, trackSponsorClick, useImpression } from "@/lib/analytics";
 import AllPartnersModal from "@/components/AllPartnersModal";
+import EventsByPartnerModal from "@/components/EventsByPartnerModal";
+import { getPartnerEventsSync } from "@/lib/partnerEvents";
+import { preloadRsvpEvents, subscribeRsvpEvents } from "@/lib/rsvpEvents";
+import { useEffect } from "react";
 
 const allPartners = partnerPages.map((p) => ({
   name: p.name,
@@ -27,6 +31,8 @@ const allPartners = partnerPages.map((p) => ({
   slug: p.slug,
   featured: p.featured,
   externalUrl: p.externalUrl,
+  url: p.url,
+  brandColor: p.brandColor,
 }));
 const featuredPartners = allPartners.filter((p) => p.featured);
 const otherPartners = allPartners.filter((p) => !p.featured);
@@ -66,6 +72,16 @@ const PartnersSection = () => {
   const isMobile = useIsMobile();
   const [formOpen, setFormOpen] = useState(false);
   const [allPartnersOpen, setAllPartnersOpen] = useState(false);
+  const [eventsPartner, setEventsPartner] = useState<null | {
+    slug: string; name: string; logo: string; url?: string; hasDetailPage?: boolean; brandColor?: string;
+  }>(null);
+  // Force a re-render when the rsvp cache hydrates so event-count badges appear.
+  const [, setRsvpTick] = useState(0);
+  useEffect(() => {
+    preloadRsvpEvents();
+    const unsub = subscribeRsvpEvents(() => setRsvpTick((n) => n + 1));
+    return unsub;
+  }, []);
   const { toast } = useToast();
   const sectionRef = useImpression("partners_section");
 
@@ -142,7 +158,9 @@ const PartnersSection = () => {
           <div className="flex-1 w-full space-y-4 sm:space-y-5">
             {/* Featured partners — larger, 2-up */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
-              {featuredPartners.map((partner, i) => (
+              {featuredPartners.map((partner, i) => {
+                const eventCount = getPartnerEventsSync(partner.slug).length;
+                return (
                 <motion.div
                   key={partner.name}
                   initial={{ opacity: 0, y: 14 }}
@@ -153,7 +171,20 @@ const PartnersSection = () => {
                 >
                   <RouterLink
                     to={`/partners/${partner.slug}`}
-                    onClick={() => trackSponsorClick(partner.slug, { source: "partners_grid_featured", name: partner.name })}
+                    onClick={(e) => {
+                      trackSponsorClick(partner.slug, { source: "partners_grid_featured", name: partner.name });
+                      if (eventCount > 0) {
+                        e.preventDefault();
+                        setEventsPartner({
+                          slug: partner.slug,
+                          name: partner.name,
+                          logo: partner.logo,
+                          url: partner.url,
+                          hasDetailPage: !partner.externalUrl,
+                          brandColor: partner.brandColor,
+                        });
+                      }
+                    }}
                     className="pixel-card relative flex items-center justify-center rounded-[18px] p-6 sm:p-8 aspect-[16/10] transition-all duration-300 group cursor-pointer border-2"
                     style={{
                       background: "hsla(0, 0%, 100%, 0.85)",
@@ -164,6 +195,18 @@ const PartnersSection = () => {
                     <span className="pixel-chip absolute top-3 right-3 font-hub text-[8px] uppercase tracking-widest text-primary bg-primary/10 px-2 py-0.5 rounded-[6px] border-2 border-primary/20">
                       Featured
                     </span>
+                    {eventCount > 0 && (
+                      <span
+                        className="absolute top-3 left-3 font-hub text-[8px] uppercase tracking-widest px-2 py-0.5 rounded-[6px] border-2"
+                        style={{
+                          color: `hsl(${partner.brandColor})`,
+                          background: `hsla(${partner.brandColor}, 0.1)`,
+                          borderColor: `hsla(${partner.brandColor}, 0.25)`,
+                        }}
+                      >
+                        {eventCount} {eventCount === 1 ? "city" : "cities"}
+                      </span>
+                    )}
                     <img
                       src={partner.logo}
                       alt={partner.name}
@@ -176,12 +219,14 @@ const PartnersSection = () => {
                     </span>
                   </RouterLink>
                 </motion.div>
-              ))}
+                );
+              })}
             </div>
 
             {/* Other partners — standard grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
               {otherPartners.map((partner, i) => {
+                const eventCount = getPartnerEventsSync(partner.slug).length;
                 const cardClass = "pixel-card relative flex items-center justify-center rounded-[14px] p-4 sm:p-5 aspect-[4/3] transition-all duration-300 group cursor-pointer border-2";
                 const cardStyle = {
                   background: "hsla(0, 0%, 100%, 0.75)",
@@ -189,6 +234,18 @@ const PartnersSection = () => {
                 };
                 const inner = (
                   <>
+                    {eventCount > 0 && (
+                      <span
+                        className="absolute top-2 left-2 font-hub text-[8px] uppercase tracking-widest px-1.5 py-0.5 rounded-[5px] border-2"
+                        style={{
+                          color: `hsl(${partner.brandColor})`,
+                          background: `hsla(${partner.brandColor}, 0.1)`,
+                          borderColor: `hsla(${partner.brandColor}, 0.25)`,
+                        }}
+                      >
+                        {eventCount} {eventCount === 1 ? "city" : "cities"}
+                      </span>
+                    )}
                     <img
                       src={partner.logo}
                       alt={partner.name}
@@ -201,6 +258,15 @@ const PartnersSection = () => {
                     </span>
                   </>
                 );
+                const openEventsModal = () =>
+                  setEventsPartner({
+                    slug: partner.slug,
+                    name: partner.name,
+                    logo: partner.logo,
+                    url: partner.url ?? partner.externalUrl,
+                    hasDetailPage: !partner.externalUrl,
+                    brandColor: partner.brandColor,
+                  });
                 return (
                   <motion.div
                     key={partner.name}
@@ -215,7 +281,13 @@ const PartnersSection = () => {
                         href={partner.externalUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={() => trackSponsorClick(partner.slug, { source: "partners_grid", name: partner.name, external: true })}
+                        onClick={(e) => {
+                          trackSponsorClick(partner.slug, { source: "partners_grid", name: partner.name, external: true });
+                          if (eventCount > 0) {
+                            e.preventDefault();
+                            openEventsModal();
+                          }
+                        }}
                         className={cardClass}
                         style={cardStyle}
                         title={partner.name}
@@ -225,7 +297,13 @@ const PartnersSection = () => {
                     ) : (
                       <RouterLink
                         to={`/partners/${partner.slug}`}
-                        onClick={() => trackSponsorClick(partner.slug, { source: "partners_grid", name: partner.name })}
+                        onClick={(e) => {
+                          trackSponsorClick(partner.slug, { source: "partners_grid", name: partner.name });
+                          if (eventCount > 0) {
+                            e.preventDefault();
+                            openEventsModal();
+                          }
+                        }}
                         className={cardClass}
                         style={cardStyle}
                         title={partner.name}
@@ -351,7 +429,22 @@ const PartnersSection = () => {
         </DialogContent>
       </Dialog>
 
-      <AllPartnersModal open={allPartnersOpen} onOpenChange={setAllPartnersOpen} />
+      <AllPartnersModal
+        open={allPartnersOpen}
+        onOpenChange={setAllPartnersOpen}
+        onOpenEvents={(p) => {
+          setAllPartnersOpen(false);
+          setEventsPartner(p);
+        }}
+      />
+
+      {eventsPartner && (
+        <EventsByPartnerModal
+          open={!!eventsPartner}
+          onOpenChange={(o) => { if (!o) setEventsPartner(null); }}
+          partner={eventsPartner}
+        />
+      )}
     </section>
   );
 };
