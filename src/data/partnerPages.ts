@@ -121,8 +121,8 @@ export const partnerPages: PartnerPageData[] = [
   {
     slug: "onchain-media",
     name: "Onchain Media",
-    url: "https://onchain.media/",
-    externalUrl: "https://onchain.media/",
+    url: "https://onchainmedia.org/",
+    externalUrl: "https://onchainmedia.org/",
     logo: onchainMediaLogo,
     brandColor: "0, 0%, 8%",
     heroSubhead: "Telling the stories of the onchain world.",
