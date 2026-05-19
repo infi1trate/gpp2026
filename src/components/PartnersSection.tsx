@@ -429,7 +429,22 @@ const PartnersSection = () => {
         </DialogContent>
       </Dialog>
 
-      <AllPartnersModal open={allPartnersOpen} onOpenChange={setAllPartnersOpen} />
+      <AllPartnersModal
+        open={allPartnersOpen}
+        onOpenChange={setAllPartnersOpen}
+        onOpenEvents={(p) => {
+          setAllPartnersOpen(false);
+          setEventsPartner(p);
+        }}
+      />
+
+      {eventsPartner && (
+        <EventsByPartnerModal
+          open={!!eventsPartner}
+          onOpenChange={(o) => { if (!o) setEventsPartner(null); }}
+          partner={eventsPartner}
+        />
+      )}
     </section>
   );
 };
