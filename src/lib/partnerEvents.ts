@@ -66,10 +66,7 @@ const PARTNER_NAME_TO_SLUG: Record<string, string> = {
   worldpizzachampions: "world-pizza-champions",
   brave: "brave",
   standwithcrypto: "stand-with-crypto",
-  standwithcryptoeu: "stand-with-crypto",
-  standwithcryptouk: "stand-with-crypto",
-  standwithcryptoau: "stand-with-crypto",
-  swccanada: "stand-with-crypto",
+
   digitalspendersclub: "digital-spenders-club",
   ethconf: "ethconf",
   rootstock: "rootstock",
