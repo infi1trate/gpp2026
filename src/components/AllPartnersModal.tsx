@@ -124,13 +124,14 @@ const AllPartnersModal = ({ open, onOpenChange, onOpenEvents }: AllPartnersModal
     // Match the bucket key in partnerEvents.ts (normalized alphanumeric) so
     // non-curated partners still resolve their events list.
     const slug = normalize(partner.name);
+    const logo = SWC_LOGO_OVERRIDES.has(slug) ? standwithcryptoLogo : partner.logo;
 
     const handleClick = () => {
       trackSponsorClick(slug, { source: "all_partners_modal", name: partner.name });
       onOpenEvents?.({
         slug,
         name: partner.name,
-        logo: partner.logo,
+        logo,
         url: partner.url || undefined,
         hasDetailPage: false,
       });
