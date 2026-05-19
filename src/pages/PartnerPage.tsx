@@ -661,7 +661,7 @@ const PartnerPage = () => {
                 <div className="w-1.5 h-1.5 rounded-full" style={{ background: `hsla(${bc}, 0.3)` }} />
               </div>
               <h2 className="font-hub-display text-xl sm:text-2xl mb-2" style={{ color: "hsl(var(--foreground))", letterSpacing: "-0.01em" }}>
-                Events {partner.name} is powering
+                Events {partner.name} is supporting
               </h2>
               <p className="font-hub text-xs sm:text-sm uppercase tracking-[0.18em] mb-5" style={{ color: `hsla(${bc}, 0.7)` }}>
                 {partnerEvents.length} {partnerEvents.length === 1 ? "city" : "cities"} · Global Pizza Party 2026
