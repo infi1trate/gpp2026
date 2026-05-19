@@ -195,18 +195,6 @@ const PartnersSection = () => {
                     <span className="pixel-chip absolute top-3 right-3 font-hub text-[8px] uppercase tracking-widest text-primary bg-primary/10 px-2 py-0.5 rounded-[6px] border-2 border-primary/20">
                       Featured
                     </span>
-                    {eventCount > 0 && (
-                      <span
-                        className="absolute top-3 left-3 font-hub text-[8px] uppercase tracking-widest px-2 py-0.5 rounded-[6px] border-2"
-                        style={{
-                          color: `hsl(${partner.brandColor})`,
-                          background: `hsla(${partner.brandColor}, 0.1)`,
-                          borderColor: `hsla(${partner.brandColor}, 0.25)`,
-                        }}
-                      >
-                        {eventCount} {eventCount === 1 ? "city" : "cities"}
-                      </span>
-                    )}
                     <img
                       src={partner.logo}
                       alt={partner.name}
@@ -234,18 +222,6 @@ const PartnersSection = () => {
                 };
                 const inner = (
                   <>
-                    {eventCount > 0 && (
-                      <span
-                        className="absolute top-2 left-2 font-hub text-[8px] uppercase tracking-widest px-1.5 py-0.5 rounded-[5px] border-2"
-                        style={{
-                          color: `hsl(${partner.brandColor})`,
-                          background: `hsla(${partner.brandColor}, 0.1)`,
-                          borderColor: `hsla(${partner.brandColor}, 0.25)`,
-                        }}
-                      >
-                        {eventCount} {eventCount === 1 ? "city" : "cities"}
-                      </span>
-                    )}
                     <img
                       src={partner.logo}
                       alt={partner.name}
