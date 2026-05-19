@@ -23,6 +23,7 @@ import AllPartnersModal from "@/components/AllPartnersModal";
 import EventsByPartnerModal from "@/components/EventsByPartnerModal";
 
 import { preloadRsvpEvents, subscribeRsvpEvents } from "@/lib/rsvpEvents";
+import { getPartnerEventsSync } from "@/lib/partnerEvents";
 import { useEffect } from "react";
 
 const allPartners = partnerPages.map((p) => ({
