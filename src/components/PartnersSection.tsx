@@ -129,10 +129,10 @@ const PartnersSection = () => {
             In collaboration with
           </span>
           <h2 className="font-hub-display text-2xl sm:text-3xl md:text-[2.5rem] text-foreground leading-tight mb-5">
-            Powered by the people feeding the world
+            Hundreds of Participating Organizations
           </h2>
           <p className="font-body text-base sm:text-lg text-muted-foreground leading-[1.8] max-w-xl mx-auto">
-            These partners help make Global Pizza Party possible — supporting local hosts, funding events, and feeding communities across 400+ cities.
+            These partners make Global Pizza Party possible by supporting local hosts, funding events, and inviting communities across 400+ cities.
           </p>
         </motion.div>
 
