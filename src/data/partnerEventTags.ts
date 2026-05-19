@@ -5,10 +5,7 @@
 export const TAG_TO_PARTNER_SLUG: Record<string, string> = {
   brave: "brave",
   swc: "stand-with-crypto",
-  swceu: "stand-with-crypto",
-  swcuk: "stand-with-crypto",
-  swccanada: "stand-with-crypto",
-  swcau: "stand-with-crypto",
+
   ens: "ens",
   wpc: "world-pizza-champions",
   ownthedoge: "own-the-doge",
