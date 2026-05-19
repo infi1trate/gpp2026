@@ -69,27 +69,21 @@ const AllPartnersModal = ({ open, onOpenChange, onOpenEvents }: AllPartnersModal
   const hasResults = pinnedFiltered.length + restFiltered.length > 0;
 
   const renderPinnedCard = (partner: typeof pinnedPartners[number]) => {
-    const eventCount = getPartnerEventsSync(partner.slug).length;
-    const handleClick = (e: React.MouseEvent) => {
+    const handleClick = () => {
       trackSponsorClick(partner.slug, { source: "all_partners_modal_pinned", name: partner.name });
-      if (eventCount > 0 && onOpenEvents) {
-        e.preventDefault();
-        onOpenEvents({
-          slug: partner.slug,
-          name: partner.name,
-          logo: partner.logo,
-          url: partner.url,
-          hasDetailPage: false,
-          brandColor: partner.brandColor,
-        });
-      }
+      onOpenEvents?.({
+        slug: partner.slug,
+        name: partner.name,
+        logo: partner.logo,
+        url: partner.url,
+        hasDetailPage: false,
+        brandColor: partner.brandColor,
+      });
     };
     return (
-      <a
+      <button
         key={partner.slug}
-        href={partner.url}
-        target="_blank"
-        rel="noopener noreferrer"
+        type="button"
         onClick={handleClick}
         title={partner.name}
         className="pixel-card relative flex flex-col items-center justify-center rounded-[14px] p-3 sm:p-4 aspect-square transition-all duration-300 group cursor-pointer border-2 hover:-translate-y-0.5"
@@ -109,42 +103,48 @@ const AllPartnersModal = ({ open, onOpenChange, onOpenEvents }: AllPartnersModal
         <span className="mt-2 font-hub text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-muted-foreground/70 group-hover:text-muted-foreground transition-all duration-300 text-center line-clamp-2 px-1">
           {partner.name}
         </span>
-      </a>
+      </button>
     );
   };
 
-  const renderCard = (partner: { name: string; url: string; logo: string }) => (
-    <a
-      key={`${partner.name}-${partner.url}`}
-      href={partner.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      onClick={() =>
-        trackSponsorClick(partner.name.toLowerCase().replace(/\s+/g, "-"), {
-          source: "all_partners_modal",
-          name: partner.name,
-        })
-      }
-      title={partner.name}
-      className="pixel-card relative flex flex-col items-center justify-center rounded-[14px] p-3 sm:p-4 aspect-square transition-all duration-300 group cursor-pointer border-2 hover:-translate-y-0.5"
-      style={{
-        background: "hsla(0, 0%, 100%, 0.75)",
-        borderColor: "hsl(var(--border) / 0.5)",
-      }}
-    >
-      <img
-        src={partner.logo}
-        alt={partner.name}
-        loading="lazy"
-        decoding="async"
-        referrerPolicy="no-referrer"
-        className="w-auto max-w-[80%] max-h-[55%] object-contain opacity-80 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
-      />
-      <span className="mt-2 font-hub text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-muted-foreground/60 group-hover:text-muted-foreground/90 transition-all duration-300 text-center line-clamp-2 px-1">
-        {partner.name}
-      </span>
-    </a>
-  );
+  const renderCard = (partner: { name: string; url: string; logo: string }) => {
+    const slug = partner.name.toLowerCase().replace(/\s+/g, "-");
+    const handleClick = () => {
+      trackSponsorClick(slug, { source: "all_partners_modal", name: partner.name });
+      onOpenEvents?.({
+        slug,
+        name: partner.name,
+        logo: partner.logo,
+        url: partner.url || undefined,
+        hasDetailPage: false,
+      });
+    };
+    return (
+      <button
+        key={`${partner.name}-${partner.url}`}
+        type="button"
+        onClick={handleClick}
+        title={partner.name}
+        className="pixel-card relative flex flex-col items-center justify-center rounded-[14px] p-3 sm:p-4 aspect-square transition-all duration-300 group cursor-pointer border-2 hover:-translate-y-0.5"
+        style={{
+          background: "hsla(0, 0%, 100%, 0.75)",
+          borderColor: "hsl(var(--border) / 0.5)",
+        }}
+      >
+        <img
+          src={partner.logo}
+          alt={partner.name}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className="w-auto max-w-[80%] max-h-[55%] object-contain opacity-80 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
+        />
+        <span className="mt-2 font-hub text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-muted-foreground/60 group-hover:text-muted-foreground/90 transition-all duration-300 text-center line-clamp-2 px-1">
+          {partner.name}
+        </span>
+      </button>
+    );
+  };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>

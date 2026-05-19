@@ -158,9 +158,7 @@ const PartnersSection = () => {
           <div className="flex-1 w-full space-y-4 sm:space-y-5">
             {/* Featured partners — larger, 2-up */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
-              {featuredPartners.map((partner, i) => {
-                const eventCount = getPartnerEventsSync(partner.slug).length;
-                return (
+              {featuredPartners.map((partner, i) => (
                 <motion.div
                   key={partner.name}
                   initial={{ opacity: 0, y: 14 }}
@@ -169,23 +167,20 @@ const PartnersSection = () => {
                   transition={{ delay: i * 0.05, type: "spring", stiffness: 140, damping: 18 }}
                   whileHover={!isMobile ? { y: -4, scale: 1.02 } : undefined}
                 >
-                  <RouterLink
-                    to={`/partners/${partner.slug}`}
-                    onClick={(e) => {
+                  <button
+                    type="button"
+                    onClick={() => {
                       trackSponsorClick(partner.slug, { source: "partners_grid_featured", name: partner.name });
-                      if (eventCount > 0) {
-                        e.preventDefault();
-                        setEventsPartner({
-                          slug: partner.slug,
-                          name: partner.name,
-                          logo: partner.logo,
-                          url: partner.url,
-                          hasDetailPage: !partner.externalUrl,
-                          brandColor: partner.brandColor,
-                        });
-                      }
+                      setEventsPartner({
+                        slug: partner.slug,
+                        name: partner.name,
+                        logo: partner.logo,
+                        url: partner.url ?? partner.externalUrl,
+                        hasDetailPage: !partner.externalUrl,
+                        brandColor: partner.brandColor,
+                      });
                     }}
-                    className="pixel-card relative flex items-center justify-center rounded-[18px] p-6 sm:p-8 aspect-[16/10] transition-all duration-300 group cursor-pointer border-2"
+                    className="pixel-card relative flex items-center justify-center rounded-[18px] p-6 sm:p-8 aspect-[16/10] w-full transition-all duration-300 group cursor-pointer border-2"
                     style={{
                       background: "hsla(0, 0%, 100%, 0.85)",
                       borderColor: "hsl(var(--border) / 0.6)",
@@ -205,23 +200,42 @@ const PartnersSection = () => {
                     <span className="absolute bottom-4 left-1/2 -translate-x-1/2 font-hub text-[11px] sm:text-xs uppercase tracking-[0.18em] text-muted-foreground/60 group-hover:text-muted-foreground transition-all duration-300 whitespace-nowrap">
                       {partner.name}
                     </span>
-                  </RouterLink>
+                  </button>
                 </motion.div>
-                );
-              })}
+              ))}
             </div>
 
             {/* Other partners — standard grid */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
-              {otherPartners.map((partner, i) => {
-                const eventCount = getPartnerEventsSync(partner.slug).length;
-                const cardClass = "pixel-card relative flex items-center justify-center rounded-[14px] p-4 sm:p-5 aspect-[4/3] transition-all duration-300 group cursor-pointer border-2";
-                const cardStyle = {
-                  background: "hsla(0, 0%, 100%, 0.75)",
-                  borderColor: "hsl(var(--border) / 0.5)",
-                };
-                const inner = (
-                  <>
+              {otherPartners.map((partner, i) => (
+                <motion.div
+                  key={partner.name}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: i * 0.05, type: "spring", stiffness: 140, damping: 18 }}
+                  whileHover={!isMobile ? { y: -4, scale: 1.03 } : undefined}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      trackSponsorClick(partner.slug, { source: "partners_grid", name: partner.name });
+                      setEventsPartner({
+                        slug: partner.slug,
+                        name: partner.name,
+                        logo: partner.logo,
+                        url: partner.url ?? partner.externalUrl,
+                        hasDetailPage: !partner.externalUrl,
+                        brandColor: partner.brandColor,
+                      });
+                    }}
+                    className="pixel-card relative flex items-center justify-center rounded-[14px] p-4 sm:p-5 aspect-[4/3] w-full transition-all duration-300 group cursor-pointer border-2"
+                    style={{
+                      background: "hsla(0, 0%, 100%, 0.75)",
+                      borderColor: "hsl(var(--border) / 0.5)",
+                    }}
+                    title={partner.name}
+                  >
                     <img
                       src={partner.logo}
                       alt={partner.name}
@@ -232,64 +246,9 @@ const PartnersSection = () => {
                     <span className="absolute bottom-4 left-1/2 -translate-x-1/2 font-hub text-[9px] sm:text-[10px] uppercase tracking-[0.15em] text-muted-foreground/40 group-hover:text-muted-foreground/70 transition-all duration-300 whitespace-nowrap">
                       {partner.name}
                     </span>
-                  </>
-                );
-                const openEventsModal = () =>
-                  setEventsPartner({
-                    slug: partner.slug,
-                    name: partner.name,
-                    logo: partner.logo,
-                    url: partner.url ?? partner.externalUrl,
-                    hasDetailPage: !partner.externalUrl,
-                    brandColor: partner.brandColor,
-                  });
-                return (
-                  <motion.div
-                    key={partner.name}
-                    initial={{ opacity: 0, y: 14 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: i * 0.05, type: "spring", stiffness: 140, damping: 18 }}
-                    whileHover={!isMobile ? { y: -4, scale: 1.03 } : undefined}
-                  >
-                    {partner.externalUrl ? (
-                      <a
-                        href={partner.externalUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => {
-                          trackSponsorClick(partner.slug, { source: "partners_grid", name: partner.name, external: true });
-                          if (eventCount > 0) {
-                            e.preventDefault();
-                            openEventsModal();
-                          }
-                        }}
-                        className={cardClass}
-                        style={cardStyle}
-                        title={partner.name}
-                      >
-                        {inner}
-                      </a>
-                    ) : (
-                      <RouterLink
-                        to={`/partners/${partner.slug}`}
-                        onClick={(e) => {
-                          trackSponsorClick(partner.slug, { source: "partners_grid", name: partner.name });
-                          if (eventCount > 0) {
-                            e.preventDefault();
-                            openEventsModal();
-                          }
-                        }}
-                        className={cardClass}
-                        style={cardStyle}
-                        title={partner.name}
-                      >
-                        {inner}
-                      </RouterLink>
-                    )}
-                  </motion.div>
-                );
-              })}
+                  </button>
+                </motion.div>
+              ))}
             </div>
 
             {/* "and more" link to full partner directory */}
