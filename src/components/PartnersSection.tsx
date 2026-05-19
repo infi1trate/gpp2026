@@ -21,10 +21,9 @@ import { allRsvPartners } from "@/data/allPartners";
 import { trackButtonClick, trackSponsorClick, useImpression } from "@/lib/analytics";
 import AllPartnersModal from "@/components/AllPartnersModal";
 import EventsByPartnerModal from "@/components/EventsByPartnerModal";
-import { usePartnerEvents, getPartnerEventsSync } from "@/lib/partnerEvents";
+import { getPartnerEventsSync } from "@/lib/partnerEvents";
 import { preloadRsvpEvents, subscribeRsvpEvents } from "@/lib/rsvpEvents";
 import { useEffect } from "react";
-import { partnerPages as partnerPagesData } from "@/data/partnerPages";
 
 const allPartners = partnerPages.map((p) => ({
   name: p.name,
