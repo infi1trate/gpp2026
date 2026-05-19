@@ -519,7 +519,7 @@ const CityCard = ({ city, open, onClose }: CityCardProps) => {
                   )}
                   <PixelButton asChild variant="outline" size="md">
                     <a
-                      href={`https://map.pizzadao.xyz/?city=${city.slug}`}
+                      href="https://rsv.pizza/map"
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
