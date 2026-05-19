@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { getPartnerEventsSync } from "@/lib/partnerEvents";
+import { preloadRsvpEvents, subscribeRsvpEvents } from "@/lib/rsvpEvents";
 import {
   Dialog,
   DialogContent,
