@@ -109,7 +109,10 @@ const AllPartnersModal = ({ open, onOpenChange, onOpenEvents }: AllPartnersModal
   };
 
   const renderCard = (partner: { name: string; url: string; logo: string }) => {
-    const slug = partner.name.toLowerCase().replace(/\s+/g, "-");
+    // Match the bucket key in partnerEvents.ts (normalized alphanumeric) so
+    // non-curated partners still resolve their events list.
+    const slug = normalize(partner.name);
+
     const handleClick = () => {
       trackSponsorClick(slug, { source: "all_partners_modal", name: partner.name });
       onOpenEvents?.({
