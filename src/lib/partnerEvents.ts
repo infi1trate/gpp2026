@@ -49,6 +49,7 @@ function buildPartnerBuckets(events: RsvpEvent[]): Map<string, PartnerEventEntry
   const seenPerPartner = new Map<string, Set<string>>();
 
   for (const evt of events) {
+    if (!evt.approved) continue;
     const tags = evt.eventTags || [];
     if (tags.length === 0) continue;
     const partnerSlugs = new Set<string>();
