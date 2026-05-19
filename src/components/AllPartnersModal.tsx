@@ -3,8 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import { preloadRsvpEvents, subscribeRsvpEvents } from "@/lib/rsvpEvents";
 import { getPartnerEventsSync } from "@/lib/partnerEvents";
 
-const normalize = (s: string) =>
-  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
 import {
   Dialog,
