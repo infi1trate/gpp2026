@@ -31,6 +31,8 @@ const allPartners = partnerPages.map((p) => ({
   slug: p.slug,
   featured: p.featured,
   externalUrl: p.externalUrl,
+  url: p.url,
+  brandColor: p.brandColor,
 }));
 const featuredPartners = allPartners.filter((p) => p.featured);
 const otherPartners = allPartners.filter((p) => !p.featured);
