@@ -16,7 +16,7 @@ const stats = [
     yOffset: 0,
   },
   {
-    target: 50,
+    target: 20,
     suffix: "K+",
     label: "Attendees Expected",
     icon: Users,
