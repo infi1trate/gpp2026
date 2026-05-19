@@ -172,12 +172,7 @@ const PartnersSection = () => {
                     type="button"
                     onClick={() => {
                       trackSponsorClick(partner.slug, { source: "partners_grid_featured", name: partner.name });
-                      const events = getPartnerEventsSync(partner.slug);
                       const href = partner.url ?? partner.externalUrl;
-                      if (events.length === 0 && href) {
-                        window.open(href, "_blank", "noopener,noreferrer");
-                        return;
-                      }
                       setEventsPartner({
                         slug: partner.slug,
                         name: partner.name,
@@ -227,12 +222,7 @@ const PartnersSection = () => {
                     type="button"
                     onClick={() => {
                       trackSponsorClick(partner.slug, { source: "partners_grid", name: partner.name });
-                      const events = getPartnerEventsSync(partner.slug);
                       const href = partner.url ?? partner.externalUrl;
-                      if (events.length === 0 && href) {
-                        window.open(href, "_blank", "noopener,noreferrer");
-                        return;
-                      }
                       setEventsPartner({
                         slug: partner.slug,
                         name: partner.name,
