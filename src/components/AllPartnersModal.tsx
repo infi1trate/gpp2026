@@ -22,16 +22,19 @@ import confluxLogo from "@/assets/partners/conflux-logo.png";
 interface AllPartnersModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Optional: when set, clicking a pinned partner with rsvp events opens the events modal instead of navigating. */
+  onOpenEvents?: (partner: { slug: string; name: string; logo: string; url?: string; hasDetailPage?: boolean; brandColor?: string }) => void;
 }
 
 // Highlighted partners pinned to the top of the modal, in order.
+// `slug` matches the rsv.pizza eventTag → partner mapping in `partnerEventTags.ts`.
 const pinnedPartners = [
-  { name: "Rootstock", url: "https://rootstock.io/", logo: rootstockLogo },
-  { name: "Tangem", url: "https://tangem.com/", logo: tangemLogo },
-  { name: "ETHConf", url: "https://ethconf.org/", logo: ethconfLogo },
-  { name: "Ubitel", url: "https://ubi.tel/", logo: ubitelLogo },
-  { name: "Bitvavo", url: "https://bitvavo.com/", logo: bitvavoLogo },
-  { name: "Conflux", url: "https://confluxnetwork.org/", logo: confluxLogo },
+  { slug: "rootstock", name: "Rootstock", url: "https://rootstock.io/", logo: rootstockLogo, brandColor: "20, 80%, 50%" },
+  { slug: "tangem", name: "Tangem", url: "https://tangem.com/", logo: tangemLogo, brandColor: "210, 70%, 45%" },
+  { slug: "ethconf", name: "ETHConf", url: "https://ethconf.org/", logo: ethconfLogo, brandColor: "245, 60%, 55%" },
+  { slug: "ubitel", name: "Ubitel", url: "https://ubi.tel/", logo: ubitelLogo, brandColor: "180, 50%, 40%" },
+  { slug: "bitvavo", name: "Bitvavo", url: "https://bitvavo.com/", logo: bitvavoLogo, brandColor: "215, 75%, 50%" },
+  { slug: "conflux", name: "Conflux", url: "https://confluxnetwork.org/", logo: confluxLogo, brandColor: "260, 60%, 50%" },
 ];
 
 const normalize = (s: string) => s.toLowerCase().replace(/\s+/g, "");
