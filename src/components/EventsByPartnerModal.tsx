@@ -54,7 +54,7 @@ const EventsByPartnerModal = ({ open, onOpenChange, partner }: EventsByPartnerMo
               <img src={partner.logo} alt={partner.name} className="max-w-[80%] max-h-[80%] object-contain" />
             </div>
             <div className="flex-1 min-w-0">
-              <DialogTitle className="font-hub-display text-lg sm:text-xl">
+              <DialogTitle className="font-hub text-base sm:text-lg font-semibold normal-case tracking-normal">
                 {partner.name} is supporting{" "}
                 <span style={{ color: `hsl(${accent})` }}>{events.length}</span>{" "}
                 {events.length === 1 ? "city" : "cities"}
