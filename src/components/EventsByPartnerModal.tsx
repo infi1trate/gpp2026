@@ -10,6 +10,7 @@ import {
 import { ExternalLink, ArrowRight } from "lucide-react";
 import { usePartnerEvents } from "@/lib/partnerEvents";
 import { trackSponsorClick } from "@/lib/analytics";
+import CircleFlag from "@/components/ui/CircleFlag";
 
 interface EventsByPartnerModalProps {
   open: boolean;
