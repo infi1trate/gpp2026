@@ -129,6 +129,8 @@ const AllPartnersModal = ({ open, onOpenChange, onOpenEvents }: AllPartnersModal
     // non-curated partners still resolve their events list.
     const slug = normalize(partner.name);
     const logo = partner.logo;
+    const isWhiteLogo = WHITE_LOGO_SLUGS.has(slug);
+
 
     const handleClick = () => {
       trackSponsorClick(slug, { source: "all_partners_modal", name: partner.name });
