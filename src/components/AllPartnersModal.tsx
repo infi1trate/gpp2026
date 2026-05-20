@@ -72,7 +72,7 @@ const bundledRest = allRsvPartners.filter((p) => !hiddenNames.has(normalize(p.na
 const AllPartnersModal = ({ open, onOpenChange, onOpenEvents }: AllPartnersModalProps) => {
   const [query, setQuery] = useState("");
   // Force re-render when rsvp / partner caches hydrate so live data + counts appear.
-  const [, setTick] = useState(0);
+  const [tick, setTick] = useState(0);
   useEffect(() => {
     preloadRsvpEvents();
     preloadPartnerEvents();
