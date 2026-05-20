@@ -80,7 +80,15 @@ const PARTNER_NAME_TO_SLUG: Record<string, string> = {
 };
 
 // ── Cache + fetch ────────────────────────────────────────────────────────
+export interface PartnerMeta {
+  slug: string;
+  name: string;
+  logoUrl: string | null;
+  website: string | null;
+  eventCount: number;
+}
 let buckets: Map<string, PartnerEventEntry[]> | null = null;
+let partnerMetas: PartnerMeta[] | null = null;
 let cacheExpiresAt = 0;
 let inflight: Promise<Map<string, PartnerEventEntry[]>> | null = null;
 
@@ -144,6 +152,16 @@ async function fetchPartners(force = false): Promise<Map<string, PartnerEventEnt
       if (!res.ok) throw new Error(`partners API ${res.status}`);
       const data = (await res.json()) as ApiResponse;
       buckets = buildBuckets(data);
+      partnerMetas = (data.partners ?? []).map((p) => {
+        const norm = normalize(p.name);
+        return {
+          slug: PARTNER_NAME_TO_SLUG[norm] ?? norm,
+          name: p.name,
+          logoUrl: p.logoUrl,
+          website: p.website,
+          eventCount: p.eventCount ?? (p.events?.length ?? 0),
+        };
+      });
       cacheExpiresAt = Date.now() + CACHE_TTL_MS;
       notify();
       return buckets;
@@ -177,6 +195,10 @@ export function getPartnerEventsSync(partnerSlug: string): PartnerEventEntry[] {
 
 export function getTotalPartnerCountSync(): number {
   return buckets?.size ?? 0;
+}
+
+export function getAllPartnersSync(): PartnerMeta[] {
+  return partnerMetas ?? [];
 }
 
 export interface UsePartnerEventsResult {

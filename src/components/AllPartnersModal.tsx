@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { preloadRsvpEvents, subscribeRsvpEvents } from "@/lib/rsvpEvents";
-import { getPartnerEventsSync } from "@/lib/partnerEvents";
+import {
+  getAllPartnersSync,
+  getPartnerEventsSync,
+  preloadPartnerEvents,
+  subscribePartnerEvents,
+  type PartnerMeta,
+} from "@/lib/partnerEvents";
 
 
 import {
@@ -61,18 +67,42 @@ const hiddenNames = new Set<string>([
   ...partnerPages.map((p) => normalize(p.name)),
   ...pinnedPartners.map((p) => normalize(p.name)),
 ]);
-const restPartners = allRsvPartners.filter((p) => !hiddenNames.has(normalize(p.name)));
-const totalCount = pinnedPartners.length + restPartners.length;
+const bundledRest = allRsvPartners.filter((p) => !hiddenNames.has(normalize(p.name)));
 
 const AllPartnersModal = ({ open, onOpenChange, onOpenEvents }: AllPartnersModalProps) => {
   const [query, setQuery] = useState("");
-  // Force re-render when rsvp cache hydrates so pinned event counts appear.
-  const [, setTick] = useState(0);
+  // Force re-render when rsvp / partner caches hydrate so live data + counts appear.
+  const [tick, setTick] = useState(0);
   useEffect(() => {
     preloadRsvpEvents();
-    const unsub = subscribeRsvpEvents(() => setTick((n) => n + 1));
-    return unsub;
+    preloadPartnerEvents();
+    const unsubA = subscribeRsvpEvents(() => setTick((n) => n + 1));
+    const unsubB = subscribePartnerEvents(() => setTick((n) => n + 1));
+    return () => { unsubA(); unsubB(); };
   }, []);
+
+  // Prefer live partner list from rsvp-partners; fall back to the bundled
+  // snapshot until the API hydrates so the modal is never empty.
+  const restPartners = useMemo(() => {
+    const live = getAllPartnersSync();
+    if (live.length === 0) return bundledRest;
+    const mapped = live
+      .filter((p) => !hiddenNames.has(normalize(p.name)))
+      .map<{ name: string; url: string; logo: string }>((p) => ({
+        name: p.name,
+        url: p.website ?? "",
+        logo: p.logoUrl ?? "",
+      }));
+    // De-dupe by normalized name (live API can have regional variants).
+    const seen = new Set<string>();
+    return mapped.filter((p) => {
+      const k = normalize(p.name);
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }, [tick]);
+  const totalCount = pinnedPartners.length + restPartners.length;
 
   const { pinnedFiltered, restFiltered } = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -81,7 +111,7 @@ const AllPartnersModal = ({ open, onOpenChange, onOpenEvents }: AllPartnersModal
       pinnedFiltered: pinnedPartners.filter((p) => p.name.toLowerCase().includes(q)),
       restFiltered: restPartners.filter((p) => p.name.toLowerCase().includes(q)),
     };
-  }, [query]);
+  }, [query, restPartners]);
 
   const hasResults = pinnedFiltered.length + restFiltered.length > 0;
 
