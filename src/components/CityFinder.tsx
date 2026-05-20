@@ -26,6 +26,14 @@ const CityFinder = () => {
   const { setSelectedCitySlug } = usePizzaCounter();
   const sectionRef = useImpression("city_finder");
   const allCities = useMergedCities();
+  const [approvedCount, setApprovedCount] = useState<number>(() => getAllApiCitiesSync()?.length ?? 0);
+
+  useEffect(() => {
+    preloadRsvpEvents();
+    const update = () => setApprovedCount(getAllApiCitiesSync()?.length ?? 0);
+    update();
+    return subscribeRsvpEvents(update);
+  }, []);
 
   const [cardCity, setCardCity] = useState<CityEntry | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
