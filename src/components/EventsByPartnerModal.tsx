@@ -100,7 +100,7 @@ const EventsByPartnerModal = ({ open, onOpenChange, partner }: EventsByPartnerMo
                     }}
                     title={`${displayName} — open RSVP`}
                   >
-                    {flag && <span className="text-base leading-none">{flag}</span>}
+                    <CircleFlag flag={flag} size={16} title={displayName} decorative />
                     <span className="truncate max-w-[14ch]">{displayName}</span>
                   </a>
                 ))}
