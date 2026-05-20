@@ -197,6 +197,10 @@ export function getTotalPartnerCountSync(): number {
   return buckets?.size ?? 0;
 }
 
+export function getAllPartnersSync(): PartnerMeta[] {
+  return partnerMetas ?? [];
+}
+
 export interface UsePartnerEventsResult {
   events: PartnerEventEntry[];
   loading: boolean;
