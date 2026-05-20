@@ -53,9 +53,9 @@ const featuredPartners = allPartners
   });
 const otherPartners = allPartners.filter((p) => !p.featured);
 
-// Count of partners in the full directory that are NOT already shown in the grid above.
+// Names already represented in the on-page grid; subtracted from the live total.
 const shownNames = new Set(allPartners.map((p) => p.name.toLowerCase().replace(/\s+/g, "")));
-const moreCount = allRsvPartners.filter(
+const bundledMoreCount = allRsvPartners.filter(
   (p) => !shownNames.has(p.name.toLowerCase().replace(/\s+/g, ""))
 ).length;
 
