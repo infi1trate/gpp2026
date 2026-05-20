@@ -268,7 +268,7 @@ const FloatingParticles = ({
 
 /* ── Global Impact Layer ── */
 const IMPACT_STATS = [
-  "420+ cities activated",
+  "400+ cities activated",
   "1M+ pizzas shared",
   "Global participation",
   "100+ countries",

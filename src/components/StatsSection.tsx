@@ -5,7 +5,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 const stats = [
   {
-    target: 420,
+    target: 400,
     suffix: "+",
     label: "Cities Worldwide",
     icon: Globe,
