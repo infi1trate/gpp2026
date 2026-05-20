@@ -154,14 +154,18 @@ const AllPartnersModal = ({ open, onOpenChange, onOpenEvents }: AllPartnersModal
           borderColor: "hsl(var(--border) / 0.5)",
         }}
       >
-        <img
-          src={logo}
-          alt={partner.name}
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          className="w-auto max-w-[80%] max-h-[55%] object-contain opacity-80 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
-        />
+        <div
+          className={`flex items-center justify-center w-[80%] h-[55%] rounded-[8px] ${isWhiteLogo ? "bg-foreground/85 px-2" : ""}`}
+        >
+          <img
+            src={logo}
+            alt={partner.name}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            className="w-auto max-w-full max-h-full object-contain opacity-80 group-hover:opacity-100 transition-all duration-300 group-hover:scale-105"
+          />
+        </div>
         <span className="mt-2 font-hub text-[9px] sm:text-[10px] uppercase tracking-[0.12em] text-muted-foreground/60 group-hover:text-muted-foreground/90 transition-all duration-300 text-center line-clamp-2 px-1">
           {partner.name}
         </span>
