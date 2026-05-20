@@ -96,7 +96,7 @@ const CityFinder = () => {
               Find Your Party
             </h2>
             <p className="font-body text-sm text-muted-foreground max-w-md mx-auto">
-              <span className="font-semibold text-primary">{allCities.length}</span> cities hosting pizza parties worldwide
+              <span className="font-semibold text-primary">{approvedCount || allCities.length}</span> cities hosting pizza parties worldwide
             </p>
           </div>
 
