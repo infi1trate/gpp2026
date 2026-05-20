@@ -80,7 +80,15 @@ const PARTNER_NAME_TO_SLUG: Record<string, string> = {
 };
 
 // ── Cache + fetch ────────────────────────────────────────────────────────
+export interface PartnerMeta {
+  slug: string;
+  name: string;
+  logoUrl: string | null;
+  website: string | null;
+  eventCount: number;
+}
 let buckets: Map<string, PartnerEventEntry[]> | null = null;
+let partnerMetas: PartnerMeta[] | null = null;
 let cacheExpiresAt = 0;
 let inflight: Promise<Map<string, PartnerEventEntry[]>> | null = null;
 
