@@ -23,7 +23,12 @@ import AllPartnersModal from "@/components/AllPartnersModal";
 import EventsByPartnerModal from "@/components/EventsByPartnerModal";
 
 import { preloadRsvpEvents, subscribeRsvpEvents } from "@/lib/rsvpEvents";
-import { getPartnerEventsSync } from "@/lib/partnerEvents";
+import {
+  getPartnerEventsSync,
+  getTotalPartnerCountSync,
+  preloadPartnerEvents,
+  subscribePartnerEvents,
+} from "@/lib/partnerEvents";
 import { useEffect } from "react";
 
 const allPartners = partnerPages.map((p) => ({
@@ -48,9 +53,9 @@ const featuredPartners = allPartners
   });
 const otherPartners = allPartners.filter((p) => !p.featured);
 
-// Count of partners in the full directory that are NOT already shown in the grid above.
+// Names already represented in the on-page grid; subtracted from the live total.
 const shownNames = new Set(allPartners.map((p) => p.name.toLowerCase().replace(/\s+/g, "")));
-const moreCount = allRsvPartners.filter(
+const bundledMoreCount = allRsvPartners.filter(
   (p) => !shownNames.has(p.name.toLowerCase().replace(/\s+/g, ""))
 ).length;
 
@@ -93,6 +98,18 @@ const PartnersSection = () => {
     const unsub = subscribeRsvpEvents(() => setRsvpTick((n) => n + 1));
     return unsub;
   }, []);
+
+  // Live partner count from the rsvp-partners edge function, minus partners
+  // already rendered in the grid. Falls back to the bundled snapshot until
+  // the API hydrates.
+  const [livePartnerTotal, setLivePartnerTotal] = useState<number>(() => getTotalPartnerCountSync());
+  useEffect(() => {
+    preloadPartnerEvents();
+    const unsub = subscribePartnerEvents(() => setLivePartnerTotal(getTotalPartnerCountSync()));
+    return unsub;
+  }, []);
+  const liveMoreCount = Math.max(0, livePartnerTotal - shownNames.size);
+  const moreCount = liveMoreCount > 0 ? liveMoreCount : bundledMoreCount;
   const { toast } = useToast();
   const sectionRef = useImpression("partners_section");
 

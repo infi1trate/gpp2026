@@ -175,6 +175,10 @@ export function getPartnerEventsSync(partnerSlug: string): PartnerEventEntry[] {
   return buckets?.get(partnerSlug) ?? [];
 }
 
+export function getTotalPartnerCountSync(): number {
+  return buckets?.size ?? 0;
+}
+
 export interface UsePartnerEventsResult {
   events: PartnerEventEntry[];
   loading: boolean;
