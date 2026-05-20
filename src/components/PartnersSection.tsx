@@ -98,6 +98,18 @@ const PartnersSection = () => {
     const unsub = subscribeRsvpEvents(() => setRsvpTick((n) => n + 1));
     return unsub;
   }, []);
+
+  // Live partner count from the rsvp-partners edge function, minus partners
+  // already rendered in the grid. Falls back to the bundled snapshot until
+  // the API hydrates.
+  const [livePartnerTotal, setLivePartnerTotal] = useState<number>(() => getTotalPartnerCountSync());
+  useEffect(() => {
+    preloadPartnerEvents();
+    const unsub = subscribePartnerEvents(() => setLivePartnerTotal(getTotalPartnerCountSync()));
+    return unsub;
+  }, []);
+  const liveMoreCount = Math.max(0, livePartnerTotal - shownNames.size);
+  const moreCount = liveMoreCount > 0 ? liveMoreCount : bundledMoreCount;
   const { toast } = useToast();
   const sectionRef = useImpression("partners_section");
 
