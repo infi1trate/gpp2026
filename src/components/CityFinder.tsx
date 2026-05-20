@@ -3,6 +3,7 @@ import { Search, MapPin } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getRegions, type CityEntry } from "@/data/cityManifest";
 import { useMergedCities } from "@/hooks/use-merged-cities";
+import { getAllApiCitiesSync, subscribeRsvpEvents, preloadRsvpEvents } from "@/lib/rsvpEvents";
 import { useIsMobile } from "@/hooks/use-mobile";
 import CityCard from "./CityCard";
 import CityLanes from "./CityLanes";
