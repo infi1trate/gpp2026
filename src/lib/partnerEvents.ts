@@ -152,6 +152,16 @@ async function fetchPartners(force = false): Promise<Map<string, PartnerEventEnt
       if (!res.ok) throw new Error(`partners API ${res.status}`);
       const data = (await res.json()) as ApiResponse;
       buckets = buildBuckets(data);
+      partnerMetas = (data.partners ?? []).map((p) => {
+        const norm = normalize(p.name);
+        return {
+          slug: PARTNER_NAME_TO_SLUG[norm] ?? norm,
+          name: p.name,
+          logoUrl: p.logoUrl,
+          website: p.website,
+          eventCount: p.eventCount ?? (p.events?.length ?? 0),
+        };
+      });
       cacheExpiresAt = Date.now() + CACHE_TTL_MS;
       notify();
       return buckets;
