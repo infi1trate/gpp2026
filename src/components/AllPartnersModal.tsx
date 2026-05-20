@@ -44,6 +44,19 @@ const pinnedPartners = [
 
 const normalize = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+// Partners whose logos are white-on-transparent and need a dark backdrop to remain visible.
+const WHITE_LOGO_SLUGS = new Set<string>([
+  "echinstitute",
+  "latamcriptomom",
+  "latitude59",
+  "muhca",
+  "nix",
+  "restchillbar",
+  "riseupmedia",
+  "theunofficial",
+]);
+
 const hiddenNames = new Set<string>([
   ...partnerPages.map((p) => normalize(p.name)),
   ...pinnedPartners.map((p) => normalize(p.name)),
