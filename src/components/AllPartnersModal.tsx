@@ -101,7 +101,7 @@ const AllPartnersModal = ({ open, onOpenChange, onOpenEvents }: AllPartnersModal
       seen.add(k);
       return true;
     });
-  }, [/* recomputes via setTick re-render */ open]);
+  }, [tick]);
   const totalCount = pinnedPartners.length + restPartners.length;
 
   const { pinnedFiltered, restFiltered } = useMemo(() => {
