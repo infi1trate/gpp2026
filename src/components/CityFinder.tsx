@@ -3,6 +3,7 @@ import { Search, MapPin } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { getRegions, type CityEntry } from "@/data/cityManifest";
 import { useMergedCities } from "@/hooks/use-merged-cities";
+import { getAllApiCitiesSync, subscribeRsvpEvents, preloadRsvpEvents } from "@/lib/rsvpEvents";
 import { useIsMobile } from "@/hooks/use-mobile";
 import CityCard from "./CityCard";
 import CityLanes from "./CityLanes";
@@ -25,6 +26,14 @@ const CityFinder = () => {
   const { setSelectedCitySlug } = usePizzaCounter();
   const sectionRef = useImpression("city_finder");
   const allCities = useMergedCities();
+  const [approvedCount, setApprovedCount] = useState<number>(() => getAllApiCitiesSync()?.length ?? 0);
+
+  useEffect(() => {
+    preloadRsvpEvents();
+    const update = () => setApprovedCount(getAllApiCitiesSync()?.length ?? 0);
+    update();
+    return subscribeRsvpEvents(update);
+  }, []);
 
   const [cardCity, setCardCity] = useState<CityEntry | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
@@ -87,7 +96,7 @@ const CityFinder = () => {
               Find Your Party
             </h2>
             <p className="font-body text-sm text-muted-foreground max-w-md mx-auto">
-              <span className="font-semibold text-primary">{allCities.length}</span> cities hosting pizza parties worldwide
+              <span className="font-semibold text-primary">{approvedCount || allCities.length}</span> cities hosting pizza parties worldwide
             </p>
           </div>
 
