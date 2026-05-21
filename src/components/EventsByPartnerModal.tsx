@@ -109,10 +109,11 @@ const EventsByPartnerModal = ({ open, onOpenChange, partner }: EventsByPartnerMo
                     }}
                     title={`${displayName} — open RSVP`}
                   >
-                    <CircleFlag flag={flag} size={16} title={displayName} decorative />
+                    <CircleFlag flag={resolvedFlag} size={16} title={displayName} decorative />
                     <span className="truncate max-w-[14ch]">{displayName}</span>
                   </a>
-                ))}
+                  );
+                })}
               </div>
               {remaining > 0 && (
                 <button
