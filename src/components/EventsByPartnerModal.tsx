@@ -11,6 +11,7 @@ import { ExternalLink, ArrowRight } from "lucide-react";
 import { usePartnerEvents } from "@/lib/partnerEvents";
 import { trackSponsorClick } from "@/lib/analytics";
 import CircleFlag from "@/components/ui/CircleFlag";
+import { getRsvpEventSync, flagFor } from "@/lib/rsvpEvents";
 
 interface EventsByPartnerModalProps {
   open: boolean;
@@ -79,7 +80,15 @@ const EventsByPartnerModal = ({ open, onOpenChange, partner }: EventsByPartnerMo
           ) : (
             <>
               <div className="flex flex-wrap gap-2">
-                {visible.map(({ event, displayName, flag }) => (
+                {visible.map(({ event, displayName, flag }) => {
+                  const resolvedFlag =
+                    flag ||
+                    flagFor(
+                      getRsvpEventSync(event.customUrl)?.country ??
+                        getRsvpEventSync(event.city)?.country ??
+                        null,
+                    );
+                  return (
                   <a
                     key={event.id}
                     href={event.url}
@@ -100,10 +109,11 @@ const EventsByPartnerModal = ({ open, onOpenChange, partner }: EventsByPartnerMo
                     }}
                     title={`${displayName} — open RSVP`}
                   >
-                    <CircleFlag flag={flag} size={16} title={displayName} decorative />
+                    <CircleFlag flag={resolvedFlag} size={16} title={displayName} decorative />
                     <span className="truncate max-w-[14ch]">{displayName}</span>
                   </a>
-                ))}
+                  );
+                })}
               </div>
               {remaining > 0 && (
                 <button
