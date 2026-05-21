@@ -346,10 +346,11 @@ const COUNTRY_FLAGS: Record<string, string> = {
   "french polynesia": "🇵🇫", "papua new guinea": "🇵🇬",
 };
 
-function flagFor(country: string | null): string {
+export function flagFor(country: string | null): string {
   if (!country) return "🍕";
   return COUNTRY_FLAGS[country.trim().toLowerCase()] ?? "🍕";
 }
+
 
 export interface ApiSourcedCity {
   slug: string;
