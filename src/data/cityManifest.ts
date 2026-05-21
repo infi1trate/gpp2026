@@ -497,7 +497,11 @@ export function getCitiesByRegion(region: CityEntry["region"]): CityEntry[] {
 }
 
 export function getRegions(): CityEntry["region"][] {
-  return [...new Set(cityManifest.map((c) => c.region))];
+  const all = [...new Set(cityManifest.map((c) => c.region))];
+  const order: CityEntry["region"][] = ["Europe", "Asia", "Americas", "Middle East", "Oceania"];
+  const ordered = order.filter((r) => all.includes(r));
+  const rest = all.filter((r) => !order.includes(r));
+  return [...ordered, ...rest];
 }
 
 export function hasPhotos(city: CityEntry): boolean {
