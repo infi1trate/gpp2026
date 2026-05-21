@@ -59,6 +59,8 @@ export interface PartnerEventEntry {
   city: CityEntry | null;
   displayName: string;
   flag: string;
+  /** ISO 3166-1 alpha-2 country code (uppercase), when available. */
+  countryCode: string | null;
 }
 
 // Map normalized rsv.pizza partner name → our internal partner slug.
