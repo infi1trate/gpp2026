@@ -4,9 +4,11 @@
 
 import { useEffect, useState } from "react";
 import { cityManifest, type CityEntry } from "@/data/cityManifest";
+import { getRsvpEventSync, flagFor } from "@/lib/rsvpEvents";
 
 const ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rsvp-partners`;
 const CACHE_TTL_MS = 5 * 60 * 1000;
+
 
 function normalize(s: string | null | undefined): string {
   if (!s) return "";
@@ -120,6 +122,13 @@ function buildBuckets(payload: ApiResponse): Map<string, PartnerEventEntry[]> {
 
       const cityKey = normalize(evt.slug) || normalize(evt.city);
       const city = idx.get(cityKey) ?? null;
+      // Fall back to the live rsv.pizza event's country so cities missing
+      // from the curated manifest (e.g. Bristol, Milton Keynes) still get a flag.
+      let flag = city?.flag ?? "";
+      if (!flag) {
+        const live = getRsvpEventSync(evt.slug) ?? getRsvpEventSync(evt.city);
+        if (live) flag = flagFor(live.country);
+      }
       bucket.push({
         event: {
           id: evt.sponsorId,
@@ -129,8 +138,9 @@ function buildBuckets(payload: ApiResponse): Map<string, PartnerEventEntry[]> {
         },
         city,
         displayName: city?.name ?? evt.city ?? "Unknown",
-        flag: city?.flag ?? "",
+        flag,
       });
+
     }
   }
 
