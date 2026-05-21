@@ -80,14 +80,11 @@ const EventsByPartnerModal = ({ open, onOpenChange, partner }: EventsByPartnerMo
           ) : (
             <>
               <div className="flex flex-wrap gap-2">
-                {visible.map(({ event, displayName, flag }) => {
-                  const resolvedFlag =
-                    flag ||
-                    flagFor(
-                      getRsvpEventSync(event.customUrl)?.country ??
-                        getRsvpEventSync(event.city)?.country ??
-                        null,
-                    );
+                {visible.map(({ event, displayName, flag, countryCode }) => {
+                  const live =
+                    getRsvpEventSync(event.customUrl) ?? getRsvpEventSync(event.city);
+                  const resolvedIso = countryCode ?? live?.countryCode ?? null;
+                  const resolvedFlag = flag || flagFor(live?.country ?? null);
                   return (
                   <a
                     key={event.id}
@@ -109,7 +106,13 @@ const EventsByPartnerModal = ({ open, onOpenChange, partner }: EventsByPartnerMo
                     }}
                     title={`${displayName} — open RSVP`}
                   >
-                    <CircleFlag flag={resolvedFlag} size={16} title={displayName} decorative />
+                    <CircleFlag
+                      iso={resolvedIso}
+                      flag={resolvedFlag}
+                      size={16}
+                      title={displayName}
+                      decorative
+                    />
                     <span className="truncate max-w-[14ch]">{displayName}</span>
                   </a>
                   );

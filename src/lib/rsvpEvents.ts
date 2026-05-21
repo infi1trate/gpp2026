@@ -22,6 +22,7 @@ export interface RsvpEvent {
   endTime: string | null;
   timezone: string | null;
   country: string | null;
+  countryCode: string | null;
   region: string | null;
   address: string | null;
   venueName: string | null;
@@ -349,6 +350,16 @@ const COUNTRY_FLAGS: Record<string, string> = {
 export function flagFor(country: string | null): string {
   if (!country) return "🍕";
   return COUNTRY_FLAGS[country.trim().toLowerCase()] ?? "🍕";
+}
+
+/** Convert an ISO 3166-1 alpha-2 code (e.g. "GB") to its emoji flag. */
+export function flagFromIso(iso: string | null | undefined): string {
+  if (!iso || iso.length !== 2) return "🍕";
+  const up = iso.toUpperCase();
+  const a = up.charCodeAt(0);
+  const b = up.charCodeAt(1);
+  if (a < 65 || a > 90 || b < 65 || b > 90) return "🍕";
+  return String.fromCodePoint(0x1f1e6 + a - 65, 0x1f1e6 + b - 65);
 }
 
 

@@ -59,6 +59,8 @@ export interface PartnerEventEntry {
   city: CityEntry | null;
   displayName: string;
   flag: string;
+  /** ISO 3166-1 alpha-2 country code (uppercase), when available. */
+  countryCode: string | null;
 }
 
 // Map normalized rsv.pizza partner name → our internal partner slug.
@@ -122,13 +124,12 @@ function buildBuckets(payload: ApiResponse): Map<string, PartnerEventEntry[]> {
 
       const cityKey = normalize(evt.slug) || normalize(evt.city);
       const city = idx.get(cityKey) ?? null;
-      // Fall back to the live rsv.pizza event's country so cities missing
-      // from the curated manifest (e.g. Bristol, Milton Keynes) still get a flag.
+      // Prefer the live rsv.pizza event's countryCode (new ISO field) for flag
+      // rendering. Falls back to curated manifest flag, then country-name mapping.
+      const live = getRsvpEventSync(evt.slug) ?? getRsvpEventSync(evt.city);
+      const countryCode = live?.countryCode ? live.countryCode.toUpperCase() : null;
       let flag = city?.flag ?? "";
-      if (!flag) {
-        const live = getRsvpEventSync(evt.slug) ?? getRsvpEventSync(evt.city);
-        if (live) flag = flagFor(live.country);
-      }
+      if (!flag && live) flag = flagFor(live.country);
       bucket.push({
         event: {
           id: evt.sponsorId,
@@ -139,7 +140,9 @@ function buildBuckets(payload: ApiResponse): Map<string, PartnerEventEntry[]> {
         city,
         displayName: city?.name ?? evt.city ?? "Unknown",
         flag,
+        countryCode,
       });
+
 
     }
   }
