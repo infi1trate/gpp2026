@@ -4,9 +4,11 @@
 
 import { useEffect, useState } from "react";
 import { cityManifest, type CityEntry } from "@/data/cityManifest";
+import { getRsvpEventSync } from "@/lib/rsvpEvents";
 
 const ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/rsvp-partners`;
 const CACHE_TTL_MS = 5 * 60 * 1000;
+
 
 function normalize(s: string | null | undefined): string {
   if (!s) return "";
