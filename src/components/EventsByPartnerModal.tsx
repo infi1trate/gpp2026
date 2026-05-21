@@ -80,7 +80,15 @@ const EventsByPartnerModal = ({ open, onOpenChange, partner }: EventsByPartnerMo
           ) : (
             <>
               <div className="flex flex-wrap gap-2">
-                {visible.map(({ event, displayName, flag }) => (
+                {visible.map(({ event, displayName, flag }) => {
+                  const resolvedFlag =
+                    flag ||
+                    flagFor(
+                      getRsvpEventSync(event.customUrl)?.country ??
+                        getRsvpEventSync(event.city)?.country ??
+                        null,
+                    );
+                  return (
                   <a
                     key={event.id}
                     href={event.url}
