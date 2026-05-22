@@ -152,7 +152,7 @@ const LiveBroadcastSection = () => {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 px-2 sm:px-3 pt-4 sm:pt-5">
               <div className="flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] text-foreground/60">
                 <Radio className="h-4 w-4 text-primary" />
-                Official PizzaDAO broadcast · No signup required
+                Official PizzaDAO broadcast
               </div>
               {!playing && (
                 <PixelButton
