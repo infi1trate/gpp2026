@@ -148,10 +148,7 @@ function buildBuckets(payload: ApiResponse): Map<string, PartnerEventEntry[]> {
   }
 
   for (const list of out.values()) {
-    list.sort((a, b) => {
-      if ((a.city ? 1 : 0) !== (b.city ? 1 : 0)) return (b.city ? 1 : 0) - (a.city ? 1 : 0);
-      return a.displayName.localeCompare(b.displayName);
-    });
+    list.sort((a, b) => a.displayName.localeCompare(b.displayName));
   }
   return out;
 }
