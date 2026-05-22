@@ -66,8 +66,12 @@ const Index = () => {
           {/* Stats — centered, compact */}
           <StatsSection />
 
+          {/* Live 24-hour broadcast */}
+          <LiveBroadcastSection />
+
           {/* Unified story — narrative + timeline */}
           <StorySection />
+
 
           {/* Merch pre-order — collectible campaign drop */}
           <MerchPreorderSection />
