@@ -19,6 +19,7 @@ import { ModalOrchestratorProvider } from "@/contexts/ModalOrchestratorContext";
 import { preloadAudio } from "@/lib/audioPreloader";
 
 import StatsSection from "@/components/StatsSection";
+import LiveBroadcastSection from "@/components/LiveBroadcastSection";
 import StorySection from "@/components/StorySection";
 import PullQuote from "@/components/editorial/PullQuote";
 import FullWidthEmphasis from "@/components/editorial/FullWidthEmphasis";
@@ -65,8 +66,12 @@ const Index = () => {
           {/* Stats — centered, compact */}
           <StatsSection />
 
+          {/* Live 24-hour broadcast */}
+          <LiveBroadcastSection />
+
           {/* Unified story — narrative + timeline */}
           <StorySection />
+
 
           {/* Merch pre-order — collectible campaign drop */}
           <MerchPreorderSection />
