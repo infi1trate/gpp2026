@@ -21,7 +21,7 @@ const chapters = [
       "Local builders run the ground. PizzaDAO and its partners provide the infrastructure, funding, and network. The pizza is free.",
       "This is community coordination at unprecedented scale. A simultaneous, multi-continent celebration of the people who build technology that matters.",
     ],
-    stat: { value: "500 cities", caption: "100+ countries. One day." },
+    stat: { value: "400+ cities", caption: "100+ countries. One day." },
   },
   {
     label: "Chapter III",

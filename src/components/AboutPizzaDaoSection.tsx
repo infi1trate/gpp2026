@@ -9,7 +9,7 @@ const PIZZADAO_URL = "https://pizzadao.org";
 const DISCORD_URL = "https://discord.gg/pizzadao";
 
 const stats = [
-  { icon: Globe, value: "500+", label: "Cities" },
+  { icon: Globe, value: "400+", label: "Cities" },
   { icon: Users, value: "100+", label: "Countries" },
   { icon: Calendar, value: "6", label: "Years Running" },
 ];
