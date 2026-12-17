@@ -49,10 +49,10 @@ const Index = () => {
     <ModalOrchestratorProvider>
       <PizzaCounterProvider>
         <Helmet>
-          <title>Global Pizza Party 2026 — Free pizza in 460+ cities, May 22</title>
-          <meta name="description" content="Find your city and RSVP to the Global Pizza Party 2026 by PizzaDAO — free pizza events in 460+ cities celebrating Bitcoin Pizza Day on May 22, 2026." />
+          <title>Global Pizza Party 2026 — Free pizza in 400+ cities, May 22</title>
+          <meta name="description" content="Find your city and RSVP to the Global Pizza Party 2026 by PizzaDAO — free pizza events in 400+ cities celebrating Bitcoin Pizza Day on May 22, 2026." />
           <link rel="canonical" href="https://globalpizza.party/" />
-          <meta property="og:title" content="Global Pizza Party 2026 — Free pizza in 460+ cities" />
+          <meta property="og:title" content="Global Pizza Party 2026 — Free pizza in 400+ cities" />
           <meta property="og:description" content="Find your city and RSVP to a free Global Pizza Party event on May 22, 2026 — the worldwide celebration of Bitcoin Pizza Day." />
           <meta property="og:url" content="https://globalpizza.party/" />
           <meta property="og:type" content="website" />
